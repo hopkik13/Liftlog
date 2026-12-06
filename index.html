@@ -411,6 +411,27 @@ details.howto summary{cursor:pointer;font-weight:600;color:var(--ink)}
 .coachcard b{font-family:var(--display);font-size:22px;text-transform:uppercase}
 .coachic{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:var(--acc-soft)}
 .pnotes{display:flex;flex-direction:column;gap:6px;margin:0;padding-left:18px;font-size:14px}
+/* v7 year */
+.ytl{position:relative;height:34px;border-radius:10px;background:var(--s2);overflow:hidden}
+.yseg{position:absolute;top:4px;bottom:4px;border:0;padding:0;border-radius:6px;min-width:3px;box-shadow:inset -1px 0 0 var(--bg)}
+.ynow{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;background:var(--ink);border-radius:2px}
+.ymonths{display:grid;grid-template-columns:repeat(12,1fr);font-size:11px;color:var(--faint);text-align:center;font-weight:600}
+.blockcard{flex-direction:row;align-items:center;text-align:left;gap:12px}
+.blockcard .bdot{flex:none;width:14px;height:40px;border-radius:5px}
+.blockcard b{display:block;font-weight:700}.blockcard span{font-size:13px;color:var(--muted)}
+.blockcard.cur{border-color:var(--acc)}.blockcard.past{opacity:.6}
+.ygrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (min-width:640px){.ygrid{grid-template-columns:1fr 1fr 1fr}}
+.mcard b{font-family:var(--display);font-size:18px;text-transform:uppercase}
+.mcal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.mcal .mh{font-size:9px;color:var(--faint);text-align:center;font-weight:700}
+.md{aspect-ratio:1;padding:0;border:0;border-radius:5px;font-size:10px;font-weight:600;background:transparent;color:var(--faint);min-width:0}
+.md.k-lift{background:var(--bc,var(--s3));color:#0b0d06}
+.md.k-cardio{background:color-mix(in srgb,var(--bc,var(--s3)) 45%,transparent);color:var(--ink)}
+.md.k-rest{background:var(--s2);color:var(--muted)}
+.md.today{box-shadow:inset 0 0 0 2px var(--ink)}
+.md.lg{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:2px}
+.yearcta{flex-direction:column;text-align:left}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media (max-width:370px){.sets{grid-template-columns:30px 60px 1fr 1fr 22px;gap:6px}.hero h1{font-size:32px}.mrow{grid-template-columns:96px 1fr 40px}}
 </style>
@@ -456,6 +477,7 @@ details.howto summary{cursor:pointer;font-weight:600;color:var(--ink)}
   <div class="wrap">
     <div id="v-home" class="view" hidden></div>
     <div id="v-lib" class="view" hidden></div>
+    <div id="v-year" class="view" hidden></div>
     <div id="v-today" class="view" hidden>
       <div class="tophead">
         <div class="dt"><span class="eyebrow" id="tEyebrow">Today</span><b id="tDate">—</b></div>
@@ -620,7 +642,7 @@ const SUN_BI = {label:'Shoulders, arms & abs — Biceps week', kind:'lift', aim:
   ex('Barbell overhead press','6–10 reps',3,[{w:'',r:8},{w:'',r:5},{w:'',r:2}]), ex('Lateral raise','8–15 reps, 3-s lowering',3), ex('Standing DB curl','8–15 reps, 3-s lowering',3,[{w:'',r:6}]),
   ex('Incline DB curl','8–15 reps, 3-s lowering',3), ex('DB overhead triceps extension','8–15 reps, 3-s lowering',3), ex('Weighted crunch','8–15 reps, 2-s squeeze at top',2), ex('Face pulls','8–15 reps',2,[{w:'',r:10}])]};
 const PROGRAMS = [
-  {id:'huberman', name:'Huberman-style split', tags:['4 lift days','3 cardio','Intermediate'], desc:'Lower body, torso, shoulders/arms, plus Zone 2, moderate cardio and HIIT. Work sets to failure in good form.', days:{
+  {id:'hybrid', name:'Hybrid Strength & Cardio', tags:['4 lift days','3 cardio','Intermediate'], desc:'12 weeks of lower body, torso and shoulders/arms days plus Zone 2, moderate cardio and intervals. Work sets to failure in good form, with deloads in weeks 4 and 8.', days:{
     mon:{label:'Zone 2 cardio', kind:'cardio', aim:'35–40 min conversational pace, 3–4/10 effort', exercises:[]},
     tue:{label:'Lower body', kind:'lift', aim:'3 work sets each (core 2), to failure in good form. No spotter on squats: stop at the last clean rep.', exercises:[
       ex('Barbell front squat','6–10 reps, stop at last clean rep',3,[{w:'',r:8},{w:'',r:5},{w:'',r:3}]), ex('Deadlift','6–10 reps',3,[{w:'',r:6},{w:'',r:4},{w:'',r:2}]),
@@ -724,7 +746,7 @@ function toUser(u) { return {id:u.id, email:u.email, name:(u.user_metadata && u.
 let profile = null, logs = [], state = null, dirty = false, curDate = todayStr(), view = 'today', pickSel = null, socialReady = true;
 
 function showScreen(which) { for (const v of ['authView','resetView','pickView','appView']) $(v).hidden = v !== which; }
-function tplBase(date) {
+function tplBaseOld(date) {
   const days = (profile && profile.program && profile.program.days) || {};
   const d = days[DOW[parseD(date).getDay()]];
   if (!d) return null;
@@ -1282,7 +1304,7 @@ async function renderMe() {
   const file = h('input', {type:'file', accept:'.json,application/json', hidden:true, on:{change:async e => {
     const f = e.target.files[0]; if (!f) return;
     try { const d = JSON.parse(await f.text()); const ws = (d.workouts || []).filter(w => w && /^\d{4}-\d{2}-\d{2}$/.test(w.date));
-      if (d.program && d.program.days) { await store.saveProfile({program:d.program}); profile.program = d.program; progDraft = null; }
+      if (d.program && d.program.days) { migrateProgram(d.program); await store.saveProfile({program:d.program}); profile.program = d.program; progDraft = null; }
       ws.forEach(w => { if (!w.stats) w.stats = computeStats(w); });
       await store.saveWorkouts(ws); logs = await store.listWorkouts(); logs.sort((a, b) => a.date < b.date ? 1 : -1);
       msg.className = 'msg'; msg.textContent = 'Imported ' + ws.length + ' workouts' + (d.program ? ' and your program' : '') + '.'; load(curDate);
@@ -1768,7 +1790,7 @@ function generateProgram(inp, seed = 1) {
 }
 /* Library: hand-built + generated presets */
 const META = {
-  huberman:{weeks:12, perWeek:4, minutes:60, level:'int', goal:'muscle', equip:['bb','db','bench','pullup','cable']},
+  hybrid:{weeks:12, perWeek:4, minutes:60, level:'int', goal:'muscle', equip:['bb','db','bench','pullup','cable'], phases:[{from:1, to:4, label:'Base', reps:{c:'6–10', i:'8–15'}}, {from:5, to:8, label:'Build', reps:{c:'6–10', i:'8–12'}}, {from:9, to:12, label:'Peak', reps:{c:'5–8', i:'8–12'}}], deloads:[4, 8]},
   ppl:{weeks:8, perWeek:6, minutes:60, level:'int', goal:'muscle', equip:['bb','db','bench','pullup','cable']},
   upperlower:{weeks:8, perWeek:4, minutes:60, level:'int', goal:'general', equip:['bb','db','bench','pullup','cable','machine']},
   fivex5:{weeks:12, perWeek:3, minutes:45, level:'beg', goal:'strength', equip:['bb','bench']},
@@ -1788,7 +1810,7 @@ const PRESETS = [
 ].map(([id, name, desc, inp], i) => { const g = generateProgram(inp, 1); return Object.assign(g, {id, name, desc, custom:false, preset:true}); });
 const LIB = [...PROGRAMS.filter(p => p.id !== 'blank'), ...PRESETS];
 const ROWS = [
-  ['Build muscle', p => p.goal === 'muscle'], ['Get stronger', p => p.goal === 'strength' || p.id === 'huberman'], ['Lean & conditioning', p => p.goal === 'lean' || p.goal === 'endurance'],
+  ['Build muscle', p => p.goal === 'muscle'], ['Get stronger', p => p.goal === 'strength' || p.id === 'hybrid'], ['Lean & conditioning', p => p.goal === 'lean' || p.goal === 'endurance'],
   ['Train at home', p => p.equip && p.equip.length && !p.equip.some(x => ['bb','cable','machine'].includes(x)) || (p.equip || []).join() === 'bw'], ['Beginner friendly', p => p.level === 'beg'], ['All programs', () => true]
 ];
 function progWeek(prog, date = todayStr()) { if (!prog || !prog.start) return null; return Math.floor((parseD(weekStart(date)) - parseD(weekStart(prog.start))) / 864e5 / 7) + 1; }
@@ -1843,6 +1865,7 @@ function renderHome() {
     const pc = h('div', {class:'card'}, h('div', {class:'row between'}, h('div', {class:'eyebrow', text:'Current program'}), h('button', {class:'link', text:'View', on:{click:() => setView('lib')}})),
       h('h3', {style:'font-size:24px', text:prog.name || 'My program'}),
       h('div', {class:'row', style:'flex-wrap:wrap;gap:6px'}, h('span', {class:'pill acc', text:done ? 'Complete ✓' : prog.weeks ? 'Week ' + wk + ' of ' + prog.weeks : 'Week ' + (wk || 1)}), ph ? h('span', {class:'pill', text:ph.label + ' phase'}) : null, isDeload(prog, wk) ? h('span', {class:'pill warn', text:'Deload week'}) : null));
+    { const nb = nextBlock(); pc.append(h('button', {class:'link', text:nb ? '📅 Up next: ' + nb.label + ' · ' + shortD(nb.start) : '📅 Plan your year', on:{click:() => openYear()}})); }
     if (pct != null) pc.append(h('div', {class:'gbar', style:'height:8px'}, h('i', {style:`width:${pct}%`})), h('p', {class:'small', text:done ? 'You finished this program. Pick your next one in Programs.' : `${pct}% through · ${Math.max(0, prog.weeks - wk)} week${prog.weeks - wk === 1 ? '' : 's'} to go`}));
     if (prog.phases && prog.phases.length > 1) pc.append(phaseBar(prog, wk));
     v.append(pc);
@@ -1911,6 +1934,7 @@ function renderLib() {
     h('div', {class:'row', style:'gap:6px;flex-wrap:wrap'}, h('span', {class:'pill acc', text:prog.weeks ? 'Week ' + Math.min(wk, prog.weeks) + ' of ' + prog.weeks : 'Week ' + (wk || 1)}), ...equipChips(prog.equip).slice(0, 3)),
     prog.weeks ? h('div', {class:'gbar', style:'height:8px'}, h('i', {style:`width:${Math.min(100, Math.round(wk / prog.weeks * 100))}%`})) : null,
     h('div', {class:'g2'}, h('button', {class:'btn-line', text:'View schedule', on:{click:() => programDetail(prog, {current:true})}}), h('button', {class:'btn-line', text:'Edit program', on:{click:() => setView('plan')}}))));
+  { const nb = nextBlock(), bl = blocks(); v.append(h('button', {class:'card libcta', on:{click:() => openYear()}}, h('div', {class:'grow'}, h('div', {class:'eyebrow', text:'Calendar'}), h('b', {text:'Plan your year'}), h('p', {class:'small', style:'margin:0', text:bl.length ? bl.length + ' block' + (bl.length > 1 ? 's' : '') + ' scheduled' + (nb ? ' · next: ' + nb.label + ' on ' + shortD(nb.start) : '') : 'Line up programs back to back for the whole year. The app switches automatically.'})), h('span', {style:'font-size:24px;color:var(--faint)', text:'›'}))); }
   v.append(h('button', {class:'card libcta', on:{click:() => openExPicker({})}}, h('div', {class:'grow'}, h('div', {class:'eyebrow', text:'Library'}), h('b', {text:'Exercise library'}), h('p', {class:'small', style:'margin:0', text:allExercises().length + ' exercises with form tips, demo videos, your bests and custom exercises.'})), h('span', {style:'font-size:24px;color:var(--faint)', text:'›'})));
   v.append(h('button', {class:'buildcta', on:{click:() => openBuilder()}}, h('span', {class:'eyebrow', text:'Personalized'}), h('b', {text:'Build my own program'}), h('span', {text:'Answer a few questions about your goal, schedule and equipment. Get a multi-week plan with phases and deload weeks.'}), h('span', {class:'cta', text:'Start ›'})));
   for (const [title, fn] of ROWS) { const items = LIB.filter(fn); if (!items.length) continue;
@@ -1939,11 +1963,17 @@ function programDetail(p, opts = {}) {
   const bar = h('div', {class:'pd-actions'});
   if (opts.preview) bar.append(h('button', {class:'btn-acc', style:'padding:15px', text:'Start this program', on:{click:() => startProgram(p)}}), h('div', {class:'g2'}, h('button', {class:'btn-line', text:opts.ai ? '↻ Ask for another' : '↻ Shuffle exercises', on:{click:() => opts.ai ? aiBuild(window.__lastBuilder || p.input) : programDetail(generateProgram(p.fullInput || window.__lastBuilder || p.input, (p.seed || 1) + 1), {preview:true})}}), h('button', {class:'btn-line', text:'Change answers', on:{click:() => openBuilder(window.__lastBuilder || p.fullInput || p.input)}})));
   else if (cur) bar.append(h('button', {class:'btn-line', text:'Edit this program', on:{click:() => { closeSheet(); setView('plan'); }}}));
-  else bar.append(h('button', {class:'btn-acc', style:'padding:15px', text:'Start this program', on:{click:ev => { const b = ev.currentTarget; if (profile && profile.program && b.dataset.arm !== '1') { b.dataset.arm = '1'; b.textContent = 'Tap again to switch programs (your logs stay)'; return; } startProgram(p); }}}));
+  else if (!opts.fromBlock) bar.append(h('button', {class:'btn-acc', style:'padding:15px', text:'Start this program', on:{click:ev => { const b = ev.currentTarget; if (profile && profile.program && b.dataset.arm !== '1') { b.dataset.arm = '1'; b.textContent = 'Tap again to switch programs (your logs stay)'; return; } startProgram(p); }}}));
+  if (!cur && !opts.fromBlock) bar.append(h('button', {class:'btn-line', text:'📅 Add to my year', on:{click:() => blockForm({program:snapshot(p), weeks:p.weeks || 12, label:p.name})}}));
+  if (opts.preview) bar.append(h('button', {class:'btn-ghost', text:'💾 Save to My plans', on:{click:() => savePlanForLater(p)}}));
   bar.append(h('button', {class:'btn-ghost', text:'Close', on:{click:closeSheet}}));
   panel.append(bar);
 }
 async function startProgram(p) {
+  if (!$('appView').hidden && blocks().length && blockFor(todayStr())) { // a scheduled block is active: replace it starting today
+    const cb = blockFor(todayStr()), nb = {id:'b' + Date.now().toString(36), label:p.name, program:snapshot(p), start:todayStr(), weeks:p.weeks || 12, color:cb.color};
+    try { await saveBlocks([...blocks().filter(x => x.id !== cb.id), nb]); closeSheet(true); setView('home'); toast('Started: ' + p.name + ' (your year plan was updated)', true); } catch (err) { toast('Could not start: ' + err.message, true); }
+    return; }
   const prog = {gentle:!!p.gentle, notes:p.notes || null, ai:!!p.ai, id:p.id, name:p.name, start:todayStr(), weeks:p.weeks || null, perWeek:p.perWeek || null, minutes:p.minutes || null, level:p.level || null, goal:p.goal || null, equip:p.equip || [], phases:p.phases || null, deloads:p.deloads || null, desc:p.desc || '', custom:!!p.custom, input:p.input || null, days:clone(p.days)};
   try {
     await store.saveProfile({program:prog, ...(profile && profile.display_name ? {} : {display_name:user.name || ''})});
@@ -2131,14 +2161,147 @@ function healthCard() {
     h('span', {class:'flabel', text:'Age range'}), ages, h('span', {class:'flabel', text:'Health considerations'}), hb, h('span', {class:'flabel', text:'About me'}), ab,
     h('button', {class:'btn-acc', text:'Save', on:{click:async () => { await savePrivate(d); toast('Saved privately', true); }}}));
 }
+/* ====== v7: renamed hybrid program, year calendar ====== */
+const HYBRID_NAME = 'Hybrid Strength & Cardio';
+function migrateProgram(p) {
+  if (!p) return false; let changed = false;
+  if (p.id === 'huberman' || /huberman/i.test(p.name || '')) { p.id = 'hybrid'; p.name = HYBRID_NAME; changed = true; }
+  if (p.id === 'hybrid') { const lib = PROGRAMS.find(x => x.id === 'hybrid');
+    if (!p.weeks) { p.weeks = 12; changed = true; }
+    if (!p.altStart) { p.altStart = p.start; changed = true; }
+    if (!p.phases && lib) { p.phases = clone(lib.phases); p.deloads = clone(lib.deloads); p.perWeek = p.perWeek || 4; p.minutes = p.minutes || 60; p.goal = p.goal || 'muscle'; p.level = p.level || 'int'; p.equip = p.equip && p.equip.length ? p.equip : clone(lib.equip); p.desc = p.desc || lib.desc; changed = true; } }
+  return changed;
+}
+function tplForProg(prog, date) {
+  const days = (prog && prog.days) || {}, d = days[DOW[parseD(date).getDay()]];
+  if (!d) return null;
+  if (d.alternate) { const anchor = prog.altStart || prog.start || date; const n = Math.floor((parseD(weekStart(date)) - parseD(weekStart(anchor))) / 864e5 / 7); const L = d.alternate.length; return d.alternate[((n % L) + L) % L]; }
+  return d;
+}
+function tplBase(date) { const b = blockFor(date); return tplForProg(b && profile.program && profile.program.blockId !== b.id ? blockProgram(b) : profile.program, date); }
+
+/* ---- Schedule (stored privately) ---- */
+const BLOCK_COLORS = ['#c6f135','#38bdf8','#ff7a3d','#a78bfa','#fbbf24','#34d399','#ff5c8a','#f43f5e'];
+const blocks = () => ((priv.schedule && priv.schedule.blocks) || []).slice().sort((a, b) => a.start < b.start ? -1 : 1);
+const blockEnd = b => addDays(b.start, b.weeks * 7 - 1);
+function blockFor(date) { return blocks().find(b => date >= b.start && date <= blockEnd(b)) || null; }
+function blockProgram(b) { return Object.assign(clone(b.program), {start:b.start, weeks:b.weeks, blockId:b.id, altStart:b.program.altStart || b.start}); }
+function snapshot(prog) { const p = clone(prog); delete p.overrides; delete p.blockId; delete p.start; return p; }
+function restProgram(label) { return {id:'off', name:label || 'Time off', goal:'custom', level:'all', weeks:1, perWeek:0, off:true, desc:'Rest, travel or a planned break. Nothing scheduled.', days:Object.fromEntries(DAYORDER.map(d => [d, {label:label || 'Time off', kind:'rest', aim:'Planned break. Enjoy it. A walk or light stretching is a bonus.', exercises:[]}]))}; }
+function nextMonday(d) { const w = weekStart(d); return w === d ? d : addDays(w, 7); }
+function normalizeBlocks(list) { const out = list.slice().sort((a, b) => a.start < b.start ? -1 : 1); for (let i = 1; i < out.length; i++) { const prevEnd = blockEnd(out[i - 1]); if (out[i].start <= prevEnd) out[i].start = addDays(prevEnd, 1); } return out; }
+async function saveBlocks(list) { await savePrivate({schedule:{blocks:normalizeBlocks(list)}}); await applySchedule(true); }
+async function applySchedule(announce) {
+  const b = blockFor(todayStr()); if (!b || !profile) return;
+  if (profile.program && profile.program.blockId === b.id) { // keep the same block but follow edits to its start/length
+    const p = profile.program; if (p.start !== b.start || p.weeks !== b.weeks) { p.start = b.start; p.weeks = b.weeks; try { await store.saveProfile({program:p}); } catch {} }
+    return; }
+  const prog = blockProgram(b); prog.overrides = {};
+  try { await store.saveProfile({program:prog}); } catch {}
+  profile.program = prog; progDraft = null;
+  if (announce !== false) toast('Now on: ' + b.label, true);
+  if (state && !dirty && !logs.some(l => l.date === curDate)) load(curDate);
+}
+function seedBlocks() {
+  if (blocks().length || !profile.program || !profile.program.days) return null;
+  const p = profile.program, id = 'b' + Date.now().toString(36);
+  const b = {id, label:p.name || 'My program', program:snapshot(p), start:p.start ? weekStart(p.start) : weekStart(todayStr()), weeks:p.weeks || 12, color:BLOCK_COLORS[0]};
+  p.blockId = id; return b;
+}
+
+/* ---- Year view ---- */
+let yearShown = new Date().getFullYear();
+async function openYear() {
+  const seed = seedBlocks(); if (seed) { await savePrivate({schedule:{blocks:[seed]}}); try { await store.saveProfile({program:profile.program}); } catch {} }
+  setView('year');
+}
+function renderYear() {
+  const v = $('v-year'), Y = yearShown, list = blocks(), today = todayStr();
+  v.replaceChildren(h('div', {class:'vtop'}, h('div', {}, h('div', {class:'eyebrow', text:'Plan your year'}), h('h1', {text:'Your ' + Y})),
+    h('div', {class:'datepick'}, h('button', {'aria-label':'Previous year', text:'‹', on:{click:() => { yearShown--; renderYear(); }}}), h('button', {'aria-label':'Next year', text:'›', on:{click:() => { yearShown++; renderYear(); }}}))));
+  v.append(h('p', {class:'small', style:'margin:-6px 0 0', text:'Line up programs back to back. The app switches to the next one automatically on its start date. Edit anytime.'}));
+  // timeline
+  const y0 = Y + '-01-01', y1 = Y + '-12-31', span = (parseD(y1) - parseD(y0)) / 864e5 + 1;
+  const tl = h('div', {class:'ytl'});
+  for (const b of list) { const s = b.start < y0 ? y0 : b.start, e = blockEnd(b) > y1 ? y1 : blockEnd(b); if (e < y0 || s > y1) continue;
+    tl.append(h('button', {class:'yseg', title:b.label, style:`left:${(parseD(s) - parseD(y0)) / 864e5 / span * 100}%;width:${((parseD(e) - parseD(s)) / 864e5 + 1) / span * 100}%;background:${b.color}`, on:{click:() => editBlock(b.id)}})); }
+  if (today >= y0 && today <= y1) tl.append(h('i', {class:'ynow', style:`left:${(parseD(today) - parseD(y0)) / 864e5 / span * 100}%`}));
+  v.append(h('div', {class:'card tight'}, tl, h('div', {class:'ymonths'}, ...'JFMAMJJASOND'.split('').map(m => h('span', {text:m})))));
+  // blocks
+  const bl = h('div', {class:'view', style:'gap:8px'});
+  if (!list.length) bl.append(h('p', {class:'small', text:'No blocks yet. Add your first program below.'}));
+  list.forEach((b, i) => { const cur = today >= b.start && today <= blockEnd(b), past = blockEnd(b) < today;
+    bl.append(h('button', {class:'card blockcard' + (cur ? ' cur' : '') + (past ? ' past' : ''), on:{click:() => editBlock(b.id)}}, h('i', {class:'bdot', style:'background:' + b.color}),
+      h('div', {class:'grow'}, h('b', {text:b.label}), h('span', {text:shortD(b.start) + ' – ' + shortD(blockEnd(b)) + ' · ' + b.weeks + ' wk' + (b.weeks > 1 ? 's' : '')})),
+      cur ? h('span', {class:'pill acc', text:'Now · wk ' + (Math.floor((parseD(today) - parseD(b.start)) / 864e5 / 7) + 1)}) : past ? h('span', {class:'pill', text:'Done'}) : h('span', {class:'pill', text:'Upcoming'}))); });
+  const last = list[list.length - 1];
+  v.append(h('h3', {text:'Blocks'}), bl, h('div', {class:'g2'}, h('button', {class:'btn-acc', text:'+ Add block', on:{click:() => addBlockPicker()}}), h('button', {class:'btn-line', text:'↻ Repeat last', disabled:!last, on:{click:async () => { const nb = Object.assign(clone(last), {id:'b' + Date.now().toString(36), start:addDays(blockEnd(last), 1), color:BLOCK_COLORS[(list.length) % BLOCK_COLORS.length]}); await saveBlocks([...list, nb]); renderYear(); toast('Added ' + nb.label, true); }}})),
+    h('button', {class:'btn-line', text:'🏖 Add time off', on:{click:() => blockForm({program:restProgram('Time off'), weeks:1, label:'Time off', color:'#64748b'})}}));
+  // months
+  const grid = h('div', {class:'ygrid'});
+  for (let m = 0; m < 12; m++) {
+    const first = new Date(Y, m, 1), days = new Date(Y, m + 1, 0).getDate(), lead = (first.getDay() + 6) % 7;
+    const cal = h('div', {class:'mcal'}, ...['M','T','W','T','F','S','S'].map(x => h('span', {class:'mh', text:x})));
+    for (let k = 0; k < lead; k++) cal.append(h('span'));
+    for (let d = 1; d <= days; d++) { const ds = todayStr(new Date(Y, m, d)), b = blockFor(ds), t = b ? tplForProg(blockProgram(b), ds) : (ds >= ((profile.program && profile.program.start) || '9') ? tplBase(ds) : null), kind = t ? t.kind : null, lg = logs.find(l => l.date === ds);
+      cal.append(h('button', {class:'md k-' + (kind || 'none') + (ds === today ? ' today' : '') + (loggedDay(lg) ? ' lg' : ''), style:b && kind !== 'rest' ? `--bc:${b.color}` : '', 'aria-label':shortD(ds) + (t ? ', ' + t.label : ''), text:String(d), on:{click:() => dayPeek(ds)}})); }
+    grid.append(h('div', {class:'card tight mcard'}, h('b', {text:first.toLocaleDateString(undefined, {month:'long'})}), cal));
+  }
+  v.append(h('h3', {text:'Calendar'}), h('div', {class:'reclegend', style:'justify-content:flex-start'}, h('span', {}, h('i', {style:'background:var(--acc)'}), 'Lifting'), h('span', {}, h('i', {style:'background:var(--acc);opacity:.45'}), 'Cardio'), h('span', {}, h('i', {style:'background:var(--s3)'}), 'Rest'), h('span', {}, h('i', {style:'background:transparent;box-shadow:inset 0 0 0 2px var(--ink)'}), 'Today')), grid);
+}
+function dayPeek(ds) {
+  const b = blockFor(ds), t = b ? tplForProg(blockProgram(b), ds) : tplBase(ds), lg = logs.find(l => l.date === ds);
+  const panel = $('sheetIn'); $('sheet').hidden = false; $('sheet').classList.remove('tall');
+  panel.replaceChildren(h('div', {class:'grab'}), h('div', {class:'eyebrow', text:parseD(ds).toLocaleDateString(undefined, {weekday:'long', month:'long', day:'numeric', year:'numeric'})}),
+    h('h1', {style:'font-size:30px', text:(t && t.label) || 'Nothing planned'}), b ? h('p', {class:'small', style:'margin:0', text:b.label + ' · week ' + (Math.floor((parseD(ds) - parseD(b.start)) / 864e5 / 7) + 1) + ' of ' + b.weeks}) : null,
+    t && t.exercises && t.exercises.length ? h('div', {class:'fex'}, ...t.exercises.map(e => h('div', {}, h('b', {text:e.name}), h('span', {text:(e.sets || '') + ' × ' + String(e.aim || '').split(',')[0]})))) : t && t.aim ? h('p', {class:'small', text:t.aim}) : null,
+    lg && loggedDay(lg) ? h('p', {class:'pill good', text:'✓ Logged'}) : null,
+    h('button', {class:'btn-acc', text:'Open this day', on:{click:() => { closeSheet(true); setView('today'); go(ds); }}}), b ? h('button', {class:'btn-line', text:'Edit ' + b.label, on:{click:() => editBlock(b.id)}}) : null, h('button', {class:'btn-ghost', text:'Close', on:{click:() => closeSheet(true)}}));
+}
+function addBlockPicker() {
+  const panel = $('sheetIn'); $('sheet').hidden = false; $('sheet').classList.add('tall');
+  const saved = (priv.savedPlans || []);
+  const card = (p, extra) => h('button', {class:'pcard wide g-' + (p.goal || 'general'), on:{click:() => blockForm(Object.assign({program:snapshot(p), weeks:p.weeks || 12, label:p.name}, extra || {}))}},
+    h('b', {text:p.name}), h('div', {class:'pc-stats'}, h('span', {}, h('em', {text:p.weeks ? String(p.weeks) : '12'}), ' wks'), h('span', {}, h('em', {text:String(p.perWeek || '—')}), ' days/wk')));
+  panel.replaceChildren(h('div', {class:'grab'}), h('div', {class:'row between'}, h('h1', {style:'font-size:30px', text:'Add a block'}), h('button', {class:'btn-ghost', text:'✕', on:{click:() => closeSheet(true)}})),
+    profile.program && profile.program.days ? h('div', {}, h('div', {class:'eyebrow', style:'margin-bottom:6px', text:'Your current program'}), card(profile.program)) : null,
+    saved.length ? h('div', {class:'view', style:'gap:8px'}, h('div', {class:'eyebrow', text:'My saved plans'}), h('div', {class:'pgrid'}, ...saved.map(p => card(p)))) : null,
+    h('button', {class:'btn-line', text:'✨ Build a new program for this block', on:{click:() => { window.__builderForYear = true; openBuilder(); }}}),
+    h('button', {class:'btn-line', text:'🏖 Time off / vacation', on:{click:() => blockForm({program:restProgram('Time off'), weeks:1, label:'Time off', color:'#64748b'})}}),
+    h('div', {class:'eyebrow', text:'Library'}), h('div', {class:'pgrid'}, ...LIB.map(p => card(p))));
+}
+function blockForm(b) {
+  const list = blocks(), editing = !!b.id, last = list[list.length - 1];
+  const d = Object.assign({start:last ? addDays(blockEnd(last), 1) : weekStart(todayStr()), color:BLOCK_COLORS[list.length % BLOCK_COLORS.length]}, b);
+  const panel = $('sheetIn'); $('sheet').hidden = false; $('sheet').classList.add('tall');
+  const nm = h('input', {class:'txt', value:d.label || ''}), st = h('input', {class:'txt', type:'date', value:d.start}), wk = h('input', {class:'num', inputmode:'numeric', value:String(d.weeks || 12)});
+  const end = h('p', {class:'small', style:'margin:0'}); const upd = () => { const w = Math.max(1, parseInt(wk.value, 10) || 1); end.textContent = st.value ? 'Ends ' + shortD(addDays(st.value, w * 7 - 1)) + (blockFor(st.value) && (!editing || blockFor(st.value).id !== d.id) ? ' · overlaps another block (later blocks will shift)' : '') : ''; };
+  st.addEventListener('input', upd); wk.addEventListener('input', upd); upd();
+  const sw = h('div', {class:'swatches'}, ...[...BLOCK_COLORS, '#64748b'].map(c => h('button', {class:'sw', style:`background:${c};${c === d.color ? 'outline:2px solid var(--ink);outline-offset:2px' : ''}`, 'aria-label':'Block color', on:{click:ev => { d.color = c; sw.querySelectorAll('.sw').forEach(x => x.style.outline = ''); ev.currentTarget.style.outline = '2px solid var(--ink)'; ev.currentTarget.style.outlineOffset = '2px'; }}})));
+  const msg = h('div', {class:'msg', role:'status'});
+  panel.replaceChildren(h('div', {class:'grab'}), h('div', {class:'row between'}, h('h1', {style:'font-size:30px', text:editing ? 'Edit block' : 'New block'}), h('button', {class:'btn-ghost', text:'✕', on:{click:() => closeSheet(true)}})),
+    h('div', {class:'pill', style:'align-self:flex-start', text:'Program: ' + (d.program.name || d.label)}),
+    h('div', {class:'field'}, h('span', {class:'flabel', text:'Block name'}), nm), h('div', {class:'g2'}, h('div', {class:'field'}, h('span', {class:'flabel', text:'Start date'}), st), h('div', {class:'field'}, h('span', {class:'flabel', text:'Weeks'}), wk)), end,
+    h('span', {class:'flabel', text:'Color'}), sw,
+    h('button', {class:'btn-acc', style:'padding:14px', text:editing ? 'Save block' : 'Add to my year', on:{click:async () => {
+      const nb = Object.assign({}, d, {id:d.id || 'b' + Date.now().toString(36), label:nm.value.trim() || d.program.name || 'Block', start:st.value || d.start, weeks:Math.max(1, Math.min(52, parseInt(wk.value, 10) || 1))});
+      try { await saveBlocks([...list.filter(x => x.id !== nb.id), nb]); closeSheet(true); if (view !== 'year') setView('year'); else renderYear(); toast(editing ? 'Block updated' : 'Added to your year', true); } catch (err) { msg.className = 'msg err'; msg.textContent = err.message; } }}}),
+    editing ? h('button', {class:'btn-line', text:'View schedule', on:{click:() => programDetail(Object.assign(snapshot(d.program), {weeks:d.weeks}), {fromBlock:true})}}) : null,
+    editing ? h('button', {class:'link warn', text:'Remove this block', on:{click:async ev => { const bt = ev.currentTarget; if (bt.dataset.arm !== '1') { bt.dataset.arm = '1'; bt.textContent = 'Tap again to remove'; return; } await savePrivate({schedule:{blocks:list.filter(x => x.id !== d.id)}}); closeSheet(true); renderYear(); toast('Block removed', true); }}}) : null, msg);
+}
+function editBlock(id) { const b = blocks().find(x => x.id === id); if (b) blockForm(clone(b)); }
+function nextBlock() { const t = todayStr(); return blocks().find(b => b.start > t) || null; }
+async function savePlanForLater(p) { const list = (priv.savedPlans || []).filter(x => x.name !== p.name); list.unshift(snapshot(p)); await savePrivate({savedPlans:list.slice(0, 12)}); toast('Saved to My plans', true); }
+
 /* ====== Views ====== */
 function setView(v) {
   if (view === 'plan' && v !== 'plan' && progDirty && !confirm('Discard unsaved program changes?')) return;
   if (v !== 'plan') progDraft = null;
   if (view === 'today' && v !== 'today' && dirty) save(true);
-  view = v; const navV = v === 'plan' ? 'lib' : v === 'me' ? 'home' : v;
+  view = v; const navV = v === 'plan' || v === 'year' ? 'lib' : v === 'me' ? 'home' : v;
   document.querySelectorAll('.nav [role=tab]').forEach(t => t.setAttribute('aria-selected', String(t.dataset.v === navV)));
-  for (const k of ['home','lib','today','feed','prog','plan','me']) $('v-' + k).hidden = k !== v;
+  for (const k of ['home','lib','year','today','feed','prog','plan','me']) $('v-' + k).hidden = k !== v;
+  if (v === 'year') renderYear();
   $('abar').hidden = v !== 'today';
   if (v === 'home') renderHome(); if (v === 'lib') renderLib();
   if (v === 'feed') renderFeed(); if (v === 'prog') renderProgress(); if (v === 'plan') renderPlan(); if (v === 'me') renderMe();
@@ -2198,13 +2361,14 @@ async function afterLogin() {
   try { profile = await store.getProfile(); } catch (err) { const c = isNetErr(err) && cachedData(); if (c && c.profile) { profile = c.profile; } else { authMsg('Could not load your account: ' + err.message, true); showScreen('authView'); return; } }
   if (!profile || !profile.program) { openPicker(false); return; }
   if (!DEMO && !('username' in profile)) socialReady = false;
+  if (migrateProgram(profile.program)) { try { await store.saveProfile({program:profile.program}); } catch {} }
   prefsReady = DEMO || ('prefs' in profile); applyTheme(); try { localStorage.setItem('ll_theme', JSON.stringify({accent:P().accent, mode:P().mode})); } catch {}
   await ensureUsername(); startApp();
 }
 async function startApp() {
   showScreen('appView');
   try { logs = await store.listWorkouts(); cacheData(); } catch (err) { const c = cachedData(); logs = c ? c.logs : []; if (!c) setStatus('Could not load history: ' + err.message, 'err'); else toast('Offline: showing your saved data', true); }
-  const q = queueGet(); for (const w of q) { logs = logs.filter(l => l.date !== w.date); logs.push(w); } flushQueue(); await loadBody(); await loadPrivate();
+  const q = queueGet(); for (const w of q) { logs = logs.filter(l => l.date !== w.date); logs.push(w); } flushQueue(); await loadBody(); await loadPrivate(); await applySchedule(true);
   logs.sort((a, b) => a.date < b.date ? 1 : -1);
   load(curDate); setView(P().startTab === 'today' ? 'today' : 'home');
 }
