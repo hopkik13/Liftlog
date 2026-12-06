@@ -71,7 +71,7 @@ input,select,textarea{font:inherit;color:var(--ink)}
 
 /* bottom nav */
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(var(--bg-rgb),.86);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.nav .in{max-width:600px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);height:var(--nav-h)}
+.nav .in{max-width:600px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr);height:var(--nav-h)}
 .nav button{background:none;border:0;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--faint);font-size:11px;font-weight:600;padding:0}
 .nav button svg{width:24px;height:24px}
 .nav button[aria-selected=true]{color:var(--acc-text)}
@@ -495,6 +495,35 @@ h1.brand{font-family:var(--stencil);font-weight:900;letter-spacing:.02em;font-si
 .badge2 b{font-family:var(--display);text-transform:uppercase;letter-spacing:.04em;font-size:13.5px}
 .badge2.on{background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 26%,var(--s2)),var(--s2))}
 .millhead{display:flex;align-items:center;gap:10px}
+
+/* ====== MillStrong: settings + avatars + setup ====== */
+.navme .navav{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;padding:1px}
+.navme[aria-selected=true] .navav{box-shadow:0 0 0 2px var(--acc-text)}
+.navme .av.xs{width:24px;height:24px}
+.av.mill svg{width:62%;height:62%}
+.setlist{display:flex;flex-direction:column;background:var(--s1);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.setsec{border-top:1px solid var(--line)}
+.setsec:first-child{border-top:0}
+.setsec>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:13px 14px;cursor:pointer}
+.setsec>summary::-webkit-details-marker,.avdd>summary::-webkit-details-marker{display:none}
+.setsec>summary b{display:block;font-weight:700}
+.setsec>summary .small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.secic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--acc-soft);color:var(--acc-text)}
+.secic svg{width:22px;height:22px}
+.chev{flex:none;width:9px;height:9px;border-right:2px solid var(--faint);border-bottom:2px solid var(--faint);transform:rotate(45deg);margin:0 4px 4px;transition:transform .2s}
+details[open]>summary .chev{transform:rotate(-135deg);margin-bottom:-4px}
+.setsec[open]>summary{background:var(--s2)}
+.secbody>.card{border:0;border-radius:0;background:transparent;padding:14px}
+.secbody>.card>h3:first-child,.secbody>.card>summary{display:none}
+.avdd{border:1px solid var(--line);border-radius:16px;background:var(--s2)}
+.avdd>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:10px 12px;cursor:pointer}
+.avdd>summary b{display:block;font-size:14px}
+.avbody{display:flex;flex-direction:column;gap:10px;padding:2px 12px 12px}
+.avgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.avopt{display:grid;place-items:center;padding:8px 0;border-radius:14px;background:var(--s1)}
+.avopt[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.stepn{font-family:var(--display);font-weight:800;font-size:18px;text-transform:uppercase;letter-spacing:.04em;color:var(--acc-text)}
+#setupView .segs{flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -528,6 +557,8 @@ h1.brand{font-family:var(--stencil);font-weight:900;letter-spacing:.02em;font-si
   </form>
   <div class="msg" id="rMsg" role="status"></div>
 </div>
+
+<div id="setupView" class="wrap" hidden style="padding-bottom:40px"></div>
 
 <div id="pickView" class="wrap" hidden style="padding-bottom:40px">
   <div class="vtop"><div><div class="eyebrow">Welcome</div><h1>Pick a program</h1><div class="sub">You get your own copy. Change exercises, weights and days anytime.</div></div></div>
@@ -584,6 +615,7 @@ h1.brand{font-family:var(--stencil);font-weight:900;letter-spacing:.02em;font-si
       <button role="tab" data-v="lib" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="17" rx="3"/><path d="M8 2.5v3M16 2.5v3M8 11h8M8 15h5"/></svg>Programs</button>
       <button role="tab" data-v="prog" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M5 16l4.5-5 3.5 3 6-7"/><path d="M15 7h4v4"/></svg>Progress</button>
       <button role="tab" data-v="feed" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.8-3.2 3.2-5 6-5s5.2 1.8 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 13.6c2.3.1 4 1.6 4.5 4.4"/></svg>Friends</button>
+      <button role="tab" data-v="me" aria-selected="false" class="navme"><span class="navav" id="navAv"></span>You</button>
     </div>
   </nav>
 </div>
@@ -736,10 +768,12 @@ const demoFriends = () => {
   return [
     {id:'demo-sam', username:'sam_lifts', display_name:'Sam Rivera', share_workouts:true, program:{name:'Push / Pull / Legs', days:PROGRAMS[1].days},
      workouts:[mk(-1, 'Legs', 'lift', [S('Barbell back squat', 225, 6), S('Romanian deadlift', 185, 8), S('Calf raises', 90, 15)]), mk(-3, 'Pull', 'lift', [S('Pull-ups', 0, 9), S('Barbell row', 155, 8)])]},
-    {id:'demo-jo', username:'jo_runs', display_name:'Jo Kim', share_workouts:true, program:{name:'3-day full body', days:PROGRAMS[4].days},
+    {id:'demo-jo', username:'jo_runs', display_name:'Jo Kim', share_workouts:true, is_private:true, program:{name:'3-day full body', days:PROGRAMS[4].days},
      workouts:[mk(0, 'Morning run', 'cardio', [], {minutes:38, distance:4.2, avgHr:148})]}
   ];
 };
+let privacyReady = false, pendingOut = [];
+function slugUser(name) { return (String(name || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 20)) || 'member'; }
 const store = DEMO ? {
   _g(k, d) { try { return JSON.parse(localStorage.getItem('ll2_' + k)) ?? d; } catch { return d; } },
   _s(k, v) { try { localStorage.setItem('ll2_' + k, JSON.stringify(v)); } catch {} },
@@ -756,9 +790,14 @@ const store = DEMO ? {
   async deleteAll() { this._s('workouts', []); this._s('profile', null); this._s('follows', []); },
   async searchUsers(q) { q = keyOf(q); return demoFriends().filter(f => !q || f.username.includes(q) || keyOf(f.display_name).includes(q)).map(({workouts, ...p}) => p); },
   async getFollowing() { return this._g('follows', []); },
-  async followCounts() { return {following:this._g('follows', []).length, followers:1}; },
-  async follow(id) { const f = new Set(this._g('follows', [])); f.add(id); this._s('follows', [...f]); },
-  async unfollow(id) { this._s('follows', this._g('follows', []).filter(x => x !== id)); },
+  async getPendingOut() { return this._g('req_out', []); },
+  async followCounts() { return {following:this._g('follows', []).length, followers:this._g('followers', ['demo-sam']).length}; },
+  async follow(id) { const f = demoFriends().find(x => x.id === id); if (f && f.is_private) { const r = new Set(this._g('req_out', [])); r.add(id); this._s('req_out', [...r]); return 'pending'; } const s = new Set(this._g('follows', [])); s.add(id); this._s('follows', [...s]); return 'accepted'; },
+  async unfollow(id) { this._s('follows', this._g('follows', []).filter(x => x !== id)); this._s('req_out', this._g('req_out', []).filter(x => x !== id)); },
+  async incomingRequests() { return this._g('req_in', ['demo-jo']); },
+  async acceptRequest(id) { this._s('req_in', this._g('req_in', ['demo-jo']).filter(x => x !== id)); const f = new Set(this._g('followers', ['demo-sam'])); f.add(id); this._s('followers', [...f]); },
+  async declineRequest(id) { this._s('req_in', this._g('req_in', ['demo-jo']).filter(x => x !== id)); },
+  async nextUsername(base) { const b = slugUser(base), taken = new Set(demoFriends().map(f => f.username)); let c = b, n = 2; while (taken.has(c)) c = b + '_' + n++; return c; },
   async getProfiles(ids) { const out = {}; for (const f of demoFriends()) if (ids.includes(f.id)) { const {workouts, ...p} = f; out[f.id] = p; } if (ids.includes(user.id)) out[user.id] = {id:user.id, ...(this._g('profile', {}) || {})}; return out; },
   async getFeed(ids) { const out = []; for (const f of demoFriends()) if (ids.includes(f.id)) f.workouts.forEach(w => out.push({user_id:f.id, date:w.date, data:w, updated_at:w.date + 'T12:00:00Z'}));
     if (ids.includes(user.id)) this._g('workouts', []).forEach(w => out.push({user_id:user.id, date:w.date, data:w, updated_at:w.savedAt || w.date}));
@@ -787,13 +826,21 @@ const store = DEMO ? {
   async saveWorkouts(ws) { for (let i = 0; i < ws.length; i += 200) { const {error} = await sb.from('workouts').upsert(ws.slice(i, i + 200).map(w => ({user_id:user.id, date:w.date, data:w, updated_at:w.savedAt || new Date().toISOString()})), {onConflict:'user_id,date'}); if (error) throw error; } },
   async deleteWorkout(date) { const {error} = await sb.from('workouts').delete().eq('user_id', user.id).eq('date', date); if (error) throw error; },
   async deleteAll() { for (const [t, c] of [['likes','user_id'],['follows','follower'],['workouts','user_id'],['profiles','id']]) { const {error} = await sb.from(t).delete().eq(c, user.id); if (error && t !== 'likes' && t !== 'follows') throw error; } },
-  async searchUsers(q) { q = String(q || '').replace(/[^\w .-]/g, '').trim(); let qb = sb.from('profiles').select('id,username,display_name' + (prefsReady ? ',prefs' : '')).neq('id', user.id).limit(25);
+  async searchUsers(q) { q = String(q || '').replace(/[^\w .-]/g, '').trim(); let qb = sb.from('profiles').select('id,username,display_name' + (prefsReady ? ',prefs' : '') + (privacyReady ? ',is_private' : '')).neq('id', user.id).limit(25);
     if (q) qb = qb.or(`username.ilike.*${q}*,display_name.ilike.*${q}*`); const {data, error} = await qb; if (error) throw error; return data; },
-  async getFollowing() { const {data, error} = await sb.from('follows').select('followee').eq('follower', user.id); if (error) throw error; return data.map(r => r.followee); },
-  async followCounts() { const a = await sb.from('follows').select('followee', {count:'exact', head:true}).eq('follower', user.id); const b = await sb.from('follows').select('follower', {count:'exact', head:true}).eq('followee', user.id); return {following:a.count || 0, followers:b.count || 0}; },
-  async follow(id) { const {error} = await sb.from('follows').insert({follower:user.id, followee:id}); if (error && error.code !== '23505') throw error; },
+  async getFollowing() { if (privacyReady) { const {data, error} = await sb.from('follows').select('followee,status').eq('follower', user.id); if (!error) return data.filter(r => r.status !== 'pending').map(r => r.followee); }
+    const {data, error} = await sb.from('follows').select('followee').eq('follower', user.id); if (error) throw error; return data.map(r => r.followee); },
+  async getPendingOut() { if (!privacyReady) return []; const {data, error} = await sb.from('follows').select('followee').eq('follower', user.id).eq('status', 'pending'); if (error) return []; return data.map(r => r.followee); },
+  async incomingRequests() { if (!privacyReady) return []; const {data, error} = await sb.from('follows').select('follower').eq('followee', user.id).eq('status', 'pending'); if (error) return []; return data.map(r => r.follower); },
+  async acceptRequest(id) { const {error} = await sb.from('follows').update({status:'accepted'}).eq('follower', id).eq('followee', user.id); if (error) throw error; },
+  async declineRequest(id) { const {error} = await sb.from('follows').delete().eq('follower', id).eq('followee', user.id); if (error) throw error; },
+  async nextUsername(base) { const b = slugUser(base); try { const {data, error} = await sb.rpc('next_username', {base:b}); if (!error && data) return data; } catch {}
+    const {data} = await sb.from('profiles').select('username,id').ilike('username', b + '%').limit(500); const taken = new Set((data || []).filter(r => r.id !== user.id).map(r => (r.username || '').toLowerCase())); let c = b, n = 2; while (taken.has(c)) c = b + '_' + n++; return c; },
+  async followCounts() { const a = await sb.from('follows').select('followee', {count:'exact', head:true}).eq('follower', user.id); let b = sb.from('follows').select('follower', {count:'exact', head:true}).eq('followee', user.id); if (privacyReady) b = b.eq('status', 'accepted'); b = await b; return {following:a.count || 0, followers:b.count || 0}; },
+  async follow(id) { const {error} = await sb.from('follows').insert({follower:user.id, followee:id}); if (error && error.code !== '23505') throw error;
+    if (!privacyReady) return 'accepted'; const {data} = await sb.from('follows').select('status').eq('follower', user.id).eq('followee', id).maybeSingle(); return (data && data.status) || 'accepted'; },
   async unfollow(id) { const {error} = await sb.from('follows').delete().eq('follower', user.id).eq('followee', id); if (error) throw error; },
-  async getProfiles(ids) { if (!ids.length) return {}; const {data, error} = await sb.from('profiles').select('id,username,display_name,program,share_workouts' + (prefsReady ? ',prefs' : '')).in('id', ids); if (error) throw error; return Object.fromEntries(data.map(p => [p.id, p])); },
+  async getProfiles(ids) { if (!ids.length) return {}; const {data, error} = await sb.from('profiles').select('id,username,display_name,program,share_workouts' + (prefsReady ? ',prefs' : '') + (privacyReady ? ',is_private' : '')).in('id', ids); if (error) throw error; return Object.fromEntries(data.map(p => [p.id, p])); },
   async getFeed(ids) { if (!ids.length) return []; const {data, error} = await sb.from('workouts').select('user_id,date,data,updated_at').in('user_id', ids).order('updated_at', {ascending:false}).limit(40); if (error) throw error; return data; },
   async getUserWorkouts(id) { const {data, error} = await sb.from('workouts').select('date,data').eq('user_id', id).order('date', {ascending:false}).limit(10); if (error) throw error; return data.map(r => ({...r.data, date:r.date})); },
   async getLikes(ownerIds) { if (!ownerIds.length) return []; const {data, error} = await sb.from('likes').select('user_id,owner_id,date').in('owner_id', ownerIds); if (error) throw error; return data; },
@@ -808,7 +855,7 @@ function toUser(u) { return {id:u.id, email:u.email, name:(u.user_metadata && u.
 /* ====== State ====== */
 let profile = null, logs = [], state = null, dirty = false, curDate = todayStr(), view = 'today', pickSel = null, socialReady = true;
 
-function showScreen(which) { for (const v of ['authView','resetView','pickView','appView']) $(v).hidden = v !== which; }
+function showScreen(which) { for (const v of ['authView','resetView','setupView','pickView','appView']) $(v).hidden = v !== which; }
 function tplBaseOld(date) {
   const days = (profile && profile.program && profile.program.days) || {};
   const d = days[DOW[parseD(date).getDay()]];
@@ -1233,6 +1280,8 @@ async function renderFeed() {
   q.addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
   v.append(h('div', {class:'card'}, h('div', {class:'search'}, q, h('button', {class:'btn-acc', text:'Search', on:{click:doSearch}})), results,
     h('button', {class:'link', text:'Invite a friend: copy the app link', on:{click:async () => { try { await navigator.clipboard.writeText(location.origin + location.pathname); toast('Link copied', true); } catch { toast(location.origin + location.pathname, true); } }}})));
+  const reqBox = h('div', {class:'view', style:'gap:8px'}); v.insertBefore(reqBox, v.children[1] || null);
+  (async () => { try { pendingOut = await store.getPendingOut(); const ids = await store.incomingRequests(); if (ids.length) { const profs = await store.getProfiles(ids); reqBox.replaceChildren(requestsCard(ids, profs)); } } catch {} })();
   const chBox = h('div', {class:'view', style:'gap:8px'}); v.append(chBox);
   const feedBox = h('div', {class:'view'}, h('p', {class:'small', text:'Loading feed…'})); v.append(feedBox);
   try {
@@ -1248,12 +1297,23 @@ async function renderFeed() {
   } catch (err) { feedBox.replaceChildren(h('p', {class:'small', text:'Could not load feed: ' + err.message})); }
 }
 function userRow(u) {
-  const isF = following.includes(u.id);
-  const b = h('button', {class:isF ? 'btn-line' : 'btn-acc', text:isF ? 'Following' : 'Follow', on:{click:async () => {
-    b.disabled = true; try { if (following.includes(u.id)) { await store.unfollow(u.id); following = following.filter(x => x !== u.id); } else { await store.follow(u.id); following.push(u.id); toast('Following ' + (u.display_name || u.username), true); }
-      const f = following.includes(u.id); b.className = f ? 'btn-line' : 'btn-acc'; b.textContent = f ? 'Following' : 'Follow'; } catch (err) { toast('Failed: ' + err.message, true); } b.disabled = false; }}});
+  const paint = () => { const f = following.includes(u.id), p = pendingOut.includes(u.id); b.className = f || p ? 'btn-line' : 'btn-acc'; b.textContent = f ? 'Following' : p ? 'Requested' : (u.is_private ? 'Request' : 'Follow'); };
+  const b = h('button', {on:{click:async () => {
+    b.disabled = true; try {
+      if (following.includes(u.id) || pendingOut.includes(u.id)) { await store.unfollow(u.id); following = following.filter(x => x !== u.id); pendingOut = pendingOut.filter(x => x !== u.id); }
+      else { const st = await store.follow(u.id); if (st === 'pending') { pendingOut.push(u.id); toast('Request sent to ' + (u.display_name || u.username), true); } else { following.push(u.id); toast('Following ' + (u.display_name || u.username), true); } }
+      paint(); } catch (err) { toast('Failed: ' + err.message, true); } b.disabled = false; }}});
+  paint();
   return h('div', {class:'urow'}, avatarEl(u, 'sm'),
-    h('button', {class:'t', style:'background:none;border:0;padding:0;text-align:left', on:{click:() => openProfile(u.id)}}, h('b', {text:u.display_name || u.username || 'Lifter'}), h('span', {text:u.username ? '@' + u.username : ''})), b);
+    h('button', {class:'t', style:'background:none;border:0;padding:0;text-align:left', on:{click:() => openProfile(u.id)}}, h('b', {text:(u.display_name || u.username || 'Lifter') + (u.is_private ? ' 🔒' : '')}), h('span', {text:u.username ? '@' + u.username : ''})), b);
+}
+function requestsCard(ids, profs) {
+  const card = h('div', {class:'card'}, h('div', {class:'row between'}, h('h3', {text:'Follow requests'}), h('span', {class:'pill acc reqn', text:String(ids.length)})), h('p', {class:'small', text:'Your account is private. Accepted people can see your shared workouts, program and badges.'}));
+  const done = row => { row.remove(); const left = card.querySelectorAll('.urow').length; if (!left) card.remove(); else card.querySelector('.reqn').textContent = String(left); };
+  for (const id of ids) { const u = Object.assign({id}, profs[id] || {}); const row = h('div', {class:'urow'}, avatarEl(u, 'sm'), h('div', {class:'t'}, h('b', {text:u.display_name || u.username || 'Someone'}), h('span', {text:u.username ? '@' + u.username : ''})),
+      h('div', {class:'row', style:'gap:6px'}, h('button', {class:'btn-acc', text:'Accept', on:{click:async () => { try { await store.acceptRequest(id); done(row); toast('Accepted', true); } catch (err) { toast('Failed: ' + err.message, true); } }}}), h('button', {class:'btn-line', text:'Decline', on:{click:async () => { try { await store.declineRequest(id); done(row); } catch (err) { toast('Failed: ' + err.message, true); } }}})));
+    card.append(row); }
+  return card;
 }
 function feedCard(r, p, likes, comments = [], profs = {}) {
   const w = r.data || {}, st = w.stats || computeStats(w), k = w.kind || 'lift', mine = r.user_id === user.id;
@@ -1283,10 +1343,11 @@ function feedCard(r, p, likes, comments = [], profs = {}) {
 async function openProfile(id) {
   const panel = $('sheetIn'); panel.replaceChildren(h('div', {class:'grab'}), h('p', {class:'small', text:'Loading…'})); $('sheet').hidden = false;
   try {
-    const p = (await store.getProfiles([id]))[id] || {}; const isF = following.includes(id);
+    const p = (await store.getProfiles([id]))[id] || {}; const isF = following.includes(id); const locked = p.is_private && !isF && id !== user.id;
     const ws = isF ? await store.getUserWorkouts(id) : [];
     panel.replaceChildren(h('div', {class:'grab'}),
-      h('div', {class:'fhead'}, avatarEl(p), h('div', {class:'who'}, h('b', {text:p.display_name || p.username || 'Lifter'}), h('span', {text:p.username ? '@' + p.username : ''})), userRow({id, ...p}).lastChild));
+      h('div', {class:'fhead'}, avatarEl(p), h('div', {class:'who'}, h('b', {text:(p.display_name || p.username || 'Lifter') + (p.is_private ? ' 🔒' : '')}), h('span', {text:p.username ? '@' + p.username : ''})), userRow({id, ...p}).lastChild));
+    if (locked) { panel.append(h('div', {class:'card tight', style:'align-items:center;text-align:center'}, h('div', {style:'font-size:34px', text:'🔒'}), h('h3', {text:'This account is private'}), h('p', {class:'small', text:pendingOut.includes(id) ? 'Request sent. You’ll see their workouts, program and badges once they accept.' : 'Send a follow request. Once they accept, you’ll see their workouts, program and badges.'})), h('button', {class:'btn-line', text:'Close', on:{click:closeSheet}})); return; }
     { const bd = (p.prefs && p.prefs.badges) || {}, ids = Object.keys(bd); if (ids.length) panel.append(h('div', {class:'card tight'}, h('div', {class:'eyebrow', text:'Badges · ' + ids.length}), h('div', {class:'row', style:'flex-wrap:wrap;gap:6px;font-size:26px'}, ...BADGES.filter(b => bd[b[0]]).map(b => h('span', {title:b[2], text:b[1]}))))); }
     if (p.program && p.program.days) {
       const pc = h('div', {class:'card tight'}, h('div', {class:'eyebrow', text:'Program'}), h('h3', {text:p.program.name || 'Custom program'}));
@@ -1354,24 +1415,196 @@ async function saveProg() {
 }
 
 /* ====== Profile ====== */
+/* ====== MillStrong: mill avatars ====== */
+const MILL_AV = {
+  stone:['Millstone','<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.2"/><path d="M14 9.5 19 6.5M14.6 12.4 20.5 11.5M12.6 14.2 15 20M10 14.4 6 19M9.4 11.6 3.6 12.4M11.4 9.8 9 4"/>'],
+  gear:['Gear', null],
+  wheel:['Water wheel','<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="1.8"/><path d="M12 4.5v15M4.5 12h15M6.7 6.7l10.6 10.6M17.3 6.7 6.7 17.3"/><path stroke-width="3" d="M12 1.5v2M12 20.5v2M1.5 12h2M20.5 12h2M4.6 4.6 6 6M18 18l1.4 1.4M19.4 4.6 18 6M6 18l-1.4 1.4"/>'],
+  spool:['Spool','<path d="M5 4h14M5 20h14M7.5 4v16M16.5 4v16"/><path stroke-width="1.4" d="M7.5 8h9M7.5 11h9M7.5 14h9M7.5 17h9"/>'],
+  mill:['The Mill','<path d="M3 20v-8l4-3v3l4-3v3l4-3v3h1.5V4h3v16z"/><path d="M2 20h20M6.5 15.5h1M10.5 15.5h1M14.5 15.5h1"/>'],
+  stack:['Smokestack','<path d="M9 21V9h6v12M8 9h8M7 21h10"/><path d="M12 6c-2-1-1-3.5 1.5-3.5M15.5 5c.5-1.5 3-1.5 3.5 0"/>'],
+  bell:['Kettlebell','<path d="M8.5 10C7 4.5 17 4.5 15.5 10"/><circle cx="12" cy="14.5" r="6"/>'],
+  dumbbell:['Dumbbell','<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>'],
+  anvil:['Anvil','<path d="M3 7h13c0 2.5 2 3.5 5 3.5v1c-3 0-4 1-5 2.5H9c-1-1.5-3-2.5-6-2.5z"/><path d="M9 14v3M15 14v3M7 20h10l-2-3H9z"/>'],
+  hammer:['Hammer','<path d="M14 3.5l6.5 6.5-2.2 2.2-6.5-6.5z"/><path d="M13.3 7.8 4.3 16.8a1.5 1.5 0 0 0 2.1 2.1l9-9"/>'],
+  wrench:['Wrench','<path d="M15 3.5a5 5 0 0 0-4.6 6.9L3.8 17 6.9 20.1l6.6-6.6A5 5 0 0 0 20.5 9l-3 3-3-1-1-3z"/>'],
+  bolt:['Hex nut','<path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><circle cx="12" cy="12" r="3.2"/>'],
+  hardhat:['Hard hat','<path d="M3 17.5h18M5 17.5v-2a7 7 0 0 1 14 0v2M10 8.6V6.2h4v2.4"/>'],
+  whistle:['Shift whistle','<circle cx="9" cy="14" r="5"/><circle cx="9" cy="14" r="1.4"/><path d="M12 10h9v4h-5"/>'],
+  pail:['Lunch pail','<rect x="4" y="10" width="16" height="10" rx="2"/><path d="M4 13.5h16M8 10c0-5 8-5 8 0"/>'],
+  punch:['Punch card','<rect x="4.5" y="3" width="15" height="18" rx="2"/><path d="M8 3v3"/><circle cx="9" cy="10" r="1.2"/><circle cx="15" cy="10" r="1.2"/><circle cx="9" cy="15" r="1.2"/><circle cx="12" cy="15" r="1.2"/><circle cx="15" cy="15" r="1.2"/>'],
+  brick:['Brick','<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 9.7h18M3 14.3h18M9 5v4.7M15 5v4.7M6 9.7v4.6M12 9.7v4.6M18 9.7v4.6M9 14.3V19M15 14.3V19"/>'],
+  cotton:['Cotton boll','<circle cx="9" cy="9" r="3.2"/><circle cx="15" cy="9" r="3.2"/><circle cx="12" cy="13.5" r="3.2"/><path d="M12 17v5M9 20.5l3-2 3 2"/>'],
+  pulse:['Heartbeat','<path d="M2 12h4l2.5-6 4 12 3-8 1.5 2H22"/>'],
+  runner:['Runner','<circle cx="15" cy="4.5" r="2"/><path d="M8 21l3-6 3 2v5M6 11l3-3h4l2 4 3 1M11 8l-1 5"/>']
+};
+(function () { const pts = []; for (let i = 0; i < 32; i++) { const a = i / 32 * Math.PI * 2, r = (i % 4 < 2) ? 10 : 7.6; pts.push((12 + r * Math.cos(a)).toFixed(2) + ' ' + (12 + r * Math.sin(a)).toFixed(2)); } MILL_AV.gear[1] = `<path d="M${pts.join(' L')}Z"/><circle cx="12" cy="12" r="3.2"/>`; })();
+const MILL_AV_COLORS = ['#006747','#a8432e','#56616d','#3d5a80','#b8733a','#cfc4b1','#1d1a16','#c6a14a'];
+function avInk(hex) { const m = /^#([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return '#ffffff'; const n = parseInt(m[1], 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return (r * 299 + g * 587 + b * 114) / 1000 > 160 ? '#1d1a16' : '#ffffff'; }
+function millGlyph(key) { const d = MILL_AV[key]; const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor'); s.setAttribute('stroke-width', '1.9'); s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round'); s.innerHTML = d ? d[1] : ''; return s; }
+
+/* Avatar picker as a dropdown */
+function avatarPicker(draft, onChange) {
+  const cur = () => draft.avatar || null;
+  const label = () => { const a = cur(); return a && a.photo ? 'Your photo' : a && a.mill ? (MILL_AV[a.mill] || ['Mill'])[0] : a && a.emoji ? 'Emoji ' + a.emoji : 'Your initial'; };
+  const prevSlot = h('span', {}), nameSlot = h('span', {class:'small'});
+  const redraw = () => { prevSlot.replaceChildren(avatarEl({display_name:meAsPerson().display_name, prefs:{avatar:cur()}}, '')); nameSlot.textContent = label(); grid.querySelectorAll('[data-k]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === (tab === 'mill' ? (cur() && cur().mill) : (cur() && cur().emoji))))); if (onChange) onChange(); };
+  const setAv = a => { draft.avatar = a; redraw(); };
+  const color = () => (cur() && cur().color) || '#006747';
+  let tab = cur() && cur().emoji ? 'emoji' : 'mill';
+  const grid = h('div', {class:'avgrid'});
+  const drawGrid = () => {
+    grid.replaceChildren();
+    if (tab === 'mill') for (const [k, [n]] of Object.entries(MILL_AV)) grid.append(h('button', {class:'avopt', 'data-k':k, 'aria-label':n, title:n, on:{click:() => setAv({mill:k, color:color()})}}, avatarEl({prefs:{avatar:{mill:k, color:color()}}}, 'sm')));
+    else if (tab === 'emoji') for (const x of AV_EMOJI) grid.append(h('button', {class:'avopt', 'data-k':x, 'aria-label':'Emoji ' + x, on:{click:() => setAv({emoji:x, color:color()})}}, avatarEl({prefs:{avatar:{emoji:x, color:color()}}}, 'sm')));
+    else grid.append(h('div', {class:'row', style:'gap:8px;flex-wrap:wrap;grid-column:1/-1'}, h('button', {class:'chipbtn', text:'📷 Upload photo', on:{click:() => file.click()}}), h('button', {class:'chipbtn', text:'Use my initial', on:{click:() => setAv({color:color()})}})));
+    redraw();
+  };
+  const tabs = segCtl([['mill','Mill'],['emoji','Emoji'],['photo','Photo / initial']], tab, k => { tab = k; drawGrid(); });
+  const file = h('input', {type:'file', accept:'image/*', hidden:true, on:{change:async e => { const f = e.target.files[0]; if (!f) return; try { setAv({photo:await resizePhoto(f)}); } catch (err) { toast(err.message, true); } e.target.value = ''; }}});
+  const cols = h('div', {class:'swatches'}, ...[...MILL_AV_COLORS, ...AV_COLORS.filter(c => !MILL_AV_COLORS.includes(c))].map(c => h('button', {class:'sw', style:`background:${c}`, 'aria-label':'Background color', on:{click:() => { const a = cur(); setAv(Object.assign({}, a && !a.photo ? a : {}, {color:c})); drawGrid(); }}})));
+  const dd = h('details', {class:'avdd'}, h('summary', {}, prevSlot, h('div', {class:'grow'}, h('b', {text:'Avatar'}), nameSlot), h('span', {class:'chev'})),
+    h('div', {class:'avbody'}, tabs, grid, h('span', {class:'flabel', text:'Background color'}), cols, file));
+  drawGrid();
+  return dd;
+}
+
+/* Settings sections */
+function setSec(icon, title, sub, build, open) {
+  let built = false; const body = h('div', {class:'secbody'});
+  const d = h('details', {class:'setsec', on:{toggle:() => { if (d.open && !built) { built = true; const c = build(); if (c) { if (c.tagName === 'DETAILS') c.open = true; body.append(c); } } }}},
+    h('summary', {}, h('span', {class:'secic', text:icon}), h('div', {class:'grow'}, h('b', {text:title}), sub ? h('span', {class:'small', text:sub}) : null), h('span', {class:'chev'})), body);
+  if (open) { d.open = true; built = true; const c = build(); if (c) body.append(c); }
+  return d;
+}
+const PREF_PARTS = {avatar:['avatar'], look:['logo','accent','mode'], training:['units','bar','restMain','restIso','restWarm','rpe','sound'], home:['motto','startTab','home']};
+function prefSaveBtn(draft, part, after) {
+  const msg = h('div', {class:'msg', role:'status'});
+  return h('div', {style:'display:flex;flex-direction:column;gap:6px'}, h('button', {class:'btn-acc', style:'padding:13px', text:'Save', on:{click:async () => { try { const patch = {}; for (const k of PREF_PARTS[part]) patch[k] = draft[k]; await savePrefs(patch); toast('Saved', true); if (after) after(); } catch (err) { msg.className = 'msg err'; msg.textContent = err.message; } }}}), msg);
+}
+function avatarCard() { const draft = clone(P()); const card = h('div', {class:'card'}); card.append(avatarPicker(draft), prefSaveBtn(draft, 'avatar', () => renderMe())); card.querySelector('.avdd').open = true; return card; }
+function lookCard() {
+  const draft = clone(P()); const card = h('div', {class:'card'});
+  if (!draft.logo) draft.logo = currentLogo();
+  const lg = h('div', {class:'logogrid'}, ...LOGO_ORDER.map(k => h('button', {class:'logo-sw', 'aria-pressed':String(draft.logo === k), 'aria-label':LOGOS[k].name, on:{click:e => { draft.logo = k; lg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); }}}, logoSvg(k, 56), h('span', {text:LOGOS[k].name}))));
+  const acc = h('div', {class:'accents'}, ...Object.entries(ACCENTS).map(([k, [n, c]]) => h('button', {class:'acc-sw', 'aria-pressed':String(draft.accent === k), 'aria-label':n, on:{click:e => { draft.accent = k; acc.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); applyTheme(draft); }}}, h('i', {style:`background:${c}`}), h('span', {text:n}))));
+  card.append(h('span', {class:'flabel', text:'Appearance'}), segCtl(MODES, draft.mode, k => { draft.mode = k; applyTheme(draft); }),
+    h('span', {class:'flabel', text:'Color scheme'}), acc,
+    h('span', {class:'flabel', text:'Your MillStrong logo'}), lg, h('p', {class:'small', text:'Shows on Home and the sign-in screen. On iPhone it also becomes your Home Screen icon: after saving, remove MillStrong from your Home Screen and add it again from Safari. Android keeps the classic icon.'}),
+    prefSaveBtn(draft, 'look', () => renderMe()));
+  return card;
+}
+function trainingCard() {
+  const draft = clone(P()); const card = h('div', {class:'card'});
+  const restOpts = [[60,'1:00'],[90,'1:30'],[120,'2:00'],[150,'2:30'],[180,'3:00'],[240,'4:00'],[300,'5:00']];
+  const sel = (opts, val, set) => { const s = h('select', {class:'txt', on:{change:e => set(Number(e.target.value) || e.target.value)}}, ...opts.map(([k, l]) => h('option', {value:String(k), text:l}))); s.value = String(val); return s; };
+  card.append(h('span', {class:'flabel', text:'Units'}), segCtl([['lb','Pounds (lb)'],['kg','Kilograms (kg)']], draft.units, k => { draft.units = k; draft.bar = null; }),
+    h('div', {class:'g3', style:'grid-template-columns:1fr 1fr 1fr'},
+      h('div', {class:'field'}, h('span', {class:'flabel', text:'Rest: big lifts'}), sel(restOpts, draft.restMain, v => draft.restMain = v)),
+      h('div', {class:'field'}, h('span', {class:'flabel', text:'Rest: small'}), sel(restOpts, draft.restIso, v => draft.restIso = v)),
+      h('div', {class:'field'}, h('span', {class:'flabel', text:'Rest: warm-up'}), sel(restOpts.slice(0, 4), draft.restWarm, v => draft.restWarm = v))),
+    h('div', {class:'field'}, h('span', {class:'flabel', text:'Barbell weight (plate calculator)'}), sel([['', 'Standard (45 lb / 20 kg)'], [35, '35 lb'], [45, '45 lb'], [15, '15 kg'], [20, '20 kg'], [33, '33 lb (15 kg)']], draft.bar || '', v => draft.bar = v || null)),
+    toggleRow('Track RPE', 'Adds an RPE column (how hard each set was, 6–10).', !!draft.rpe, v => draft.rpe = v),
+    toggleRow('Rest timer sound', 'Beep and vibrate when rest is over.', draft.sound !== false, v => draft.sound = v),
+    prefSaveBtn(draft, 'training'));
+  return card;
+}
+function homePrefsCard() {
+  const draft = clone(P()); const card = h('div', {class:'card'});
+  const motto = h('input', {class:'txt', value:draft.motto || '', maxlength:'80', placeholder:'e.g. Training for my first half marathon', on:{input:e => draft.motto = e.target.value}});
+  card.append(h('div', {class:'field'}, h('span', {class:'flabel', text:'Your why (shows on Home)'}), motto),
+    h('span', {class:'flabel', text:'Open the app to'}), segCtl([['home','Home'],['today','Today’s workout']], draft.startTab, k => draft.startTab = k),
+    h('span', {class:'flabel', text:'Show on Home'}),
+    ...[['recap','Weekly recap'],['badges','Badges'],['coach','AI coach card'],['recovery','Recovery map'],['body','Monthly check-in reminder'],['volume','Weekly volume chart'],['prs','Recent PRs'],['last','Last workout'],['muscle','Muscle balance'],['friends','Friends activity']].map(([k, l]) => toggleRow(l, '', draft.home[k] !== false, v => draft.home[k] = v)),
+    prefSaveBtn(draft, 'home'));
+  return card;
+}
+
+/* ====== Onboarding: profile setup for new members ====== */
+const PRIV_TXT = {public:'Public: anyone can find and follow you and see the workouts you share.', private:'Private: people can find you, but they must send a request and you approve it before they see anything.'};
+function openSetup() {
+  const privNote = h('p', {class:'small', text:PRIV_TXT.public});
+  const v = $('setupView'); const nm = (profile && profile.display_name) || (user && user.name) || '';
+  const d = {name:nm, username:slugUser(nm), userEdited:false, priv:false, avatar:{mill:'stone', color:'#006747'}, units:'lb', goal:2, age:null, health:[], about:''};
+  let unTimer = null; const unNote = h('p', {class:'small', text:''});
+  const checkUn = () => { clearTimeout(unTimer); unTimer = setTimeout(async () => { const want = d.username || slugUser(d.name); try { const got = await store.nextUsername(want); unNote.textContent = got === slugUser(want) ? '✓ @' + got + ' is available' : '@' + slugUser(want) + ' is taken, so you’ll be @' + got; } catch { unNote.textContent = ''; } }, 400); };
+  const nameIn = h('input', {class:'txt', value:nm, placeholder:'First and last name', autocomplete:'name', on:{input:e => { d.name = e.target.value; if (!d.userEdited) { d.username = slugUser(d.name); userIn.value = d.username; } checkUn(); }}});
+  const userIn = h('input', {class:'txt', value:d.username, placeholder:'Made from your name', autocapitalize:'none', autocorrect:'off', spellcheck:'false', on:{input:e => { d.userEdited = !!e.target.value.trim(); d.username = slugUser(e.target.value || d.name); checkUn(); }}});
+  checkUn();
+  const hb = h('div', {class:'opts'}, ...HEALTH.filter(x => x[0] !== 'none').map(([k, a]) => { const b = h('button', {class:'opt', 'aria-pressed':'false', on:{click:() => { const on = !d.health.includes(k); d.health = on ? [...d.health, k] : d.health.filter(x => x !== k); b.setAttribute('aria-pressed', String(on)); }}}, h('b', {text:a})); return b; }));
+  const ab = h('textarea', {placeholder:'Optional: your goals in your own words, past injuries, anything the coach should know.', on:{input:e => d.about = e.target.value}});
+  const msg = h('div', {class:'msg', role:'status'});
+  const go = h('button', {class:'btn-acc startbtn', text:'Continue · pick a program', on:{click:async () => {
+    if (!d.name.trim()) { msg.className = 'msg err'; msg.textContent = 'Add your name so friends know who you are.'; nameIn.focus(); return; }
+    go.disabled = true; go.textContent = 'Saving…';
+    const prefs = Object.assign({}, (profile && profile.prefs) || {}, {avatar:d.avatar, units:d.units, onboarded:true});
+    const patch = {display_name:d.name.trim(), weekly_goal:d.goal, prefs, is_private:d.priv};
+    let saved = false;
+    for (let i = 0; i < 4 && !saved; i++) {
+      try { patch.username = await store.nextUsername(d.username || d.name); } catch { patch.username = slugUser(d.username || d.name); }
+      if (i) patch.username += '_' + Math.floor(100 + Math.random() * 900);
+      try { await store.saveProfile(patch); saved = true; }
+      catch (err) {
+        if (/is_private/i.test(err.message)) { delete patch.is_private; continue; }
+        if (/duplicate|unique/i.test(err.message)) continue;
+        try { await store.saveProfile({display_name:d.name.trim()}); } catch {}
+        try { localStorage.setItem('ll_prefs_' + user.id, JSON.stringify(prefs)); } catch {}
+        delete patch.username; saved = true;
+      }
+    }
+    profile = Object.assign(profile || {}, patch); user.name = d.name.trim(); if ('is_private' in patch && saved) privacyReady = true;
+    try { await savePrivate({age:d.age, health:d.health, about:d.about.trim()}); } catch {}
+    try { localStorage.setItem('ms_setup_' + user.id, '1'); } catch {}
+    go.disabled = false; go.textContent = 'Continue · pick a program';
+    openPicker(false);
+  }}});
+  v.replaceChildren(
+    h('div', {class:'vtop'}, h('div', {}, h('div', {class:'eyebrow', text:'Welcome to MillStrong'}), h('h1', {text:'Let’s set you up'}), h('div', {class:'sub', text:'About a minute. This personalizes your plan, your coach and how friends see you. You can change any of it later.'}))),
+    h('div', {class:'card'}, h('div', {class:'stepn', text:'1 · About you'}),
+      h('div', {class:'field'}, h('span', {class:'flabel', text:'Your name'}), nameIn),
+      h('div', {class:'field'}, h('span', {class:'flabel', text:'Username (made from your name, edit if you like)'}), userIn, unNote),
+      h('span', {class:'flabel', text:'Account'}), segCtl([['public','Public'],['private','Private']], 'public', k => { d.priv = k === 'private'; privNote.textContent = PRIV_TXT[k]; }), privNote,
+      avatarPicker(d)),
+    h('div', {class:'card'}, h('div', {class:'stepn', text:'2 · Your training'}),
+      h('span', {class:'flabel', text:'Workouts per week you want to count for your streak'}), segCtl([[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6']], d.goal, k => d.goal = Number(k)),
+      h('span', {class:'flabel', text:'Units'}), segCtl([['lb','Pounds (lb)'],['kg','Kilograms (kg)']], d.units, k => d.units = k)),
+    h('div', {class:'card'}, h('div', {class:'stepn', text:'3 · For your coach (private)'}), h('p', {class:'small', text:'Only you and the AI coach see this. It helps suggest safe, right-sized workouts.'}),
+      h('span', {class:'flabel', text:'Age range'}), segCtl(AGES.map(a => [a, a]), d.age, k => d.age = k),
+      h('span', {class:'flabel', text:'Anything to work around? (optional)'}), hb,
+      h('span', {class:'flabel', text:'About me (optional)'}), ab),
+    go, msg,
+    h('button', {class:'link muted', style:'align-self:center', text:'Skip for now', on:{click:() => { try { localStorage.setItem('ms_setup_' + user.id, '1'); } catch {} openPicker(false); }}}));
+  const dd = v.querySelector('.avdd'); if (dd) dd.open = true;
+  showScreen('setupView'); window.scrollTo({top:0});
+}
+
 async function renderMe() {
   const v = $('v-me'); const nm = profile.display_name || user.name || '';
-  v.replaceChildren(h('div', {class:'vtop'}, h('div', {class:'row'}, avatarEl(meAsPerson(), 'xl'), h('div', {}, h('h1', {style:'font-size:30px', text:nm || 'Your profile'}), h('div', {class:'sub', text:profile.username ? '@' + profile.username : user.email})))));
+  const avBtn = h('button', {class:'avbtn', 'aria-label':'Change avatar', on:{click:() => { const s = v.querySelector('.setsec[data-k=avatar]'); if (s) { s.open = true; s.scrollIntoView({behavior:'smooth', block:'start'}); } }}}, avatarEl(meAsPerson(), 'xl'));
+  v.replaceChildren(h('div', {class:'vtop'}, h('div', {class:'row'}, avBtn, h('div', {}, h('h1', {style:'font-size:30px', text:nm || 'Your profile'}), h('div', {class:'sub', text:profile.username ? '@' + profile.username : user.email})))));
   const counts = h('div', {class:'tiles'}, tile(logs.filter(loggedDay).length, 'Workouts'), tile('…', 'Following'), tile('…', 'Followers')); v.append(counts);
   if (socialReady) store.followCounts().then(c => { counts.children[1].firstChild.textContent = c.following; counts.children[2].firstChild.textContent = c.followers; }).catch(() => {});
+  const profileCard = () => {
   const msg = h('div', {class:'msg', role:'status'});
   const nameIn = h('input', {class:'txt', value:nm}), userIn = h('input', {class:'txt', value:profile.username || '', autocapitalize:'none', placeholder:'yourname'});
   const goalIn = h('input', {class:'txt', inputmode:'numeric', value:String(profile.weekly_goal || ''), placeholder:String(weeklyGoal())});
+  let isPriv = !!profile.is_private; const privNote = h('p', {class:'small', text:PRIV_TXT[isPriv ? 'private' : 'public']});
+  const privSeg = segCtl([['public','Public'],['private','Private']], isPriv ? 'private' : 'public', k => { isPriv = k === 'private'; privNote.textContent = PRIV_TXT[k] + (k === 'public' && profile.is_private ? ' Anyone waiting on a request will be approved.' : ''); });
   const share = h('button', {class:'switch', role:'switch', 'aria-checked':String(profile.share_workouts !== false), 'aria-label':'Share workouts with followers', on:{click:() => share.setAttribute('aria-checked', String(share.getAttribute('aria-checked') !== 'true'))}});
-  v.append(h('div', {class:'card'}, h('h3', {text:'Profile'}),
-    h('div', {class:'field'}, h('span', {class:'flabel', text:'Name'}), nameIn), h('div', {class:'field'}, h('span', {class:'flabel', text:'Username (friends search for this)'}), userIn),
+  return (h('div', {class:'card'},
+    h('div', {class:'field'}, h('span', {class:'flabel', text:'Name'}), nameIn), h('div', {class:'field'}, h('span', {class:'flabel', text:'Username (friends search for this)'}), userIn, h('p', {class:'small', text:'If it’s taken we add a number, like _2.'})),
     h('div', {class:'field'}, h('span', {class:'flabel', text:'Streak goal (workouts per week, default 2)'}), goalIn),
+    privacyReady ? h('span', {class:'flabel', text:'Account'}) : null, privacyReady ? privSeg : null, privacyReady ? privNote : null,
     socialReady ? h('div', {class:'toggle'}, h('div', {}, h('b', {text:'Share workouts with followers'}), h('p', {class:'small', text:'Off = nobody else sees your workouts.'})), share) : null,
     h('button', {class:'btn-acc', text:'Save profile', on:{click:async () => {
-      const un = keyOf(userIn.value).replace(/[^a-z0-9_.]/g, ''); const g = parseInt(goalIn.value, 10);
-      const patch = {display_name:nameIn.value.trim(), weekly_goal:g > 0 && g < 8 ? g : null}; if (socialReady) { patch.username = un || null; patch.share_workouts = share.getAttribute('aria-checked') === 'true'; }
-      try { await store.saveProfile(patch); Object.assign(profile, patch); msg.className = 'msg'; msg.textContent = 'Saved.'; }
+      const g = parseInt(goalIn.value, 10); let un = slugUser(userIn.value || nameIn.value);
+      if (socialReady && un !== (profile.username || '')) { try { un = await store.nextUsername(un); } catch {} }
+      const patch = {display_name:nameIn.value.trim(), weekly_goal:g > 0 && g < 8 ? g : null}; if (socialReady) { patch.username = un || null; patch.share_workouts = share.getAttribute('aria-checked') === 'true'; } if (privacyReady) patch.is_private = isPriv;
+      try { await store.saveProfile(patch); Object.assign(profile, patch); userIn.value = profile.username || ''; msg.className = 'msg'; msg.textContent = 'Saved.'; }
       catch (err) { msg.className = 'msg err'; msg.textContent = /duplicate|unique/i.test(err.message) ? 'That username is taken. Try another.' : err.message; } }}}), msg));
+  };
+  const dataCard = () => {
+  const msg = h('div', {class:'msg', role:'status'});
   const file = h('input', {type:'file', accept:'.json,application/json', hidden:true, on:{change:async e => {
     const f = e.target.files[0]; if (!f) return;
     try { const d = JSON.parse(await f.text()); const ws = (d.workouts || []).filter(w => w && /^\d{4}-\d{2}-\d{2}$/.test(w.date));
@@ -1380,18 +1613,30 @@ async function renderMe() {
       await store.saveWorkouts(ws); logs = await store.listWorkouts(); logs.sort((a, b) => a.date < b.date ? 1 : -1);
       msg.className = 'msg'; msg.textContent = 'Imported ' + ws.length + ' workouts' + (d.program ? ' and your program' : '') + '.'; load(curDate); checkBadges(true);
     } catch (err) { msg.className = 'msg err'; msg.textContent = 'Import failed: ' + err.message; } e.target.value = ''; }}});
-  v.append(h('div', {class:'card'}, h('h3', {text:'Your data'}), h('p', {class:'small', text:'Download a backup of your program and every workout, or import one.'}),
+  return (h('div', {class:'card'}, h('p', {class:'small', text:'Download a backup of your program and every workout, or import one.'}),
     h('div', {class:'g2'}, h('button', {class:'btn-line', text:'Download backup', on:{click:() => { const blob = new Blob([JSON.stringify({version:1, exported:new Date().toISOString(), program:profile.program, workouts:logs}, null, 1)], {type:'application/json'}); const a = h('a', {href:URL.createObjectURL(blob), download:'millstrong-backup-' + todayStr() + '.json'}); document.body.append(a); a.click(); a.remove(); }}}),
       h('button', {class:'btn-line', text:'Import file', on:{click:() => file.click()}})), file));
-  v.append(remindersCard());
-  v.append(badgesCard(false));
-  v.append(healthCard());
-  v.append(personalizeCard());
-  v.append(h('div', {class:'card'}, h('h3', {text:'Install the app'}), h('p', {class:'small', text:'In Safari tap Share → Add to Home Screen. It opens full-screen like a regular app.'})));
+  };
+  const installCard = () => h('div', {class:'card'}, h('p', {class:'small', text:'iPhone: open this site in Safari, tap Share, then Add to Home Screen. Android: open it in Chrome, tap the ⋮ menu, then Add to Home screen or Install app. It opens full-screen like a regular app.'}));
+  const sec = (k, g, t, sub, fn) => { const d = setSec('', t, sub, fn); d.dataset.k = k; d.querySelector('.secic').replaceChildren(millGlyph(g)); return d; };
+  v.append(h('div', {class:'eyebrow', style:'margin-top:4px', text:'Settings'}), h('div', {class:'setlist'},
+    sec('profile', 'hardhat', 'Profile', 'Name, username, streak goal, sharing', profileCard),
+    sec('avatar', 'stone', 'Avatar', 'Mill avatars, emoji or a photo', avatarCard),
+    sec('look', 'spool', 'Look & feel', 'Light or dark, colors, your logo', lookCard),
+    sec('training', 'dumbbell', 'Training settings', 'Units, rest timers, plates, RPE', trainingCard),
+    sec('home', 'mill', 'Home screen', 'Your why and what shows on Home', homePrefsCard),
+    sec('health', 'pulse', 'Health & coach info', 'Private: only you and the AI coach', healthCard),
+    sec('reminders', 'whistle', 'Reminders', 'Daily workout notifications', remindersCard),
+    sec('badges', 'bolt', 'Badges', 'Everything you’ve earned', () => badgesCard(false)),
+    sec('data', 'pail', 'Your data', 'Download a backup or import one', dataCard),
+    sec('install', 'wrench', 'Install the app', 'Add MillStrong to your Home Screen', installCard)));
+  const msg = h('div', {class:'msg', role:'status'});
   v.append(h('button', {class:'btn-line', text:'Sign out', on:{click:async () => { if (dirty) await save(true); await store.signOut(); location.reload(); }}}));
   v.append(h('button', {class:'link warn', text:'Delete my account data', on:{click:async e => { const b = e.currentTarget; if (b.dataset.arm !== '1') { b.dataset.arm = '1'; b.textContent = 'Tap again: deletes your program, workouts and follows'; return; }
-    try { await store.deleteAll(); await store.signOut(); location.reload(); } catch (err) { msg.className = 'msg err'; msg.textContent = err.message; } }}}));
+    try { await store.deleteAll(); await store.signOut(); location.reload(); } catch (err) { msg.className = 'msg err'; msg.textContent = err.message; } }}}), msg);
+  drawNavAv();
 }
+function drawNavAv() { const s = $('navAv'); if (s && profile) s.replaceChildren(avatarEl(meAsPerson(), 'xs')); }
 
 /* ====== v5: exercise types, library, overrides, body, recovery, offline ====== */
 const PAT_MUSCLE = {squat:'Quads', lunge:'Quads', quadiso:'Quads', hinge:'Hamstrings/Glutes', hamiso:'Hamstrings/Glutes', glute:'Hamstrings/Glutes', hpush:'Chest', chestiso:'Chest', vpush:'Shoulders', lateral:'Shoulders', rear:'Shoulders', hpull:'Back', vpull:'Back', biceps:'Biceps', triceps:'Triceps', calf:'Calves', core:'Core'};
@@ -1766,12 +2011,13 @@ async function savePrefs(patch) {
   const next = Object.assign({}, P(), patch);
   if (prefsReady) { await store.saveProfile({prefs:next}); profile.prefs = next; }
   else { try { localStorage.setItem('ll_prefs_' + user.id, JSON.stringify(next)); } catch {} }
-  applyTheme(next); if (next.logo) applyLogoIcon(next.logo); try { localStorage.setItem('ll_theme', JSON.stringify({accent:next.accent, mode:next.mode})); } catch {} return next;
+  applyTheme(next); if (next.logo) applyLogoIcon(next.logo); try { drawNavAv(); } catch {} try { localStorage.setItem('ll_theme', JSON.stringify({accent:next.accent, mode:next.mode})); } catch {} return next;
 }
 function avatarEl(person, cls = '') {
   const pr = (person && person.prefs) || {}, av = pr.avatar || null, nm = (person && (person.display_name || person.username || person.name)) || '?';
   const el = h('span', {class:'av ' + cls, 'aria-hidden':'true'});
   if (av && av.photo && /^data:image\/(jpeg|png|webp);base64,/.test(av.photo)) { el.classList.add('photo'); el.append(h('img', {src:av.photo, alt:''})); }
+  else if (av && av.mill && MILL_AV[av.mill]) { el.classList.add('mill'); el.style.background = av.color || '#006747'; el.style.color = avInk(av.color || '#006747'); el.append(millGlyph(av.mill)); }
   else if (av && av.emoji) { el.textContent = av.emoji; el.style.background = av.color || 'var(--s3)'; el.classList.add('emoji'); }
   else { el.textContent = initial(nm); if (av && av.color) el.style.background = av.color; }
   return el;
@@ -2028,7 +2274,8 @@ function renderHome() {
   const v = $('v-home'); const fn = firstName();
   document.title = brandName();
   v.replaceChildren(h('div', {class:'vtop'}, h('div', {}, h('div', {class:'eyebrow', text:greeting() + (fn ? ', ' + fn : '')}), h('div', {class:'millhead'}, logoSvg(currentLogo(), 42), h('h1', {class:'brand', text:''}, h('span', {class:'acc-text', text:possessive(fn)}), h('br'), 'MillStrong')), P().motto ? h('p', {class:'motto', text:'“' + P().motto + '”'}) : null),
-    h('div', {class:'row', style:'gap:8px'}, modeToggle(), (() => { const b = h('button', {class:'avbtn', 'aria-label':'Profile', on:{click:() => setView('me')}}, avatarEl(meAsPerson())); return b; })())));
+    h('div', {class:'row', style:'gap:8px'}, modeToggle())));
+  drawNavAv();
   // next workout hero
   const nw = nextWorkout(), prog = profile.program || {}, wk = progWeek(prog), ph = phaseOf(prog, wk);
   if (nw) {
@@ -2772,7 +3019,7 @@ async function challengesSection(box) {
 }
 async function checkUnread() {
   if (!socialReady || DEMO) return; let since; try { since = localStorage.getItem('ll_seen_feed_' + user.id); } catch {} if (!since) since = new Date(Date.now() - 3 * 864e5).toISOString();
-  try { const n = await store.newActivity(since); document.querySelector('.nav [data-v=feed]').classList.toggle('dotb', n > 0); } catch {}
+  try { const n = await store.newActivity(since); let r = 0; try { r = (await store.incomingRequests()).length; } catch {} document.querySelector('.nav [data-v=feed]').classList.toggle('dotb', n + r > 0); } catch {}
 }
 function markFeedSeen() { try { localStorage.setItem('ll_seen_feed_' + user.id, new Date().toISOString()); } catch {} const b = document.querySelector('.nav [data-v=feed]'); if (b) b.classList.remove('dotb'); }
 
@@ -2781,7 +3028,7 @@ function setView(v) {
   if (view === 'plan' && v !== 'plan' && progDirty && !confirm('Discard unsaved program changes?')) return;
   if (v !== 'plan') progDraft = null;
   if (view === 'today' && v !== 'today' && dirty) save(true);
-  view = v; const navV = v === 'plan' || v === 'year' ? 'lib' : v === 'me' ? 'home' : v;
+  view = v; const navV = v === 'plan' || v === 'year' ? 'lib' : v;
   document.querySelectorAll('.nav [role=tab]').forEach(t => t.setAttribute('aria-selected', String(t.dataset.v === navV)));
   for (const k of ['home','lib','year','today','feed','prog','plan','me']) $('v-' + k).hidden = k !== v;
   if (v === 'year') renderYear();
@@ -2836,14 +3083,16 @@ $('resetForm').onsubmit = async e => { e.preventDefault(); try { await store.upd
 
 async function ensureUsername() {
   if (!socialReady || !profile || profile.username) return;
-  const base = (keyOf(profile.display_name || user.name || (user.email || '').split('@')[0]).replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'lifter').slice(0, 16);
-  for (let i = 0; i < 3; i++) { const un = base + '_' + Math.floor(100 + Math.random() * 900);
+  const base = profile.display_name || user.name || (user.email || '').split('@')[0];
+  for (let i = 0; i < 4; i++) { let un; try { un = await store.nextUsername(base); } catch { un = slugUser(base); } if (i) un = slugUser(base) + '_' + Math.floor(100 + Math.random() * 900);
     try { await store.saveProfile({username:un}); profile.username = un; return; } catch (err) { if (/column|schema/i.test(err.message)) { socialReady = false; return; } } }
 }
 async function afterLogin() {
   try { profile = await store.getProfile(); } catch (err) { const c = isNetErr(err) && cachedData(); if (c && c.profile) { profile = c.profile; } else { authMsg('Could not load your account: ' + err.message, true); showScreen('authView'); return; } }
-  if (!profile || !profile.program) { openPicker(false); return; }
+  privacyReady = DEMO || !!(profile && 'is_private' in profile);
+  if (!profile || !profile.program) { let done = false; try { done = localStorage.getItem('ms_setup_' + user.id) === '1'; } catch {} if (profile && profile.prefs && profile.prefs.onboarded) done = true; if (!done) openSetup(); else openPicker(false); return; }
   if (!DEMO && !('username' in profile)) socialReady = false;
+  privacyReady = DEMO || ('is_private' in profile);
   if (migrateProgram(profile.program)) { try { await store.saveProfile({program:profile.program}); } catch {} }
   prefsReady = DEMO || ('prefs' in profile); applyTheme(); if (P().logo) applyLogoIcon(P().logo); try { localStorage.setItem('ll_theme', JSON.stringify({accent:P().accent, mode:P().mode})); } catch {}
   await ensureUsername(); startApp();
