@@ -17,7 +17,7 @@
 :root{
   --bg:#0a0b0d;--s1:#121418;--s2:#1a1d23;--s3:#23272f;--line:#252932;--line2:#323743;
   --ink:#f3f4f6;--muted:#9ba2ae;--faint:#656c79;
-  --acc:#c6f135;--acc-ink:#0b0d06;--acc-soft:rgba(var(--acc-rgb),.12);
+  --acc:#006747;--acc-ink:#ffffff;--acc-soft:rgba(var(--acc-rgb),.2);
   --cardio:#38bdf8;--cardio-soft:rgba(56,189,248,.13);--rest:#8b93a1;
   --good:#4ade80;--good-soft:rgba(74,222,128,.13);--warn:#ff8a4c;--warn-soft:rgba(255,138,76,.13);--gold:#fbbf24;--gold-soft:rgba(251,191,36,.14);
   --display:"Barlow Condensed","Inter",system-ui,sans-serif;
@@ -316,7 +316,7 @@ h1.brand{font-size:36px}
 .pgrid .pcard b{font-size:19px;overflow-wrap:anywhere;hyphens:auto}
 .pgrid .pc-stats{gap:8px}.pgrid .pc-stats em{font-size:18px}
 .buildcta{text-align:left;display:flex;flex-direction:column;gap:6px;padding:20px;border-radius:24px;border:0;color:var(--acc-ink);background:linear-gradient(135deg,var(--acc) 0%,color-mix(in srgb,var(--acc) 72%,#fff) 100%)}
-.buildcta .eyebrow{color:rgba(11,13,6,.6)}
+.buildcta .eyebrow{color:color-mix(in srgb,var(--acc-ink) 70%,transparent)}
 .buildcta b{font-family:var(--display);font-size:32px;text-transform:uppercase;line-height:1}
 .buildcta span{font-size:14px}
 .buildcta .cta{align-self:flex-start;margin-top:6px;background:var(--acc-ink);color:var(--acc);padding:8px 14px;border-radius:999px;font-weight:700}
@@ -336,7 +336,7 @@ h1.brand{font-size:36px}
 .opt[aria-pressed=true] b{color:var(--acc-text)}
 .hero.k-cardio{background:radial-gradient(120% 140% at 100% 0%,rgba(56,189,248,.24) 0%,rgba(56,189,248,0) 55%),var(--s1)}
 /* v4 personalization */
-:root{--acc-rgb:198,241,53;--bg-rgb:10,11,13;--panel-rgb:26,29,35;--acc-text:var(--acc)}
+:root{--acc-rgb:0,103,71;--bg-rgb:10,11,13;--panel-rgb:26,29,35;--acc-text:#3fbf8a}
 :root[data-mode=oled]{--bg:#000;--s1:#0c0c0e;--s2:#16171a;--s3:#202227;--line:#1d1f24;--line2:#2a2d34;--bg-rgb:0,0,0;--panel-rgb:20,21,24}
 :root[data-mode=light]{color-scheme:light;--bg:#f3f4f6;--s1:#ffffff;--s2:#eef0f3;--s3:#e2e5ea;--line:#e3e6eb;--line2:#cfd4dc;--ink:#101317;--muted:#5a6270;--faint:#8a919d;--bg-rgb:243,244,246;--panel-rgb:255,255,255;--acc-text:color-mix(in srgb,var(--acc) 48%,#000);--good:#16a34a;--warn:#ea580c;--gold:#b45309}
 :root[data-mode=light] .demo{background:#fff1e8}
@@ -411,6 +411,8 @@ details.howto summary{cursor:pointer;font-weight:600;color:var(--ink)}
 .coachcard b{font-family:var(--display);font-size:22px;text-transform:uppercase}
 .coachic{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:var(--acc-soft)}
 .pnotes{display:flex;flex-direction:column;gap:6px;margin:0;padding-left:18px;font-size:14px}
+/* v8 */
+.modebtn{width:42px;height:42px;border-radius:50%;padding:0;font-size:18px;display:grid;place-items:center;background:var(--s2)}
 /* v7 year */
 .ytl{position:relative;height:34px;border-radius:10px;background:var(--s2);overflow:hidden}
 .yseg{position:absolute;top:4px;bottom:4px;border:0;padding:0;border-radius:6px;min-width:3px;box-shadow:inset -1px 0 0 var(--bg)}
@@ -426,7 +428,7 @@ details.howto summary{cursor:pointer;font-weight:600;color:var(--ink)}
 .mcal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
 .mcal .mh{font-size:9px;color:var(--faint);text-align:center;font-weight:700}
 .md{aspect-ratio:1;padding:0;border:0;border-radius:5px;font-size:10px;font-weight:600;background:transparent;color:var(--faint);min-width:0}
-.md.k-lift{background:var(--bc,var(--s3));color:#0b0d06}
+.md.k-lift{background:var(--bc,var(--s3));color:#fff;text-shadow:0 0 3px rgba(0,0,0,.55)}
 .md.k-cardio{background:color-mix(in srgb,var(--bc,var(--s3)) 45%,transparent);color:var(--ink)}
 .md.k-rest{background:var(--s2);color:var(--muted)}
 .md.today{box-shadow:inset 0 0 0 2px var(--ink)}
@@ -1551,27 +1553,39 @@ function cacheData() { try { localStorage.setItem('ll_cache_' + user.id, JSON.st
 function cachedData() { try { return JSON.parse(localStorage.getItem('ll_cache_' + user.id) || 'null'); } catch { return null; } }
 window.addEventListener('online', () => { flushQueue(); });
 
+function modeToggle() {
+  const icon = m => m === 'auto' ? '◐' : m === 'light' ? '☀︎' : '☾';
+  const b = h('button', {class:'modebtn', 'aria-label':'Appearance: ' + (P().mode || 'auto'), title:'Switch appearance', text:icon(P().mode || 'auto'), on:{click:async () => {
+    const order = ['auto','light','dark'], cur = P().mode || 'auto', next = order[(order.indexOf(cur) + 1) % order.length] || 'auto';
+    try { await savePrefs({mode:next}); } catch { applyTheme(Object.assign({}, P(), {mode:next})); }
+    b.textContent = icon(next); toast('Appearance: ' + {auto:'Auto (matches your phone)', light:'Light', dark:'Dark'}[next], true); }}});
+  return b;
+}
 /* ====== v4: personalization + program progress ====== */
 const ACCENTS = {
-  volt:['Volt','#c6f135','#0b0d06','198,241,53'], ocean:['Ocean','#38bdf8','#04121a','56,189,248'], ember:['Ember','#ff7a3d','#1a0a02','255,122,61'],
+  fairway:['Fairway','#006747','#ffffff','0,103,71','#3fbf8a'], volt:['Volt','#c6f135','#0b0d06','198,241,53'], ocean:['Ocean','#38bdf8','#04121a','56,189,248'], ember:['Ember','#ff7a3d','#1a0a02','255,122,61'],
   rose:['Rose','#ff5c8a','#1a0309','255,92,138'], violet:['Violet','#a78bfa','#0f0a1f','167,139,250'], mint:['Mint','#34d399','#02140c','52,211,153'],
   gold:['Gold','#fbbf24','#1a1400','251,191,36'], crimson:['Crimson','#f43f5e','#1a0306','244,63,94'], ice:['Ice','#e5e7eb','#111317','229,231,235']
 };
-const MODES = [['dark','Dark'],['oled','True black'],['light','Light']];
+const MODES = [['auto','Auto'],['light','Light'],['dark','Dark'],['oled','True black']];
 const AV_EMOJI = ['🏋️','💪','🔥','⚡','🦍','🐻','🐺','🦅','🦁','🐉','🚀','🏃','🚴','🧗','🥊','⛰️','🌊','🎯','👑','🤘'];
-const AV_COLORS = ['#c6f135','#38bdf8','#ff7a3d','#ff5c8a','#a78bfa','#34d399','#fbbf24','#f43f5e','#64748b','#ffffff'];
-const PREF_DEFAULTS = {accent:'volt', mode:'dark', units:'lb', restMain:180, restIso:120, restWarm:90, sound:true, bar:null, motto:'', startTab:'home', home:{volume:true, prs:true, last:true, muscle:true, friends:true, recovery:true, body:true}, rpe:false, customEx:[], exNotes:{}, avatar:null};
+const AV_COLORS = ['#006747','#c6f135','#38bdf8','#ff7a3d','#ff5c8a','#a78bfa','#34d399','#fbbf24','#f43f5e','#64748b','#ffffff'];
+const PREF_DEFAULTS = {accent:'fairway', mode:'auto', units:'lb', restMain:180, restIso:120, restWarm:90, sound:true, bar:null, motto:'', startTab:'home', home:{volume:true, prs:true, last:true, muscle:true, friends:true, recovery:true, body:true}, rpe:false, customEx:[], exNotes:{}, avatar:null};
 let prefsReady = true;
 function localPrefs() { try { return JSON.parse(localStorage.getItem('ll_prefs_' + (user && user.id)) || 'null'); } catch { return null; } }
 function P() { const base = Object.assign({}, PREF_DEFAULTS, (profile && profile.prefs) || {}, prefsReady ? {} : localPrefs() || {}); base.home = Object.assign({}, PREF_DEFAULTS.home, base.home || {}); return base; }
 function U() { return P().units === 'kg' ? 'kg' : 'lb'; }
+const lightMQ = window.matchMedia ? matchMedia('(prefers-color-scheme: light)') : null;
+function resolvedMode(pr = P()) { return (pr.mode || 'auto') === 'auto' ? (lightMQ && lightMQ.matches ? 'light' : 'dark') : pr.mode; }
 function applyTheme(pr = P()) {
-  const a = ACCENTS[pr.accent] || ACCENTS.volt, r = document.documentElement;
+  const a = ACCENTS[pr.accent] || ACCENTS.fairway, r = document.documentElement, mode = resolvedMode(pr);
   r.style.setProperty('--acc', a[1]); r.style.setProperty('--acc-ink', a[2]); r.style.setProperty('--acc-rgb', a[3]);
-  r.style.setProperty('--acc-soft', `rgba(${a[3]},${pr.mode === 'light' ? .16 : .12})`);
-  r.dataset.mode = pr.mode || 'dark';
-  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = pr.mode === 'light' ? '#f4f5f7' : pr.mode === 'oled' ? '#000000' : '#0a0b0d';
+  r.style.setProperty('--acc-soft', `rgba(${a[3]},${a[4] ? (mode === 'light' ? .12 : .22) : (mode === 'light' ? .16 : .12)})`);
+  if (a[4]) r.style.setProperty('--acc-text', mode === 'light' ? a[1] : a[4]); else r.style.removeProperty('--acc-text');
+  r.dataset.mode = mode;
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = mode === 'light' ? '#f3f4f6' : mode === 'oled' ? '#000000' : '#0a0b0d';
 }
+if (lightMQ) lightMQ.addEventListener('change', () => { if ((P().mode || 'auto') === 'auto') applyTheme(); });
 async function savePrefs(patch) {
   const next = Object.assign({}, P(), patch);
   if (prefsReady) { await store.saveProfile({prefs:next}); profile.prefs = next; }
@@ -1834,7 +1848,7 @@ function renderHome() {
   const v = $('v-home'); const fn = firstName();
   document.title = brandName();
   v.replaceChildren(h('div', {class:'vtop'}, h('div', {}, h('div', {class:'eyebrow', text:greeting() + (fn ? ', ' + fn : '')}), h('h1', {class:'brand', text:''}, h('span', {class:'acc-text', text:possessive(fn)}), ' Lift Log'), P().motto ? h('p', {class:'motto', text:'“' + P().motto + '”'}) : null),
-    (() => { const b = h('button', {class:'avbtn', 'aria-label':'Profile', on:{click:() => setView('me')}}, avatarEl(meAsPerson())); return b; })()));
+    h('div', {class:'row', style:'gap:8px'}, modeToggle(), (() => { const b = h('button', {class:'avbtn', 'aria-label':'Profile', on:{click:() => setView('me')}}, avatarEl(meAsPerson())); return b; })())));
   // next workout hero
   const nw = nextWorkout(), prog = profile.program || {}, wk = progWeek(prog), ph = phaseOf(prog, wk);
   if (nw) {
@@ -2181,7 +2195,7 @@ function tplForProg(prog, date) {
 function tplBase(date) { const b = blockFor(date); return tplForProg(b && profile.program && profile.program.blockId !== b.id ? blockProgram(b) : profile.program, date); }
 
 /* ---- Schedule (stored privately) ---- */
-const BLOCK_COLORS = ['#c6f135','#38bdf8','#ff7a3d','#a78bfa','#fbbf24','#34d399','#ff5c8a','#f43f5e'];
+const BLOCK_COLORS = ['#1f8a5b','#c6f135','#38bdf8','#ff7a3d','#a78bfa','#fbbf24','#34d399','#ff5c8a','#f43f5e'];
 const blocks = () => ((priv.schedule && priv.schedule.blocks) || []).slice().sort((a, b) => a.start < b.start ? -1 : 1);
 const blockEnd = b => addDays(b.start, b.weeks * 7 - 1);
 function blockFor(date) { return blocks().find(b => date >= b.start && date <= blockEnd(b)) || null; }
@@ -2379,7 +2393,7 @@ window.addEventListener('beforeunload', e => { if (dirty) { save(true); e.preven
 document.addEventListener('visibilitychange', () => { if (document.hidden && dirty) save(true); });
 
 (async function init() {
-  try { const th = JSON.parse(localStorage.getItem('ll_theme') || 'null'); if (th) applyTheme(Object.assign({}, PREF_DEFAULTS, th)); } catch {}
+  try { const th = JSON.parse(localStorage.getItem('ll_theme') || 'null'); applyTheme(Object.assign({}, PREF_DEFAULTS, th || {})); } catch { applyTheme(Object.assign({}, PREF_DEFAULTS)); }
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   if (DEMO) $('demo').hidden = false;
   else {
