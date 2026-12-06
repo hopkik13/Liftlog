@@ -1,5 +1,5 @@
-// Lift Log offline support + notifications.
-const CACHE = 'liftlog-v9';
+// MillStrong offline support + notifications.
+const CACHE = 'millstrong-v12';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html']).catch(() => {}))); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
@@ -14,8 +14,8 @@ self.addEventListener('fetch', e => {
   }
 });
 self.addEventListener('push', e => {
-  let d = {}; try { d = e.data ? e.data.json() : {}; } catch { d = {title: 'Lift Log', body: e.data ? e.data.text() : ''}; }
-  e.waitUntil(self.registration.showNotification(d.title || 'Lift Log', {body: d.body || '', icon: 'icon-192.png', badge: 'icon-192.png', data: {url: d.url || './'}, tag: d.tag || undefined}));
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch { d = {title: 'MillStrong', body: e.data ? e.data.text() : ''}; }
+  e.waitUntil(self.registration.showNotification(d.title || 'MillStrong', {body: d.body || '', icon: 'icon-192.png', badge: 'icon-192.png', data: {url: d.url || './'}, tag: d.tag || undefined}));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();

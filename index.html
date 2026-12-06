@@ -6,24 +6,25 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Lift Log">
-<meta name="theme-color" content="#0a0b0d">
-<title>Lift Log</title>
+<meta name="apple-mobile-web-app-title" content="MillStrong">
+<meta name="theme-color" content="#11100e">
+<title>MillStrong</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Big+Shoulders+Stencil+Display:wght@800;900&family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{
-  --bg:#0a0b0d;--s1:#121418;--s2:#1a1d23;--s3:#23272f;--line:#252932;--line2:#323743;
-  --ink:#f3f4f6;--muted:#9ba2ae;--faint:#656c79;
+  --bg:#11100e;--s1:#1a1917;--s2:#23211e;--s3:#2d2a26;--line:#2c2925;--line2:#3b3732;
+  --ink:#f4efe6;--muted:#a8a196;--faint:#716b62;
+  --brick:#a8432e;--stone:#d6cdbd;--stone-d:#8f8676;--canvas:#efe8da;
   --acc:#006747;--acc-ink:#ffffff;--acc-soft:rgba(var(--acc-rgb),.2);
   --cardio:#38bdf8;--cardio-soft:rgba(56,189,248,.13);--rest:#8b93a1;
   --good:#4ade80;--good-soft:rgba(74,222,128,.13);--warn:#ff8a4c;--warn-soft:rgba(255,138,76,.13);--gold:#fbbf24;--gold-soft:rgba(251,191,36,.14);
-  --display:"Barlow Condensed","Inter",system-ui,sans-serif;
+  --display:"Big Shoulders Display","Barlow Condensed","Inter",system-ui,sans-serif;--stencil:"Big Shoulders Stencil Display","Big Shoulders Display","Barlow Condensed",system-ui,sans-serif;
   --body:"Inter",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
   --nav-h:64px;
   color-scheme:dark;
@@ -296,6 +297,7 @@ textarea{width:100%;min-height:76px;padding:10px 12px;border:1px solid var(--lin
 /* v3 */
 .acc-text{color:var(--acc-text)}
 h1.brand{font-size:36px}
+@media (max-width:380px){h1.brand{font-size:31px}}
 .hero .fex{font-size:14px}
 .phasebar{display:flex;gap:4px}
 .phasebar .ph{min-width:0;display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:12px;background:var(--s2);border:1px solid var(--line)}
@@ -341,7 +343,7 @@ h1.brand{font-size:36px}
 /* v4 personalization */
 :root{--acc-rgb:0,103,71;--bg-rgb:10,11,13;--panel-rgb:26,29,35;--acc-text:#3fbf8a}
 :root[data-mode=oled]{--bg:#000;--s1:#0c0c0e;--s2:#16171a;--s3:#202227;--line:#1d1f24;--line2:#2a2d34;--bg-rgb:0,0,0;--panel-rgb:20,21,24}
-:root[data-mode=light]{color-scheme:light;--bg:#f3f4f6;--s1:#ffffff;--s2:#eef0f3;--s3:#e2e5ea;--line:#e3e6eb;--line2:#cfd4dc;--ink:#101317;--muted:#5a6270;--faint:#8a919d;--bg-rgb:243,244,246;--panel-rgb:255,255,255;--acc-text:color-mix(in srgb,var(--acc) 48%,#000);--good:#16a34a;--warn:#ea580c;--gold:#b45309}
+:root[data-mode=light]{color-scheme:light;--bg:#f1ebe0;--s1:#fbf8f2;--s2:#ece5d8;--s3:#e1d8c8;--line:#e1d9cb;--line2:#cbc0ad;--ink:#1d1a16;--muted:#625a50;--faint:#93897c;--bg-rgb:241,235,224;--panel-rgb:251,248,242;--stone:#cfc4b1;--stone-d:#857b6b;--acc-text:color-mix(in srgb,var(--acc) 48%,#000);--good:#16a34a;--warn:#ea580c;--gold:#b45309}
 :root[data-mode=light] .demo{background:#fff1e8}
 :root[data-mode=light] .abar .bar,:root[data-mode=light] .timer{box-shadow:0 8px 24px rgba(16,19,23,.12)}
 :root[data-mode=light] .sheet{background:rgba(16,19,23,.35)}
@@ -359,6 +361,10 @@ h1.brand{font-size:36px}
 .acc-sw{display:flex;align-items:center;gap:8px;padding:10px;border-radius:14px;font-weight:600;font-size:14px}
 .acc-sw i{width:22px;height:22px;border-radius:50%;flex:none}
 .acc-sw[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.logogrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.logo-sw{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px 8px;border-radius:16px;font-size:11.5px;font-weight:600;line-height:1.15;text-align:center}
+.logo-sw svg{width:100%;max-width:56px;height:auto}
+.logo-sw[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc);background:var(--acc-soft)}
 .segs{display:flex;gap:4px;padding:4px;background:var(--s2);border-radius:14px;border:1px solid var(--line)}
 .segs button{flex:1;border:0;background:transparent;color:var(--muted);font-weight:600;font-size:14px;padding:9px 6px;border-radius:10px}
 .segs button[aria-checked=true]{background:var(--s1);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
@@ -462,6 +468,33 @@ details.howto summary{cursor:pointer;font-weight:600;color:var(--ink)}
 .yearcta{flex-direction:column;text-align:left}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media (max-width:370px){.sets{grid-template-columns:30px 60px 1fr 1fr 22px;gap:6px}.hero h1{font-size:32px}.mrow{grid-template-columns:96px 1fr 40px}}
+
+/* ====== MillStrong: mill-forward styling ====== */
+body{background-image:repeating-linear-gradient(0deg,rgba(140,120,90,.035) 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,rgba(140,120,90,.03) 0 1px,transparent 1px 4px)}
+:root[data-mode=oled] body{background-image:none}
+h1,h2,h3{letter-spacing:.015em}
+.millmark{display:block;flex:0 0 auto}
+.millmark.spin{animation:millspin 6s linear infinite}
+@keyframes millspin{to{transform:rotate(360deg)}}
+.logo{font-family:var(--stencil);font-weight:900;font-size:clamp(40px,12vw,60px);line-height:.86;letter-spacing:.02em}
+.lockup{display:flex;align-items:center;gap:16px}
+.est{font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;font-weight:700;color:var(--faint);display:flex;align-items:center;gap:10px}
+.est::before,.est::after{content:"";height:1px;flex:1;background:var(--line2)}
+.auth{position:relative}
+.roofline{position:fixed;left:0;right:0;bottom:0;height:80px;width:100%;pointer-events:none;color:var(--line2);opacity:.55;z-index:0}
+h1.brand{font-family:var(--stencil);font-weight:900;letter-spacing:.02em;font-size:clamp(22px,6.6vw,34px)}
+.millhead{min-width:0}
+.vtop>div:first-child{min-width:0;flex:1}
+.hero{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 70' preserveAspectRatio='none'%3E%3Cpath fill='rgba(140,120,90,0.10)' d='M0 70V40l30-22v22l30-22v22l30-22v22l30-22v22h14V6h12v34l30-22v22l30-22v22l30-22v22l30-22v52z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right bottom;background-size:100% 56px}
+.startbtn{font-family:var(--stencil);letter-spacing:.1em}
+.punch{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.punch i{width:15px;height:15px;border-radius:50%;border:2px dashed var(--line2);background:transparent}
+.punch i.on{border:2px solid var(--acc);background:radial-gradient(circle,var(--bg) 0 38%,var(--acc) 40%)}
+.badge2{position:relative;border-radius:6px 6px 14px 14px;clip-path:polygon(14% 0,86% 0,100% 12%,100% 100%,0 100%,0 12%);padding-top:18px}
+.badge2::before{content:"";position:absolute;top:6px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--bg);box-shadow:inset 0 1px 1px rgba(0,0,0,.35)}
+.badge2 b{font-family:var(--display);text-transform:uppercase;letter-spacing:.04em;font-size:13.5px}
+.badge2.on{background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 26%,var(--s2)),var(--s2))}
+.millhead{display:flex;align-items:center;gap:10px}
 </style>
 </head>
 <body>
@@ -469,8 +502,9 @@ details.howto summary{cursor:pointer;font-weight:600;color:var(--ink)}
 
 <!-- Sign in / sign up -->
 <div id="authView" class="auth" hidden>
-  <div class="logo">Lift<br><em>Log</em></div>
-  <p class="small" style="font-size:15px">Log every set, follow a program, train with friends.</p>
+  <div class="lockup"><span id="authMark"></span><div class="logo">Mill<br><em>Strong</em></div></div>
+  <div class="est">Est. Fort Mill · SC</div>
+  <p class="small" style="font-size:15px">Stay MillStrong. Follow a program, log every workout, train with friends.</p>
   <div class="seg" role="tablist">
     <button id="tabIn" role="tab" aria-selected="true">Sign in</button>
     <button id="tabUp" role="tab" aria-selected="false">Create account</button>
@@ -486,7 +520,8 @@ details.howto summary{cursor:pointer;font-weight:600;color:var(--ink)}
 </div>
 
 <div id="resetView" class="auth" hidden>
-  <div class="logo">Lift<br><em>Log</em></div>
+  <div class="lockup"><span id="authMark"></span><div class="logo">Mill<br><em>Strong</em></div></div>
+  <div class="est">Est. Fort Mill · SC</div>
   <form id="resetForm" class="card">
     <div class="field"><label for="rPw">New password</label><input class="txt" id="rPw" type="password" autocomplete="new-password" minlength="6" required></div>
     <button class="btn-acc" type="submit" style="padding:14px">Save new password</button>
@@ -899,7 +934,7 @@ function render() {
   const da = dayActions(); if (da) main.append(da);
   if (state.kind === 'lift' && state.exercises.some(e => e.name.trim())) {
     const started = state.exercises.some(e => e.sets.some(hasR));
-    main.append(h('button', {class:'btn-acc startbtn', on:{click:openGym}}, svgPlay(), h('span', {text:started ? 'Continue workout' : 'Start workout'})));
+    main.append(h('button', {class:'btn-acc startbtn', on:{click:openGym}}, svgPlay(), h('span', {text:started ? 'Clock back in' : 'Clock in'})));
   }
   state.exercises.forEach((e, i) => main.append(exCard(e, i)));
   if (state.kind === 'rest' && !state.exercises.length) main.append(h('div', {class:'card'}, h('p', {class:'empty', text:'Rest day. Recovery is where you grow. Log anything extra you did below.'})));
@@ -1023,7 +1058,7 @@ function renderGym() {
   const box = $('gymIn'); box.replaceChildren(); clearInterval(holdT);
   const exs = state.exercises.filter(e => e.name.trim());
   const totalSets = exs.reduce((a, e) => a + e.sets.length, 0), doneSets = exs.reduce((a, e) => a + e.sets.filter(hasR).length, 0);
-  box.append(h('div', {class:'gtop'}, h('button', {class:'btn-line', text:'✕ Close', on:{click:closeGym}}), h('div', {class:'grow'}), h('span', {class:'clock', id:'gclock', text:'0:00'}), h('button', {class:'btn-acc', text:'Finish', on:{click:finishWorkout}})),
+  box.append(h('div', {class:'gtop'}, h('button', {class:'btn-line', text:'✕ Close', on:{click:closeGym}}), h('div', {class:'grow'}), h('span', {class:'clock', id:'gclock', text:'0:00'}), h('button', {class:'btn-acc', text:'Clock out', on:{click:finishWorkout}})),
     h('div', {class:'gbar'}, h('i', {style:`width:${totalSets ? Math.round(doneSets / totalSets * 100) : 0}%`})));
   updateClock();
   const e = state.exercises[gym.i]; if (!e) { box.append(h('p', {class:'empty', text:'No exercises.'})); return; }
@@ -1042,7 +1077,7 @@ function renderGym() {
     box.append(h('div', {class:'gpanel'}, h('h3', {text:'✓ ' + e.name + ' done'}),
       h('div', {class:'feel'}, ...FEEL.map(([k, t]) => h('button', {class:k === 'pain' ? 'pain' : '', 'aria-pressed':String(e.feel === k), text:t, on:{click:() => { e.feel = e.feel === k ? '' : k; touch(); autoSave(); renderGym(); }}}))),
       nextI >= 0 ? h('button', {class:'btn-acc glog', text:'Next: ' + state.exercises[nextI].name, on:{click:() => { gym = {i:nextI, k:firstStepK(nextI)}; renderGym(); window.scrollTo(0, 0); }}})
-        : h('button', {class:'btn-acc glog', text:'Finish workout', on:{click:finishWorkout}})));
+        : h('button', {class:'btn-acc glog', text:'Clock out · finish', on:{click:finishWorkout}})));
   } else {
     const s = step.q, p = !step.wu && last ? last.all[step.j] : null;
     const wDef = s.w !== '' && s.w != null ? s.w : (p && nz(p.w) ? p.w : (et === 'weight' ? numPart(e.target) : ''));
@@ -1131,7 +1166,7 @@ function renderProgress() {
   const v = $('v-prog'); v.replaceChildren(h('div', {class:'vtop'}, h('div', {}, h('div', {class:'eyebrow', text:'Your training'}), h('h1', {text:'Progress'}))));
   const si = streakInfo();
   v.append(h('div', {class:'card ringcard'}, h('div', {class:'ring'}, ringSvg(si.thisN / si.planned), h('b', {text:si.thisN + '/' + si.planned})),
-    h('div', {class:'grow'}, h('div', {class:'eyebrow', text:'Week streak'}), h('div', {class:'streak', text:si.streak + (si.streak === 1 ? ' week' : ' weeks')}),
+    h('div', {class:'grow'}, h('div', {class:'eyebrow', text:'Punch card'}), h('div', {class:'streak', text:si.streak + (si.streak === 1 ? ' week' : ' weeks')}),
       h('p', {class:'small', text:(si.thisN >= si.goal ? 'Streak secured this week 🔥 ' : `${si.goal - si.thisN} more workout${si.goal - si.thisN === 1 ? '' : 's'} this week keeps your streak alive. `) + `${si.thisN} of ${si.planned} planned done. Best: ${si.best}.` + (si.freezes ? ` 🧊 ${si.freezes} streak freeze${si.freezes > 1 ? 's' : ''} saved (earn 1 every 4 weeks; planned time off never breaks a streak).` : ' Planned time off never breaks a streak.')}))));
   v.append(recoveryCard(false)); v.append(bodyCard());
   // weekly sets per muscle
@@ -1346,7 +1381,7 @@ async function renderMe() {
       msg.className = 'msg'; msg.textContent = 'Imported ' + ws.length + ' workouts' + (d.program ? ' and your program' : '') + '.'; load(curDate); checkBadges(true);
     } catch (err) { msg.className = 'msg err'; msg.textContent = 'Import failed: ' + err.message; } e.target.value = ''; }}});
   v.append(h('div', {class:'card'}, h('h3', {text:'Your data'}), h('p', {class:'small', text:'Download a backup of your program and every workout, or import one.'}),
-    h('div', {class:'g2'}, h('button', {class:'btn-line', text:'Download backup', on:{click:() => { const blob = new Blob([JSON.stringify({version:1, exported:new Date().toISOString(), program:profile.program, workouts:logs}, null, 1)], {type:'application/json'}); const a = h('a', {href:URL.createObjectURL(blob), download:'lift-log-backup-' + todayStr() + '.json'}); document.body.append(a); a.click(); a.remove(); }}}),
+    h('div', {class:'g2'}, h('button', {class:'btn-line', text:'Download backup', on:{click:() => { const blob = new Blob([JSON.stringify({version:1, exported:new Date().toISOString(), program:profile.program, workouts:logs}, null, 1)], {type:'application/json'}); const a = h('a', {href:URL.createObjectURL(blob), download:'millstrong-backup-' + todayStr() + '.json'}); document.body.append(a); a.click(); a.remove(); }}}),
       h('button', {class:'btn-line', text:'Import file', on:{click:() => file.click()}})), file));
   v.append(remindersCard());
   v.append(badgesCard(false));
@@ -1597,11 +1632,116 @@ function modeToggle() {
     b.textContent = icon(next); toast('Appearance: ' + {auto:'Auto (matches your phone)', light:'Light', dark:'Dark'}[next], true); }}});
   return b;
 }
+
+/* ---- MillStrong logo collection ---- */
+const LOGOS = {
+  classic:{name:'Classic', shape:'stone', bg:['#12805a','#003a28'], mark:'db', bar:'#f5c33b'},
+  steel:{name:'Steel', shape:'stone', bg:['#12805a','#003a28'], mark:'db', bar:'#e4e8ec'},
+  brick:{name:'Mill brick', shape:'stone', bg:['#96402c','#5c2218'], mark:'db', bar:'#f5c33b', bricks:true},
+  iron:{name:'Iron', shape:'stone', bg:['#3a4046','#181b1f'], mark:'db', bar:'#2fb37c'},
+  night:{name:'Night shift', shape:'stone', bg:['#1c1c1c','#000000'], mark:'db', bar:'#f5c33b', dark:true},
+  canvas:{name:'Canvas', shape:'stone', bg:['#f4eee2','#dfd5c2'], mark:'db', bar:'#006747', rim:'#b3a892'},
+  theme:{name:'My color', shape:'stone', bg:['var(--acc)','var(--acc)'], mark:'db', bar:'#ffffff', themed:true},
+  pulse:{name:'Heartbeat', shape:'stone', bg:['#12805a','#003a28'], mark:'beat', bar:'#f5c33b'},
+  mono:{name:'Monogram', shape:'stone', bg:['#12805a','#003a28'], mark:'mono', bar:'#006747'},
+  kettle:{name:'Stone bell', shape:'kettle', bg:['#96402c','#5c2218'], bar:'#f5c33b'},
+  wheel:{name:'Water wheel', shape:'wheel', bg:['#1b6f8a','#0b3443'], bar:'#f5c33b'},
+  gear:{name:'Gearworks', shape:'gear', bg:['#3a4046','#181b1f'], bar:'#f5c33b'},
+  spool:{name:'Spool', shape:'spool', bg:['#12805a','#003a28'], bar:'#f4eee2'},
+  mill:{name:'The Mill', shape:'mill', bg:['#96402c','#5c2218'], bar:'#f5c33b'}
+};
+const LOGO_ORDER = Object.keys(LOGOS);
+let logoSeq = 0;
+function logoSvg(id, size = 44, opts = {}) {
+  const L = LOGOS[id] || LOGOS.classic, ns = 'http://www.w3.org/2000/svg', uid = 'lg' + (++logoSeq);
+  const el = (t, a, ...kids) => { const n = document.createElementNS(ns, t); for (const k in a) n.setAttribute(k, a[k]); kids.forEach(k => n.append(k)); return n; };
+  const svg = el('svg', {viewBox:'0 0 100 100', width:size, height:size, class:'millmark', role:'img', 'aria-label':'MillStrong logo: ' + L.name});
+  const stoneC = L.dark ? '#57534d' : '#d9d0c0', furC = L.dark ? '#2c2a27' : '#8f8676', rimC = L.rim || (L.dark ? '#3a3733' : '#a59b8a');
+  // background tile
+  const g = el('linearGradient', {id:uid, x1:0, y1:0, x2:0, y2:1}, el('stop', {offset:0, 'stop-color':L.bg[0]}), el('stop', {offset:1, 'stop-color':L.bg[1]}));
+  const clip = el('clipPath', {id:uid + 'c'}, el('rect', {x:0, y:0, width:100, height:100, rx:opts.square ? 0 : 23}));
+  svg.append(el('defs', {}, g, clip), el('rect', {x:0, y:0, width:100, height:100, rx:opts.square ? 0 : 23, fill:L.themed ? 'var(--acc)' : `url(#${uid})`}));
+  const bk = el('g', {'clip-path':`url(#${uid}c)`}); svg.append(bk);
+  if (L.bricks) for (let r = 0; r < 8; r++) { bk.append(el('line', {x1:0, y1:r * 13 + 6, x2:100, y2:r * 13 + 6, stroke:'rgba(0,0,0,.18)', 'stroke-width':1})); for (let k = 0; k < 5; k++) { const x = (r % 2 ? 0 : 12.5) + k * 25; bk.append(el('line', {x1:x, y1:r * 13 + 6, x2:x, y2:r * 13 + 19, stroke:'rgba(0,0,0,.18)', 'stroke-width':1})); } }
+  const dumbbell = (cx, cy, w, col) => { const s = w / 52, gg = el('g', {fill:col, transform:`translate(${cx} ${cy}) scale(${s})`});
+    gg.append(el('rect', {x:-26, y:-2.4, width:52, height:4.8, rx:2.4}), el('rect', {x:-19, y:-9, width:6, height:18, rx:2}), el('rect', {x:13, y:-9, width:6, height:18, rx:2}), el('rect', {x:-24.5, y:-6, width:5, height:12, rx:1.8}), el('rect', {x:19.5, y:-6, width:5, height:12, rx:1.8})); return gg; };
+  const furrows = (cx, cy, R, E, col, op = 1) => { const draft = E * 1.35, spc = R * .16; for (let k = 0; k < 6; k++) { const a = (k * 60 + 8) * Math.PI / 180, tx = -Math.sin(a), ty = Math.cos(a), nx = Math.cos(a), ny = Math.sin(a);
+      [[0, 1], [1, .78], [2, .55]].forEach(([j, ln]) => { const px = cx + nx * (draft + spc * j), py = cy + ny * (draft + spc * j), b = px - cx, e = py - cy, B = 2 * (b * tx + e * ty), C = b * b + e * e - (R * .88) ** 2, D = B * B - 4 * C; if (D < 0) return; const t = (-B + Math.sqrt(D)) / 2, t0 = j ? t * (1 - ln) : 0;
+        svg.append(el('line', {x1:(px + tx * t0).toFixed(1), y1:(py + ty * t0).toFixed(1), x2:(px + tx * t).toFixed(1), y2:(py + ty * t).toFixed(1), stroke:col, 'stroke-width':R * .07, 'stroke-linecap':'round', opacity:op})); }); } };
+  const shadow = (cx, cy, r) => svg.append(el('circle', {cx, cy:cy + 2.2, r, fill:'rgba(0,0,0,.28)'}));
+  if (L.shape === 'stone') {
+    const R = 36; shadow(50, 50, R);
+    svg.append(el('circle', {cx:50, cy:50, r:R, fill:stoneC}), el('circle', {cx:50, cy:50, r:R - 1.3, fill:'none', stroke:rimC, 'stroke-width':2.6}));
+    if (L.mark === 'mono') { furrows(50, 50, R, 8, furC, .35); svg.append(el('text', {x:50, y:51, 'text-anchor':'middle', 'dominant-baseline':'central', 'font-family':'"Big Shoulders Stencil Display","Big Shoulders Display","Barlow Condensed",Impact,sans-serif', 'font-weight':900, 'font-size':34, fill:L.bar, 'letter-spacing':'.5'}, 'MS')); }
+    else { furrows(50, 50, R, 8, furC); svg.append(el('circle', {cx:50, cy:50, r:8, fill:L.themed ? 'rgba(0,0,0,.35)' : L.bg[1]}));
+      if (L.mark === 'beat') svg.append(el('polyline', {points:'22,50 36,50 41,40 47,61 53,36 58,55 62,50 78,50', fill:'none', stroke:L.bar, 'stroke-width':4.2, 'stroke-linejoin':'round', 'stroke-linecap':'round'}));
+      else svg.append(dumbbell(50, 50, 40, L.bar)); }
+  } else if (L.shape === 'kettle') {
+    svg.append(el('path', {d:'M31 46 C26 8 74 8 69 46', fill:'none', stroke:'rgba(0,0,0,.28)', 'stroke-width':9, transform:'translate(0 2)'}), el('path', {d:'M31 46 C26 8 74 8 69 46', fill:'none', stroke:L.bar, 'stroke-width':8, 'stroke-linecap':'round'}));
+    shadow(50, 58, 28); svg.append(el('circle', {cx:50, cy:58, r:28, fill:stoneC}), el('circle', {cx:50, cy:58, r:27, fill:'none', stroke:rimC, 'stroke-width':2.4}));
+    furrows(50, 58, 28, 6, furC); svg.append(el('circle', {cx:50, cy:58, r:6, fill:L.bg[1]}));
+  } else if (L.shape === 'wheel') {
+    shadow(50, 50, 38); const gW = el('g', {});
+    for (let k = 0; k < 12; k++) gW.append(el('rect', {x:47, y:10, width:6, height:13, rx:1.2, fill:L.bar, transform:`rotate(${k * 30} 50 50)`}));
+    for (let k = 0; k < 6; k++) gW.append(el('rect', {x:48.4, y:22, width:3.2, height:56, fill:stoneC, transform:`rotate(${k * 30} 50 50)`}));
+    gW.append(el('circle', {cx:50, cy:50, r:30, fill:'none', stroke:stoneC, 'stroke-width':4.5}), el('circle', {cx:50, cy:50, r:21, fill:'none', stroke:stoneC, 'stroke-width':2.5}), el('circle', {cx:50, cy:50, r:9, fill:stoneC}), el('circle', {cx:50, cy:50, r:3.5, fill:L.bg[1]}));
+    svg.append(gW, el('path', {d:'M8 84 q8 -5 16 0 t16 0 t16 0 t16 0 t16 0 t16 0', fill:'none', stroke:'rgba(255,255,255,.55)', 'stroke-width':3, 'stroke-linecap':'round'}));
+  } else if (L.shape === 'gear') {
+    const pts = [], T = 10; for (let i = 0; i < T * 4; i++) { const a = (i / (T * 4)) * Math.PI * 2 - Math.PI / 2, r = (i % 4 < 2) ? 39 : 31; pts.push((50 + r * Math.cos(a)).toFixed(1) + ',' + (50 + r * Math.sin(a)).toFixed(1)); }
+    svg.append(el('polygon', {points:pts.join(' '), fill:'rgba(0,0,0,.3)', transform:'translate(0 2.2)'}), el('polygon', {points:pts.join(' '), fill:'#c3cad1', 'stroke-linejoin':'round'}), el('circle', {cx:50, cy:50, r:25, fill:'none', stroke:'#8f98a2', 'stroke-width':2.5}), el('circle', {cx:50, cy:50, r:13, fill:L.bg[1]}), dumbbell(50, 50, 40, L.bar));
+  } else if (L.shape === 'spool') {
+    svg.append(el('rect', {x:24, y:24, width:52, height:56, rx:4, fill:'rgba(0,0,0,.25)', transform:'translate(0 2)'}));
+    svg.append(el('rect', {x:29, y:26, width:42, height:50, fill:L.bar}));
+    for (let y = 30; y < 74; y += 4.5) svg.append(el('line', {x1:29, y1:y, x2:71, y2:y + 1.6, stroke:'rgba(120,100,70,.35)', 'stroke-width':1.3}));
+    svg.append(el('rect', {x:20, y:17, width:60, height:10, rx:3, fill:'#c79a5b'}), el('rect', {x:20, y:75, width:60, height:10, rx:3, fill:'#c79a5b'}), el('rect', {x:20, y:17, width:60, height:3, rx:1.5, fill:'rgba(255,255,255,.3)'}));
+    svg.append(el('path', {d:'M71 60 C82 62 84 74 78 88', fill:'none', stroke:L.bar, 'stroke-width':2.6, 'stroke-linecap':'round'}));
+  } else if (L.shape === 'mill') {
+    svg.append(el('circle', {cx:74, cy:16, r:5, fill:L.bar, opacity:.55}), el('circle', {cx:80, cy:9, r:3.5, fill:L.bar, opacity:.4}));
+    svg.append(el('path', {d:'M12 82 V52 L24 42 V52 L36 42 V52 L48 42 V52 L60 42 V52 H68 V22 H78 V82 Z', fill:'rgba(0,0,0,.3)', transform:'translate(0 2)'}));
+    svg.append(el('path', {d:'M12 82 V52 L24 42 V52 L36 42 V52 L48 42 V52 L60 42 V52 H68 V22 H78 V82 Z', fill:'#efe6d4'}), el('rect', {x:66.5, y:20, width:13, height:4, fill:'#d4c7ae'}));
+    for (let k = 0; k < 4; k++) svg.append(el('rect', {x:16 + k * 12, y:60, width:6, height:9, rx:1, fill:L.bar}));
+    svg.append(el('rect', {x:8, y:82, width:84, height:3, rx:1.5, fill:'#efe6d4'}));
+  }
+  return svg;
+}
+function currentLogo() { let fromP = null; try { if (typeof profile !== 'undefined' && profile) fromP = P().logo; } catch {} const p = fromP || (() => { try { return localStorage.getItem('ms_logo'); } catch { return null; } })(); return LOGOS[p] ? p : 'classic'; }
+function applyLogoIcon(id = currentLogo()) {
+  try { localStorage.setItem('ms_logo', id); } catch {}
+  const href = id === 'classic' ? 'apple-touch-icon.png' : 'apple-touch-' + id + '.png';
+  document.querySelectorAll('link[rel=apple-touch-icon]').forEach(l => l.href = href);
+  document.querySelectorAll('#authMark, .authmark').forEach(m => { const n = logoSvg(id, 78); n.classList.add('authmark'); m.replaceWith(n); });
+}
+
+/* ---- MillStrong millstone mark ---- */
+function millstoneSvg(size = 40, opts = {}) {
+  const ns = 'http://www.w3.org/2000/svg', R = 50, E = 11, draft = E * 1.35, spc = 7, el = (t, a) => { const n = document.createElementNS(ns, t); for (const k in a) n.setAttribute(k, a[k]); return n; };
+  const svg = el('svg', {viewBox:'0 0 100 100', width:size, height:size, class:'millmark' + (opts.spin ? ' spin' : ''), 'aria-hidden':'true'});
+  svg.append(el('circle', {cx:50, cy:50, r:48, fill:'var(--stone)'}), el('circle', {cx:50, cy:50, r:46.5, fill:'none', stroke:'var(--stone-d)', 'stroke-width':3, opacity:.55}));
+  for (let k = 0; k < 6; k++) {
+    const a = (k * 60 + 8) * Math.PI / 180, tx = -Math.sin(a), ty = Math.cos(a), nx = Math.cos(a), ny = Math.sin(a);
+    [[0, 1], [1, .78], [2, .55]].forEach(([j, ln]) => {
+      const px = 50 + nx * (draft + spc * j), py = 50 + ny * (draft + spc * j), b = px - 50, e = py - 50, B = 2 * (b * tx + e * ty), C = b * b + e * e - (R * .9) ** 2, t = (-B + Math.sqrt(B * B - 4 * C)) / 2, t0 = j ? t * (1 - ln) : 0;
+      svg.append(el('line', {x1:(px + tx * t0).toFixed(1), y1:(py + ty * t0).toFixed(1), x2:(px + tx * t).toFixed(1), y2:(py + ty * t).toFixed(1), stroke:'var(--stone-d)', 'stroke-width':2.8, 'stroke-linecap':'round'}));
+    });
+  }
+  svg.append(el('circle', {cx:50, cy:50, r:E, fill:opts.eye || 'var(--bg)'}));
+  if (opts.rynd !== false) {
+    const g = el('g', {fill:'var(--acc-text, var(--acc))'});
+    g.append(el('rect', {x:24, y:47.6, width:52, height:4.8, rx:2.4}), el('rect', {x:31, y:41, width:6, height:18, rx:2}), el('rect', {x:63, y:41, width:6, height:18, rx:2}), el('rect', {x:25.5, y:44, width:5, height:12, rx:1.8}), el('rect', {x:69.5, y:44, width:5, height:12, rx:1.8}));
+    svg.append(g);
+  }
+  return svg;
+}
+function rooflineSvg() {
+  const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', '0 0 400 90'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('class', 'roofline'); svg.setAttribute('aria-hidden', 'true');
+  const p = document.createElementNS(ns, 'path'); p.setAttribute('fill', 'currentColor');
+  p.setAttribute('d', 'M0 90V55l36-26v26l36-26v26l36-26v26l36-26v26h16V8h14v47l36-26v26l36-26v26l36-26v26l36-26v26h12V22h12v33L400 29V90z'); svg.append(p); return svg;
+}
 /* ====== v4: personalization + program progress ====== */
 const ACCENTS = {
   fairway:['Fairway','#006747','#ffffff','0,103,71','#3fbf8a'], volt:['Volt','#c6f135','#0b0d06','198,241,53'], ocean:['Ocean','#38bdf8','#04121a','56,189,248'], ember:['Ember','#ff7a3d','#1a0a02','255,122,61'],
   rose:['Rose','#ff5c8a','#1a0309','255,92,138'], violet:['Violet','#a78bfa','#0f0a1f','167,139,250'], mint:['Mint','#34d399','#02140c','52,211,153'],
-  gold:['Gold','#fbbf24','#1a1400','251,191,36'], crimson:['Crimson','#f43f5e','#1a0306','244,63,94'], ice:['Ice','#e5e7eb','#111317','229,231,235']
+  gold:['Gold','#fbbf24','#1a1400','251,191,36'], brick:['Mill brick','#a8432e','#ffffff','168,67,46','#e0846a'], iron:['Iron','#56616d','#ffffff','86,97,109','#aab5c0'], crimson:['Crimson','#f43f5e','#1a0306','244,63,94'], ice:['Ice','#e5e7eb','#111317','229,231,235']
 };
 const MODES = [['auto','Auto'],['light','Light'],['dark','Dark'],['oled','True black']];
 const AV_EMOJI = ['🏋️','💪','🔥','⚡','🦍','🐻','🐺','🦅','🦁','🐉','🚀','🏃','🚴','🧗','🥊','⛰️','🌊','🎯','👑','🤘'];
@@ -1619,14 +1759,14 @@ function applyTheme(pr = P()) {
   r.style.setProperty('--acc-soft', `rgba(${a[3]},${a[4] ? (mode === 'light' ? .12 : .22) : (mode === 'light' ? .16 : .12)})`);
   if (a[4]) r.style.setProperty('--acc-text', mode === 'light' ? a[1] : a[4]); else r.style.removeProperty('--acc-text');
   r.dataset.mode = mode;
-  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = mode === 'light' ? '#f3f4f6' : mode === 'oled' ? '#000000' : '#0a0b0d';
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = mode === 'light' ? '#f1ebe0' : mode === 'oled' ? '#000000' : '#11100e';
 }
 if (lightMQ) lightMQ.addEventListener('change', () => { if ((P().mode || 'auto') === 'auto') applyTheme(); });
 async function savePrefs(patch) {
   const next = Object.assign({}, P(), patch);
   if (prefsReady) { await store.saveProfile({prefs:next}); profile.prefs = next; }
   else { try { localStorage.setItem('ll_prefs_' + user.id, JSON.stringify(next)); } catch {} }
-  applyTheme(next); try { localStorage.setItem('ll_theme', JSON.stringify({accent:next.accent, mode:next.mode})); } catch {} return next;
+  applyTheme(next); if (next.logo) applyLogoIcon(next.logo); try { localStorage.setItem('ll_theme', JSON.stringify({accent:next.accent, mode:next.mode})); } catch {} return next;
 }
 function avatarEl(person, cls = '') {
   const pr = (person && person.prefs) || {}, av = pr.avatar || null, nm = (person && (person.display_name || person.username || person.name)) || '?';
@@ -1661,6 +1801,10 @@ function personalizeCard() {
   card.append(h('div', {class:'row', style:'gap:14px;align-items:center'}, prev, h('div', {class:'grow', style:'display:flex;flex-direction:column;gap:8px'}, h('span', {class:'flabel', text:'Avatar'}),
     h('div', {class:'row', style:'gap:8px;flex-wrap:wrap'}, h('button', {class:'chipbtn', text:'📷 Upload photo', on:{click:() => file.click()}}), h('button', {class:'chipbtn', text:'Use initials', on:{click:() => { draft.avatar = draft.avatar && draft.avatar.color ? {color:draft.avatar.color} : null; drawPrev(); }}})))), file,
     h('span', {class:'flabel', text:'Or pick an emoji'}), emo, h('span', {class:'flabel', text:'Avatar background'}), cols);
+  // logo
+  if (!draft.logo) draft.logo = currentLogo();
+  const lg = h('div', {class:'logogrid'}, ...LOGO_ORDER.map(k => h('button', {class:'logo-sw', 'aria-pressed':String(draft.logo === k), 'aria-label':LOGOS[k].name, on:{click:e => { draft.logo = k; lg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); }}}, logoSvg(k, 56), h('span', {text:LOGOS[k].name}))));
+  card.append(h('span', {class:'flabel', text:'Your MillStrong logo'}), lg, h('p', {class:'small', text:'Shows on Home and the sign-in screen. On iPhone it also becomes your Home Screen icon: after saving, remove MillStrong from your Home Screen and add it again from Safari. Android keeps the classic icon.'}));
   // colors
   const acc = h('div', {class:'accents'}, ...Object.entries(ACCENTS).map(([k, [n, c]]) => h('button', {class:'acc-sw', 'aria-pressed':String(draft.accent === k), 'aria-label':n, on:{click:e => { draft.accent = k; acc.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); applyTheme(draft); }}}, h('i', {style:`background:${c}`}), h('span', {text:n}))));
   card.append(h('span', {class:'flabel', text:'Color scheme'}), acc, h('span', {class:'flabel', text:'Appearance'}), segCtl(MODES, draft.mode, k => { draft.mode = k; applyTheme(draft); }));
@@ -1726,7 +1870,7 @@ function programProgressCard() {
 /* ====== v3: names, exercise DB, generator, library, home, programs, builder ====== */
 function firstName() { return String((profile && profile.display_name) || (user && user.name) || '').trim().split(/\s+/)[0] || ''; }
 function possessive(n) { return n ? (/s$/i.test(n) ? n + '’' : n + '’s') : 'My'; }
-function brandName() { return possessive(firstName()) + ' Lift Log'; }
+function brandName() { return possessive(firstName()) + ' MillStrong'; }
 
 /* Exercise DB: [name, pattern, equipment ("a+b|c" = a and b, or c), flags]
    flags: c compound, k knee-heavy, b back-heavy, s shoulder-heavy, a advanced, t timed */
@@ -1883,7 +2027,7 @@ function greeting() { const hr = new Date().getHours(); return hr < 12 ? 'Good m
 function renderHome() {
   const v = $('v-home'); const fn = firstName();
   document.title = brandName();
-  v.replaceChildren(h('div', {class:'vtop'}, h('div', {}, h('div', {class:'eyebrow', text:greeting() + (fn ? ', ' + fn : '')}), h('h1', {class:'brand', text:''}, h('span', {class:'acc-text', text:possessive(fn)}), ' Lift Log'), P().motto ? h('p', {class:'motto', text:'“' + P().motto + '”'}) : null),
+  v.replaceChildren(h('div', {class:'vtop'}, h('div', {}, h('div', {class:'eyebrow', text:greeting() + (fn ? ', ' + fn : '')}), h('div', {class:'millhead'}, logoSvg(currentLogo(), 42), h('h1', {class:'brand', text:''}, h('span', {class:'acc-text', text:possessive(fn)}), h('br'), 'MillStrong')), P().motto ? h('p', {class:'motto', text:'“' + P().motto + '”'}) : null),
     h('div', {class:'row', style:'gap:8px'}, modeToggle(), (() => { const b = h('button', {class:'avbtn', 'aria-label':'Profile', on:{click:() => setView('me')}}, avatarEl(meAsPerson())); return b; })())));
   // next workout hero
   const nw = nextWorkout(), prog = profile.program || {}, wk = progWeek(prog), ph = phaseOf(prog, wk);
@@ -1894,7 +2038,7 @@ function renderHome() {
     v.append(h('section', {class:'hero k-' + t.kind},
       h('div', {class:'meta'}, h('span', {class:'pill ' + (t.kind === 'cardio' ? 'cardio' : 'acc'), text:isToday ? (nw.started ? 'In progress' : 'Today') : 'Up next · ' + relD(nw.date)}), mins ? h('span', {class:'pill', text:'~' + mins + ' min'}) : null, t.exercises && t.exercises.length ? h('span', {class:'pill', text:t.exercises.length + ' exercises'}) : null),
       h('h1', {text:t.label}), t.aim ? h('p', {text:t.aim}) : null, t.kind === 'lift' ? h('div', {style:'margin-top:12px'}, exl) : null,
-      h('button', {class:'btn-acc startbtn', style:'margin-top:16px', on:{click:() => { setView('today'); go(nw.date); if (t.kind === 'lift' && nw.date === todayStr()) openGym(); }}}, svgPlay(), h('span', {text:isToday ? (t.kind === 'lift' ? (nw.started ? 'Continue workout' : 'Start workout') : 'Log cardio') : 'Preview workout'}))));
+      h('button', {class:'btn-acc startbtn', style:'margin-top:16px', on:{click:() => { setView('today'); go(nw.date); if (t.kind === 'lift' && nw.date === todayStr()) openGym(); }}}, svgPlay(), h('span', {text:isToday ? (t.kind === 'lift' ? (nw.started ? 'Clock back in' : 'Clock in') : 'Log cardio') : 'Preview workout'}))));
   } else v.append(h('section', {class:'hero'}, h('h1', {text:'Rest up'}), h('p', {text:'Nothing planned in the next week. Pick a program to get going.'})));
   homePrompts().forEach(x => v.append(x));
   { const rc = P().home.recap !== false ? recapCard() : null; if (rc) v.append(rc); }
@@ -1902,7 +2046,7 @@ function renderHome() {
   // streak + week
   const si = streakInfo();
   v.append(h('div', {class:'g2'},
-    h('div', {class:'card tight'}, h('div', {class:'eyebrow', text:'Week streak'}), h('div', {class:'row'}, h('span', {class:'streak', text:String(si.streak)}), h('span', {style:'font-size:26px', text:si.streak ? '🔥' : '💤'})), h('p', {class:'small', text:(si.thisN >= si.goal ? 'Secured this week ✓' : (si.goal - si.thisN) + ' more to keep it') + (si.freezes ? ' · 🧊 ' + si.freezes : '') + (si.frozeLastWeek ? ' · freeze used' : '')})),
+    h('div', {class:'card tight'}, h('div', {class:'eyebrow', text:'Punch card'}), h('div', {class:'row'}, h('span', {class:'streak', text:String(si.streak)}), h('span', {class:'small', style:'font-weight:700;text-transform:uppercase;letter-spacing:.08em', text:si.streak === 1 ? 'week' : 'weeks'})), h('div', {class:'punch', title:'This week'}, ...Array.from({length:Math.min(7, Math.max(si.goal, si.thisN))}, (_, i) => h('i', {class:i < si.thisN ? 'on' : ''}))), h('p', {class:'small', text:(si.thisN >= si.goal ? 'Secured this week ✓' : (si.goal - si.thisN) + ' more to keep it') + (si.freezes ? ' · 🧊 ' + si.freezes : '') + (si.frozeLastWeek ? ' · freeze used' : '')})),
     h('div', {class:'card tight', style:'align-items:center'}, h('div', {class:'eyebrow', style:'align-self:flex-start', text:'This week'}), h('div', {class:'ring', style:'width:84px;height:84px'}, ringSvg(si.thisN / si.planned, 84, 8), h('b', {style:'font-size:22px', text:si.thisN + '/' + si.planned})))));
   // week strip
   const ws = weekStart(todayStr()), strip = h('div', {class:'strip'});
@@ -2526,7 +2670,7 @@ function remindersCard() {
   const r = remDefaults();
   const card = h('div', {class:'card'}, h('div', {class:'row between'}, h('h3', {text:'Reminders'}), h('span', {class:'pill ' + (r.enabled ? 'good' : ''), text:r.enabled ? 'On' : 'Off'})));
   if (!pushSupported()) { card.append(h('p', {class:'small', text:'This browser can’t show notifications. On Android, open the app in Chrome. On iPhone, add it to your Home Screen first.'})); return card; }
-  if (isIOS && !isStandalone() && !DEMO) { card.append(h('p', {class:'small', text:'On iPhone, notifications only work from the Home Screen app:'}), h('ol', {class:'pnotes'}, h('li', {text:'Tap the Share button in Safari'}), h('li', {text:'Choose "Add to Home Screen", then Add'}), h('li', {text:'Open Lift Log from your Home Screen and come back here'}))); return card; }
+  if (isIOS && !isStandalone() && !DEMO) { card.append(h('p', {class:'small', text:'On iPhone, notifications only work from the Home Screen app:'}), h('ol', {class:'pnotes'}, h('li', {text:'Tap the Share button in Safari'}), h('li', {text:'Choose "Add to Home Screen", then Add'}), h('li', {text:'Open MillStrong from your Home Screen and come back here'}))); return card; }
   const time = h('input', {class:'txt', type:'time', value:r.time, on:{change:e => r.time = e.target.value || '06:30'}});
   const toggles = [['restDays','Remind me on rest days too'],['evening','Evening nudge at 7 PM if I haven’t logged'],['weekly','Sunday 6 PM: preview my week'],['social','Friend activity (fist bumps, comments)']].map(([k, l]) => toggleRow(l, '', !!r[k], v => r[k] = v));
   const msg = h('div', {class:'msg', role:'status'});
@@ -2541,7 +2685,7 @@ function remindersCard() {
 function homePrompts() {
   const out = []; const dismissed = k => { try { return localStorage.getItem(k); } catch { return null; } };
   if (isIOS && !isStandalone() && !DEMO && !dismissed('ll_hide_install')) out.push(h('div', {class:'card tight checkin'}, h('div', {class:'row between'}, h('div', {class:'eyebrow', text:'Get the app'}), h('button', {class:'btn-ghost', text:'✕', on:{click:ev => { try { localStorage.setItem('ll_hide_install', '1'); } catch {} ev.currentTarget.closest('.card').remove(); }}})),
-    h('b', {text:'Add Lift Log to your Home Screen'}), h('p', {class:'small', style:'margin:0', text:'Tap Share → Add to Home Screen. It opens full-screen and can send you daily reminders.'})));
+    h('b', {text:'Add MillStrong to your Home Screen'}), h('p', {class:'small', style:'margin:0', text:'Tap Share → Add to Home Screen. It opens full-screen and can send you daily reminders.'})));
   else if (pushSupported() && !(priv.reminders && priv.reminders.enabled) && !dismissed('ll_hide_remind')) out.push(h('div', {class:'card tight checkin'}, h('div', {class:'row between'}, h('div', {class:'eyebrow', text:'Stay on track'}), h('button', {class:'btn-ghost', text:'✕', on:{click:ev => { try { localStorage.setItem('ll_hide_remind', '1'); } catch {} ev.currentTarget.closest('.card').remove(); }}})),
     h('b', {text:'Turn on daily reminders'}), h('p', {class:'small', style:'margin:0', text:'Get today’s workout on your phone each morning, plus a nudge if you miss a day.'}), h('button', {class:'btn-acc', text:'Set up reminders', on:{click:() => setView('me')}})));
   return out;
@@ -2599,7 +2743,7 @@ function openChallenge(c, profs) {
     h('div', {class:'hlist'}, ...(c.members.length ? c.members.map((m, i) => { const p = m.user_id === user.id ? meAsPerson() : (profs[m.user_id] || {});
       return h('div', {class:'urow'}, h('span', {class:'rk', text:i < 3 ? ['🥇','🥈','🥉'][i] : '#' + (i + 1)}), avatarEl(p, 'sm'), h('div', {class:'t'}, h('b', {text:m.user_id === user.id ? 'You' : (p.display_name || p.username || 'Friend')}), goal ? h('i', {class:'bprog'}, h('i', {style:`width:${Math.min(100, Number(m.score) / goal * 100)}%`})) : null), h('b', {text:fmtScore(c, Number(m.score))})); }) : [h('p', {class:'small', text:'No one has joined yet.'})])),
     t <= c.end_date ? (c.joined ? h('button', {class:'btn-line', text:'Leave challenge', on:{click:async () => { await store.leaveChallenge(c.id); chCache = null; closeSheet(true); renderFeed(); }}}) : h('button', {class:'btn-acc', style:'padding:14px', text:'Join challenge', on:{click:async () => { try { await store.joinChallenge(c.id, myScore(c)); chCache = null; closeSheet(true); renderFeed(); toast('Joined. Good luck!', true); } catch (err) { toast(err.message, true); } }}})) : null,
-    h('button', {class:'btn-line', text:'Invite friends (copy link)', on:{click:() => shareText(`Join my "${c.title}" challenge on Lift Log! Sign up, follow me, then join it in the Friends tab.`)}}),
+    h('button', {class:'btn-line', text:'Invite friends (copy link)', on:{click:() => shareText(`Join my "${c.title}" challenge on MillStrong! Sign up, follow me, then join it in the Friends tab.`)}}),
     c.creator === user.id ? h('button', {class:'link warn', text:'Delete challenge', on:{click:async ev => { const b = ev.currentTarget; if (b.dataset.arm !== '1') { b.dataset.arm = '1'; b.textContent = 'Tap again to delete'; return; } await store.deleteChallenge(c.id); chCache = null; closeSheet(true); renderFeed(); }}}) : null);
 }
 function newChallengeForm() {
@@ -2701,7 +2845,7 @@ async function afterLogin() {
   if (!profile || !profile.program) { openPicker(false); return; }
   if (!DEMO && !('username' in profile)) socialReady = false;
   if (migrateProgram(profile.program)) { try { await store.saveProfile({program:profile.program}); } catch {} }
-  prefsReady = DEMO || ('prefs' in profile); applyTheme(); try { localStorage.setItem('ll_theme', JSON.stringify({accent:P().accent, mode:P().mode})); } catch {}
+  prefsReady = DEMO || ('prefs' in profile); applyTheme(); if (P().logo) applyLogoIcon(P().logo); try { localStorage.setItem('ll_theme', JSON.stringify({accent:P().accent, mode:P().mode})); } catch {}
   await ensureUsername(); startApp();
 }
 async function startApp() {
@@ -2729,6 +2873,8 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && dir
     sb.auth.onAuthStateChange((ev, session) => { if (ev === 'PASSWORD_RECOVERY') { user = toUser(session.user); showScreen('resetView'); } });
     if (/type=recovery/.test(location.hash)) { showScreen('resetView'); return; }
   }
+  applyLogoIcon();
+  document.querySelectorAll('.auth').forEach(a => a.append(rooflineSvg()));
   setMode('in');
   try { user = await store.session(); } catch { user = null; }
   if (user) await afterLogin(); else showScreen('authView');
