@@ -1,5 +1,5 @@
-// Lift Log offline support: keeps the app shell available with no signal.
-const CACHE = 'liftlog-v5';
+// Lift Log offline support + notifications.
+const CACHE = 'liftlog-v9';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html']).catch(() => {}))); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
@@ -12,4 +12,16 @@ self.addEventListener('fetch', e => {
   if (/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/.test(url.hostname) || url.origin === location.origin) { // stale-while-revalidate
     e.respondWith(caches.open(CACHE).then(async c => { const hit = await c.match(req); const net = fetch(req).then(r => { if (r.ok || r.type === 'opaque') c.put(req, r.clone()); return r; }).catch(() => hit); return hit || net; }));
   }
+});
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch { d = {title: 'Lift Log', body: e.data ? e.data.text() : ''}; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Lift Log', {body: d.body || '', icon: 'icon-192.png', badge: 'icon-192.png', data: {url: d.url || './'}, tag: d.tag || undefined}));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const target = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(list => {
+    for (const c of list) if (c.url.startsWith(self.registration.scope)) { c.focus(); if ('navigate' in c) c.navigate(target); return; }
+    return self.clients.openWindow(target);
+  }));
 });

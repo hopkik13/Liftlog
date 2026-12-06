@@ -9,6 +9,9 @@
 <meta name="apple-mobile-web-app-title" content="Lift Log">
 <meta name="theme-color" content="#0a0b0d">
 <title>Lift Log</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
@@ -411,6 +414,29 @@ details.howto summary{cursor:pointer;font-weight:600;color:var(--ink)}
 .coachcard b{font-family:var(--display);font-size:22px;text-transform:uppercase}
 .coachic{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:var(--acc-soft)}
 .pnotes{display:flex;flex-direction:column;gap:6px;margin:0;padding-left:18px;font-size:14px}
+/* v9 */
+.av.xs{width:24px;height:24px;font-size:12px}.av.xs.emoji{font-size:13px}
+.badgegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.badge2{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:12px 6px;border-radius:16px;background:var(--s2);opacity:.55}
+.badge2.on{opacity:1;background:var(--acc-soft);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 40%,transparent)}
+.badge2 .bi{font-size:30px;line-height:1.1;filter:grayscale(1)}.badge2.on .bi{filter:none}
+.badge2 b{font-size:12.5px;line-height:1.2}.badge2>span:not(.bi){font-size:11px;color:var(--muted)}
+.bprog{display:block;width:80%;height:4px;border-radius:3px;background:var(--s3);overflow:hidden}.bprog i{display:block;height:100%;background:var(--acc)}
+.celebrate{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:16px 0}
+.celebrate .bigicon{font-size:78px;line-height:1;animation:pop .6s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+.recap{border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
+.recap .up{color:var(--good)}
+.thread{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.tlist{display:flex;flex-direction:column;gap:8px}
+.cmt{display:flex;gap:8px;align-items:flex-start;font-size:14px}.cmt b{font-weight:700}
+.chcard{flex:none;width:78%;max-width:300px;text-align:left;scroll-snap-align:start}
+.chtitle{font-family:var(--display);font-size:22px;text-transform:uppercase;line-height:1.05}
+.podium{display:flex;flex-direction:column;gap:4px}
+.pod{display:flex;align-items:center;gap:6px;font-size:13px}.pod i{font-style:normal}
+.rk{width:30px;text-align:center;font-weight:700}
+.nav button.dotb{position:relative}
+.nav button.dotb::after{content:"";position:absolute;top:10px;left:calc(50% + 8px);width:9px;height:9px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 2px var(--bg)}
 /* v8 */
 .modebtn{width:42px;height:42px;border-radius:50%;padding:0;font-size:18px;display:grid;place-items:center;background:var(--s2)}
 /* v7 year */
@@ -960,7 +986,7 @@ async function save(quiet) {
   try {
     await store.saveWorkout(out);
     logs = logs.filter(l => l.date !== out.date); logs.push(out); logs.sort((a, b) => a.date < b.date ? 1 : -1);
-    dirty = false; renderMeta(); cacheData(); setStatus((quiet ? 'Auto-saved ' : 'Saved ') + new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}), 'ok');
+    dirty = false; renderMeta(); cacheData(); syncSoon(); checkBadges(false); syncChallengeScores(); setStatus((quiet ? 'Auto-saved ' : 'Saved ') + new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}), 'ok');
   } catch (err) {
     if (isNetErr(err)) { const q = queueGet().filter(x => x.date !== out.date); q.push(out); queueSet(q); logs = logs.filter(l => l.date !== out.date); logs.push(out); logs.sort((a, b) => a.date < b.date ? 1 : -1); dirty = false; renderMeta(); setStatus('Saved offline · will sync when you\u2019re back online', 'ok'); cacheData(); }
     else setStatus('Could not save: ' + err.message, 'err'); }
@@ -990,6 +1016,7 @@ function stepsOf(e) { return [...e.warmups.map((q, j) => ({q, wu:true, j})), ...
 function firstOpen() { for (let i = 0; i < state.exercises.length; i++) { const st = stepsOf(state.exercises[i]); const k = st.findIndex(x => !hasR(x.q) && !(x.wu && state.exercises[i].sets.some(hasR))); if (k >= 0 && state.exercises[i].name.trim()) return {i, k}; } return null; }
 function openGym() { const f = firstOpen(); gym = f || {i:0, k:0}; gymOn = true; document.body.style.overflow = 'hidden'; $('gym').hidden = false; $('abar').hidden = true; renderGym(); clearInterval(gymClock); gymClock = setInterval(updateClock, 1000); }
 function closeGym() { gymOn = false; document.body.style.overflow = ''; $('gym').hidden = true; $('abar').hidden = view !== 'today'; clearInterval(gymClock); render(); }
+const _closeGym = closeGym; closeGym = function () { _closeGym(); if (pendingCelebrate) { const [b, m] = pendingCelebrate; pendingCelebrate = null; setTimeout(() => celebrate(b, m), 400); } };
 function updateClock() { const c = $('gclock'); if (!c) return; if (!state.startedAt) { c.textContent = '0:00'; return; } const s = Math.floor((Date.now() - new Date(state.startedAt)) / 1000); c.textContent = (s >= 3600 ? Math.floor(s / 3600) + ':' + String(Math.floor(s % 3600 / 60)).padStart(2, '0') : Math.floor(s / 60)) + ':' + String(s % 60).padStart(2, '0'); }
 let holdT = null;
 function renderGym() {
@@ -1089,22 +1116,23 @@ const tile = (v, l) => h('div', {class:'tile'}, h('b', {text:String(v)}), h('spa
 
 /* ====== Progress ====== */
 let progEx = null;
-function weeklyGoal() { if (profile.weekly_goal) return profile.weekly_goal; const days = (profile.program && profile.program.days) || {}; let n = 0; for (const d of DAYORDER) { const x = days[d]; const t = x && x.alternate ? x.alternate[0] : x; if (t && t.kind !== 'rest') n++; } return Math.max(1, Math.min(n, 6)); }
+function weeklyGoal() { return profile.weekly_goal || 2; }
+function plannedThisWeek() { const ws = weekStart(todayStr()); let n = 0; for (let i = 0; i < 7; i++) { const t = tplFor(addDays(ws, i)); if (t && t.kind !== 'rest') n++; } return Math.max(n, weeklyGoal()); }
 function daysInWeek(ws) { let n = 0; for (let i = 0; i < 7; i++) if (loggedDay(logs.find(l => l.date === addDays(ws, i)))) n++; return n; }
-function streakInfo() {
+function streakInfoOld() {
   const goal = weeklyGoal(), cur = weekStart(todayStr()), thisN = daysInWeek(cur); let s = thisN >= goal ? 1 : 0, ws = addDays(cur, -7), guard = 0;
   while (guard++ < 300 && daysInWeek(ws) >= goal) { s++; ws = addDays(ws, -7); }
   let best = 0, run = 0; const oldest = logs.length ? weekStart(logs[logs.length - 1].date) : cur;
   for (let w = oldest; w <= cur; w = addDays(w, 7)) { if (daysInWeek(w) >= goal) { run++; best = Math.max(best, run); } else if (w !== cur) run = 0; }
-  return {goal, thisN, streak:s, best:Math.max(best, s)};
+  return {goal, thisN, streak:s, best:Math.max(best, s), planned:plannedThisWeek()};
 }
 function ringSvg(frac, size = 96, sw = 9) { const R = (size - sw) / 2, C = 2 * Math.PI * R; const s = svgEl('svg', {width:size, height:size, viewBox:`0 0 ${size} ${size}`}); s.append(svgEl('circle', {cx:size/2, cy:size/2, r:R, fill:'none', stroke:'var(--s3)', 'stroke-width':sw}), svgEl('circle', {cx:size/2, cy:size/2, r:R, fill:'none', stroke:'var(--acc)', 'stroke-width':sw, 'stroke-linecap':'round', 'stroke-dasharray':C, 'stroke-dashoffset':C * (1 - Math.min(1, frac))})); return s; }
 function renderProgress() {
   const v = $('v-prog'); v.replaceChildren(h('div', {class:'vtop'}, h('div', {}, h('div', {class:'eyebrow', text:'Your training'}), h('h1', {text:'Progress'}))));
   const si = streakInfo();
-  v.append(h('div', {class:'card ringcard'}, h('div', {class:'ring'}, ringSvg(si.thisN / si.goal), h('b', {text:si.thisN + '/' + si.goal})),
+  v.append(h('div', {class:'card ringcard'}, h('div', {class:'ring'}, ringSvg(si.thisN / si.planned), h('b', {text:si.thisN + '/' + si.planned})),
     h('div', {class:'grow'}, h('div', {class:'eyebrow', text:'Week streak'}), h('div', {class:'streak', text:si.streak + (si.streak === 1 ? ' week' : ' weeks')}),
-      h('p', {class:'small', text:si.thisN >= si.goal ? 'This week\'s goal is done. 🔥' : `${si.goal - si.thisN} more session${si.goal - si.thisN === 1 ? '' : 's'} this week to keep it going. Best: ${si.best}.`}))));
+      h('p', {class:'small', text:(si.thisN >= si.goal ? 'Streak secured this week 🔥 ' : `${si.goal - si.thisN} more workout${si.goal - si.thisN === 1 ? '' : 's'} this week keeps your streak alive. `) + `${si.thisN} of ${si.planned} planned done. Best: ${si.best}.` + (si.freezes ? ` 🧊 ${si.freezes} streak freeze${si.freezes > 1 ? 's' : ''} saved (earn 1 every 4 weeks; planned time off never breaks a streak).` : ' Planned time off never breaks a streak.')}))));
   v.append(recoveryCard(false)); v.append(bodyCard());
   // weekly sets per muscle
   const ws = weekStart(todayStr()), counts = {};
@@ -1170,16 +1198,18 @@ async function renderFeed() {
   q.addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
   v.append(h('div', {class:'card'}, h('div', {class:'search'}, q, h('button', {class:'btn-acc', text:'Search', on:{click:doSearch}})), results,
     h('button', {class:'link', text:'Invite a friend: copy the app link', on:{click:async () => { try { await navigator.clipboard.writeText(location.origin + location.pathname); toast('Link copied', true); } catch { toast(location.origin + location.pathname, true); } }}})));
+  const chBox = h('div', {class:'view', style:'gap:8px'}); v.append(chBox);
   const feedBox = h('div', {class:'view'}, h('p', {class:'small', text:'Loading feed…'})); v.append(feedBox);
   try {
     following = await store.getFollowing();
+    challengesSection(chBox);
     const ids = [...following, user.id];
     const [rows, profs] = await Promise.all([store.getFeed(ids), store.getProfiles(ids)]);
-    const likes = await store.getLikes(ids);
+    const likes = await store.getLikes(ids); let comments = []; try { comments = await store.listComments([...new Set(rows.map(r => r.user_id))]); } catch {} markFeedSeen();
     feedBox.replaceChildren();
     if (!following.length) feedBox.append(h('div', {class:'card'}, h('h3', {text:'Your feed is empty'}), h('p', {class:'small', text:'Search above to follow friends. Their workouts, PRs and streaks will show up here, and they can give you a 👊.'})));
     const since = addDays(todayStr(), -30);
-    rows.filter(r => loggedDay(r.data) && r.date >= since && r.date <= addDays(todayStr(), 1)).forEach(r => feedBox.append(feedCard(r, profs[r.user_id] || {}, likes.filter(l => l.owner_id === r.user_id && l.date === r.date))));
+    rows.filter(r => loggedDay(r.data) && r.date >= since && r.date <= addDays(todayStr(), 1)).forEach(r => feedBox.append(feedCard(r, profs[r.user_id] || {}, likes.filter(l => l.owner_id === r.user_id && l.date === r.date), comments.filter(c => c.owner_id === r.user_id && c.date === r.date), profs)));
   } catch (err) { feedBox.replaceChildren(h('p', {class:'small', text:'Could not load feed: ' + err.message})); }
 }
 function userRow(u) {
@@ -1190,13 +1220,13 @@ function userRow(u) {
   return h('div', {class:'urow'}, avatarEl(u, 'sm'),
     h('button', {class:'t', style:'background:none;border:0;padding:0;text-align:left', on:{click:() => openProfile(u.id)}}, h('b', {text:u.display_name || u.username || 'Lifter'}), h('span', {text:u.username ? '@' + u.username : ''})), b);
 }
-function feedCard(r, p, likes) {
+function feedCard(r, p, likes, comments = [], profs = {}) {
   const w = r.data || {}, st = w.stats || computeStats(w), k = w.kind || 'lift', mine = r.user_id === user.id;
   const liked = likes.some(l => l.user_id === user.id);
   const cnt = h('span', {text:String(likes.length || '')});
   const kb = h('button', {class:'kudos', 'aria-pressed':String(liked), disabled:mine, 'aria-label':'Give a fist bump'}, h('span', {text:'👊'}), cnt);
   kb.onclick = async () => { const on = kb.getAttribute('aria-pressed') !== 'true'; kb.disabled = true;
-    try { if (on) await store.like(r.user_id, r.date); else await store.unlike(r.user_id, r.date); kb.setAttribute('aria-pressed', String(on)); const n = (Number(cnt.textContent) || 0) + (on ? 1 : -1); cnt.textContent = n > 0 ? String(n) : ''; } catch (err) { toast('Failed: ' + err.message, true); } kb.disabled = false; };
+    try { if (on) { await store.like(r.user_id, r.date); store.notify({type:'social', to:r.user_id, kind:'like', label:w.label}).catch(() => {}); } else await store.unlike(r.user_id, r.date); kb.setAttribute('aria-pressed', String(on)); const n = (Number(cnt.textContent) || 0) + (on ? 1 : -1); cnt.textContent = n > 0 ? String(n) : ''; } catch (err) { toast('Failed: ' + err.message, true); } kb.disabled = false; };
   const exl = h('div', {class:'fex'});
   if (k === 'cardio') { const c = w.cardio || {}; exl.append(h('div', {}, h('b', {text:[c.minutes ? c.minutes + ' min' : '', c.distance ? c.distance + ' mi' : ''].filter(Boolean).join(' · ') || 'Cardio'}), h('span', {text:c.avgHr ? 'avg ' + c.avgHr + ' bpm' : ''}))); }
   for (const e of (w.exercises || []).filter(e => (e.sets || []).some(hasR)).slice(0, 5)) {
@@ -1210,7 +1240,10 @@ function feedCard(r, p, likes) {
     h('div', {class:'ftitle', text:w.label || 'Workout'}),
     k !== 'cardio' && st.sets ? h('div', {class:'tiles'}, tile(st.sets, 'Sets'), tile(st.volume ? fmtNum(st.volume) : '—', 'Volume ' + U()), tile(st.prs && st.prs.length ? '🏆 ' + st.prs.length : '0', 'PRs')) : null,
     exl, w.notes ? h('p', {class:'small', text:String(w.notes).slice(0, 220)}) : null,
-    h('div', {class:'factions'}, kb, likes.length && mine ? h('span', {class:'small', style:'align-self:center', text:likes.length + ' fist bump' + (likes.length > 1 ? 's' : '')}) : null));
+    (() => { const wrap = h('div', {class:'view', style:'gap:8px'}); let th = null; const cc = h('span', {text:comments.length ? String(comments.length) : ''});
+      const cb = h('button', {class:'kudos', 'aria-label':'Comments'}, h('span', {text:'💬'}), cc); cb.onclick = () => { if (th) { th.remove(); th = null; return; } th = commentThread(r, comments, profs, n => { cc.textContent = n ? String(n) : ''; }); wrap.append(th); th.querySelector('input').focus(); };
+      wrap.prepend(h('div', {class:'factions'}, kb, cb, likes.length && mine ? h('span', {class:'small', style:'align-self:center', text:likes.length + ' fist bump' + (likes.length > 1 ? 's' : '')}) : null));
+      if (comments.length) { th = commentThread(r, comments, profs, n => { cc.textContent = n ? String(n) : ''; }); wrap.append(th); } return wrap; })());
 }
 async function openProfile(id) {
   const panel = $('sheetIn'); panel.replaceChildren(h('div', {class:'grab'}), h('p', {class:'small', text:'Loading…'})); $('sheet').hidden = false;
@@ -1219,6 +1252,7 @@ async function openProfile(id) {
     const ws = isF ? await store.getUserWorkouts(id) : [];
     panel.replaceChildren(h('div', {class:'grab'}),
       h('div', {class:'fhead'}, avatarEl(p), h('div', {class:'who'}, h('b', {text:p.display_name || p.username || 'Lifter'}), h('span', {text:p.username ? '@' + p.username : ''})), userRow({id, ...p}).lastChild));
+    { const bd = (p.prefs && p.prefs.badges) || {}, ids = Object.keys(bd); if (ids.length) panel.append(h('div', {class:'card tight'}, h('div', {class:'eyebrow', text:'Badges · ' + ids.length}), h('div', {class:'row', style:'flex-wrap:wrap;gap:6px;font-size:26px'}, ...BADGES.filter(b => bd[b[0]]).map(b => h('span', {title:b[2], text:b[1]}))))); }
     if (p.program && p.program.days) {
       const pc = h('div', {class:'card tight'}, h('div', {class:'eyebrow', text:'Program'}), h('h3', {text:p.program.name || 'Custom program'}));
       for (const d of DAYORDER) { const x = p.program.days[d]; if (!x) continue; const t = x.alternate ? x.alternate[0] : x; pc.append(h('div', {class:'row between'}, h('span', {class:'small', text:DOWN[d].slice(0, 3)}), h('span', {text:x.alternate ? x.alternate.map(a => a.label).join(' / ') : t.label}))); }
@@ -1280,7 +1314,7 @@ function dayEditor(parent, t) {
 async function saveProg() {
   for (const d of DAYORDER) { const day = progDraft.days[d]; (day.alternate || [day]).forEach(t => { t.exercises = (t.exercises || []).filter(e => String(e.name || '').trim()); }); }
   const b = $('progSave'); b.disabled = true; b.textContent = 'Saving…';
-  try { await store.saveProfile({program:progDraft}); profile.program = clone(progDraft); progDraft = null; renderPlan(); toast('Program saved', true); if (!logs.some(l => l.date === curDate) && !dirty) load(curDate); }
+  try { await store.saveProfile({program:progDraft}); syncSoon(); profile.program = clone(progDraft); progDraft = null; renderPlan(); toast('Program saved', true); if (!logs.some(l => l.date === curDate) && !dirty) load(curDate); }
   catch (err) { b.disabled = false; b.textContent = 'Could not save: ' + err.message; }
 }
 
@@ -1296,7 +1330,7 @@ async function renderMe() {
   const share = h('button', {class:'switch', role:'switch', 'aria-checked':String(profile.share_workouts !== false), 'aria-label':'Share workouts with followers', on:{click:() => share.setAttribute('aria-checked', String(share.getAttribute('aria-checked') !== 'true'))}});
   v.append(h('div', {class:'card'}, h('h3', {text:'Profile'}),
     h('div', {class:'field'}, h('span', {class:'flabel', text:'Name'}), nameIn), h('div', {class:'field'}, h('span', {class:'flabel', text:'Username (friends search for this)'}), userIn),
-    h('div', {class:'field'}, h('span', {class:'flabel', text:'Weekly goal (sessions, for streaks)'}), goalIn),
+    h('div', {class:'field'}, h('span', {class:'flabel', text:'Streak goal (workouts per week, default 2)'}), goalIn),
     socialReady ? h('div', {class:'toggle'}, h('div', {}, h('b', {text:'Share workouts with followers'}), h('p', {class:'small', text:'Off = nobody else sees your workouts.'})), share) : null,
     h('button', {class:'btn-acc', text:'Save profile', on:{click:async () => {
       const un = keyOf(userIn.value).replace(/[^a-z0-9_.]/g, ''); const g = parseInt(goalIn.value, 10);
@@ -1309,11 +1343,13 @@ async function renderMe() {
       if (d.program && d.program.days) { migrateProgram(d.program); await store.saveProfile({program:d.program}); profile.program = d.program; progDraft = null; }
       ws.forEach(w => { if (!w.stats) w.stats = computeStats(w); });
       await store.saveWorkouts(ws); logs = await store.listWorkouts(); logs.sort((a, b) => a.date < b.date ? 1 : -1);
-      msg.className = 'msg'; msg.textContent = 'Imported ' + ws.length + ' workouts' + (d.program ? ' and your program' : '') + '.'; load(curDate);
+      msg.className = 'msg'; msg.textContent = 'Imported ' + ws.length + ' workouts' + (d.program ? ' and your program' : '') + '.'; load(curDate); checkBadges(true);
     } catch (err) { msg.className = 'msg err'; msg.textContent = 'Import failed: ' + err.message; } e.target.value = ''; }}});
   v.append(h('div', {class:'card'}, h('h3', {text:'Your data'}), h('p', {class:'small', text:'Download a backup of your program and every workout, or import one.'}),
     h('div', {class:'g2'}, h('button', {class:'btn-line', text:'Download backup', on:{click:() => { const blob = new Blob([JSON.stringify({version:1, exported:new Date().toISOString(), program:profile.program, workouts:logs}, null, 1)], {type:'application/json'}); const a = h('a', {href:URL.createObjectURL(blob), download:'lift-log-backup-' + todayStr() + '.json'}); document.body.append(a); a.click(); a.remove(); }}}),
       h('button', {class:'btn-line', text:'Import file', on:{click:() => file.click()}})), file));
+  v.append(remindersCard());
+  v.append(badgesCard(false));
   v.append(healthCard());
   v.append(personalizeCard());
   v.append(h('div', {class:'card'}, h('h3', {text:'Install the app'}), h('p', {class:'small', text:'In Safari tap Share → Add to Home Screen. It opens full-screen like a regular app.'})));
@@ -1452,7 +1488,7 @@ function tplFor(date) {
 async function setOverrides(fn, msg) {
   const prog = profile.program; const ov = Object.assign({}, prog.overrides || {}); fn(ov);
   for (const k of Object.keys(ov)) if (k < addDays(todayStr(), -60)) delete ov[k];
-  prog.overrides = ov; try { await store.saveProfile({program:prog}); } catch (err) { toast('Could not save: ' + err.message, true); }
+  prog.overrides = ov; try { await store.saveProfile({program:prog}); } catch (err) { toast('Could not save: ' + err.message, true); } syncSoon();
   if (!logs.some(l => l.date === curDate)) load(curDate); else render(); toast(msg, true);
 }
 function dayActions() {
@@ -1570,7 +1606,7 @@ const ACCENTS = {
 const MODES = [['auto','Auto'],['light','Light'],['dark','Dark'],['oled','True black']];
 const AV_EMOJI = ['🏋️','💪','🔥','⚡','🦍','🐻','🐺','🦅','🦁','🐉','🚀','🏃','🚴','🧗','🥊','⛰️','🌊','🎯','👑','🤘'];
 const AV_COLORS = ['#006747','#c6f135','#38bdf8','#ff7a3d','#ff5c8a','#a78bfa','#34d399','#fbbf24','#f43f5e','#64748b','#ffffff'];
-const PREF_DEFAULTS = {accent:'fairway', mode:'auto', units:'lb', restMain:180, restIso:120, restWarm:90, sound:true, bar:null, motto:'', startTab:'home', home:{volume:true, prs:true, last:true, muscle:true, friends:true, recovery:true, body:true}, rpe:false, customEx:[], exNotes:{}, avatar:null};
+const PREF_DEFAULTS = {accent:'fairway', mode:'auto', units:'lb', restMain:180, restIso:120, restWarm:90, sound:true, bar:null, motto:'', startTab:'home', home:{volume:true, prs:true, last:true, muscle:true, friends:true, recovery:true, body:true, recap:true, badges:true, coach:true}, rpe:false, customEx:[], exNotes:{}, avatar:null};
 let prefsReady = true;
 function localPrefs() { try { return JSON.parse(localStorage.getItem('ll_prefs_' + (user && user.id)) || 'null'); } catch { return null; } }
 function P() { const base = Object.assign({}, PREF_DEFAULTS, (profile && profile.prefs) || {}, prefsReady ? {} : localPrefs() || {}); base.home = Object.assign({}, PREF_DEFAULTS.home, base.home || {}); return base; }
@@ -1644,7 +1680,7 @@ function personalizeCard() {
   card.append(h('div', {class:'field'}, h('span', {class:'flabel', text:'Your why (shows on Home)'}), motto),
     h('span', {class:'flabel', text:'Open the app to'}), segCtl([['home','Home'],['today','Today’s workout']], draft.startTab, k => draft.startTab = k),
     h('span', {class:'flabel', text:'Show on Home'}),
-    ...[['coach','AI coach card'],['recovery','Recovery map'],['body','Monthly check-in reminder'],['volume','Weekly volume chart'],['prs','Recent PRs'],['last','Last workout'],['muscle','Muscle balance'],['friends','Friends activity']].map(([k, l]) => toggleRow(l, '', draft.home[k] !== false, v => draft.home[k] = v)));
+    ...[['recap','Weekly recap'],['badges','Badges'],['coach','AI coach card'],['recovery','Recovery map'],['body','Monthly check-in reminder'],['volume','Weekly volume chart'],['prs','Recent PRs'],['last','Last workout'],['muscle','Muscle balance'],['friends','Friends activity']].map(([k, l]) => toggleRow(l, '', draft.home[k] !== false, v => draft.home[k] = v)));
   const msg = h('div', {class:'msg', role:'status'});
   card.append(h('button', {class:'btn-acc', style:'padding:14px', text:'Save personalization', on:{click:async () => { try { await savePrefs(draft); toast('Saved. Looking good.', true); renderMe(); } catch (err) { msg.className = 'msg err'; msg.textContent = err.message; } }}}), msg);
   return card;
@@ -1860,12 +1896,14 @@ function renderHome() {
       h('h1', {text:t.label}), t.aim ? h('p', {text:t.aim}) : null, t.kind === 'lift' ? h('div', {style:'margin-top:12px'}, exl) : null,
       h('button', {class:'btn-acc startbtn', style:'margin-top:16px', on:{click:() => { setView('today'); go(nw.date); if (t.kind === 'lift' && nw.date === todayStr()) openGym(); }}}, svgPlay(), h('span', {text:isToday ? (t.kind === 'lift' ? (nw.started ? 'Continue workout' : 'Start workout') : 'Log cardio') : 'Preview workout'}))));
   } else v.append(h('section', {class:'hero'}, h('h1', {text:'Rest up'}), h('p', {text:'Nothing planned in the next week. Pick a program to get going.'})));
+  homePrompts().forEach(x => v.append(x));
+  { const rc = P().home.recap !== false ? recapCard() : null; if (rc) v.append(rc); }
   if (P().home.coach !== false) v.append(coachHomeCard());
   // streak + week
   const si = streakInfo();
   v.append(h('div', {class:'g2'},
-    h('div', {class:'card tight'}, h('div', {class:'eyebrow', text:'Week streak'}), h('div', {class:'row'}, h('span', {class:'streak', text:String(si.streak)}), h('span', {style:'font-size:26px', text:si.streak ? '🔥' : '💤'})), h('p', {class:'small', text:'Best: ' + si.best + ' · goal ' + si.goal + '/wk'})),
-    h('div', {class:'card tight', style:'align-items:center'}, h('div', {class:'eyebrow', style:'align-self:flex-start', text:'This week'}), h('div', {class:'ring', style:'width:84px;height:84px'}, ringSvg(si.thisN / si.goal, 84, 8), h('b', {style:'font-size:22px', text:si.thisN + '/' + si.goal})))));
+    h('div', {class:'card tight'}, h('div', {class:'eyebrow', text:'Week streak'}), h('div', {class:'row'}, h('span', {class:'streak', text:String(si.streak)}), h('span', {style:'font-size:26px', text:si.streak ? '🔥' : '💤'})), h('p', {class:'small', text:(si.thisN >= si.goal ? 'Secured this week ✓' : (si.goal - si.thisN) + ' more to keep it') + (si.freezes ? ' · 🧊 ' + si.freezes : '') + (si.frozeLastWeek ? ' · freeze used' : '')})),
+    h('div', {class:'card tight', style:'align-items:center'}, h('div', {class:'eyebrow', style:'align-self:flex-start', text:'This week'}), h('div', {class:'ring', style:'width:84px;height:84px'}, ringSvg(si.thisN / si.planned, 84, 8), h('b', {style:'font-size:22px', text:si.thisN + '/' + si.planned})))));
   // week strip
   const ws = weekStart(todayStr()), strip = h('div', {class:'strip'});
   for (let i = 0; i < 7; i++) { const ds = addDays(ws, i), l = logs.find(x => x.date === ds), k = kindOfDay(ds);
@@ -1904,6 +1942,7 @@ function renderHome() {
     v.append(h('button', {class:'card', style:'text-align:left', on:{click:() => { setView('today'); go(last.date); }}}, h('div', {class:'eyebrow', text:'Last workout · ' + relD(last.date)}), h('h3', {text:last.label || 'Workout'}),
       last.kind === 'cardio' ? h('p', {class:'small', text:[last.cardio && last.cardio.minutes ? last.cardio.minutes + ' min' : '', last.cardio && last.cardio.distance ? last.cardio.distance + ' mi' : '', last.cardio && last.cardio.avgHr ? last.cardio.avgHr + ' bpm' : ''].filter(Boolean).join(' · ')}) :
       h('div', {class:'tiles'}, tile(st.sets, 'Sets'), tile(st.volume ? fmtNum(st.volume) : '—', 'Volume ' + U()), tile(st.minutes ? st.minutes + 'm' : '—', 'Duration')))); }
+  if (P().home.badges !== false) v.append(badgesCard(true));
   // muscle balance mini
   const counts = {}; for (const l of logs) if (l.date >= ws && l.date <= addDays(ws, 6)) for (const e of l.exercises || []) { const m = muscleOf(e.name); if (m) counts[m] = (counts[m] || 0) + (e.sets || []).filter(hasR).length; }
   const under = MAJOR.filter(m => (counts[m] || 0) < 6);
@@ -2204,7 +2243,7 @@ function snapshot(prog) { const p = clone(prog); delete p.overrides; delete p.bl
 function restProgram(label) { return {id:'off', name:label || 'Time off', goal:'custom', level:'all', weeks:1, perWeek:0, off:true, desc:'Rest, travel or a planned break. Nothing scheduled.', days:Object.fromEntries(DAYORDER.map(d => [d, {label:label || 'Time off', kind:'rest', aim:'Planned break. Enjoy it. A walk or light stretching is a bonus.', exercises:[]}]))}; }
 function nextMonday(d) { const w = weekStart(d); return w === d ? d : addDays(w, 7); }
 function normalizeBlocks(list) { const out = list.slice().sort((a, b) => a.start < b.start ? -1 : 1); for (let i = 1; i < out.length; i++) { const prevEnd = blockEnd(out[i - 1]); if (out[i].start <= prevEnd) out[i].start = addDays(prevEnd, 1); } return out; }
-async function saveBlocks(list) { await savePrivate({schedule:{blocks:normalizeBlocks(list)}}); await applySchedule(true); }
+async function saveBlocks(list) { await savePrivate({schedule:{blocks:normalizeBlocks(list)}}); await applySchedule(true); syncSoon(); }
 async function applySchedule(announce) {
   const b = blockFor(todayStr()); if (!b || !profile) return;
   if (profile.program && profile.program.blockId === b.id) { // keep the same block but follow edits to its start/length
@@ -2307,6 +2346,292 @@ function editBlock(id) { const b = blocks().find(x => x.id === id); if (b) block
 function nextBlock() { const t = todayStr(); return blocks().find(b => b.start > t) || null; }
 async function savePlanForLater(p) { const list = (priv.savedPlans || []).filter(x => x.name !== p.name); list.unshift(snapshot(p)); await savePrivate({savedPlans:list.slice(0, 12)}); toast('Saved to My plans', true); }
 
+/* ====== v9: notifications, badges, recap, freezes, comments, challenges ====== */
+const VAPID_PUBLIC = 'BNsWCjhEfHAchHDPwzwXK1DnznlaklrhmFKVH1sc8ByERfK68TKrUoAmvw6CO0UXpasNbqk8KOioSAPv4FMZNhQ';
+let notifyReady = true, motivationReady = true;
+Object.assign(store, DEMO ? {
+  async saveSub() {}, async deleteSub() {}, async notify(b) { if (b.type === 'test') toast('(Demo) A test notification would arrive now', true); return {ok:true}; },
+  async listComments() { return this._g('comments', []); },
+  async addComment(owner_id, date, text) { const c = this._g('comments', []); c.push({id:Date.now(), owner_id, date, user_id:user.id, text, created_at:new Date().toISOString()}); this._s('comments', c); },
+  async deleteComment(id) { this._s('comments', this._g('comments', []).filter(c => c.id !== id)); },
+  async listChallenges() { return this._g('challenges', []); },
+  async listMembers() { return this._g('members', []); },
+  async createChallenge(c) { const all = this._g('challenges', []); const row = Object.assign({id:Date.now(), creator:user.id, created_at:new Date().toISOString()}, c); all.unshift(row); this._s('challenges', all); return row; },
+  async deleteChallenge(id) { this._s('challenges', this._g('challenges', []).filter(c => c.id !== id)); this._s('members', this._g('members', []).filter(m => m.challenge_id !== id)); },
+  async joinChallenge(id, score) { const m = this._g('members', []).filter(x => !(x.challenge_id === id && x.user_id === user.id)); m.push({challenge_id:id, user_id:user.id, score:score || 0}); if (!m.some(x => x.challenge_id === id && x.user_id === 'demo-sam')) m.push({challenge_id:id, user_id:'demo-sam', score:3}); this._s('members', m); },
+  async leaveChallenge(id) { this._s('members', this._g('members', []).filter(x => !(x.challenge_id === id && x.user_id === user.id))); },
+  async setScore(id, score) { const m = this._g('members', []); const r = m.find(x => x.challenge_id === id && x.user_id === user.id); if (r) { r.score = score; this._s('members', m); } },
+  async newActivity() { return 0; }
+} : {
+  async saveSub(sub) { const {error} = await sb.from('push_subscriptions').upsert({endpoint:sub.endpoint, user_id:user.id, sub}); if (error) throw error; },
+  async deleteSub(endpoint) { await sb.from('push_subscriptions').delete().eq('endpoint', endpoint); },
+  async notify(body) { const {data, error} = await sb.functions.invoke('notify', {body}); if (error) { let msg = error.message; try { const j = await error.context.json(); if (j && j.error) msg = j.error; } catch {} throw new Error(msg); } return data; },
+  async listComments(ownerIds) { if (!ownerIds.length) return []; const {data, error} = await sb.from('comments').select('*').in('owner_id', ownerIds).order('created_at'); if (error) throw error; return data; },
+  async addComment(owner_id, date, text) { const {error} = await sb.from('comments').insert({owner_id, date, user_id:user.id, text}); if (error) throw error; },
+  async deleteComment(id) { const {error} = await sb.from('comments').delete().eq('id', id); if (error) throw error; },
+  async listChallenges() { const {data, error} = await sb.from('challenges').select('*').order('created_at', {ascending:false}).limit(60); if (error) throw error; return data; },
+  async listMembers(ids) { if (!ids.length) return []; const {data, error} = await sb.from('challenge_members').select('*').in('challenge_id', ids); if (error) throw error; return data; },
+  async createChallenge(c) { const {data, error} = await sb.from('challenges').insert(Object.assign({creator:user.id}, c)).select().single(); if (error) throw error; return data; },
+  async deleteChallenge(id) { const {error} = await sb.from('challenges').delete().eq('id', id); if (error) throw error; },
+  async joinChallenge(id, score) { const {error} = await sb.from('challenge_members').upsert({challenge_id:id, user_id:user.id, score:score || 0, updated_at:new Date().toISOString()}); if (error) throw error; },
+  async leaveChallenge(id) { const {error} = await sb.from('challenge_members').delete().eq('challenge_id', id).eq('user_id', user.id); if (error) throw error; },
+  async setScore(id, score) { await sb.from('challenge_members').update({score, updated_at:new Date().toISOString()}).eq('challenge_id', id).eq('user_id', user.id); },
+  async newActivity(since) { const a = await sb.from('likes').select('owner_id', {count:'exact', head:true}).eq('owner_id', user.id).neq('user_id', user.id).gt('created_at', since);
+    const b = await sb.from('comments').select('id', {count:'exact', head:true}).eq('owner_id', user.id).neq('user_id', user.id).gt('created_at', since); if (b.error && /comments|relation|schema/i.test(b.error.message)) motivationReady = false; return (a.count || 0) + (b.count || 0); }
+});
+
+/* ---- Streak with freezes (replaces earlier version) ---- */
+function weekIsOff(ws) { const b = blockFor(addDays(ws, 3)); return !!(b && b.program && b.program.off); }
+function streakInfo() {
+  const goal = weeklyGoal(), cur = weekStart(todayStr()), oldest = logs.length ? weekStart(logs[logs.length - 1].date) : cur;
+  let s = 0, best = 0, freezes = 0, lastUsed = null, guard = 0;
+  for (let w = oldest; w < cur && guard++ < 600; w = addDays(w, 7)) {
+    if (daysInWeek(w) >= goal) { s++; if (s % 4 === 0 && freezes < 2) freezes++; }
+    else if (weekIsOff(w)) { /* planned time off: streak paused */ }
+    else if (s > 0 && freezes > 0) { freezes--; lastUsed = w; }
+    else s = 0;
+    best = Math.max(best, s);
+  }
+  const thisN = daysInWeek(cur), streak = s + (thisN >= goal ? 1 : 0);
+  return {goal, thisN, streak, best:Math.max(best, streak), planned:plannedThisWeek(), freezes, frozeLastWeek:lastUsed === addDays(cur, -7)};
+}
+
+/* ---- Badges ---- */
+function lifetime() {
+  const done = logs.filter(loggedDay), t = todayStr();
+  let prs = 0, vol = 0, cardio = 0, early = 0;
+  for (const l of done) { const st = l.stats || computeStats(l); prs += (st.prs || []).length; vol += st.volume || 0; if ((l.kind === 'cardio') || nz(l.cardio && l.cardio.minutes)) cardio++; if (l.startedAt && new Date(l.startedAt).getHours() < 7) early++; }
+  const finished = blocks().some(b => blockEnd(b) < t && !(b.program && b.program.off) && logs.filter(l => l.date >= b.start && l.date <= blockEnd(b) && loggedDay(l)).length >= Math.max(4, b.weeks * Math.max(1, b.program.perWeek || 2) * .6))
+    || !!(profile.program && profile.program.weeks && progWeek(profile.program) > profile.program.weeks);
+  return {workouts:done.length, prs, vol, cardio, early, checkins:bodyLogs.length, best:streakInfo().best, finished, wins:(P().champWins || []).length};
+}
+const kfmt = n => n >= 1e6 ? (n / 1e6).toFixed(n % 1e6 ? 1 : 0) + 'M' : n >= 1000 ? Math.round(n / 1000) + 'k' : String(n);
+const BADGES = [
+  ['first','🎉','First workout','Log your first workout', c => [c.workouts, 1]],
+  ['w10','🔟','Ten down','10 workouts logged', c => [c.workouts, 10]],
+  ['w25','💪','Regular','25 workouts logged', c => [c.workouts, 25]],
+  ['w50','🏋️','Committed','50 workouts logged', c => [c.workouts, 50]],
+  ['w100','💯','Century','100 workouts logged', c => [c.workouts, 100]],
+  ['w250','🏛️','Iron habit','250 workouts logged', c => [c.workouts, 250]],
+  ['s4','🔥','On fire','4-week streak', c => [c.best, 4]],
+  ['s12','⚡','Unstoppable','12-week streak', c => [c.best, 12]],
+  ['s26','🌟','Half-year hero','26-week streak', c => [c.best, 26]],
+  ['s52','👑','Year of iron','52-week streak', c => [c.best, 52]],
+  ['pr1','🏆','First PR','Set your first personal record', c => [c.prs, 1]],
+  ['pr10','🥇','PR hunter','10 personal records', c => [c.prs, 10]],
+  ['pr50','🏅','Record breaker','50 personal records', c => [c.prs, 50]],
+  ['v100k','🧱','100k club','100,000 total lifted', c => [c.vol, 100000]],
+  ['v500k','🏗️','Half a million','500,000 total lifted', c => [c.vol, 500000]],
+  ['v1m','🚀','Million club','1,000,000 total lifted', c => [c.vol, 1000000]],
+  ['cardio10','🏃','Engine builder','10 cardio sessions', c => [c.cardio, 10]],
+  ['early5','🌅','Early bird','5 workouts started before 7 AM', c => [c.early, 5]],
+  ['check1','📏','Checked in','First body check-in', c => [c.checkins, 1]],
+  ['check6','📸','Transformation','6 body check-ins', c => [c.checkins, 6]],
+  ['finisher','🎓','Program finisher','Complete a full program', c => [c.finished ? 1 : 0, 1]],
+  ['champ','🥊','Champion','Win a group challenge', c => [c.wins, 1]]
+];
+function badgeState() { const c = lifetime(); return BADGES.map(([id, icon, name, desc, f]) => { const [v, t] = f(c); return {id, icon, name, desc, v, t, done:v >= t}; }); }
+let badgeBusy = false, pendingCelebrate = null;
+async function checkBadges(silent) {
+  if (badgeBusy || !profile) return; badgeBusy = true;
+  try { const st = badgeState(), have = P().badges, now = st.filter(b => b.done).map(b => b.id);
+    if (!have) { await savePrefs({badges:Object.fromEntries(now.map(id => [id, todayStr()]))}); return; }
+    const fresh = now.filter(id => !have[id]); if (!fresh.length) return;
+    await savePrefs({badges:Object.assign({}, have, Object.fromEntries(fresh.map(id => [id, todayStr()])))});
+    if (!silent) celebrate(st.find(b => b.id === fresh[0]), fresh.length - 1);
+  } catch {} finally { badgeBusy = false; }
+}
+function celebrate(b, more) {
+  if (gymOn) { pendingCelebrate = [b, more]; toast('🏅 Badge unlocked: ' + b.name); return; }
+  const panel = $('sheetIn'); $('sheet').hidden = false; $('sheet').classList.remove('tall'); if (navigator.vibrate) navigator.vibrate([60, 40, 120]);
+  panel.replaceChildren(h('div', {class:'grab'}), h('div', {class:'celebrate'}, h('div', {class:'bigicon', text:b.icon}), h('div', {class:'eyebrow', text:'Badge unlocked'}), h('h1', {text:b.name}), h('p', {class:'small', text:b.desc + (more ? ` · plus ${more} more!` : '')})),
+    h('button', {class:'btn-acc', style:'padding:14px', text:'Share', on:{click:() => shareText(`🏅 ${b.name} unlocked on ${brandName()}: ${b.desc}`)}}), h('button', {class:'btn-ghost', text:'Nice!', on:{click:() => closeSheet(true)}}));
+}
+async function shareText(t) { try { if (navigator.share) { await navigator.share({text:t, url:location.origin + location.pathname}); return; } await navigator.clipboard.writeText(t + ' ' + location.origin + location.pathname); toast('Copied to clipboard', true); } catch {} }
+function badgesCard(compact) {
+  const st = badgeState(), got = st.filter(b => b.done).length;
+  const card = h('div', {class:'card'}, h('div', {class:'row between'}, h('h3', {text:'Badges'}), h('span', {class:'pill acc', text:got + ' / ' + st.length})));
+  const list = compact ? [...st.filter(b => b.done).slice(-4), ...st.filter(b => !b.done).sort((a, b) => b.v / b.t - a.v / a.t).slice(0, 2)] : st;
+  card.append(h('div', {class:'badgegrid'}, ...list.map(b => h('div', {class:'badge2' + (b.done ? ' on' : ''), title:b.desc}, h('span', {class:'bi', text:b.icon}), h('b', {text:b.name}),
+    h('span', {text:b.done ? 'Earned' : (b.t >= 1000 ? kfmt(Math.min(b.v, b.t)) + ' / ' + kfmt(b.t) : Math.min(b.v, b.t) + ' / ' + b.t)}), b.done ? null : h('i', {class:'bprog'}, h('i', {style:`width:${Math.min(100, Math.round(b.v / b.t * 100))}%`}))))));
+  if (compact) card.append(h('button', {class:'link', text:'See all badges ›', on:{click:() => setView('me')}}));
+  return card;
+}
+
+/* ---- Weekly recap ---- */
+function recapData(ws) {
+  const we = addDays(ws, 6), ls = logs.filter(l => l.date >= ws && l.date <= we && loggedDay(l));
+  const vol = ls.reduce((a, l) => a + ((l.stats && l.stats.volume) || computeStats(l).volume), 0), prev = weekVolume(addDays(ws, -7));
+  const prs = ls.reduce((a, l) => a + ((l.stats && l.stats.prs) || computeStats(l).prs).length, 0);
+  let best = null; for (const l of ls) for (const e of l.exercises || []) for (const s of e.sets || []) { const v = e1rm(s.w, s.r); if (v && (!best || v > best.v)) best = {v, name:e.name, s}; }
+  const mus = {}; for (const l of ls) for (const e of l.exercises || []) { const m = muscleOf(e.name); if (m) mus[m] = (mus[m] || 0) + (e.sets || []).filter(hasR).length; }
+  const top = Object.entries(mus).sort((a, b) => b[1] - a[1])[0];
+  const cardio = ls.reduce((a, l) => a + nz(l.cardio && l.cardio.minutes), 0);
+  return {ws, n:ls.length, vol, prev, prs, best, top, cardio};
+}
+function recapCard() {
+  const lw = addDays(weekStart(todayStr()), -7), key = 'll_recap_' + lw;
+  try { if (localStorage.getItem(key)) return null; } catch {}
+  const r = recapData(lw); if (!r.n) return null;
+  const si = streakInfo(), chg = r.prev ? Math.round((r.vol - r.prev) / r.prev * 100) : null;
+  const text = `My week on ${brandName()}: ${r.n} workout${r.n > 1 ? 's' : ''}, ${kfmt(r.vol)} ${U()} lifted${r.prs ? ', ' + r.prs + ' PR' + (r.prs > 1 ? 's' : '') + ' 🏆' : ''}${r.cardio ? ', ' + Math.round(r.cardio) + ' min cardio' : ''}. Streak: ${si.streak} weeks 🔥`;
+  const card = h('div', {class:'card recap'}, h('div', {class:'row between'}, h('div', {}, h('div', {class:'eyebrow', text:'Your week in review'}), h('h3', {text:shortD(lw) + ' – ' + shortD(addDays(lw, 6))})), h('button', {class:'btn-ghost', 'aria-label':'Dismiss', text:'✕', on:{click:() => { try { localStorage.setItem(key, '1'); } catch {} card.remove(); }}})),
+    h('div', {class:'tiles'}, tile(r.n, 'Workouts'), tile(kfmt(r.vol), U() + ' lifted'), tile(r.prs ? '🏆 ' + r.prs : '0', 'PRs')),
+    h('div', {class:'fex'}, chg != null ? h('div', {}, h('b', {text:'Volume vs week before'}), h('span', {class:chg >= 0 ? 'up' : '', text:(chg >= 0 ? '▲ ' : '▼ ') + Math.abs(chg) + '%'})) : null,
+      r.best ? h('div', {}, h('b', {text:'Best set'}), h('span', {text:r.best.name + ' ' + fmtSet(r.best.s, 'weight')})) : null,
+      r.top ? h('div', {}, h('b', {text:'Most trained'}), h('span', {text:r.top[0] + ' · ' + r.top[1] + ' sets'})) : null,
+      r.cardio ? h('div', {}, h('b', {text:'Cardio'}), h('span', {text:Math.round(r.cardio) + ' min'})) : null,
+      h('div', {}, h('b', {text:'Streak'}), h('span', {text:si.streak + ' weeks 🔥'}))),
+    h('button', {class:'btn-acc', text:'Share my week', on:{click:() => shareText(text)}}));
+  return card;
+}
+
+/* ---- Notifications ---- */
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+function b64ToU8(s) { const pad = '='.repeat((4 - s.length % 4) % 4), b = atob((s + pad).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); }
+const remDefaults = () => Object.assign({enabled:false, time:'06:30', restDays:false, evening:true, weekly:true, social:true}, priv.reminders || {});
+async function currentSub() { try { const reg = await navigator.serviceWorker.getRegistration(); return reg ? await reg.pushManager.getSubscription() : null; } catch { return null; } }
+async function enableNotifications(r) {
+  if (DEMO) { r.enabled = true; r.tz = Intl.DateTimeFormat().resolvedOptions().timeZone; await savePrivate({reminders:r}); await syncUpcoming(true); toast('(Demo) Notifications turned on', true); return true; }
+  const reg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
+  const perm = await Notification.requestPermission(); if (perm !== 'granted') throw new Error(perm === 'denied' ? 'Notifications are blocked. Turn them on in your phone’s settings for this app, then try again.' : 'Notifications weren’t allowed.');
+  let sub = await reg.pushManager.getSubscription(); if (!sub) sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:b64ToU8(VAPID_PUBLIC)});
+  await store.saveSub(sub.toJSON());
+  r.enabled = true; r.tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/New_York';
+  await savePrivate({reminders:r}); await syncUpcoming(true);
+  try { await store.notify({type:'test'}); } catch (err) { toast('Saved, but the test didn’t send: ' + err.message, true); return true; }
+  return true;
+}
+async function disableNotifications(r) {
+  const sub = await currentSub(); if (sub) { try { await store.deleteSub(sub.endpoint); } catch {} try { await sub.unsubscribe(); } catch {} }
+  r.enabled = false; await savePrivate({reminders:r});
+}
+let lastSync = '';
+async function syncUpcoming(force) {
+  if (!profile || !(force || (priv.reminders && priv.reminders.enabled))) return;
+  const t = todayStr(), up = {};
+  for (let i = 0; i < 14; i++) { const d = addDays(t, i), tp = tplFor(d); if (!tp) continue;
+    const ex = tp.exercises || [], mins = estMinutes(tp);
+    up[d] = {kind:tp.kind || 'rest', label:tp.label || 'Workout', detail:tp.kind === 'lift' ? `${ex.length} exercises${mins ? ' · ~' + mins + ' min' : ''}: ${ex.slice(0, 3).map(e => e.name).join(', ')}${ex.length > 3 ? '…' : ''}` : tp.kind === 'cardio' ? String(tp.aim || 'Cardio day').slice(0, 120) : 'Recover today. A walk or some stretching is a bonus.'}; }
+  const si = streakInfo(), streakNote = si.thisN >= si.goal ? `Streak secured this week 🔥 (${si.streak} weeks). Anything extra is a bonus.` : `${si.goal - si.thisN} more workout${si.goal - si.thisN > 1 ? 's' : ''} this week keeps your ${si.streak}-week streak alive.`;
+  const nm = addDays(weekStart(t), 7), wp = []; for (let i = 0; i < 7; i++) { const tp = tplFor(addDays(nm, i)); if (tp && tp.kind !== 'rest') wp.push(['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i] + ' ' + tp.label); }
+  const patch = {upcoming:up, streakNote, weekPreview:wp.length ? wp.join(' · ') : 'A light week. Enjoy the recovery.'};
+  const sig = JSON.stringify(patch); if (sig === lastSync && !force) return; lastSync = sig;
+  await savePrivate(patch);
+}
+let syncT = null; function syncSoon() { clearTimeout(syncT); syncT = setTimeout(() => syncUpcoming(), 1500); }
+function remindersCard() {
+  const r = remDefaults();
+  const card = h('div', {class:'card'}, h('div', {class:'row between'}, h('h3', {text:'Reminders'}), h('span', {class:'pill ' + (r.enabled ? 'good' : ''), text:r.enabled ? 'On' : 'Off'})));
+  if (!pushSupported()) { card.append(h('p', {class:'small', text:'This browser can’t show notifications. On Android, open the app in Chrome. On iPhone, add it to your Home Screen first.'})); return card; }
+  if (isIOS && !isStandalone() && !DEMO) { card.append(h('p', {class:'small', text:'On iPhone, notifications only work from the Home Screen app:'}), h('ol', {class:'pnotes'}, h('li', {text:'Tap the Share button in Safari'}), h('li', {text:'Choose "Add to Home Screen", then Add'}), h('li', {text:'Open Lift Log from your Home Screen and come back here'}))); return card; }
+  const time = h('input', {class:'txt', type:'time', value:r.time, on:{change:e => r.time = e.target.value || '06:30'}});
+  const toggles = [['restDays','Remind me on rest days too'],['evening','Evening nudge at 7 PM if I haven’t logged'],['weekly','Sunday 6 PM: preview my week'],['social','Friend activity (fist bumps, comments)']].map(([k, l]) => toggleRow(l, '', !!r[k], v => r[k] = v));
+  const msg = h('div', {class:'msg', role:'status'});
+  const run = async (fn, ok) => { msg.className = 'msg'; msg.textContent = 'Working…'; try { await fn(); msg.textContent = ok; setTimeout(() => { if (view === 'me') renderMe(); }, 900); } catch (err) { msg.className = 'msg err'; msg.textContent = err.message; } };
+  card.append(h('p', {class:'small', style:'margin:0', text:'Daily reminder with today’s workout at the time you choose.'}), h('div', {class:'field'}, h('span', {class:'flabel', text:'Daily reminder time'}), time), ...toggles);
+  if (!r.enabled) card.append(h('button', {class:'btn-acc', style:'padding:14px', text:'🔔 Turn on notifications', on:{click:() => run(() => enableNotifications(r), 'Notifications on. Check for a test notification.')}}));
+  else card.append(h('div', {class:'g2'}, h('button', {class:'btn-acc', text:'Save settings', on:{click:() => run(async () => { r.tz = Intl.DateTimeFormat().resolvedOptions().timeZone; await savePrivate({reminders:r}); await syncUpcoming(true); }, 'Saved.')}}), h('button', {class:'btn-line', text:'Send a test', on:{click:() => run(() => store.notify({type:'test'}), 'Sent. It should arrive in a few seconds.')}})),
+    h('button', {class:'link warn', text:'Turn off notifications on this device', on:{click:() => run(() => disableNotifications(r), 'Notifications off.')}}));
+  card.append(msg);
+  return card;
+}
+function homePrompts() {
+  const out = []; const dismissed = k => { try { return localStorage.getItem(k); } catch { return null; } };
+  if (isIOS && !isStandalone() && !DEMO && !dismissed('ll_hide_install')) out.push(h('div', {class:'card tight checkin'}, h('div', {class:'row between'}, h('div', {class:'eyebrow', text:'Get the app'}), h('button', {class:'btn-ghost', text:'✕', on:{click:ev => { try { localStorage.setItem('ll_hide_install', '1'); } catch {} ev.currentTarget.closest('.card').remove(); }}})),
+    h('b', {text:'Add Lift Log to your Home Screen'}), h('p', {class:'small', style:'margin:0', text:'Tap Share → Add to Home Screen. It opens full-screen and can send you daily reminders.'})));
+  else if (pushSupported() && !(priv.reminders && priv.reminders.enabled) && !dismissed('ll_hide_remind')) out.push(h('div', {class:'card tight checkin'}, h('div', {class:'row between'}, h('div', {class:'eyebrow', text:'Stay on track'}), h('button', {class:'btn-ghost', text:'✕', on:{click:ev => { try { localStorage.setItem('ll_hide_remind', '1'); } catch {} ev.currentTarget.closest('.card').remove(); }}})),
+    h('b', {text:'Turn on daily reminders'}), h('p', {class:'small', style:'margin:0', text:'Get today’s workout on your phone each morning, plus a nudge if you miss a day.'}), h('button', {class:'btn-acc', text:'Set up reminders', on:{click:() => setView('me')}})));
+  return out;
+}
+
+/* ---- Comments ---- */
+function commentThread(r, comments, profs, onCount) {
+  const box = h('div', {class:'thread'}), list = h('div', {class:'tlist'});
+  const draw = () => { list.replaceChildren(...comments.map(c => { const p = c.user_id === user.id ? meAsPerson() : (profs[c.user_id] || {});
+    return h('div', {class:'cmt'}, avatarEl(p, 'xs'), h('div', {class:'grow'}, h('b', {text:c.user_id === user.id ? 'You' : (p.display_name || p.username || 'Friend')}), h('span', {text:' ' + c.text})),
+      c.user_id === user.id || r.user_id === user.id ? h('button', {class:'x', 'aria-label':'Delete comment', text:'×', on:{click:async () => { try { await store.deleteComment(c.id); comments.splice(comments.indexOf(c), 1); draw(); onCount(comments.length); } catch (err) { toast(err.message, true); } }}}) : null); })); };
+  const inp = h('input', {class:'txt', placeholder:'Add a comment…', maxlength:'500'});
+  const send = async () => { const t = inp.value.trim(); if (!t) return; inp.value = ''; try { await store.addComment(r.user_id, r.date, t); comments.push({id:Date.now(), owner_id:r.user_id, date:r.date, user_id:user.id, text:t}); draw(); onCount(comments.length);
+    if (r.user_id !== user.id) store.notify({type:'social', to:r.user_id, kind:'comment', text:t}).catch(() => {}); } catch (err) { toast(/comments|relation|schema/i.test(err.message) ? 'Comments need the update-6 SQL in Supabase.' : err.message, true); } };
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+  draw(); box.append(list, h('div', {class:'chatbar'}, inp, h('button', {class:'btn-acc', text:'Post', on:{click:send}}))); return box;
+}
+
+/* ---- Challenges ---- */
+const METRICS = {workouts:['Workouts','workouts'], volume:['Weight lifted', 'lifted'], cardio:['Cardio minutes','min'], sets:['Sets','sets']};
+function myScore(c) { const ls = logs.filter(l => l.date >= c.start_date && l.date <= c.end_date && loggedDay(l));
+  if (c.metric === 'volume') return ls.reduce((a, l) => a + ((l.stats && l.stats.volume) || computeStats(l).volume), 0);
+  if (c.metric === 'cardio') return Math.round(ls.reduce((a, l) => a + nz(l.cardio && l.cardio.minutes), 0));
+  if (c.metric === 'sets') return ls.reduce((a, l) => a + ((l.stats && l.stats.sets) || computeStats(l).sets), 0);
+  return ls.length; }
+const fmtScore = (c, v) => c.metric === 'volume' ? kfmt(v) + ' ' + U() : v + ' ' + METRICS[c.metric][1];
+let chCache = null;
+async function loadChallenges() {
+  const all = await store.listChallenges(); const mem = await store.listMembers(all.map(c => c.id));
+  const mine = new Set(mem.filter(m => m.user_id === user.id).map(m => m.challenge_id)), fol = new Set([...following, user.id]);
+  const vis = all.filter(c => fol.has(c.creator) || mine.has(c.id)).map(c => Object.assign({}, c, {members:mem.filter(m => m.challenge_id === c.id).sort((a, b) => b.score - a.score), joined:mine.has(c.id)}));
+  chCache = vis; return vis;
+}
+async function syncChallengeScores() {
+  if (!socialReady || !motivationReady) return;
+  try { const vis = chCache || await loadChallenges(); const t = todayStr(); let wins = [...(P().champWins || [])];
+    for (const c of vis) { if (!c.joined) continue; const me = c.members.find(m => m.user_id === user.id), s = myScore(c);
+      if (t <= addDays(c.end_date, 2) && me && Number(me.score) !== s) { await store.setScore(c.id, s); me.score = s; }
+      if (t > c.end_date && c.members.length > 1 && c.members[0].user_id === user.id && !wins.includes(c.id)) wins.push(c.id); }
+    if (wins.length !== (P().champWins || []).length) await savePrefs({champWins:wins});
+  } catch (err) { if (/challenge|relation|schema/i.test(err.message)) motivationReady = false; }
+}
+function challengeCard(c, profs) {
+  const t = todayStr(), status = t < c.start_date ? 'Starts ' + shortD(c.start_date) : t > c.end_date ? 'Ended' : 'Ends ' + shortD(c.end_date);
+  const rank = c.members.findIndex(m => m.user_id === user.id);
+  return h('button', {class:'card chcard', on:{click:() => openChallenge(c, profs)}}, h('div', {class:'row between'}, h('div', {class:'eyebrow', text:METRICS[c.metric][0] + ' · ' + status}), c.joined ? h('span', {class:'pill acc', text:rank >= 0 ? '#' + (rank + 1) + ' of ' + c.members.length : 'Joined'}) : h('span', {class:'pill', text:c.members.length + ' in'})),
+    h('b', {class:'chtitle', text:c.title}),
+    h('div', {class:'podium'}, ...c.members.slice(0, 3).map((m, i) => { const p = m.user_id === user.id ? meAsPerson() : (profs[m.user_id] || {}); return h('span', {class:'pod'}, h('i', {text:['🥇','🥈','🥉'][i]}), avatarEl(p, 'xs'), h('span', {text:fmtScore(c, Number(m.score))})); })));
+}
+function openChallenge(c, profs) {
+  const panel = $('sheetIn'); $('sheet').hidden = false; $('sheet').classList.add('tall'); const t = todayStr();
+  const goal = Number(c.goal) || 0;
+  panel.replaceChildren(h('div', {class:'grab'}), h('div', {class:'row between'}, h('div', {}, h('div', {class:'eyebrow', text:METRICS[c.metric][0] + ' · ' + shortD(c.start_date) + ' – ' + shortD(c.end_date)}), h('h1', {style:'font-size:30px', text:c.title})), h('button', {class:'btn-ghost', text:'✕', on:{click:() => closeSheet(true)}})),
+    goal ? h('p', {class:'small', text:'Goal: ' + fmtScore(c, goal) + ' each'}) : null,
+    h('div', {class:'hlist'}, ...(c.members.length ? c.members.map((m, i) => { const p = m.user_id === user.id ? meAsPerson() : (profs[m.user_id] || {});
+      return h('div', {class:'urow'}, h('span', {class:'rk', text:i < 3 ? ['🥇','🥈','🥉'][i] : '#' + (i + 1)}), avatarEl(p, 'sm'), h('div', {class:'t'}, h('b', {text:m.user_id === user.id ? 'You' : (p.display_name || p.username || 'Friend')}), goal ? h('i', {class:'bprog'}, h('i', {style:`width:${Math.min(100, Number(m.score) / goal * 100)}%`})) : null), h('b', {text:fmtScore(c, Number(m.score))})); }) : [h('p', {class:'small', text:'No one has joined yet.'})])),
+    t <= c.end_date ? (c.joined ? h('button', {class:'btn-line', text:'Leave challenge', on:{click:async () => { await store.leaveChallenge(c.id); chCache = null; closeSheet(true); renderFeed(); }}}) : h('button', {class:'btn-acc', style:'padding:14px', text:'Join challenge', on:{click:async () => { try { await store.joinChallenge(c.id, myScore(c)); chCache = null; closeSheet(true); renderFeed(); toast('Joined. Good luck!', true); } catch (err) { toast(err.message, true); } }}})) : null,
+    h('button', {class:'btn-line', text:'Invite friends (copy link)', on:{click:() => shareText(`Join my "${c.title}" challenge on Lift Log! Sign up, follow me, then join it in the Friends tab.`)}}),
+    c.creator === user.id ? h('button', {class:'link warn', text:'Delete challenge', on:{click:async ev => { const b = ev.currentTarget; if (b.dataset.arm !== '1') { b.dataset.arm = '1'; b.textContent = 'Tap again to delete'; return; } await store.deleteChallenge(c.id); chCache = null; closeSheet(true); renderFeed(); }}}) : null);
+}
+function newChallengeForm() {
+  const panel = $('sheetIn'); $('sheet').hidden = false; $('sheet').classList.add('tall'); const t = todayStr();
+  const mEnd = todayStr(new Date(parseD(t).getFullYear(), parseD(t).getMonth() + 1, 0));
+  const d = {title:'', metric:'workouts', start_date:t, end_date:mEnd, goal:''};
+  const title = h('input', {class:'txt', placeholder:'e.g. December workout challenge', maxlength:'80'}), st = h('input', {class:'txt', type:'date', value:d.start_date}), en = h('input', {class:'txt', type:'date', value:d.end_date}), goal = h('input', {class:'num', inputmode:'numeric', placeholder:'Optional'});
+  const tpl = (label, metric, days, g) => h('button', {class:'chipbtn', text:label, on:{click:() => { title.value = label; d.metric = metric; ms.querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.k === metric))); st.value = t; en.value = days ? addDays(t, days - 1) : mEnd; goal.value = g || ''; }}});
+  const ms = segCtl(Object.entries(METRICS).map(([k, [l]]) => [k, l]), d.metric, k => d.metric = k);
+  panel.replaceChildren(h('div', {class:'grab'}), h('div', {class:'row between'}, h('h1', {style:'font-size:30px', text:'New challenge'}), h('button', {class:'btn-ghost', text:'✕', on:{click:() => closeSheet(true)}})),
+    h('div', {class:'eyebrow', text:'Quick start'}), h('div', {class:'row', style:'flex-wrap:wrap;gap:6px'}, tpl(new Date().toLocaleDateString(undefined, {month:'long'}) + ': most workouts', 'workouts', 0), tpl('100k club', 'volume', 30, U() === 'kg' ? 45000 : 100000), tpl('30-day cardio push', 'cardio', 30, 600), tpl('Week warrior', 'workouts', 7, 4)),
+    h('div', {class:'field'}, h('span', {class:'flabel', text:'Name'}), title), h('span', {class:'flabel', text:'Scored by'}), ms,
+    h('div', {class:'g2'}, h('div', {class:'field'}, h('span', {class:'flabel', text:'Start'}), st), h('div', {class:'field'}, h('span', {class:'flabel', text:'End'}), en)),
+    h('div', {class:'field'}, h('span', {class:'flabel', text:'Goal per person (optional)'}), goal),
+    h('button', {class:'btn-acc', style:'padding:14px', text:'Create & join', on:{click:async () => { const ti = title.value.trim(); if (!ti) { title.focus(); return; } if (en.value < st.value) { toast('End date must be after the start', true); return; }
+      try { const row = await store.createChallenge({title:ti, metric:d.metric, start_date:st.value, end_date:en.value, goal:Number(goal.value) || null}); await store.joinChallenge(row.id, myScore(row)); chCache = null; closeSheet(true); renderFeed(); toast('Challenge created. Invite your friends!', true); }
+      catch (err) { toast(/challenge|relation|schema/i.test(err.message) ? 'Challenges need the update-6 SQL in Supabase.' : err.message, true); } }}}));
+}
+async function challengesSection(box) {
+  box.replaceChildren(h('div', {class:'row between'}, h('h3', {text:'Challenges'}), h('button', {class:'chipbtn', text:'+ New', on:{click:newChallengeForm}})));
+  try { const vis = await loadChallenges(); const t = todayStr(); const act = vis.filter(c => t <= addDays(c.end_date, 7));
+    const ids = [...new Set(act.flatMap(c => c.members.map(m => m.user_id)))].filter(id => id !== user.id); const profs = await store.getProfiles(ids);
+    if (!act.length) box.append(h('p', {class:'small', text:'No challenges yet. Start one and invite friends: most workouts this month, the 100k club, a cardio push…'}));
+    else box.append(h('div', {class:'carousel'}, ...act.map(c => challengeCard(c, profs))));
+  } catch (err) { box.append(h('p', {class:'small', text:/challenge|relation|schema/i.test(err.message) ? 'Run "update-6-motivation.sql" in Supabase to turn on challenges.' : 'Could not load challenges.'})); }
+}
+async function checkUnread() {
+  if (!socialReady || DEMO) return; let since; try { since = localStorage.getItem('ll_seen_feed_' + user.id); } catch {} if (!since) since = new Date(Date.now() - 3 * 864e5).toISOString();
+  try { const n = await store.newActivity(since); document.querySelector('.nav [data-v=feed]').classList.toggle('dotb', n > 0); } catch {}
+}
+function markFeedSeen() { try { localStorage.setItem('ll_seen_feed_' + user.id, new Date().toISOString()); } catch {} const b = document.querySelector('.nav [data-v=feed]'); if (b) b.classList.remove('dotb'); }
+
 /* ====== Views ====== */
 function setView(v) {
   if (view === 'plan' && v !== 'plan' && progDirty && !confirm('Discard unsaved program changes?')) return;
@@ -2384,7 +2709,10 @@ async function startApp() {
   try { logs = await store.listWorkouts(); cacheData(); } catch (err) { const c = cachedData(); logs = c ? c.logs : []; if (!c) setStatus('Could not load history: ' + err.message, 'err'); else toast('Offline: showing your saved data', true); }
   const q = queueGet(); for (const w of q) { logs = logs.filter(l => l.date !== w.date); logs.push(w); } flushQueue(); await loadBody(); await loadPrivate(); await applySchedule(true);
   logs.sort((a, b) => a.date < b.date ? 1 : -1);
-  load(curDate); setView(P().startTab === 'today' ? 'today' : 'home');
+  load(curDate);
+  const goP = new URLSearchParams(location.search).get('go'); if (goP) { try { history.replaceState(null, '', location.pathname); } catch {} }
+  setView(['today','feed','prog','lib'].includes(goP) ? goP : (P().startTab === 'today' ? 'today' : 'home'));
+  setTimeout(async () => { await checkBadges(true); syncUpcoming(); syncChallengeScores(); checkUnread(); }, 300);
 }
 $('prev').onclick = () => go(addDays(curDate, -1)); $('next').onclick = () => go(addDays(curDate, 1));
 $('date').onchange = e => { if (e.target.value) go(e.target.value); };
