@@ -608,6 +608,20 @@ button.badge2{font:inherit;color:inherit;text-align:center;cursor:pointer;border
 .byweek{margin:6px 0 0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:var(--muted)}
 .byweek li.now{color:var(--ink);background:var(--acc-soft);border-radius:8px;padding:4px 6px}
 .fuelcard .rings{margin:4px 0}
+/* phase 4 */
+.crewt{display:flex;flex-direction:column}
+.crewemb{display:grid;place-items:center;border-radius:14px;flex:none}
+.crewemb svg{width:60%;height:60%}
+button.crewcard{display:flex;flex-direction:column;gap:8px;text-align:left;font:inherit;color:inherit}
+.urow .rank{width:26px;text-align:center;font-weight:800;font-family:var(--display);font-size:18px;flex:none}
+.urow.me{background:var(--acc-soft);border-radius:12px}
+.mcal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;max-width:320px;align-self:center;width:100%}
+.mcal .dh{font-size:11px;color:var(--faint);font-weight:700}
+.mcal i{font-style:normal;font-size:12px;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;border:2px dashed var(--line2);color:var(--muted)}
+.mcal i.on{border:2px solid var(--acc);background:var(--acc);color:#fff;font-weight:700}
+.mcal i.blank{border:0}
+.mcal i.future{opacity:.35}
+.shiftcard{border:1px solid var(--acc);background:linear-gradient(160deg,var(--acc-soft),var(--s1))}
 </style>
 </head>
 <body>
@@ -719,7 +733,8 @@ const SUPABASE_KEY = 'sb_publishable_vrqXSg_-T9E2UNjPMp4f2Q_lE3CBZpF';
 
 for (const m of ['append','prepend','replaceChildren']) { const o = Element.prototype[m]; Element.prototype[m] = function (...a) { return o.apply(this, a.filter(x => x != null && x !== false)); }; }
 const DEMO = !window.supabase || /[?&]demo\b/.test(location.search);
-(function () { try { const q = new URLSearchParams(location.search).get('invite'); if (q) { localStorage.setItem('ms_invite', q.toLowerCase().replace(/[^a-z0-9_.]/g, '')); const u = new URL(location.href); u.searchParams.delete('invite'); history.replaceState(null, '', u.pathname + u.search + u.hash); } } catch {} })();
+(function () { try { const q = new URLSearchParams(location.search).get('invite'); const cq = new URLSearchParams(location.search).get('crew'); if (cq) { localStorage.setItem('ms_crew', cq.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6)); const u2 = new URL(location.href); u2.searchParams.delete('crew'); history.replaceState(null, '', u2.pathname + u2.search + u2.hash); }
+    if (q) { localStorage.setItem('ms_invite', q.toLowerCase().replace(/[^a-z0-9_.]/g, '')); const u = new URL(location.href); u.searchParams.delete('invite'); history.replaceState(null, '', u.pathname + u.search + u.hash); } } catch {} })();
 const $ = id => document.getElementById(id);
 function h(tag, attrs = {}, ...kids) {
   const el = document.createElement(tag);
@@ -885,6 +900,15 @@ const store = DEMO ? {
   async incomingRequests() { return this._g('req_in', ['demo-jo']); },
   async acceptRequest(id) { this._s('req_in', this._g('req_in', ['demo-jo']).filter(x => x !== id)); const f = new Set(this._g('followers', ['demo-sam'])); f.add(id); this._s('followers', [...f]); },
   async declineRequest(id) { this._s('req_in', this._g('req_in', ['demo-jo']).filter(x => x !== id)); },
+  async myCrews() { return this._g('crews', []); },
+  async createCrew(name, g, e) { const cs = this._g('crews', []); const c = {id:Date.now(), name, weekly_goal:g, emblem:e, code:Math.random().toString(36).slice(2, 8).toUpperCase(), members:3, role:'owner'}; cs.push(c); this._s('crews', cs); return c.id; },
+  async updateCrew(id, p) { this._s('crews', this._g('crews', []).map(c => c.id === id ? Object.assign(c, p) : c)); },
+  async deleteCrew(id) { this._s('crews', this._g('crews', []).filter(c => c.id !== id)); }, async leaveCrew(id) { return this.deleteCrew(id); }, async removeCrewMember() {},
+  async joinCrew(code) { const cs = this._g('crews', []); const c = {id:Date.now(), name:'Fort Mill Run Club', weekly_goal:12, emblem:{icon:'runner', color:'#3d5a80'}, code:String(code).toUpperCase(), members:3, role:'member'}; cs.push(c); this._s('crews', cs); return c.id; },
+  async crewPreview(code) { return String(code).length === 6 ? {name:'Fort Mill Run Club', members:3} : null; },
+  async crewBoard(id, since) { const mine = logs.filter(l => l.date >= since && l.date <= todayStr() && loggedDay(l)), wk = logs.filter(l => l.date >= weekStart(todayStr()) && l.date <= todayStr() && loggedDay(l)).length;
+    const me = {user_id:user.id, display_name:profile.display_name, username:profile.username, prefs:{avatar:P().avatar}, role:(this._g('crews', []).find(c => c.id === id) || {}).role || 'owner', workouts:mine.length, week_workouts:wk, minutes:mine.reduce((a, l) => a + ((l.stats || computeStats(l)).minutes || 0), 0), volume:mine.reduce((a, l) => a + ((l.stats || computeStats(l)).volume || 0), 0)};
+    return [me, {user_id:'demo-sam', display_name:'Sam Rivera', username:'sam_lifts', prefs:{}, role:'member', workouts:6, week_workouts:3, minutes:280, volume:42000}, {user_id:'demo-jo', display_name:'Jo Kim', username:'jo_runs', prefs:{avatar:{mill:'runner', color:'#3d5a80'}}, role:'member', workouts:4, week_workouts:2, minutes:190, volume:0}]; },
   async listNutrition(from) { const all = this._g('nutri', {}); return Object.fromEntries(Object.entries(all).filter(([d]) => d >= from)); },
   async saveNutrition(date, data) { const all = this._g('nutri', {}); all[date] = data; this._s('nutri', all); },
   async inviteCard(u) { const f = demoFriends().find(x => x.username === u); return f ? {username:f.username, display_name:f.display_name, prefs:{}} : null; },
@@ -928,6 +952,17 @@ const store = DEMO ? {
   async incomingRequests() { if (!privacyReady) return []; const {data, error} = await sb.from('follows').select('follower').eq('followee', user.id).eq('status', 'pending'); if (error) return []; return data.map(r => r.follower); },
   async acceptRequest(id) { const {error} = await sb.from('follows').update({status:'accepted'}).eq('follower', id).eq('followee', user.id); if (error) throw error; },
   async declineRequest(id) { const {error} = await sb.from('follows').delete().eq('follower', id).eq('followee', user.id); if (error) throw error; },
+  async myCrews() { const {data, error} = await sb.from('crew_members').select('crew_id, role, crews(id, name, emblem, weekly_goal, code)').eq('user_id', user.id); if (error) throw error;
+    const list = (data || []).filter(r => r.crews).map(r => Object.assign({role:r.role}, r.crews)); if (!list.length) return list;
+    const m = await sb.from('crew_members').select('crew_id').in('crew_id', list.map(c => c.id)); const cnt = {}; (m.data || []).forEach(r => cnt[r.crew_id] = (cnt[r.crew_id] || 0) + 1); list.forEach(c => c.members = cnt[c.id] || 1); return list; },
+  async createCrew(name, g, e) { const {data, error} = await sb.rpc('create_crew', {cname:name, cgoal:g, cemblem:e}); if (error) throw error; return data; },
+  async updateCrew(id, p) { const {error} = await sb.from('crews').update(p).eq('id', id); if (error) throw error; },
+  async deleteCrew(id) { const {error} = await sb.from('crews').delete().eq('id', id); if (error) throw error; },
+  async leaveCrew(id) { const {error} = await sb.from('crew_members').delete().eq('crew_id', id).eq('user_id', user.id); if (error) throw error; },
+  async removeCrewMember(id, uid) { const {error} = await sb.from('crew_members').delete().eq('crew_id', id).eq('user_id', uid); if (error) throw error; },
+  async joinCrew(code) { const {data, error} = await sb.rpc('join_crew', {ccode:String(code || '')}); if (error) throw error; return data; },
+  async crewPreview(code) { const {data, error} = await sb.rpc('crew_preview', {ccode:String(code || '')}); if (error) return null; return data; },
+  async crewBoard(id, since) { const {data, error} = await sb.rpc('crew_board', {c:id, since}); if (error) throw error; return data || []; },
   async listNutrition(from) { const {data, error} = await sb.from('nutrition_logs').select('date,data').eq('user_id', user.id).gte('date', from); if (error) throw error; return Object.fromEntries((data || []).map(r => [r.date, r.data])); },
   async saveNutrition(date, d) { const {error} = await sb.from('nutrition_logs').upsert({user_id:user.id, date, data:d, updated_at:new Date().toISOString()}); if (error) throw error; },
   async inviteCard(u) { const {data, error} = await sb.rpc('invite_card', {uname:u}); if (error) return null; return (data || [])[0] || null; },
@@ -1316,6 +1351,7 @@ function streakInfoOld() {
 function ringSvg(frac, size = 96, sw = 9) { const R = (size - sw) / 2, C = 2 * Math.PI * R; const s = svgEl('svg', {width:size, height:size, viewBox:`0 0 ${size} ${size}`}); s.append(svgEl('circle', {cx:size/2, cy:size/2, r:R, fill:'none', stroke:'var(--s3)', 'stroke-width':sw}), svgEl('circle', {cx:size/2, cy:size/2, r:R, fill:'none', stroke:'var(--acc)', 'stroke-width':sw, 'stroke-linecap':'round', 'stroke-dasharray':C, 'stroke-dashoffset':C * (1 - Math.min(1, frac))})); return s; }
 function renderProgress() {
   const v = $('v-prog'); v.replaceChildren(h('div', {class:'vtop'}, h('div', {}, h('div', {class:'eyebrow', text:'Your training'}), h('h1', {text:'Progress'}))));
+  v.append(h('button', {class:'card libcta', on:{click:() => openShiftReport(Number(todayStr().slice(8, 10)) <= 10 ? null : todayStr().slice(0, 7))}}, h('div', {class:'grow'}, h('div', {class:'eyebrow', text:'Monthly'}), h('b', {text:'Shift Reports'}), h('p', {class:'small', style:'margin:0', text:'Your month in review: workouts, PRs, punch card, fuel and badges.'})), h('span', {class:'chev', style:'transform:rotate(-45deg)'})));
   const si = streakInfo();
   v.append(h('div', {class:'card ringcard'}, h('div', {class:'ring'}, ringSvg(si.thisN / si.planned), h('b', {text:si.thisN + '/' + si.planned})),
     h('div', {class:'grow'}, h('div', {class:'eyebrow', text:'Punch card'}), h('div', {class:'streak', text:si.streak + (si.streak === 1 ? ' week' : ' weeks')}),
@@ -1386,6 +1422,7 @@ async function renderFeed() {
   v.append(h('div', {class:'card'}, h('div', {class:'search'}, q, h('button', {class:'btn-acc', text:'Search', on:{click:doSearch}})), results,
     null));
   { const ic = inviteCard(); if (ic) v.append(ic); }
+  { const cs = crewsSection(); if (cs) v.append(cs); }
   const reqBox = h('div', {class:'view', style:'gap:8px'}); v.insertBefore(reqBox, v.children[1] || null);
   (async () => { try { pendingOut = await store.getPendingOut(); const ids = await store.incomingRequests(); if (ids.length) { const profs = await store.getProfiles(ids); reqBox.replaceChildren(requestsCard(ids, profs)); } } catch {} })();
   const chBox = h('div', {class:'view', style:'gap:8px'}); v.append(chBox);
@@ -1846,6 +1883,10 @@ async function drawCard(kind, d, fmt) {
     eyebrow('My week'); title(d.n + ' workout' + (d.n === 1 ? '' : 's')); sub(d.range);
     tiles([[kfmt(d.vol), U() + ' lifted'], [d.prs || 0, 'PRs'], [d.streak, 'Week streak']]);
     rows('Highlights', [d.best ? ['Best set', d.best] : null, d.top ? ['Most trained', d.top] : null, d.cardio ? ['Cardio', d.cardio + ' min'] : null, d.chg > 0 ? ['Volume vs last week', '+' + d.chg + '%', true] : null].filter(Boolean));
+  } else if (kind === 'month') {
+    eyebrow('Shift Report'); title(d.name); sub(d.days + ' days on the floor');
+    tiles([[d.n, 'Workouts'], [d.hours, 'Hours'], [d.prs, 'PRs']]);
+    rows('Highlights', [[kfmt(d.vol) + ' ' + U(), 'lifted'], d.cmin ? [d.cmin + ' min', 'cardio'] : null, d.badges ? [d.badges + ' badge' + (d.badges === 1 ? '' : 's'), 'earned', true] : null, [d.streak + '-week', 'streak'], d.top ? ['Most trained', d.top] : null].filter(Boolean));
   } else if (kind === 'badge') {
     eyebrow('Badge unlocked'); y += 20; x.font = `${fmt === 'post' ? 220 : 300}px ${SN}`; x.textAlign = 'center'; x.fillText(d.icon, W / 2, y); x.textAlign = 'left'; y += fmt === 'post' ? 270 : 360;
     x.textAlign = 'center'; x.fillStyle = cream; x.font = `800 110px ${DS}`; x.fillText(d.name.toUpperCase(), W / 2, y); y += 130;
@@ -1872,7 +1913,7 @@ async function openShareCard(kind, data, text) {
   let fmt = 'story', blob = null; const img = h('img', {class:'cardprev', alt:'Share card preview'}); const msg = h('p', {class:'small', style:'text-align:center', text:'Making your card…'});
   const d = Object.assign({}, data, meTag());
   const render = async () => { msg.textContent = 'Making your card…'; const cv = await drawCard(kind, d, fmt); blob = await new Promise(r => cv.toBlob(r, 'image/png')); img.src = URL.createObjectURL(blob); msg.textContent = fmt === 'story' ? 'Sized for Instagram and Facebook Stories.' : 'Sized for a feed post or a text.'; };
-  const fname = 'MillStrong ' + (kind === 'badge' ? d.name : kind === 'week' ? 'week' : (d.label || 'workout')) + '.png';
+  const fname = 'MillStrong ' + (kind === 'badge' || kind === 'month' ? d.name : kind === 'week' ? 'week' : (d.label || 'workout')) + '.png';
   panel.replaceChildren(h('div', {class:'grab'}), h('div', {class:'row between'}, h('h2', {style:'margin:0', text:'Share card'}), h('button', {class:'btn-ghost', 'aria-label':'Close', text:'✕', on:{click:() => closeSheet(true)}})),
     segCtl([['story','Story 9:16'],['post','Post 4:5']], fmt, k => { fmt = k; render(); }), img, msg,
     h('button', {class:'btn-acc', style:'padding:15px', text:'Share image', on:{click:async () => { if (!blob) return; const file = new File([blob], fname, {type:'image/png'});
@@ -2111,6 +2152,136 @@ function demoEl(key, size = 160, fixedT = null) {
 }
 function demoCard(name) { const k = demoFor(name); if (!k) return null; const D = DEMOS[k];
   return h('div', {class:'democard'}, demoEl(k, 180), h('div', {class:'grow'}, h('div', {class:'eyebrow', text:'Movement: ' + D.name}), h('ul', {class:'pnotes', style:'margin:4px 0 0'}, ...D.cues.map(c => h('li', {text:c}))))); }
+
+/* ====== Phase 4: Crews ====== */
+let myCrews = [], crewsReady = true;
+const CREW_ICONS = ['mill','stone','gear','wheel','spool','hardhat','anvil','whistle','punch','bell','runner','pulse'];
+function crewEmblem(c, size = 44) { const e = (c && c.emblem) || {}; const col = e.color || '#006747'; const el = h('span', {class:'crewemb', style:`width:${size}px;height:${size}px;background:${col};color:${avInk(col)}`}); el.append(millGlyph(MILL_AV[e.icon] ? e.icon : 'mill')); return el; }
+function crewLink(c) { return location.origin + location.pathname.replace(/index\.html$/, '') + '?crew=' + c.code; }
+async function loadCrews() { try { myCrews = await store.myCrews(); crewsReady = true; } catch (err) { myCrews = []; crewsReady = !/relation|does not exist|schema|function/i.test(err.message || ''); } }
+function crewsSection() {
+  if (!crewsReady || !socialReady) return null;
+  const box = h('div', {class:'view', style:'gap:8px'});
+  const head = h('div', {class:'row between', style:'margin-top:6px'}, h('h3', {text:'Crews'}), h('div', {class:'row', style:'gap:6px'}, h('button', {class:'chipbtn', text:'Join', on:{click:openJoinCrew}}), h('button', {class:'chipbtn', text:'+ New', on:{click:() => openCrewEditor()}})));
+  box.append(head);
+  if (!myCrews.length) box.append(h('div', {class:'card tight'}, h('div', {class:'row', style:'gap:12px'}, h('span', {class:'secic'}, millGlyph('hardhat')), h('div', {}, h('b', {text:'Start a crew'}), h('p', {class:'small', style:'margin:0', text:'A small team like your family, office or running group. Set a shared weekly goal and see who’s pulling their shift.'})))));
+  for (const c of myCrews) { const card = h('button', {class:'card crewcard', on:{click:() => openCrew(c.id)}}, h('div', {class:'row', style:'gap:12px'}, crewEmblem(c), h('div', {class:'grow crewt'}, h('b', {style:'font-size:18px', text:c.name}), h('span', {class:'small', text:(c.members || 1) + ' member' + ((c.members || 1) === 1 ? '' : 's') + ' · goal ' + c.weekly_goal + ' workouts / week'}))),
+      h('div', {class:'gbar', style:'height:8px'}, h('i', {style:'width:0%'})), h('span', {class:'small crewprog', text:'Loading this week…'}));
+    box.append(card);
+    store.crewBoard(c.id, weekStart(todayStr())).then(rows => { const tot = rows.reduce((a, r) => a + (r.week_workouts || 0), 0), pct = Math.min(100, Math.round(tot / c.weekly_goal * 100)); card.querySelector('.gbar i').style.width = pct + '%'; card.querySelector('.crewprog').textContent = tot + ' of ' + c.weekly_goal + ' workouts this week' + (tot >= c.weekly_goal ? ' ✅ Goal hit!' : ''); noteCrewHit(c, tot); }).catch(() => { card.querySelector('.crewprog').textContent = ''; });
+  }
+  return box;
+}
+function noteCrewHit(c, tot) { if (tot < c.weekly_goal) return; const k = c.id + ':' + weekStart(todayStr()), hits = P().crewHits || []; if (hits.includes(k)) return; savePrefs({crewHits:[...hits, k].slice(-200)}).then(() => checkBadges()).catch(() => {}); }
+async function openCrew(id, tab = 'week') {
+  const c = myCrews.find(x => String(x.id) === String(id)); if (!c) return;
+  const panel = $('sheetIn'); $('sheet').hidden = false; $('sheet').classList.add('tall');
+  panel.replaceChildren(h('div', {class:'grab'}), h('p', {class:'small', text:'Loading crew…'}));
+  const since = tab === 'week' ? weekStart(todayStr()) : todayStr().slice(0, 8) + '01';
+  let rows = []; try { rows = await store.crewBoard(c.id, since); } catch (err) { panel.replaceChildren(h('div', {class:'grab'}), h('p', {class:'small', text:'Could not load: ' + err.message}), h('button', {class:'btn-line', text:'Close', on:{click:() => closeSheet(true)}})); return; }
+  const wk = rows.reduce((a, r) => a + (r.week_workouts || 0), 0), pct = Math.min(100, Math.round(wk / c.weekly_goal * 100)); noteCrewHit(c, wk);
+  rows.sort((a, b) => (b.workouts - a.workouts) || (b.minutes - a.minutes) || (b.volume - a.volume));
+  const amOwner = rows.some(r => r.user_id === user.id && r.role === 'owner');
+  const medal = i => ['🥇','🥈','🥉'][i] || String(i + 1);
+  const board = h('div', {class:'hlist'}, ...rows.map((r, i) => h('div', {class:'urow' + (r.user_id === user.id ? ' me' : '')}, h('span', {class:'rank', text:medal(i)}), avatarEl({display_name:r.display_name, prefs:r.prefs || {}}, 'sm'),
+    h('div', {class:'t'}, h('b', {text:(r.display_name || r.username || 'Member') + (r.role === 'owner' ? ' · captain' : '')}), h('span', {text:[r.minutes ? r.minutes + ' min' : '', r.volume ? kfmt(r.volume) + ' ' + U() : ''].filter(Boolean).join(' · ') || 'Nothing logged yet'})),
+    h('div', {class:'cost'}, h('b', {text:String(r.workouts)}), h('span', {text:'workouts'})))));
+  const share = async () => { const link = crewLink(c), t = `Join my crew "${c.name}" on MillStrong 💪 Code: ${c.code}`; try { if (navigator.share) await navigator.share({title:'Join ' + c.name, text:t, url:link}); else { await navigator.clipboard.writeText(t + ' ' + link); toast('Invite copied', true); } } catch {} };
+  panel.replaceChildren(h('div', {class:'grab'}),
+    h('div', {class:'row', style:'gap:14px'}, crewEmblem(c, 60), h('div', {class:'grow'}, h('div', {class:'eyebrow', text:'Crew'}), h('h1', {style:'font-size:30px;margin:0', text:c.name})), h('button', {class:'btn-ghost', 'aria-label':'Close', text:'✕', on:{click:() => closeSheet(true)}})),
+    h('div', {class:'card tight'}, h('div', {class:'row between'}, h('div', {class:'eyebrow', text:'Team goal this week'}), h('b', {text:wk + ' / ' + c.weekly_goal})), h('div', {class:'gbar', style:'height:12px'}, h('i', {style:`width:${pct}%`})),
+      h('p', {class:'small', style:'margin:0', text:wk >= c.weekly_goal ? 'Goal hit! The whole crew pulled their shift. 🎉' : (c.weekly_goal - wk) + ' more workout' + (c.weekly_goal - wk === 1 ? '' : 's') + ' to hit the goal by Sunday.'})),
+    segCtl([['week','This week'],['month','This month']], tab, k => openCrew(c.id, k)), board,
+    h('p', {class:'small', text:'Crews see each other’s workout counts, minutes and pounds lifted, never workout details or nutrition.'}),
+    h('div', {class:'card tight'}, h('div', {class:'eyebrow', text:'Invite to this crew'}), h('div', {class:'linkbox'}, h('span', {text:'Code: ' + c.code}), h('b', {text:''})),
+      h('div', {class:'g2'}, h('button', {class:'btn-acc', text:'Share invite', on:{click:share}}), h('button', {class:'btn-line', text:'Copy code', on:{click:async () => { try { await navigator.clipboard.writeText(c.code); toast('Code copied', true); } catch { toast(c.code); } }}}))),
+    amOwner ? h('button', {class:'btn-line', text:'Edit crew', on:{click:() => openCrewEditor(c, rows)}}) : null,
+    h('button', {class:'link warn', text:amOwner ? 'Delete crew' : 'Leave crew', on:{click:async e => { const b = e.currentTarget; if (b.dataset.arm !== '1') { b.dataset.arm = '1'; b.textContent = 'Tap again to ' + (amOwner ? 'delete ' : 'leave ') + c.name; return; }
+      try { if (amOwner) await store.deleteCrew(c.id); else await store.leaveCrew(c.id); await loadCrews(); closeSheet(true); toast(amOwner ? 'Crew deleted' : 'You left the crew', true); if (view === 'feed') renderFeed(); } catch (err) { toast(err.message, true); } }}}));
+}
+function openCrewEditor(c, rows) {
+  const panel = $('sheetIn'); $('sheet').hidden = false; $('sheet').classList.add('tall');
+  const e = Object.assign({icon:'mill', color:'#006747'}, (c && c.emblem) || {});
+  const name = h('input', {class:'txt', maxlength:'40', value:c ? c.name : '', placeholder:'e.g. Hopkins Family, Office Crew'});
+  const goal = h('input', {class:'txt', inputmode:'numeric', value:String(c ? c.weekly_goal : 10)});
+  const prev = h('div', {class:'row', style:'gap:10px'}); const redraw = () => prev.replaceChildren(crewEmblem({emblem:e}, 56), h('b', {text:name.value || 'Your crew'}));
+  name.addEventListener('input', redraw);
+  const icons = h('div', {class:'avgrid'}, ...CREW_ICONS.map(k => h('button', {class:'avopt', 'aria-label':MILL_AV[k][0], on:{click:() => { e.icon = k; redraw(); }}}, crewEmblem({emblem:{icon:k, color:e.color}}, 40))));
+  const cols = h('div', {class:'swatches'}, ...MILL_AV_COLORS.map(col => h('button', {class:'sw', style:`background:${col}`, 'aria-label':'Color', on:{click:() => { e.color = col; redraw(); }}})));
+  const members = c && rows ? h('div', {class:'hlist'}, ...rows.filter(r => r.user_id !== user.id).map(r => h('div', {class:'urow'}, avatarEl({display_name:r.display_name, prefs:r.prefs || {}}, 'sm'), h('div', {class:'t'}, h('b', {text:r.display_name || r.username || 'Member'})),
+    h('button', {class:'btn-line', text:'Remove', on:{click:async ev => { const b = ev.currentTarget; if (b.dataset.arm !== '1') { b.dataset.arm = '1'; b.textContent = 'Confirm'; return; } try { await store.removeCrewMember(c.id, r.user_id); b.closest('.urow').remove(); } catch (err) { toast(err.message, true); } }}})))) : null;
+  panel.replaceChildren(h('div', {class:'grab'}), h('h2', {style:'margin:0', text:c ? 'Edit crew' : 'New crew'}), prev,
+    h('div', {class:'field'}, h('span', {class:'flabel', text:'Crew name'}), name),
+    h('div', {class:'field'}, h('span', {class:'flabel', text:'Team goal: total workouts per week'}), goal, h('p', {class:'small', style:'margin:0', text:'Tip: about 2–3 per person. A crew of 4 might aim for 10.'})),
+    h('span', {class:'flabel', text:'Emblem'}), icons, h('span', {class:'flabel', text:'Color'}), cols,
+    members ? h('span', {class:'flabel', text:'Members'}) : null, members,
+    h('button', {class:'btn-acc', style:'padding:14px', text:c ? 'Save' : 'Create crew', on:{click:async () => { const nm = name.value.trim(), g = parseInt(goal.value, 10) || 10; if (!nm) { toast('Give your crew a name'); return; }
+      try { if (c) { await store.updateCrew(c.id, {name:nm, weekly_goal:g, emblem:e}); } else { await store.createCrew(nm, g, e); } await loadCrews(); closeSheet(true); toast(c ? 'Crew saved' : 'Crew created! Share the code to invite people.', true); if (view === 'feed') renderFeed();
+        const made = c || myCrews.find(x => x.name === nm); if (made && !c) openCrew(made.id); } catch (err) { toast(err.message, true); } }}}),
+    h('button', {class:'btn-ghost', text:'Cancel', on:{click:() => closeSheet(true)}}));
+  redraw();
+}
+function openJoinCrew(prefill) {
+  const panel = $('sheetIn'); $('sheet').hidden = false; $('sheet').classList.remove('tall');
+  const code = h('input', {class:'txt', maxlength:'6', value:typeof prefill === 'string' ? prefill : '', placeholder:'6-character code', autocapitalize:'characters', style:'text-transform:uppercase;letter-spacing:.2em;font-weight:700'});
+  const info = h('p', {class:'small'});
+  code.addEventListener('input', async () => { info.textContent = ''; if (code.value.trim().length === 6) { try { const p = await store.crewPreview(code.value); info.textContent = p ? `Found “${p.name}” · ${p.members} member${p.members === 1 ? '' : 's'}` : 'No crew with that code.'; } catch {} } });
+  panel.replaceChildren(h('div', {class:'grab'}), h('h2', {style:'margin:0', text:'Join a crew'}), h('p', {class:'small', text:'Ask the crew captain for their 6-character code, or tap their invite link.'}), code, info,
+    h('button', {class:'btn-acc', text:'Join', on:{click:async () => { try { const id = await store.joinCrew(code.value); await loadCrews(); closeSheet(true); toast('Welcome to the crew! 🤝', true); if (view === 'feed') renderFeed(); if (id) openCrew(id); } catch (err) { info.textContent = err.message; } }}}),
+    h('button', {class:'btn-ghost', text:'Cancel', on:{click:() => closeSheet(true)}}));
+  if (code.value) code.dispatchEvent(new Event('input'));
+}
+async function processCrewLink() { let code = ''; try { code = localStorage.getItem('ms_crew') || ''; } catch {} if (!code || !crewsReady) return; try { localStorage.removeItem('ms_crew'); } catch {} openJoinCrew(code); }
+
+/* ====== Phase 4: monthly Shift Report ====== */
+function monthRange(ym) { const s = ym + '-01', d = parseD(s); const e = todayStr(new Date(d.getFullYear(), d.getMonth() + 1, 0)); return [s, e]; }
+function prevMonth(ym) { const d = parseD(ym + '-01'); return todayStr(new Date(d.getFullYear(), d.getMonth() - 1, 1)).slice(0, 7); }
+function monthName(ym) { return parseD(ym + '-01').toLocaleDateString(undefined, {month:'long', year:'numeric'}); }
+function shiftData(ym) {
+  const [s, e] = monthRange(ym), ls = logs.filter(l => l.date >= s && l.date <= e && loggedDay(l));
+  let vol = 0, prs = 0, mins = 0, cmin = 0, dist = 0, sets = 0; const mus = {}, lifts = {};
+  const pbd = lifetime().prByDate || {};
+  for (const l of ls) { const st = l.stats || computeStats(l); vol += st.volume || 0; prs += pbd[l.date] || 0; mins += st.minutes || 0; sets += st.sets || 0; cmin += nz(l.cardio && l.cardio.minutes); dist += nz(l.cardio && l.cardio.distance);
+    for (const ex of l.exercises || []) { const m = muscleOf(ex.name); const n = (ex.sets || []).filter(hasR).length; if (m && n) mus[m] = (mus[m] || 0) + n; for (const st2 of ex.sets || []) { const v = e1rm(st2.w, st2.r); if (v && (!lifts[ex.name] || v > lifts[ex.name].v)) lifts[ex.name] = {v, s:st2}; } } }
+  const days = new Set(ls.map(l => l.date)); const top = Object.entries(mus).sort((a, b) => b[1] - a[1])[0];
+  const best = Object.entries(lifts).sort((a, b) => b[1].v - a[1].v).slice(0, 3).map(([n, x]) => [n, fmtSet(x.s, 'weight')]);
+  const nd = Object.keys(nutri).filter(d => d >= s && d <= e), nl = nd.filter(d => (nutri[d].entries || []).length), g = NT();
+  const avgP = nl.length ? Math.round(nl.reduce((a, d) => a + nutriTotals(d).p, 0) / nl.length) : 0, pHit = nl.filter(d => nutriTotals(d).p >= g.protein).length, wHit = nd.filter(d => nutriTotals(d).water >= g.water).length;
+  const badges = Object.entries(P().badges || {}).filter(([, d]) => d >= s && d <= e).map(([id]) => BADGES.find(b => b.id === id)).filter(Boolean);
+  return {ym, s, e, n:ls.length, days, vol:Math.round(vol), prs, mins:Math.round(mins), cmin:Math.round(cmin), dist:Math.round(dist * 10) / 10, sets, top, best, nLogged:nl.length, avgP, pHit, wHit, badges};
+}
+function shiftCard() {
+  const now = todayStr(); if (Number(now.slice(8, 10)) > 10) return null; const ym = prevMonth(now.slice(0, 7)), key = 'ms_shift_' + ym;
+  try { if (localStorage.getItem(key)) return null; } catch {}
+  const d = shiftData(ym); if (!d.n) return null;
+  return h('div', {class:'card shiftcard'}, h('div', {class:'row between'}, h('div', {class:'row', style:'gap:10px'}, h('span', {class:'secic'}, millGlyph('punch')), h('div', {}, h('div', {class:'eyebrow', text:'Your Shift Report is in'}), h('h3', {text:monthName(ym)}))),
+      h('button', {class:'btn-ghost', 'aria-label':'Dismiss', text:'✕', on:{click:e => { try { localStorage.setItem(key, '1'); } catch {} e.currentTarget.closest('.card').remove(); }}})),
+    h('div', {class:'tiles'}, tile(d.n, 'Workouts'), tile(d.prs, 'PRs'), tile(d.badges.length, 'Badges')),
+    h('button', {class:'btn-acc', text:'Open my Shift Report', on:{click:() => openShiftReport(ym)}}));
+}
+function openShiftReport(ym) {
+  ym = ym || prevMonth(todayStr().slice(0, 7)); const d = shiftData(ym), p = shiftData(prevMonth(ym)), si = streakInfo();
+  const panel = $('sheetIn'); $('sheet').hidden = false; $('sheet').classList.add('tall'); panel.scrollTop = 0;
+  const chg = (a, b, unit = '') => { if (!b) return a ? 'New this month' : ''; const x = Math.round((a - b) / b * 100); return (x >= 0 ? '▲ ' : '▼ ') + Math.abs(x) + '% vs ' + parseD(p.ym + '-01').toLocaleDateString(undefined, {month:'short'}); };
+  const t = (v, l, sub) => h('div', {class:'tile'}, h('b', {text:String(v)}), h('span', {text:l}), sub ? h('em', {class:'tsub', text:sub}) : null);
+  const first = parseD(d.s), dim = parseD(d.e).getDate(), lead = (first.getDay() + 6) % 7;
+  const cal = h('div', {class:'mcal'}, ...['M','T','W','T','F','S','S'].map(x => h('span', {class:'dh', text:x})), ...Array.from({length:lead}, () => h('i', {class:'blank'})),
+    ...Array.from({length:dim}, (_, i) => { const ds = d.ym + '-' + String(i + 1).padStart(2, '0'); return h('i', {class:d.days.has(ds) ? 'on' : (ds > todayStr() ? 'future' : ''), title:ds, text:String(i + 1)}); }));
+  const months = Array.from({length:12}, (_, i) => { let m = todayStr().slice(0, 7); for (let k = 0; k <= i; k++) m = prevMonth(m); return m; });
+  const pick = h('select', {class:'txt', on:{change:e => openShiftReport(e.target.value)}}, h('option', {value:todayStr().slice(0, 7), text:monthName(todayStr().slice(0, 7)) + ' (so far)'}), ...months.map(m => h('option', {value:m, text:monthName(m)}))); pick.value = ym;
+  try { localStorage.setItem('ms_shift_' + ym, '1'); } catch {}
+  panel.replaceChildren(h('div', {class:'grab'}), h('div', {class:'row between'}, h('div', {}, h('div', {class:'eyebrow', text:'Shift Report'}), h('h1', {style:'font-size:32px;margin:0', text:monthName(ym)})), h('button', {class:'btn-ghost', 'aria-label':'Close', text:'✕', on:{click:() => closeSheet(true)}})),
+    pick,
+    h('div', {class:'tiles'}, t(d.n, 'Workouts', chg(d.n, p.n)), t(d.mins ? Math.round(d.mins / 60 * 10) / 10 : 0, 'Hours trained', chg(d.mins, p.mins)), t(d.prs, 'PRs', chg(d.prs, p.prs))),
+    h('div', {class:'tiles'}, t(kfmt(d.vol), U() + ' lifted', chg(d.vol, p.vol)), t(d.cmin, 'Cardio min', d.dist ? d.dist + ' mi' : ''), t(si.streak, 'Week streak', 'best ' + si.best)),
+    h('div', {class:'card tight'}, h('div', {class:'eyebrow', text:'Punch card'}), cal, h('p', {class:'small', style:'margin:0', text:d.days.size + ' day' + (d.days.size === 1 ? '' : 's') + ' on the floor this month.'})),
+    d.best.length || d.top ? h('div', {class:'card tight'}, h('div', {class:'eyebrow', text:'Highlights'}), h('div', {class:'fex'}, d.top ? h('div', {}, h('b', {text:'Most trained'}), h('span', {text:d.top[0] + ' · ' + d.top[1] + ' sets'})) : null, ...d.best.map(([n, s]) => h('div', {}, h('b', {text:n}), h('span', {text:'best ' + s}))))) : null,
+    d.nLogged ? h('div', {class:'card tight'}, h('div', {class:'eyebrow', text:'Fuel'}), h('div', {class:'fex'}, h('div', {}, h('b', {text:'Days logged'}), h('span', {text:String(d.nLogged)})), h('div', {}, h('b', {text:'Avg protein'}), h('span', {text:d.avgP + ' g'})), h('div', {}, h('b', {text:'Protein goal hit'}), h('span', {text:d.pHit + ' days'})), h('div', {}, h('b', {text:'Water goal hit'}), h('span', {text:d.wHit + ' days'})))) : null,
+    d.badges.length ? h('div', {class:'card tight'}, h('div', {class:'eyebrow', text:'Badges earned · ' + d.badges.length}), h('div', {class:'row', style:'gap:8px;flex-wrap:wrap;font-size:30px'}, ...d.badges.map(b => h('span', {title:b.name, text:b.icon})))) : null,
+    h('p', {class:'small', style:'text-align:center', text:d.n ? (d.n >= p.n ? 'More shifts than last month. Keep turning. 💪' : 'Every month is a new shift. Let’s get back on the floor.') : 'No workouts logged this month yet.'}),
+    d.n ? h('button', {class:'btn-acc', style:'padding:14px', text:'📸 Share my month', on:{click:() => openShareCard('month', {name:monthName(ym), n:d.n, hours:d.mins ? Math.round(d.mins / 60 * 10) / 10 : 0, prs:d.prs, vol:d.vol, cmin:d.cmin, days:d.days.size, badges:d.badges.length, streak:si.streak, top:d.top ? d.top[0] : ''}, `My ${monthName(ym)} on MillStrong: ${d.n} workouts, ${d.prs} PRs 💪`)}}) : null,
+    h('button', {class:'btn-line', text:'Close', on:{click:() => closeSheet(true)}}));
+}
 
 async function renderMe() {
   const v = $('v-me'); const nm = profile.display_name || user.name || '';
@@ -2907,6 +3078,7 @@ function renderHome() {
       h('button', {class:'btn-acc startbtn', style:'margin-top:16px', on:{click:() => { setView('today'); go(nw.date); if (t.kind === 'lift' && nw.date === todayStr()) openGym(); }}}, svgPlay(), h('span', {text:isToday ? (t.kind === 'lift' ? (nw.started ? 'Clock back in' : 'Clock in') : 'Log cardio') : 'Preview workout'}))));
   } else v.append(h('section', {class:'hero'}, h('h1', {text:'Rest up'}), h('p', {text:'Nothing planned in the next week. Pick a program to get going.'})));
   homePrompts().forEach(x => v.append(x));
+  { const sc = P().home.recap !== false ? shiftCard() : null; if (sc) v.append(sc); }
   { const rc = P().home.recap !== false ? recapCard() : null; if (rc) v.append(rc); }
   if (P().home.fuel !== false && nutriReady) v.append(fuelHomeCard());
   if (P().home.coach !== false) v.append(coachHomeCard());
@@ -3429,9 +3601,9 @@ function streakInfo() {
 /* ---- Badges ---- */
 function lifetime() {
   const done = logs.filter(loggedDay).slice().sort((a, b) => a.date < b.date ? -1 : 1), t = todayStr(), kg = P().units === 'kg';
-  const c = {workouts:done.length, prs:0, vol:0, sets:0, reps:0, cardio:0, cardioMin:0, dist:0, maxDist:0, maxCardioMin:0, maxSessVol:0, heaviest:0, big3:0, uniqueEx:0,
+  const c = {prByDate:{}, workouts:done.length, prs:0, vol:0, sets:0, reps:0, cardio:0, cardioMin:0, dist:0, maxDist:0, maxCardioMin:0, maxSessVol:0, heaviest:0, big3:0, uniqueEx:0,
     early:0, dawn:0, night:0, weekend:0, monday:0, maxWeek:0, maxMonth:0, months:0, comeback:0, newyear:0, july4:0, xmas:0, turkey:0, leap:0, fri13:0, yearOn:0, lifts:0, combo:0,
-    checkins:bodyLogs.length, photos:bodyLogs.filter(b => (b.photos || []).length || b.photo).length, best:streakInfo().best, wins:(P().champWins || []).length, following:(typeof following !== 'undefined' ? following.length : 0), invites:inviteCountCache};
+    checkins:bodyLogs.length, photos:bodyLogs.filter(b => (b.photos || []).length || b.photo).length, best:streakInfo().best, wins:(P().champWins || []).length, following:(typeof following !== 'undefined' ? following.length : 0), invites:inviteCountCache, crews:myCrews.length, crewHits:(P().crewHits || []).length};
   try { const ns = nutriStats(); c.nDays = ns.days; c.pHit = ns.pHit; c.wHit = ns.wHit; c.nStreak = ns.streak; } catch { c.nDays = c.pHit = c.wHit = c.nStreak = 0; }
   const bestW = {}, bestRepAt = {}, exSet = new Set(), wk = {}, mo = {}; let prev = null; const big = {sq:0, bp:0, dl:0};
   for (const l of done) {
@@ -3445,7 +3617,7 @@ function lifetime() {
       const top = Math.max(...done_.map(s => nz(s.w))), topR = Math.max(...done_.filter(s => nz(s.w) === top).map(s => nz(s.r)));
       if (top > 0 && !['time','assist'].includes(etypeOf(e))) { c.heaviest = Math.max(c.heaviest, top);
         const flagged = done_.some(s => s.pr);
-        if (flagged || (nm in bestW && (top > bestW[nm] || (top === bestW[nm] && topR > (bestRepAt[nm] || 0))))) c.prs++;
+        if (flagged || (nm in bestW && (top > bestW[nm] || (top === bestW[nm] && topR > (bestRepAt[nm] || 0))))) { c.prs++; c.prByDate[l.date] = (c.prByDate[l.date] || 0) + 1; }
         if (!(nm in bestW) || top > bestW[nm]) { bestW[nm] = top; bestRepAt[nm] = topR; } else if (top === bestW[nm]) bestRepAt[nm] = Math.max(bestRepAt[nm] || 0, topR);
         if (/squat/.test(nm) && !/split|goblet|jump/.test(nm)) big.sq = Math.max(big.sq, top); if (/bench/.test(nm)) big.bp = Math.max(big.bp, top); if (/deadlift/.test(nm) && !/romanian|rdl|stiff/.test(nm)) big.dl = Math.max(big.dl, top); } }
     if (lifted) c.lifts++; if (lifted && isCardio) c.combo++;
@@ -3602,6 +3774,10 @@ const BADGES = [
   B('inv1','📨','Recruiter','social','silver','1 friend joined from your link','Share your invite link from the Friends tab. When someone signs up from it, you earn this.', c => [c.invites, 1]),
   B('inv3','📣','Shift lead','social','gold','3 friends joined from your link','Bring 3 friends to MillStrong with your invite link.', c => [c.invites, 3]),
   B('inv10','🏭','Plant manager','social','legend','10 friends joined from your link','Bring 10 people to MillStrong with your invite link. You built a crew!', c => [c.invites, 10]),
+  B('crew1','🦺','Clocked into a crew','social','bronze','Create or join a crew','Start a crew or join one with a code from the Friends tab.', c => [c.crews, 1]),
+  B('crewhit1','🏗️','Team shift','social','silver','Your crew hits its weekly goal','Hit your crew’s weekly team goal together.', c => [c.crewHits, 1]),
+  B('crewhit4','🏭','Well-run mill','social','gold','Crew goal hit 4 times','Hit a crew weekly goal 4 times.', c => [c.crewHits, 4]),
+  B('crewhit12','🏆','Mill of the year','social','legend','Crew goal hit 12 times','Hit a crew weekly goal 12 times. Legendary teamwork.', c => [c.crewHits, 12]),
   B('champ','🥊','Champion','social','silver','Win a group challenge','Finish first in a group challenge on the Friends tab.', c => [c.wins, 1]),
   B('champ3','🏆','Dynasty','social','gold','Win 3 group challenges','Finish first in 3 group challenges.', c => [c.wins, 3]),
   // App
@@ -3962,12 +4138,12 @@ async function afterLogin() {
 async function startApp() {
   showScreen('appView');
   try { logs = await store.listWorkouts(); cacheData(); } catch (err) { const c = cachedData(); logs = c ? c.logs : []; if (!c) setStatus('Could not load history: ' + err.message, 'err'); else toast('Offline: showing your saved data', true); }
-  const q = queueGet(); for (const w of q) { logs = logs.filter(l => l.date !== w.date); logs.push(w); } flushQueue(); await loadBody(); await loadPrivate(); await loadNutrition(); await applySchedule(true);
+  const q = queueGet(); for (const w of q) { logs = logs.filter(l => l.date !== w.date); logs.push(w); } flushQueue(); await loadBody(); await loadPrivate(); await loadNutrition(); await loadCrews(); await applySchedule(true);
   logs.sort((a, b) => a.date < b.date ? 1 : -1);
   load(curDate);
   const goP = new URLSearchParams(location.search).get('go'); if (goP) { try { history.replaceState(null, '', location.pathname); } catch {} }
   setView(['today','feed','prog','lib'].includes(goP) ? goP : (P().startTab === 'today' ? 'today' : 'home'));
-  setTimeout(async () => { await processInvite(); try { inviteCountCache = await store.inviteCount(); } catch {} await checkBadges(true); syncUpcoming(); syncChallengeScores(); checkUnread(); }, 300);
+  setTimeout(async () => { await processInvite(); await processCrewLink(); try { inviteCountCache = await store.inviteCount(); } catch {} await checkBadges(true); syncUpcoming(); syncChallengeScores(); checkUnread(); }, 300);
 }
 $('prev').onclick = () => go(addDays(curDate, -1)); $('next').onclick = () => go(addDays(curDate, 1));
 $('date').onchange = e => { if (e.target.value) go(e.target.value); };
