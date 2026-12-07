@@ -620,6 +620,20 @@ button.badge2{font:inherit;color:inherit;text-align:center;cursor:pointer;border
 .ctype span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ctype[aria-pressed=true]{background:var(--acc-soft);border-color:var(--acc);box-shadow:0 0 0 1px var(--acc);color:var(--acc-text)}
 .cpace{margin:10px 0 0;color:var(--muted)}.cpace:empty{display:none}
+.libtabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:var(--s2);border:1px solid var(--line)}
+.libtabs button{padding:10px 6px;border-radius:10px;background:none;border:0;font:700 14px/1.1 var(--body);color:var(--muted)}
+.libtabs button[aria-selected=true]{background:var(--s1);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.dpick{display:flex;flex-direction:column;gap:8px}
+.dprow{display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:center}
+.dprow .dn{width:52px;height:44px;display:grid;place-items:center;border-radius:12px;font-weight:800}
+.dprow select{width:100%}
+.hrtarget{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;margin:0 0 12px;border-radius:12px;background:var(--cardio-soft)}
+.hrtarget>span{font-size:18px}.hrtarget b{display:block;font-size:14px}.hrtarget .small{display:block;margin-top:2px}
+.zones{display:flex;flex-direction:column;gap:6px}
+.zrow{display:grid;grid-template-columns:64px 1fr auto;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--s2);border-left:4px solid var(--zc,var(--line))}
+.zrow em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}.zrow span{color:var(--muted);font-size:13px}
+.zrow.z1{--zc:#94a3b8}.zrow.z2{--zc:#38bdf8}.zrow.z3{--zc:#22c55e}.zrow.z4{--zc:#f59e0b}.zrow.z5{--zc:#ef4444}
+.pushstat{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:12px;background:var(--s2)}
 @media (max-width:340px){.rings .ring{width:100%;min-width:0;height:auto}.rings .ringsvg{width:64px;height:64px}.rings .ringsvg svg{width:100%;height:100%}}
 /* phase 4 */
 .crewt{display:flex;flex-direction:column}
@@ -1092,10 +1106,10 @@ function autoNext(e, last) {
     return {w:lw + stepFor(e.name), why:'up', note:`Hit ${top}+ reps at ${lw} ${U()} last time`}; }
   return {w:lw, why:'same', note:`Beat last time: ${last.sets.map(s => s.r).join(', ')} reps at ${lw} ${U()}`};
 }
-function fromTemplate(date) {
-  const t = tplFor(date);
+function fromTemplate(date, tt) {
+  const t = tt || tplFor(date);
   if (!t) return {date, label:DOWN[DOW[parseD(date).getDay()]], kind:'rest', aim:'', exercises:[], cardio:blankCardio(), notes:''};
-  const prog = profile.program, wk = progWeek(prog, date), ph = phaseOf(prog, wk), dl = isDeload(prog, wk);
+  const prog = t.single ? null : profile.program, wk = progWeek(prog, date), ph = phaseOf(prog, wk), dl = isDeload(prog, wk);
   return {date, label:t.label || 'Workout', kind:t.kind || 'lift', aim:(dl ? 'Deload week: one fewer set, use ~70% of your normal weights and focus on form. ' : '') + (t.aim || ''),
     exercises:(t.exercises || []).map(e0 => {
       const e = Object.assign({}, e0, ph && (e0.t === 'c' || e0.t === 'i') ? {aim:ph.reps[e0.t] + ' reps'} : {}, dl ? {sets:Math.max(1, (Number(e0.sets) || 2) - 1)} : {});
@@ -1248,15 +1262,15 @@ function exCard(e, i) {
 }
 function cardioCard() {
   if (!state.cardio.type) state.cardio.type = guessCType(state);
-  const pace = h('p', {class:'small cpace'});
-  const upd = () => { pace.textContent = paceText(state.cardio); };
+  const pace = h('p', {class:'small cpace'}), info = hrInfo();
+  const upd = () => { const z = zoneOf(state.cardio.avgHr, info); pace.textContent = [paceText(state.cardio), z ? 'Avg HR in Zone ' + z + ' · ' + ZNAME[z - 1].toLowerCase() : z === 0 ? 'Avg HR below Zone 1' : ''].filter(Boolean).join(' · '); };
   const f = (key, label, mode, ph) => { const inp = h('input', {class:'num', id:'c-' + key, inputmode:mode, placeholder:ph, on:{input:e => { state.cardio[key] = e.target.value; upd(); touch(); }}}); inp.value = state.cardio[key] ?? '';
     return h('div', {class:'field'}, h('label', {for:'c-' + key, text:label}), inp); };
   const types = h('div', {class:'ctypes', role:'group', 'aria-label':'Type of cardio'}, ...CTYPES.map(([k, ic, nm]) => h('button', {type:'button', class:'ctype', 'aria-pressed':String(state.cardio.type === k), on:{click:() => {
     state.cardio.type = k; try { localStorage.setItem('ms_ctype', k); } catch {}
     types.querySelectorAll('.ctype').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === k))); upd(); touch(); }}, 'data-k':k}, h('i', {text:ic}), h('span', {text:nm}))));
   upd();
-  return h('div', {class:'card'}, h('h3', {text:'Cardio'}), h('label', {class:'clabel', text:'What did you do?'}), types,
+  return h('div', {class:'card'}, h('h3', {text:'Cardio'}), state.kind === 'cardio' || info ? hrTargetEl(state) : null, h('label', {class:'clabel', text:'What did you do?'}), types,
     h('div', {class:'cgrid'}, f('minutes','Minutes','decimal','35'), f('distance','Distance (mi)','decimal','2.5'), f('avgHr','Avg HR','numeric','145'), f('maxHr','Max HR','numeric','170'), f('effort','Effort (1–10)','decimal','7')), pace);
 }
 function computeStats(w) {
@@ -2365,7 +2379,7 @@ function openFeedback(kind = 'idea') {
       try { await store.sendFeedback(k, t, {view, version:APP_VERSION, ua:navigator.userAgent.slice(0, 160), standalone:!!(window.matchMedia && matchMedia('(display-mode: standalone)').matches), w:innerWidth}); closeSheet(true); toast('Thanks! Feedback sent 🙌', true); }
       catch (err) { msg.className = 'msg err'; msg.textContent = /relation|does not exist/i.test(err.message) ? 'Feedback isn’t set up yet. Please try again later.' : err.message; b.disabled = false; b.textContent = 'Send'; } }}}), msg);
 }
-const APP_VERSION = 'v26';
+const APP_VERSION = 'v27';
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 let _lastTouch = 0; document.addEventListener('touchend', e => { const n = Date.now(); if (n - _lastTouch < 300 && !e.target.closest('input,textarea,select')) e.preventDefault(); _lastTouch = n; }, {passive:false});
 const PRIVACY_SECTIONS = [
@@ -2417,6 +2431,10 @@ const FAQ = [
     ['How do I log a workout?', 'Open the Workout tab and tap Clock in. Enter weight and reps for each set and check it off. The rest timer starts automatically. Tap Clock out when you’re finished.'],
     ['Can I change today’s exercises?', 'Yes. In a workout, use Swap on an exercise to pick a different one, or add exercises from the library. You can also move a workout to another day.'],
     ['How do I log cardio?', 'On a cardio day, pick what you did (run, walk, cycle, row and more), then enter minutes and, if you like, distance and heart rate. MillStrong shows your pace for runs and walks and your average speed for rides. You can also add a cardio block to any workout.'],
+    ['How do I change which days I train?', 'Go to Programs and tap “Change my days” on your current program. Pick a workout for each day. Choosing one that’s already on another day swaps the two. You also get to pick your days when you start a new program.'],
+    ['Can I just do a workout without a program?', 'Yes. Go to Programs and tap “Single workouts”, or tap “＋ Pick a single workout” on the Workout tab. Choose today, tomorrow or any date. It won’t change your program, and “Back to my plan” undoes it.'],
+    ['How are my heart rate zones set?', 'From your age. Max heart rate is estimated as 208 − 0.7 × age, which fits adults of every age better than the old 220 − age. Zone 2 is 60–70% of that. Add your exact age (and your tested max, if you know it) under You → Heart rate zones.'],
+    ['My reminders stopped arriving. What do I do?', 'Open You → Reminders. It shows whether notifications are allowed and whether this phone is registered. Tap “Re-register this phone” if anything has an ✕, then “Send a test”. On iPhone, reminders only work from the Home Screen app.'],
     ['What is RPE?', 'Rate of perceived exertion: how hard a set felt from 6 (easy) to 10 (nothing left). Turn it on in You → Training settings if you want to track it.'],
     ['What counts as a PR?', 'Lifting more weight on an exercise than ever before, or more reps at your best weight.']]],
   ['Programs', [
@@ -2514,6 +2532,7 @@ async function renderMe() {
     sec('nutrition', 'pail', 'Nutrition targets', 'Protein, calories and water goals', () => { const g = NT(); return h('div', {class:'card'}, h('div', {class:'fex'}, h('div', {}, h('b', {text:'Protein'}), h('span', {text:g.protein + ' g / day' + (g.proteinAuto ? ' (estimate)' : '')})), h('div', {}, h('b', {text:'Calories'}), h('span', {text:g.calories ? g.calories + ' / day' : 'Not set'})), h('div', {}, h('b', {text:'Water'}), h('span', {text:g.water + ' ' + WU() + ' / day'}))), h('div', {class:'g2'}, h('button', {class:'btn-acc', text:'Edit targets', on:{click:openTargets}}), h('button', {class:'btn-line', text:'Open Fuel', on:{click:() => openFuel()}}))); }),
     sec('home', 'mill', 'Home screen', 'Your why and what shows on Home', homePrefsCard),
     sec('health', 'pulse', 'Health & coach info', 'Private: only you and the AI coach', healthCard),
+    sec('hr', 'pulse', 'Heart rate zones', 'Targets based on your age', hrCard),
     sec('reminders', 'whistle', 'Reminders', 'Daily workout notifications', remindersCard),
     sec('badges', 'bolt', 'Badges', 'Everything you’ve earned', () => badgesCard(false)),
     sec('data', 'pail', 'Your data', 'Download a backup or import one', dataCard),
@@ -2654,6 +2673,7 @@ function cycleType(s) { s.type = !s.type ? 'F' : s.type === 'F' ? 'D' : ''; if (
 
 /* ---- Day overrides: move / skip ---- */
 function tplFor(date) {
+  const sg = priv && priv.singles && priv.singles[date]; if (sg) return sg;
   const ov = profile && profile.program && profile.program.overrides && profile.program.overrides[date];
   if (ov) { if (ov.skip) return {label:ov.label || 'Skipped', kind:'rest', aim:ov.note || 'You skipped this day. Rest up.', exercises:[]}; if (ov.use) { const t = tplBase(ov.use); return t ? Object.assign({}, t, {movedFrom:ov.use}) : t; } }
   return tplBase(date);
@@ -2671,6 +2691,8 @@ function dayActions() {
   if (state.kind !== 'rest') box.append(h('button', {class:'chipbtn', text:'⇢ Move to tomorrow', on:{click:() => setOverrides(o => { const t = addDays(d, 1), a = o[d] && o[d].use || d, b = o[t] && o[t].use || t; o[d] = {use:b}; o[t] = {use:a}; if (!tplBase(b) || tplBase(b).kind === 'rest') o[d] = {skip:true, label:'Moved to tomorrow', note:'This workout moved to tomorrow.'}; }, 'Moved to tomorrow')}}),
     h('button', {class:'chipbtn', text:'⇉ Shift rest of week', on:{click:() => setOverrides(o => { const src = {}; for (let x = d; x <= we; x = addDays(x, 1)) src[x] = o[x] ? (o[x].use || null) : x; for (let x = we; x > d; x = addDays(x, -1)) { const from = src[addDays(x, -1)]; o[x] = from ? {use:from} : {skip:true}; } o[d] = {skip:true, label:'Rest (shifted)', note:'Your week shifted a day. This plan moved to tomorrow.'}; }, 'Week shifted a day')}}),
     h('button', {class:'chipbtn', text:'✕ Skip today', on:{click:() => setOverrides(o => { o[d] = {skip:true}; }, 'Day skipped')}}));
+  if (priv.singles && priv.singles[d]) box.append(h('button', {class:'chipbtn', text:'↺ Back to my plan', on:{click:() => clearSingle(d)}}));
+  box.append(h('button', {class:'chipbtn', text:'＋ Pick a single workout', on:{click:() => { singleDate = d; libTab = 'single'; setView('lib'); }}}));
   if (changed) box.append(h('button', {class:'chipbtn', text:'↺ Reset this week', on:{click:() => setOverrides(o => { for (const k of Object.keys(o)) if (k >= weekStart(d) && k <= we) delete o[k]; }, 'Week reset to plan')}}));
   return box.childNodes.length ? box : null;
 }
@@ -3348,11 +3370,14 @@ function progCard(p, wide) {
 }
 function renderLib() {
   const v = $('v-lib'); const prog = profile.program || {}, wk = progWeek(prog);
-  v.replaceChildren(h('div', {class:'vtop'}, h('div', {}, h('div', {class:'eyebrow', text:'Train with a plan'}), h('h1', {text:'Programs'}))));
+  const tabBtn = (k, l) => h('button', {role:'tab', 'aria-selected':String(libTab === k), text:l, on:{click:() => { libTab = k; renderLib(); window.scrollTo({top:0}); }}});
+  v.replaceChildren(h('div', {class:'vtop'}, h('div', {}, h('div', {class:'eyebrow', text:libTab === 'single' ? 'Pick and go' : 'Train with a plan'}), h('h1', {text:libTab === 'single' ? 'Single workouts' : 'Programs'}))),
+    h('div', {class:'libtabs', role:'tablist'}, tabBtn('programs', 'Programs'), tabBtn('single', 'Single workouts')));
+  if (libTab === 'single') { v.append(...singlesView()); return; }
   if (prog.days) v.append(h('div', {class:'card'}, h('div', {class:'eyebrow', text:'Your current program'}), h('h3', {style:'font-size:24px', text:prog.name || 'My program'}),
     h('div', {class:'row', style:'gap:6px;flex-wrap:wrap'}, h('span', {class:'pill acc', text:prog.weeks ? 'Week ' + Math.min(wk, prog.weeks) + ' of ' + prog.weeks : 'Week ' + (wk || 1)}), ...equipChips(prog.equip).slice(0, 3)),
     prog.weeks ? h('div', {class:'gbar', style:'height:8px'}, h('i', {style:`width:${Math.min(100, Math.round(wk / prog.weeks * 100))}%`})) : null,
-    h('div', {class:'g2'}, h('button', {class:'btn-line', text:'View schedule', on:{click:() => programDetail(prog, {current:true})}}), h('button', {class:'btn-line', text:'Edit program', on:{click:() => setView('plan')}}))));
+    h('button', {class:'btn-acc', text:'📅 Change my days', on:{click:() => changeMyDays()}}), h('div', {class:'g2'}, h('button', {class:'btn-line', text:'View schedule', on:{click:() => programDetail(prog, {current:true})}}), h('button', {class:'btn-line', text:'Edit program', on:{click:() => setView('plan')}}))));
   v.append(h('button', {class:'buildcta', on:{click:() => openBuilder()}}, h('span', {class:'eyebrow', text:'Personalized'}), h('b', {text:'Build my own program'}), h('span', {text:'Answer a few questions about your goal, schedule and equipment. Get a multi-week plan with phases and deload weeks.'}), h('span', {class:'cta', text:'Start ›'})));
   { const nb = nextBlock(), bl = blocks(); v.append(h('button', {class:'card libcta', on:{click:() => openYear()}}, h('div', {class:'grow'}, h('div', {class:'eyebrow', text:'Calendar'}), h('b', {text:'Plan your year'}), h('p', {class:'small', style:'margin:0', text:bl.length ? bl.length + ' block' + (bl.length > 1 ? 's' : '') + ' scheduled' + (nb ? ' · next: ' + nb.label + ' on ' + shortD(nb.start) : '') : 'Line up programs back to back for the whole year. The app switches automatically.'})), h('span', {style:'font-size:24px;color:var(--faint)', text:'›'}))); }
   v.append(h('button', {class:'card libcta', on:{click:() => openExPicker({})}}, h('div', {class:'grow'}, h('div', {class:'eyebrow', text:'Library'}), h('b', {text:'Exercise library'}), h('p', {class:'small', style:'margin:0', text:allExercises().length + ' exercises with form tips, demo videos, your bests and custom exercises.'})), h('span', {style:'font-size:24px;color:var(--faint)', text:'›'})));
@@ -3380,9 +3405,9 @@ function programDetail(p, opts = {}) {
       sched.append(det); }); }
   panel.append(h('div', {class:'eyebrow', text:'Weekly schedule'}), sched);
   const bar = h('div', {class:'pd-actions'});
-  if (opts.preview) bar.append(h('button', {class:'btn-acc', style:'padding:15px', text:'Start this program', on:{click:() => startProgram(p)}}), h('div', {class:'g2'}, h('button', {class:'btn-line', text:opts.ai ? '↻ Ask for another' : '↻ Shuffle exercises', on:{click:() => opts.ai ? aiBuild(window.__lastBuilder || p.input) : programDetail(generateProgram(p.fullInput || window.__lastBuilder || p.input, (p.seed || 1) + 1), {preview:true})}}), h('button', {class:'btn-line', text:'Change answers', on:{click:() => openBuilder(window.__lastBuilder || p.fullInput || p.input)}})));
-  else if (cur) bar.append(h('button', {class:'btn-line', text:'Edit this program', on:{click:() => { closeSheet(); setView('plan'); }}}));
-  else if (!opts.fromBlock) bar.append(h('button', {class:'btn-acc', style:'padding:15px', text:'Start this program', on:{click:ev => { const b = ev.currentTarget; if (profile && profile.program && b.dataset.arm !== '1') { b.dataset.arm = '1'; b.textContent = 'Tap again to switch programs (your logs stay)'; return; } startProgram(p); }}}));
+  if (opts.preview) bar.append(h('button', {class:'btn-acc', style:'padding:15px', text:'Start this program', on:{click:() => startWithDays(p, () => programDetail(p, opts))}}), h('div', {class:'g2'}, h('button', {class:'btn-line', text:opts.ai ? '↻ Ask for another' : '↻ Shuffle exercises', on:{click:() => opts.ai ? aiBuild(window.__lastBuilder || p.input) : programDetail(generateProgram(p.fullInput || window.__lastBuilder || p.input, (p.seed || 1) + 1), {preview:true})}}), h('button', {class:'btn-line', text:'Change answers', on:{click:() => openBuilder(window.__lastBuilder || p.fullInput || p.input)}})));
+  else if (cur) bar.append(h('button', {class:'btn-acc', text:'📅 Change my days', on:{click:() => changeMyDays()}}), h('button', {class:'btn-line', text:'Edit this program', on:{click:() => { closeSheet(); setView('plan'); }}}));
+  else if (!opts.fromBlock) bar.append(h('button', {class:'btn-acc', style:'padding:15px', text:'Start this program', on:{click:ev => { const b = ev.currentTarget; if (profile && profile.program && b.dataset.arm !== '1') { b.dataset.arm = '1'; b.textContent = 'Tap again to switch programs (your logs stay)'; return; } startWithDays(p, () => programDetail(p, opts)); }}}));
   if (!cur && !opts.fromBlock) bar.append(h('button', {class:'btn-line', text:'📅 Add to my year', on:{click:() => blockForm({program:snapshot(p), weeks:p.weeks || 12, label:p.name})}}));
   if (opts.preview) bar.append(h('button', {class:'btn-ghost', text:'💾 Save to My plans', on:{click:() => savePlanForLater(p)}}));
   bar.append(h('button', {class:'btn-ghost', text:'Close', on:{click:closeSheet}}));
@@ -4110,13 +4135,14 @@ const remDefaults = () => Object.assign({enabled:false, time:'06:30', restDays:f
 async function currentSub() { try { const reg = await navigator.serviceWorker.getRegistration(); return reg ? await reg.pushManager.getSubscription() : null; } catch { return null; } }
 async function enableNotifications(r) {
   if (DEMO) { r.enabled = true; r.tz = Intl.DateTimeFormat().resolvedOptions().timeZone; await savePrivate({reminders:r}); await syncUpcoming(true); toast('(Demo) Notifications turned on', true); return true; }
-  const reg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
   const perm = await Notification.requestPermission(); if (perm !== 'granted') throw new Error(perm === 'denied' ? 'Notifications are blocked. Turn them on in your phone’s settings for this app, then try again.' : 'Notifications weren’t allowed.');
+  const reg = (await navigator.serviceWorker.getRegistration()) || (await navigator.serviceWorker.register('sw.js')); await navigator.serviceWorker.ready;
   let sub = await reg.pushManager.getSubscription(); if (!sub) sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:b64ToU8(VAPID_PUBLIC)});
   await store.saveSub(sub.toJSON());
   r.enabled = true; r.tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/New_York';
   await savePrivate({reminders:r}); await syncUpcoming(true);
-  try { await store.notify({type:'test'}); } catch (err) { toast('Saved, but the test didn’t send: ' + err.message, true); return true; }
+  pushNeedsFix = false;
+  try { testResultText(await store.notify({type:'test'})); } catch (err) { throw new Error('Reminders are saved, but the test didn’t arrive: ' + err.message); }
   return true;
 }
 async function disableNotifications(r) {
@@ -4148,7 +4174,11 @@ function remindersCard() {
   const run = async (fn, ok) => { msg.className = 'msg'; msg.textContent = 'Working…'; try { await fn(); msg.textContent = ok; setTimeout(() => { if (view === 'me') renderMe(); }, 900); } catch (err) { msg.className = 'msg err'; msg.textContent = err.message; } };
   card.append(h('p', {class:'small', style:'margin:0', text:'Daily reminder with today’s workout at the time you choose.'}), h('div', {class:'field'}, h('span', {class:'flabel', text:'Daily reminder time'}), time), ...toggles);
   if (!r.enabled) card.append(h('button', {class:'btn-acc', style:'padding:14px', text:'🔔 Turn on notifications', on:{click:() => run(() => enableNotifications(r), 'Notifications on. Check for a test notification.')}}));
-  else card.append(h('div', {class:'g2'}, h('button', {class:'btn-acc', text:'Save settings', on:{click:() => run(async () => { r.tz = Intl.DateTimeFormat().resolvedOptions().timeZone; await savePrivate({reminders:r}); await syncUpcoming(true); }, 'Saved.')}}), h('button', {class:'btn-line', text:'Send a test', on:{click:() => run(() => store.notify({type:'test'}), 'Sent. It should arrive in a few seconds.')}})),
+  else card.append(h('div', {class:'g2'}, h('button', {class:'btn-acc', text:'Save settings', on:{click:() => run(async () => { r.tz = Intl.DateTimeFormat().resolvedOptions().timeZone; await savePrivate({reminders:r}); await syncUpcoming(true); }, 'Saved.')}}), h('button', {class:'btn-line', text:'Send a test', on:{click:async () => { msg.className = 'msg'; msg.textContent = 'Sending…'; try { msg.textContent = testResultText(await store.notify({type:'test'})); } catch (err) { msg.className = 'msg err'; msg.textContent = err.message; } }}})),
+    (() => { const st = h('div', {class:'pushstat'}, h('span', {class:'small', text:'Checking this phone…'})); (async () => { const sub = DEMO ? {} : await currentSub(), perm = 'Notification' in window ? Notification.permission : 'default';
+      const row = (ok, t) => h('div', {class:'small'}, h('b', {style:'color:' + (ok ? 'var(--good)' : 'var(--warn)'), text:ok ? '✓ ' : '✕ '}), t);
+      st.replaceChildren(row(perm === 'granted' || DEMO, perm === 'granted' || DEMO ? 'Notifications allowed on this phone' : perm === 'denied' ? 'Blocked in your phone’s settings for MillStrong' : 'Not allowed yet on this phone'), row(!!sub, sub ? 'This phone is registered' : 'This phone isn’t registered (common after reinstalling or moving to millstrong.app)'));
+      if (!sub || perm !== 'granted') st.append(h('button', {class:'btn-acc', style:'margin-top:6px', text:'🔔 Re-register this phone', on:{click:() => run(() => enableNotifications(r), 'Registered. Check for a test notification.')}})); })(); return st; })(),
     h('button', {class:'link warn', text:'Turn off notifications on this device', on:{click:() => run(() => disableNotifications(r), 'Notifications off.')}}));
   card.append(msg);
   return card;
@@ -4157,6 +4187,7 @@ function homePrompts() {
   const out = []; const dismissed = k => { try { return localStorage.getItem(k); } catch { return null; } };
   if (isIOS && !isStandalone() && !DEMO && !dismissed('ll_hide_install')) out.push(h('div', {class:'card tight checkin'}, h('div', {class:'row between'}, h('div', {class:'eyebrow', text:'Get the app'}), h('button', {class:'btn-ghost', text:'✕', on:{click:ev => { try { localStorage.setItem('ll_hide_install', '1'); } catch {} ev.currentTarget.closest('.card').remove(); }}})),
     h('b', {text:'Add MillStrong to your Home Screen'}), h('p', {class:'small', style:'margin:0', text:'Tap Share → Add to Home Screen. It opens full-screen and can send you daily reminders.'})));
+  else if (pushNeedsFix && pushSupported()) out.push(h('div', {class:'card tight checkin'}, h('div', {class:'eyebrow', text:'Reminders paused'}), h('b', {text:'Your reminders aren’t reaching this phone'}), h('p', {class:'small', style:'margin:0', text:'Turn them back on to get today’s workout each morning.'}), h('button', {class:'btn-acc', text:'Turn reminders back on', on:{click:async ev => { const b = ev.currentTarget; b.disabled = true; try { await enableNotifications(remDefaults()); toast('Reminders are back on', true); b.closest('.card').remove(); } catch (err) { toast(err.message, true); b.disabled = false; } }}})));
   else if (pushSupported() && !(priv.reminders && priv.reminders.enabled) && !dismissed('ll_hide_remind')) out.push(h('div', {class:'card tight checkin'}, h('div', {class:'row between'}, h('div', {class:'eyebrow', text:'Stay on track'}), h('button', {class:'btn-ghost', text:'✕', on:{click:ev => { try { localStorage.setItem('ll_hide_remind', '1'); } catch {} ev.currentTarget.closest('.card').remove(); }}})),
     h('b', {text:'Turn on daily reminders'}), h('p', {class:'small', style:'margin:0', text:'Get today’s workout on your phone each morning, plus a nudge if you miss a day.'}), h('button', {class:'btn-acc', text:'Set up reminders', on:{click:() => setView('me')}})));
   return out;
@@ -4265,11 +4296,202 @@ function setView(v) {
 }
 document.querySelectorAll('.nav [role=tab]').forEach(t => t.onclick = () => setView(t.dataset.v));
 
+/* ====== v27: pick your days ====== */
+const isSession = x => !!x && !(x.kind === 'rest' && /^rest\b/i.test(x.label || 'Rest'));
+const sessLabel = x => { if (!x.alternate) return x.label || 'Workout'; const ls = x.alternate.map(a => a.label || ''), pre = ls.map(l => l.split(' ').slice(0, -1).join(' ')); return pre.every(p => p && p === pre[0]) ? pre[0] + ' ' + [...new Set(ls.map(l => l.split(' ').pop()))].join('/') : ls.join(' / '); };
+const sessKind = x => (x.alternate ? x.alternate[0] : x).kind || 'lift';
+function openDayPicker(p, opts = {}) {
+  const src = p.days || {}, keys = DAYORDER.filter(d => isSession(src[d])), slots = DAYORDER.map(d => isSession(src[d]) ? d : null);
+  const tot = {}, cnt = {}, names = {};
+  for (const k of keys) { const b = sessLabel(src[k]); tot[b] = (tot[b] || 0) + 1; }
+  for (const k of keys) { const b = sessLabel(src[k]); cnt[b] = (cnt[b] || 0) + 1; names[k] = tot[b] > 1 ? b + ' (' + cnt[b] + ')' : b; }
+  const panel = $('sheetIn'); panel.replaceChildren(); $('sheet').hidden = false; $('sheet').classList.add('tall'); panel.scrollTop = 0;
+  const list = h('div', {class:'dpick'}), note = h('p', {class:'small'});
+  const draw = () => {
+    list.replaceChildren(...DAYORDER.map((d, i) => {
+      const k = slots[i], x = k ? src[k] : null;
+      const sel = h('select', {class:'txt', 'aria-label':DOWN[d]}, h('option', {value:'rest', text:'Rest day'}), ...keys.map(kk => h('option', {value:kk, text:names[kk]})));
+      sel.value = k || 'rest';
+      sel.onchange = () => { const v = sel.value === 'rest' ? null : sel.value, j = v ? slots.indexOf(v) : -1; if (j >= 0) slots[j] = slots[i]; slots[i] = v; draw(); };
+      return h('div', {class:'dprow'}, h('span', {class:'dn k-' + (x ? sessKind(x) : 'rest'), text:DOWN[d].slice(0, 3)}), sel);
+    }));
+    const missing = keys.filter(k => !slots.includes(k)).map(k => names[k]), used = slots.filter(Boolean), opt = used.filter(k => /optional/i.test(sessLabel(src[k])) || src[k].kind === 'rest').length, n = used.length - opt;
+    note.textContent = n + ' workout' + (n === 1 ? '' : 's') + (opt ? ' · ' + opt + ' optional' : '') + ' · ' + (7 - used.length) + ' rest day' + (7 - used.length === 1 ? '' : 's') + (missing.length ? '. Not on your week: ' + missing.join(', ') + '. Pick it on any day to add it back.' : '');
+    note.style.color = missing.length ? 'var(--warn)' : '';
+  };
+  draw();
+  const done = h('button', {class:'btn-acc', style:'padding:15px', text:opts.cta || 'Save my days', on:{click:async ev => { const days = {}; DAYORDER.forEach((d, i) => { if (slots[i]) days[d] = clone(src[slots[i]]); }); const btn = ev.currentTarget; btn.disabled = true; try { await opts.onDone(days); } finally { btn.disabled = false; } }}});
+  panel.append(h('div', {class:'grab'}), h('div', {class:'eyebrow', text:p.name || 'Your program'}), h('h2', {style:'margin:2px 0 4px', text:opts.title || 'Pick your days'}),
+    h('p', {class:'small', style:'margin-top:0', text:'Choose the day for each workout. If you pick a workout that’s already on another day, the two swap.'}), list, note,
+    h('div', {class:'pd-actions'}, done, h('button', {class:'btn-ghost', text:opts.cancel || 'Cancel', on:{click:() => opts.onCancel ? opts.onCancel() : closeSheet()}})));
+}
+function startWithDays(p, back) {
+  const n = DAYORDER.filter(d => isSession((p.days || {})[d])).length;
+  if (!n || n === 7) return startProgram(p);
+  openDayPicker(p, {title:'Which days work for you?', cta:'Start program', cancel:'Back', onCancel:back || closeSheet, onDone:days => startProgram(Object.assign({}, p, {days}))});
+}
+function effectiveProgram() { const b = blockFor(todayStr()); return b && !(profile.program && profile.program.blockId === b.id) ? {block:b, prog:blockProgram(b)} : {block:null, prog:profile.program}; }
+function changeMyDays() {
+  const {block, prog} = effectiveProgram(); if (!prog || !prog.days) return toast('Start a program first', true);
+  openDayPicker(prog, {onDone:async days => {
+    try {
+      if (block) { block.program.days = days; await saveBlocks(blocks().map(x => x.id === block.id ? block : x)); }
+      else { const pr = profile.program; pr.days = days; const ov = pr.overrides || {}; for (const k of Object.keys(ov)) if (k >= todayStr()) delete ov[k]; await store.saveProfile({program:pr}); }
+      closeSheet(true); syncSoon(); if (!dirty && !logs.some(l => l.date === curDate)) load(curDate); if (view === 'lib') renderLib(); toast('Your days are updated', true);
+    } catch (err) { toast('Could not save: ' + err.message, true); }
+  }});
+}
+
+/* ====== v27: single workouts ====== */
+let libTab = 'programs', singleDate = null;
+const sx = (name, sets, aim) => ({name, sets, aim, warmups:[], weight:'', t:'i'});
+function libDay(id, d, k = 0) { const p = LIB.find(x => x.id === id), x = p && p.days[d]; if (!x) return null; return clone(x.alternate ? x.alternate[k % x.alternate.length] : x); }
+const SINGLE_CATS = [['full','Full body'],['upper','Upper body'],['lower','Lower body'],['steady','Strong & steady'],['core','Core & mobility'],['cardio','Cardio']];
+let SINGLES_CACHE = null;
+function singles() {
+  if (SINGLES_CACHE) return SINGLES_CACHE;
+  const out = [], S = (id, cat, name, desc, equip, t, mins) => { if (t) out.push({id, cat, name, desc, equip, mins, tpl:Object.assign(t, {label:name})}); };
+  const card = (label, aim) => ({label, kind:'cardio', aim, exercises:[]});
+  S('fb-db','full','Full body · Dumbbells','Squat, press, row and a plank. A complete session with dumbbells and a bench.',['db','bench'], libDay('fullbody3','mon',0));
+  S('fb-gym','full','Full body · Gym','Five moves on machines and dumbbells. Easy to learn, covers everything.',['db','machine'], libDay('beginner-gym','mon'));
+  S('fb-bw','full','Full body · Bodyweight','No equipment. Do it at home, in a hotel room or at the park.',['bw'], libDay('bw-anywhere','mon'));
+  S('fb-kb','full','Full body · Kettlebell','Goblet squats, push-ups, rows and swings for strength and stamina.',['kb'], libDay('kb-cond','mon'));
+  S('fb-5x5','full','Barbell strength 5×5','Three big lifts, five heavy sets each. Classic strength work.',['bb','bench'], libDay('fivex5','mon',0));
+  S('up-gym','upper','Upper body · Gym','Bench, rows, shoulder press, pull-ups and arms.',['bb','db','pullup'], libDay('upperlower','mon'));
+  S('up-db','upper','Upper body · Dumbbells','Chest, back and shoulders with just dumbbells and a bench.',['db','bench'], libDay('db-home','mon'));
+  S('push','upper','Push day','Chest, shoulders and triceps.',['bb','db','cable'], libDay('ppl','mon'));
+  S('pull','upper','Pull day','Back and biceps.',['bb','pullup','cable'], libDay('ppl','tue'));
+  S('arms','upper','Shoulders & arms','Overhead press, raises, curls and triceps.',['bb','db'], libDay('hybrid','sun',1), 50);
+  S('lo-gym','lower','Lower body · Gym','Squats, Romanian deadlifts, lunges and calves.',['bb','db'], libDay('upperlower','tue'));
+  S('lo-db','lower','Lower body · Dumbbells','Goblet squats, RDLs and lunges at home.',['db'], libDay('db-home','tue'));
+  S('legs','lower','Leg day','Heavy squats and hinges, plus lunges and calves.',['bb'], libDay('ppl','wed'));
+  S('glutes','lower','Glutes & hamstrings','Single-leg RDLs, hip thrusts and leg curls.',['db','bench'], libDay('db-home','fri'));
+  try { const g = generateProgram({goal:'healthy', level:'beg', weeks:8, days:3, minutes:40, equip:['db','band'], cardio:0, age:'60–74', health:[], focus:[], avoid:[]}, 7); const ls = DAYORDER.map(d => g.days[d]).filter(x => x && x.kind === 'lift');
+    ['A','B','C'].forEach((L, i) => ls[i] && S('steady-' + L, 'steady', 'Strong & steady ' + L, 'Gentle full-body strength with balance and mobility. Great for staying strong and independent.', ['db','band'], clone(ls[i]))); } catch {}
+  S('core15','core','Core 15','Fifteen minutes for a stronger middle and a happier back.',['bw'], {kind:'lift', aim:'Move slowly and keep your back flat. Rest 30–45 s between sets.', exercises:[sx('Dead bug',3,'8 each side'), sx('Bird dog',3,'8 each side'), sx('Glute bridge',3,'12–15 reps'), sx('Side plank',2,'20–30 sec each side'), sx('Plank',2,'30–45 sec')]}, 15);
+  S('mobility','core','Mobility & balance','Loosen up your hips, back and shoulders, then practice balance. Good on rest days.',['bw'], {kind:'lift', aim:'Easy and controlled. Hold onto a counter for balance work if you need to.', exercises:[sx('Cat-cow',2,'8 slow reps'), sx('Thoracic rotation',2,'8 each side'), sx('Hip flexor stretch',2,'30 sec each side'), sx('Glute bridge',2,'10 reps'), sx('Single-leg stand',2,'20–30 sec each side'), sx('Heel-to-toe walk',2,'30 sec')]}, 20);
+  S('z2','cardio','Zone 2 · 30–45 min','Easy, steady effort: you can talk in full sentences. Walk, bike, row or jog.',[], card('Zone 2', '30–45 min at an easy, conversational pace (Zone 2).'), 40);
+  S('walk','cardio','Brisk walk','A 30-minute walk at a pace that warms you up but still lets you chat.',[], card('Brisk walk', '30 min brisk walk. Easy to moderate effort.'), 30);
+  S('easyrun','cardio','Easy run','Relaxed running you could keep going for a while.',[], card('Easy run', '25–35 min easy run at a conversational pace.'), 30);
+  S('intervals','cardio','Intervals · 25 min','Short hard efforts with easy recovery. Bike, rower or run.',['bike','rower'], card('Intervals', 'Warm up 5 min, then 8–10 × 30 s hard / 60 s easy. Cool down 5 min.'), 25);
+  S('tempo','cardio','Tempo run','A steady, comfortably hard effort in the middle of an easy run.',[], card('Tempo', '10 min easy, 15–20 min comfortably hard, 10 min easy.'), 40);
+  S('hiit','cardio','HIIT · 15 min','Fast and tough. Bike or rower works best.',['bike','rower'], card('HIIT', 'Warm-up, then 8–12 × 20–30 s hard / 10 s easy on bike or rower, then cooldown.'), 15);
+  for (const s of out) if (!s.mins) s.mins = estMinutes(s.tpl) || 30;
+  return SINGLES_CACHE = out;
+}
+function singleCard(s) {
+  return h('button', {class:'pcard wide g-' + (s.cat === 'cardio' ? 'endurance' : s.cat === 'steady' ? 'healthy' : 'general'), on:{click:() => openSingle(s)}},
+    h('div', {class:'pc-top'}, h('span', {class:'pill' + (s.cat === 'cardio' ? ' cardio' : ''), text:(SINGLE_CATS.find(c => c[0] === s.cat) || [, ''])[1]})),
+    h('b', {text:s.name}),
+    h('div', {class:'pc-stats'}, s.tpl.kind === 'lift' ? h('span', {}, h('em', {text:String(s.tpl.exercises.length)}), ' exercises') : null, h('span', {}, h('em', {text:'~' + s.mins}), ' min')),
+    h('span', {class:'pc-sub', text:s.desc}));
+}
+function singlesView() {
+  const out = [h('p', {class:'small', style:'margin:0', text:'One-off workouts. Pick one for today or any day. No program needed, and it won’t change your program.'})];
+  for (const [k, title] of SINGLE_CATS) { const items = singles().filter(s => s.cat === k); if (!items.length) continue;
+    out.push(h('h3', {style:'margin-top:8px', text:title}), h('div', {class:'pgrid'}, ...items.map(singleCard))); }
+  return out;
+}
+function openSingle(s) {
+  const panel = $('sheetIn'); panel.replaceChildren(); $('sheet').hidden = false; $('sheet').classList.add('tall'); panel.scrollTop = 0;
+  const t = s.tpl, today = todayStr(); let date = singleDate && singleDate >= today ? singleDate : today;
+  const di = h('input', {class:'txt', type:'date', min:today, value:date, on:{change:e => { if (e.target.value) { date = e.target.value; seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.k === date))); } }}});
+  const seg = segCtl([[today, 'Today'], [addDays(today, 1), 'Tomorrow']], date, k => { date = k; di.value = k; });
+  panel.append(h('div', {class:'grab'}),
+    h('div', {class:'pd-hero g-' + (s.cat === 'cardio' ? 'endurance' : 'general')}, h('span', {class:'pill', text:'Single workout'}), h('h1', {text:s.name}), h('p', {text:s.desc})),
+    h('div', {class:'tiles'}, t.kind === 'lift' ? tile(t.exercises.length, 'Exercises') : tile('Cardio', 'Type'), tile('~' + s.mins, 'Minutes'), tile(s.equip.length ? s.equip.length : '0', 'Equipment')),
+    s.equip.length ? h('div', {class:'row', style:'gap:6px;flex-wrap:wrap'}, ...equipChips(s.equip)) : null,
+    t.aim ? h('p', {class:'small', text:t.aim}) : null,
+    t.exercises.length ? h('div', {class:'card tight'}, h('div', {class:'fex'}, ...t.exercises.map(e => h('div', {}, h('b', {text:e.name}), h('span', {text:(e.sets || 2) + ' × ' + String(e.aim || '').replace(/ reps.*$/, '')}))))) : null,
+    h('span', {class:'flabel', text:'When?'}), seg, di,
+    h('div', {class:'pd-actions'}, h('button', {class:'btn-acc', style:'padding:15px', text:'Do this workout', on:{click:() => pickSingle(s, date)}}), h('button', {class:'btn-ghost', text:'Close', on:{click:closeSheet}})));
+}
+async function pickSingle(s, date) {
+  const t = Object.assign(clone(s.tpl), {single:s.id});
+  closeSheet(true); singleDate = null;
+  const saved = logs.find(l => l.date === date);
+  if (saved || (date === curDate && dirty)) {
+    if (date !== curDate) load(date);
+    for (const e of fromTemplate(date, t).exercises) if (!state.exercises.some(x => keyOf(x.name) === keyOf(e.name))) state.exercises.push(e);
+    if (t.kind === 'cardio') { state.showCardio = true; if (!state.cardio.type) state.cardio.type = guessCType(t); }
+    setView('today'); touch(); render(); toast('Added ' + s.name + ' to ' + relD(date).toLowerCase(), true); return;
+  }
+  const sg = Object.assign({}, priv.singles || {}); for (const k of Object.keys(sg)) if (k < addDays(todayStr(), -14)) delete sg[k]; sg[date] = t;
+  await savePrivate({singles:sg}); syncSoon();
+  load(date); setView('today'); toast(s.name + ' is set for ' + relD(date).toLowerCase(), true);
+}
+async function clearSingle(date) { const sg = Object.assign({}, priv.singles || {}); delete sg[date]; await savePrivate({singles:sg}); syncSoon(); load(date); render(); toast('Back to your plan', true); }
+
+/* ====== v27: heart rate zones ====== */
+const AGE_MID = {'Under 30':25, '30–44':37, '45–59':52, '60–74':67, '75+':78};
+const ZNAME = ['Very easy','Easy','Moderate','Hard','Max effort'];
+function hrInfo() {
+  const x = priv.hr || {}, exact = nz(x.age), age = exact || AGE_MID[priv.age] || null, mx = nz(x.max);
+  if (!age && !mx) return null;
+  const max = mx || Math.round(208 - 0.7 * age), at = q => Math.round(q * max);
+  return {age, exact:!!exact, max, estMax:!mx, zones:[[.5,.6],[.6,.7],[.7,.8],[.8,.9],[.9,1]].map(([a, b], i) => ({n:i + 1, lo:at(a), hi:at(b)})),
+    careful:(priv.health || []).some(k => k === 'heart' || k === 'bp')};
+}
+function zoneOf(hr, info) { hr = nz(hr); if (!info || !hr) return null; for (let i = 4; i >= 0; i--) if (hr >= info.zones[i].lo) return i + 1; return 0; }
+function targetZones(t) {
+  const s = ((t && t.label || '') + ' ' + (t && t.aim || '')).toLowerCase();
+  if (/hiit|interval|sprint|× ?\d+ ?s|workout/.test(s)) return [4, 5];
+  if (/tempo|moderate|comfortably hard|marathon pace/.test(s)) return [3];
+  if (/zone ?2|conversational|easy|recovery|walk|long run|long easy|jog/.test(s)) return [2];
+  return null;
+}
+function zoneRange(zs, info) { const a = info.zones[zs[0] - 1], b = info.zones[zs[zs.length - 1] - 1]; return a.lo + '–' + b.hi + ' bpm'; }
+function hrTargetEl(t) {
+  const info = hrInfo(), zs = targetZones(t);
+  if (!info) return h('button', {class:'link', style:'align-self:flex-start;margin:0 0 10px', text:'❤️ Set up your heart rate zones', on:{click:() => openHrSetup()}});
+  if (!zs) return null;
+  return h('div', {class:'hrtarget'}, h('span', {text:'❤️'}), h('div', {}, h('b', {text:'Target: ' + (zs.length > 1 ? 'Zones ' + zs.join('–') : 'Zone ' + zs[0]) + ' · ' + zoneRange(zs, info)}),
+    h('span', {class:'small', text:info.careful ? 'Heart or blood pressure medicine can lower your heart rate. Go by effort and your doctor’s advice first.' : (zs[0] === 2 ? 'You should be able to talk in full sentences.' : zs[0] === 3 ? 'Comfortably hard: short sentences only.' : 'Hard efforts only during the work intervals.')})));
+}
+function hrCard() {
+  const x = Object.assign({age:'', max:''}, priv.hr || {});
+  const num = (k, ph) => { const i = h('input', {class:'txt', type:'number', inputmode:'numeric', placeholder:ph, on:{input:e => { x[k] = e.target.value; }}}); i.value = x[k] || ''; return i; };
+  const table = h('div', {class:'zones'});
+  const draw = info => { table.replaceChildren(); if (!info) { table.append(h('p', {class:'small', text:'Enter your age to see your zones.'})); return; }
+    info.zones.forEach((z, i) => table.append(h('div', {class:'zrow z' + z.n}, h('b', {text:'Zone ' + z.n}), h('span', {text:ZNAME[i]}), h('em', {text:z.lo + '–' + z.hi}))));
+    table.append(h('p', {class:'small', style:'margin:6px 0 0', text:(info.estMax ? 'Max heart rate estimated at ' + info.max + ' bpm (208 − 0.7 × age' + (info.exact ? '' : ', using the middle of your age range') + '). ' : 'Using your max heart rate of ' + info.max + ' bpm. ') + 'Zones are 50–60%, 60–70%, 70–80%, 80–90% and 90–100% of max. If you’ve measured your real max, enter it for a closer fit.'})),
+    info.careful ? table.append(h('p', {class:'small', style:'color:var(--warn);margin:4px 0 0', text:'You noted a heart condition or high blood pressure. Some medicines (like beta blockers) keep heart rate lower, so these numbers may run high for you. Go by effort and check with your doctor.'})) : null; };
+  const preview = () => { const keep = priv.hr; priv.hr = {age:x.age, max:x.max}; const i = hrInfo(); priv.hr = keep; draw(i); };
+  const ag = num('age', priv.age ? 'e.g. ' + AGE_MID[priv.age] : 'e.g. 45'), mx = num('max', 'optional');
+  [ag, mx].forEach(i => i.addEventListener('input', preview)); preview();
+  return h('div', {class:'card tight', style:'gap:10px'},
+    h('p', {class:'small', style:'margin:0', text:'Your zones are based on your age, so a 30-year-old and a 65-year-old get different targets. Private to you.'}),
+    h('div', {class:'g2'}, h('div', {class:'field'}, h('span', {class:'flabel', text:'Your age'}), ag), h('div', {class:'field'}, h('span', {class:'flabel', text:'Max HR (if tested)'}), mx)), table,
+    h('button', {class:'btn-acc', text:'Save my zones', on:{click:async () => { const a = nz(x.age); if (x.age && (a < 10 || a > 100)) return toast('Enter an age between 10 and 100', true);
+      const patch = {hr:{age:x.age ? String(a) : '', max:x.max ? String(nz(x.max)) : ''}};
+      if (a) patch.age = a < 30 ? 'Under 30' : a < 45 ? '30–44' : a < 60 ? '45–59' : a < 75 ? '60–74' : '75+';
+      await savePrivate(patch); toast('Heart rate zones saved', true); if (state && state.kind) render(); }}}));
+}
+function openHrSetup() {
+  const panel = $('sheetIn'); panel.replaceChildren(h('div', {class:'grab'}), h('h2', {style:'margin:0', text:'Heart rate zones'}), hrCard(), h('button', {class:'btn-ghost', text:'Close', on:{click:() => { closeSheet(); render(); }}})); $('sheet').hidden = false; panel.scrollTop = 0;
+}
+
+/* ====== v27: notifications health check ====== */
+let pushNeedsFix = false;
+async function ensurePushSub() {
+  if (DEMO || !pushSupported() || !(priv.reminders && priv.reminders.enabled)) return;
+  if (Notification.permission !== 'granted') { pushNeedsFix = true; return; }
+  try { const reg = await navigator.serviceWorker.ready; let sub = await reg.pushManager.getSubscription(); if (!sub) sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:b64ToU8(VAPID_PUBLIC)}); await store.saveSub(sub.toJSON()); pushNeedsFix = false; }
+  catch (err) { pushNeedsFix = true; }
+}
+function testResultText(d) {
+  if (!d || typeof d.sent !== 'number') return 'Sent. It should arrive in a few seconds.';
+  if (d.sent > 0) return 'Sent to ' + d.sent + ' device' + (d.sent > 1 ? 's' : '') + '. It should arrive in a few seconds.' + (d.failed ? ' (' + d.failed + ' old device' + (d.failed > 1 ? 's were' : ' was') + ' removed.)' : '');
+  if (d.devices === 0 || d.devices === undefined) throw new Error('The server has no phone on file for you. Tap “Re-register this phone”.');
+  throw new Error('The server couldn’t deliver it' + (d.errors && d.errors.length ? ' (' + d.errors.join(', ') + ')' : '') + '. Tap “Re-register this phone”. If it still fails, the notify function may need updating in Supabase.');
+}
+
 /* ====== Program picker ====== */
 function openPicker(canCancel) {
   pickSel = null; $('pickGo').disabled = true; $('pickCancel').hidden = !canCancel;
   const list = $('pickList'); list.replaceChildren();
   list.append(h('button', {class:'buildcta', on:{click:() => openBuilder()}}, h('span', {class:'eyebrow', text:'Personalized'}), h('b', {text:'Build my own program'}), h('span', {text:'Answer a few questions and get a plan built around your goal, schedule and equipment.'}), h('span', {class:'cta', text:'Start ›'})));
+  list.append(h('button', {class:'buildcta', style:'background:var(--s1)', on:{click:async () => { await startProgram(PROGRAMS.find(x => x.id === 'blank')); libTab = 'single'; setView('lib'); }}}, h('span', {class:'eyebrow', text:'No program'}), h('b', {text:'Just do single workouts'}), h('span', {text:'Skip the program. Pick a one-off workout whenever you want to train.'}), h('span', {class:'cta', text:'Go ›'})));
   list.append(h('p', {class:'small', text:'Or start with one of these. Tap to see the full schedule.'}));
   for (const p of [...LIB, PROGRAMS.find(x => x.id === 'blank')]) list.append(progCard(p, true));
   $('pickGo').hidden = true;
@@ -4331,7 +4553,7 @@ async function startApp() {
   const goP = new URLSearchParams(location.search).get('go'); if (goP) { try { history.replaceState(null, '', location.pathname); } catch {} }
   setView(['today','feed','prog','lib'].includes(goP) ? goP : (P().startTab === 'today' ? 'today' : 'home'));
   setTimeout(async () => { await processInvite(); await processCrewLink();
-    if (!P().toured && logs.filter(loggedDay).length < 3 && $('sheet').hidden) setTimeout(() => { if ($('sheet').hidden && !P().toured) openTour(0); }, 900); try { inviteCountCache = await store.inviteCount(); } catch {} await checkBadges(true); syncUpcoming(); syncChallengeScores(); checkUnread(); }, 300);
+    if (!P().toured && logs.filter(loggedDay).length < 3 && $('sheet').hidden) setTimeout(() => { if ($('sheet').hidden && !P().toured) openTour(0); }, 900); try { inviteCountCache = await store.inviteCount(); } catch {} await checkBadges(true); await ensurePushSub(); if (pushNeedsFix && view === 'home') renderHome(); syncUpcoming(); syncChallengeScores(); checkUnread(); }, 300);
 }
 $('prev').onclick = () => go(addDays(curDate, -1)); $('next').onclick = () => go(addDays(curDate, 1));
 $('date').onchange = e => { if (e.target.value) go(e.target.value); };
