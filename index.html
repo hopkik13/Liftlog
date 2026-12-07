@@ -545,6 +545,28 @@ details[open]>summary .chev{transform:rotate(-135deg);margin-bottom:-4px}
 .pillar b{font-family:var(--display);text-transform:uppercase;letter-spacing:.03em;font-size:17px}
 .gloss{display:flex;flex-direction:column;gap:8px}
 .gloss>div{display:flex;flex-direction:column;border-left:3px solid var(--acc);padding-left:10px}
+
+button.badge2{font:inherit;color:inherit;text-align:center;cursor:pointer;border:1px solid var(--line)}
+.badge-hero{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:6px 0}
+.badge-hero .bi{font-size:56px;line-height:1;filter:grayscale(1);opacity:.55}
+.badge-hero.on .bi{filter:none;opacity:1}
+.badge-hero h2{margin:0;font-family:var(--display);text-transform:uppercase;letter-spacing:.03em}
+
+.badgegrid{grid-template-columns:repeat(3,1fr)}
+.badge2{box-shadow:inset 0 0 0 1px transparent}
+.badge2.on{box-shadow:inset 0 0 0 2px var(--tier);background:linear-gradient(160deg,color-mix(in srgb,var(--tier) 22%,var(--s2)),var(--s2))}
+.badge2.secret .bi{filter:none;opacity:.7}
+.badge2 .bi{font-size:28px}
+.tierbar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.tierchip{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--s2);border-radius:14px;padding:8px 4px}
+.tierchip i{width:14px;height:14px;border-radius:50%;background:var(--tier);box-shadow:0 0 0 3px color-mix(in srgb,var(--tier) 30%,transparent)}
+.tierchip b{font-family:var(--display);font-size:20px}
+.tierchip span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.bcat{display:flex;flex-direction:column;gap:8px}
+.secic.sm{width:28px;height:28px;border-radius:9px}
+.secic.sm svg{width:17px;height:17px}
+.tierpill{background:color-mix(in srgb,var(--tier) 20%,transparent);color:var(--ink);border:1px solid var(--tier)}
+.badge-hero.on .bi{filter:drop-shadow(0 0 14px color-mix(in srgb,var(--tier) 60%,transparent))}
 </style>
 </head>
 <body>
@@ -1376,7 +1398,7 @@ async function openProfile(id) {
     panel.replaceChildren(h('div', {class:'grab'}),
       h('div', {class:'fhead'}, avatarEl(p), h('div', {class:'who'}, h('b', {text:(p.display_name || p.username || 'Lifter') + (p.is_private ? ' 🔒' : '')}), h('span', {text:p.username ? '@' + p.username : ''})), userRow({id, ...p}).lastChild));
     if (locked) { panel.append(h('div', {class:'card tight', style:'align-items:center;text-align:center'}, h('div', {style:'font-size:34px', text:'🔒'}), h('h3', {text:'This account is private'}), h('p', {class:'small', text:pendingOut.includes(id) ? 'Request sent. You’ll see their workouts, program and badges once they accept.' : 'Send a follow request. Once they accept, you’ll see their workouts, program and badges.'})), h('button', {class:'btn-line', text:'Close', on:{click:closeSheet}})); return; }
-    { const bd = (p.prefs && p.prefs.badges) || {}, ids = Object.keys(bd); if (ids.length) panel.append(h('div', {class:'card tight'}, h('div', {class:'eyebrow', text:'Badges · ' + ids.length}), h('div', {class:'row', style:'flex-wrap:wrap;gap:6px;font-size:26px'}, ...BADGES.filter(b => bd[b[0]]).map(b => h('span', {title:b[2], text:b[1]}))))); }
+    { const bd = (p.prefs && p.prefs.badges) || {}, ids = Object.keys(bd); if (ids.length) panel.append(h('div', {class:'card tight'}, h('div', {class:'eyebrow', text:'Badges · ' + ids.length}), h('div', {class:'row', style:'flex-wrap:wrap;gap:6px;font-size:26px'}, ...BADGES.filter(b => bd[b.id]).map(b => h('span', {title:b.name, text:b.icon}))))); }
     if (p.program && p.program.days) {
       const pc = h('div', {class:'card tight'}, h('div', {class:'eyebrow', text:'Program'}), h('h3', {text:p.program.name || 'Custom program'}));
       for (const d of DAYORDER) { const x = p.program.days[d]; if (!x) continue; const t = x.alternate ? x.alternate[0] : x; pc.append(h('div', {class:'row between'}, h('span', {class:'small', text:DOWN[d].slice(0, 3)}), h('span', {text:x.alternate ? x.alternate.map(a => a.label).join(' / ') : t.label}))); }
@@ -1664,6 +1686,7 @@ const STORY = [
     ['Clock in / Clock out','Start and finish a workout.'],['Punch card','Your streak: a hole punched for every workout this week.'],['Shift','A training session or program block.'],['The Mill','Home base: your plans, progress and people.'],['Stay MillStrong','Our sign-off. It means: keep turning.']]}
 ];
 function openStory() {
+  try { localStorage.setItem('ms_story', '1'); } catch {} setTimeout(() => { try { checkBadges(); } catch {} }, 1500);
   const panel = $('sheetIn'); $('sheet').classList.add('tall');
   const hero = h('div', {class:'story-hero'}, logoSvg(currentLogo(), 92), h('div', {class:'logo', style:'font-size:46px'}, 'Mill', h('br'), h('em', {text:'Strong'})), h('div', {class:'est', style:'width:100%', text:'Est. Fort Mill · SC'}));
   const chapters = STORY.map(c => { const card = h('div', {class:'card story'}, h('div', {class:'row', style:'gap:12px'}, h('span', {class:'secic'}, millGlyph(c.k)), h('div', {}, h('div', {class:'eyebrow', text:c.eyebrow}), h('h3', {text:c.title}))));
@@ -2685,6 +2708,7 @@ function openCoach(prompt) {
   const send = h('button', {class:'btn-acc', text:'Send'});
   const doSend = async () => { const q = input.value.trim(); if (!q) return; msgs.push({role:'user', content:q}); input.value = ''; draw(); send.disabled = true;
     const typing = h('div', {class:'bubble a typing', text:'…'}); box.append(typing); box.scrollTop = box.scrollHeight;
+    try { localStorage.setItem('ms_coach_n', String(Number(localStorage.getItem('ms_coach_n') || 0) + 1)); } catch {}
     try { const res = await store.coach({mode:'ask', context:coachContext(), messages:msgs.slice(-12)}); msgs.push({role:'assistant', content:res.text || '(no answer)'}); chatSet(msgs); }
     catch (err) { msgs.pop(); input.value = q; toast(err.message, true); }
     send.disabled = false; draw(); };
@@ -2892,39 +2916,181 @@ function streakInfo() {
 
 /* ---- Badges ---- */
 function lifetime() {
-  const done = logs.filter(loggedDay), t = todayStr();
-  let prs = 0, vol = 0, cardio = 0, early = 0;
-  for (const l of done) { const st = l.stats || computeStats(l); prs += (st.prs || []).length; vol += st.volume || 0; if ((l.kind === 'cardio') || nz(l.cardio && l.cardio.minutes)) cardio++; if (l.startedAt && new Date(l.startedAt).getHours() < 7) early++; }
-  const finished = blocks().some(b => blockEnd(b) < t && !(b.program && b.program.off) && logs.filter(l => l.date >= b.start && l.date <= blockEnd(b) && loggedDay(l)).length >= Math.max(4, b.weeks * Math.max(1, b.program.perWeek || 2) * .6))
-    || !!(profile.program && profile.program.weeks && progWeek(profile.program) > profile.program.weeks);
-  return {workouts:done.length, prs, vol, cardio, early, checkins:bodyLogs.length, best:streakInfo().best, finished, wins:(P().champWins || []).length};
+  const done = logs.filter(loggedDay).slice().sort((a, b) => a.date < b.date ? -1 : 1), t = todayStr(), kg = P().units === 'kg';
+  const c = {workouts:done.length, prs:0, vol:0, sets:0, reps:0, cardio:0, cardioMin:0, dist:0, maxDist:0, maxCardioMin:0, maxSessVol:0, heaviest:0, big3:0, uniqueEx:0,
+    early:0, dawn:0, night:0, weekend:0, monday:0, maxWeek:0, maxMonth:0, months:0, comeback:0, newyear:0, july4:0, xmas:0, turkey:0, leap:0, fri13:0, yearOn:0, lifts:0, combo:0,
+    checkins:bodyLogs.length, photos:bodyLogs.filter(b => (b.photos || []).length || b.photo).length, best:streakInfo().best, wins:(P().champWins || []).length, following:(typeof following !== 'undefined' ? following.length : 0)};
+  const bestW = {}, bestRepAt = {}, exSet = new Set(), wk = {}, mo = {}; let prev = null; const big = {sq:0, bp:0, dl:0};
+  for (const l of done) {
+    const st = l.stats || computeStats(l), d = parseD(l.date), dow = d.getDay(), md = l.date.slice(5);
+    c.vol += st.volume || 0; c.maxSessVol = Math.max(c.maxSessVol, st.volume || 0);
+    const cm = nz(l.cardio && l.cardio.minutes), cd = nz(l.cardio && l.cardio.distance);
+    const isCardio = l.kind === 'cardio' || cm > 0 || cd > 0; if (isCardio) { c.cardio++; c.cardioMin += cm; c.dist += cd; c.maxDist = Math.max(c.maxDist, cd); c.maxCardioMin = Math.max(c.maxCardioMin, cm); }
+    let lifted = false;
+    for (const e of (l.exercises || [])) { const done_ = (e.sets || []).filter(hasR); if (!done_.length) continue; lifted = true; const nm = keyOf(e.name); exSet.add(nm);
+      c.sets += done_.length; c.reps += done_.reduce((a, s) => a + nz(s.r), 0);
+      const top = Math.max(...done_.map(s => nz(s.w))), topR = Math.max(...done_.filter(s => nz(s.w) === top).map(s => nz(s.r)));
+      if (top > 0 && !['time','assist'].includes(etypeOf(e))) { c.heaviest = Math.max(c.heaviest, top);
+        const flagged = done_.some(s => s.pr);
+        if (flagged || (nm in bestW && (top > bestW[nm] || (top === bestW[nm] && topR > (bestRepAt[nm] || 0))))) c.prs++;
+        if (!(nm in bestW) || top > bestW[nm]) { bestW[nm] = top; bestRepAt[nm] = topR; } else if (top === bestW[nm]) bestRepAt[nm] = Math.max(bestRepAt[nm] || 0, topR);
+        if (/squat/.test(nm) && !/split|goblet|jump/.test(nm)) big.sq = Math.max(big.sq, top); if (/bench/.test(nm)) big.bp = Math.max(big.bp, top); if (/deadlift/.test(nm) && !/romanian|rdl|stiff/.test(nm)) big.dl = Math.max(big.dl, top); } }
+    if (lifted) c.lifts++; if (lifted && isCardio) c.combo++;
+    if (l.startedAt) { const hr = new Date(l.startedAt).getHours(); if (hr < 7) c.early++; if (hr < 5) c.dawn++; if (hr >= 20) c.night++; }
+    if (dow === 0 || dow === 6) c.weekend++; if (dow === 1) c.monday++;
+    const wkey = weekStart(l.date); wk[wkey] = (wk[wkey] || 0) + 1; const mkey = l.date.slice(0, 7); mo[mkey] = (mo[mkey] || 0) + 1;
+    if (prev && (parseD(l.date) - parseD(prev)) / 864e5 >= 14) c.comeback++;
+    if (md === '01-01') c.newyear++; if (md === '07-04') c.july4++; if (md === '12-25') c.xmas++; if (md === '02-29') c.leap++; if (dow === 5 && md.slice(3) === '13') c.fri13++;
+    if (md.slice(0, 2) === '11' && dow === 4 && d.getDate() >= 22 && d.getDate() <= 28) c.turkey++;
+    prev = l.date;
+  }
+  c.uniqueEx = exSet.size; c.maxWeek = Math.max(0, ...Object.values(wk)); c.maxMonth = Math.max(0, ...Object.values(mo)); c.months = Object.keys(mo).length;
+  c.big3 = big.sq && big.bp && big.dl ? big.sq + big.bp + big.dl : 0;
+  if (kg) { c.heaviestLb = c.heaviest * 2.2046; c.big3Lb = c.big3 * 2.2046; c.volLb = c.vol * 2.2046; } else { c.heaviestLb = c.heaviest; c.big3Lb = c.big3; c.volLb = c.vol; }
+  if (done.length && (parseD(t) - parseD(done[0].date)) / 864e5 >= 365 && (parseD(t) - parseD(done[done.length - 1].date)) / 864e5 <= 30) c.yearOn = 1;
+  let fin = 0; try { fin = blocks().filter(b => blockEnd(b) < t && !(b.program && b.program.off) && logs.filter(l => l.date >= b.start && l.date <= blockEnd(b) && loggedDay(l)).length >= Math.max(4, b.weeks * Math.max(1, b.program.perWeek || 2) * .6)).length; } catch {}
+  if (profile.program && profile.program.weeks && progWeek(profile.program) > profile.program.weeks) fin = Math.max(fin, 1);
+  c.finished = fin; c.started = profile.program ? 1 : 0; c.custom = profile.program && (profile.program.custom || profile.program.ai) ? 1 : 0;
+  try { c.planned = blocks().filter(b => !(b.program && b.program.off)).length; } catch { c.planned = 0; }
+  const pp = P(); c.avatar = pp.avatar ? 1 : 0; c.logo = pp.logo && pp.logo !== 'classic' ? 1 : 0; c.themed = pp.accent && pp.accent !== 'fairway' ? 1 : 0;
+  c.reminders = typeof priv !== 'undefined' && priv && priv.reminders && priv.reminders.enabled ? 1 : 0;
+  c.installed = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone ? 1 : 0;
+  try { c.story = localStorage.getItem('ms_story') ? 1 : 0; c.coach = Number(localStorage.getItem('ms_coach_n') || 0); } catch { c.story = 0; c.coach = 0; }
+  return c;
 }
-const kfmt = n => n >= 1e6 ? (n / 1e6).toFixed(n % 1e6 ? 1 : 0) + 'M' : n >= 1000 ? Math.round(n / 1000) + 'k' : String(n);
+const kfmt = n => n >= 1e6 ? (n / 1e6).toFixed(n % 1e6 ? 1 : 0) + 'M' : n >= 1000 ? Math.round(n / 1000) + 'k' : String(Math.round(n));
+const BADGE_CATS = [['milestones','Milestones','punch'],['streaks','Streaks','stone'],['strength','Strength','anvil'],['volume','Volume','brick'],['cardio','Cardio','runner'],['shifts','Shifts & timing','whistle'],['programs','Programs','mill'],['body','Body check-ins','spool'],['social','Crew','hardhat'],['app','Make it yours','wrench'],['secret','Secret','bolt']];
+const W = n => P().units === 'kg' ? Math.round(n / 2.2046 / 2.5) * 2.5 + ' kg' : n + ' lb';
+const VOLW = n => P().units === 'kg' ? kfmt(Math.round(n / 2.2046)) + ' kg' : kfmt(n) + ' lb';
+const B = (id, icon, name, cat, tier, desc, how, f) => ({id, icon, name, cat, tier, desc, how, f});
 const BADGES = [
-  ['first','🎉','First workout','Log your first workout', c => [c.workouts, 1]],
-  ['w10','🔟','Ten down','10 workouts logged', c => [c.workouts, 10]],
-  ['w25','💪','Regular','25 workouts logged', c => [c.workouts, 25]],
-  ['w50','🏋️','Committed','50 workouts logged', c => [c.workouts, 50]],
-  ['w100','💯','Century','100 workouts logged', c => [c.workouts, 100]],
-  ['w250','🏛️','Iron habit','250 workouts logged', c => [c.workouts, 250]],
-  ['s4','🔥','On fire','4-week streak', c => [c.best, 4]],
-  ['s12','⚡','Unstoppable','12-week streak', c => [c.best, 12]],
-  ['s26','🌟','Half-year hero','26-week streak', c => [c.best, 26]],
-  ['s52','👑','Year of iron','52-week streak', c => [c.best, 52]],
-  ['pr1','🏆','First PR','Set your first personal record', c => [c.prs, 1]],
-  ['pr10','🥇','PR hunter','10 personal records', c => [c.prs, 10]],
-  ['pr50','🏅','Record breaker','50 personal records', c => [c.prs, 50]],
-  ['v100k','🧱','100k club','100,000 total lifted', c => [c.vol, 100000]],
-  ['v500k','🏗️','Half a million','500,000 total lifted', c => [c.vol, 500000]],
-  ['v1m','🚀','Million club','1,000,000 total lifted', c => [c.vol, 1000000]],
-  ['cardio10','🏃','Engine builder','10 cardio sessions', c => [c.cardio, 10]],
-  ['early5','🌅','Early bird','5 workouts started before 7 AM', c => [c.early, 5]],
-  ['check1','📏','Checked in','First body check-in', c => [c.checkins, 1]],
-  ['check6','📸','Transformation','6 body check-ins', c => [c.checkins, 6]],
-  ['finisher','🎓','Program finisher','Complete a full program', c => [c.finished ? 1 : 0, 1]],
-  ['champ','🥊','Champion','Win a group challenge', c => [c.wins, 1]]
+  // Milestones (workouts)
+  B('first','🎉','First workout','milestones','bronze','Log your first workout','Every journey starts with one. Clock in and finish any workout (strength or cardio).', c => [c.workouts, 1]),
+  B('w5','🖐️','High five','milestones','bronze','5 workouts logged','Log 5 workouts of any kind.', c => [c.workouts, 5]),
+  B('w10','🔟','Ten down','milestones','bronze','10 workouts logged','Log 10 workouts in total. Lifting, cardio and classes all count.', c => [c.workouts, 10]),
+  B('w25','💪','Regular','milestones','bronze','25 workouts logged','Log 25 workouts. At 2 a week, that’s about 3 months of showing up.', c => [c.workouts, 25]),
+  B('w50','🏋️','Committed','milestones','silver','50 workouts logged','Log 50 workouts. Roughly 6 months of steady work at 2 a week.', c => [c.workouts, 50]),
+  B('w75','🎯','Locked in','milestones','silver','75 workouts logged','Log 75 workouts in total.', c => [c.workouts, 75]),
+  B('w100','💯','Century','milestones','silver','100 workouts logged','Log 100 workouts. A full year of consistency for most people.', c => [c.workouts, 100]),
+  B('w150','⚙️','Well oiled','milestones','gold','150 workouts logged','Log 150 workouts in total.', c => [c.workouts, 150]),
+  B('w200','🛠️','Mill hand','milestones','gold','200 workouts logged','Log 200 workouts in total.', c => [c.workouts, 200]),
+  B('w250','🏛️','Iron habit','milestones','gold','250 workouts logged','Log 250 workouts. This is a true lifelong habit.', c => [c.workouts, 250]),
+  B('w365','📅','A year of days','milestones','legend','365 workouts logged','Log 365 workouts: one for every day of the year, however long it takes.', c => [c.workouts, 365]),
+  B('w500','🏭','Foreman','milestones','legend','500 workouts logged','Log 500 workouts in total.', c => [c.workouts, 500]),
+  B('w1000','🗿','Millstone','milestones','legend','1,000 workouts logged','Log 1,000 workouts. You are the stone that keeps turning.', c => [c.workouts, 1000]),
+  // Streaks
+  B('s2','🕯️','Spark','streaks','bronze','2-week streak','Hit your weekly goal (2 workouts by default) 2 weeks in a row.', c => [c.best, 2]),
+  B('s4','🔥','On fire','streaks','bronze','4-week streak','Hit your weekly goal 4 weeks in a row. Scheduled time off and streak freezes won’t break it.', c => [c.best, 4]),
+  B('s8','♨️','Heating up','streaks','silver','8-week streak','Keep your weekly streak alive for 8 straight weeks.', c => [c.best, 8]),
+  B('s12','⚡','Unstoppable','streaks','silver','12-week streak','Keep your weekly streak alive for 12 straight weeks, about 3 months.', c => [c.best, 12]),
+  B('s26','🌟','Half-year hero','streaks','gold','26-week streak','Keep your weekly streak alive for 26 straight weeks, half a year.', c => [c.best, 26]),
+  B('s52','👑','Year of iron','streaks','legend','52-week streak','Keep your weekly streak alive for a full year without missing your goal.', c => [c.best, 52]),
+  B('s104','🏰','Two-year titan','streaks','legend','104-week streak','Two full years of hitting your weekly goal. Incredible.', c => [c.best, 104]),
+  B('wk5','📆','Five-day week','streaks','silver','5 workouts in one week','Log 5 workouts in a single Monday-to-Sunday week.', c => [c.maxWeek, 5]),
+  B('wk7','🗓️','Seven for seven','streaks','gold','7 workouts in one week','Log a workout every day of a single week. Remember to rest after!', c => [c.maxWeek, 7]),
+  B('mo12','📋','Full shift month','streaks','silver','12 workouts in a month','Log 12 workouts in one calendar month.', c => [c.maxMonth, 12]),
+  B('mo20','⏱️','Overtime','streaks','gold','20 workouts in a month','Log 20 workouts in one calendar month.', c => [c.maxMonth, 20]),
+  B('m6','🌗','Six months active','streaks','silver','Active in 6 different months','Log at least one workout in 6 different calendar months.', c => [c.months, 6]),
+  B('m12','🌕','Twelve months active','streaks','gold','Active in 12 different months','Log at least one workout in 12 different calendar months.', c => [c.months, 12]),
+  // Strength
+  B('pr1','🏆','First PR','strength','bronze','Set your first personal record','Lift more weight, or more reps at your best weight, than you ever have on an exercise.', c => [c.prs, 1]),
+  B('pr5','🥉','PR streaker','strength','bronze','5 personal records','Set 5 personal records across any exercises.', c => [c.prs, 5]),
+  B('pr10','🥇','PR hunter','strength','silver','10 personal records','Set 10 personal records.', c => [c.prs, 10]),
+  B('pr25','🎖️','PR machine','strength','silver','25 personal records','Set 25 personal records.', c => [c.prs, 25]),
+  B('pr50','🏅','Record breaker','strength','gold','50 personal records','Set 50 personal records. Progress, rep after rep.', c => [c.prs, 50]),
+  B('pr100','💎','Record keeper','strength','legend','100 personal records','Set 100 personal records.', c => [c.prs, 100]),
+  B('p1','🔩','One-plate club','strength','bronze','Lift ' + W(135) + ' in one set','Complete a set with ' + W(135) + ' or more on any exercise (a bar with one 45 plate per side).', c => [c.heaviestLb, 135]),
+  B('p2','🔧','Two-plate club','strength','silver','Lift ' + W(225) + ' in one set','Complete a set with ' + W(225) + ' or more on any exercise.', c => [c.heaviestLb, 225]),
+  B('p3','⛓️','Three-plate club','strength','gold','Lift ' + W(315) + ' in one set','Complete a set with ' + W(315) + ' or more on any exercise.', c => [c.heaviestLb, 315]),
+  B('p4','🏗️','Four-plate club','strength','legend','Lift ' + W(405) + ' in one set','Complete a set with ' + W(405) + ' or more on any exercise.', c => [c.heaviestLb, 405]),
+  B('b500','🥉','500 club','strength','silver','Big 3 total of ' + W(500),'Add your best squat, bench press and deadlift sets together. Reach ' + W(500) + ' combined.', c => [c.big3Lb, 500]),
+  B('b750','🥈','750 club','strength','gold','Big 3 total of ' + W(750),'Reach a combined best squat + bench + deadlift of ' + W(750) + '.', c => [c.big3Lb, 750]),
+  B('b1000','🥇','1,000-pound club','strength','legend','Big 3 total of ' + W(1000),'Reach a combined best squat + bench + deadlift of ' + W(1000) + '. A classic strength milestone.', c => [c.big3Lb, 1000]),
+  B('ex10','🧰','Toolbox','strength','bronze','10 different exercises','Log 10 different exercises.', c => [c.uniqueEx, 10]),
+  B('ex25','🗃️','Well rounded','strength','silver','25 different exercises','Log 25 different exercises. Variety keeps joints happy.', c => [c.uniqueEx, 25]),
+  B('ex50','📚','Encyclopedia','strength','gold','50 different exercises','Log 50 different exercises.', c => [c.uniqueEx, 50]),
+  // Volume
+  B('v10k','🧱','First pallet','volume','bronze','Lift ' + VOLW(10000) + ' total','Every set adds weight × reps to your lifetime total. Reach ' + VOLW(10000) + '.', c => [c.volLb, 10000]),
+  B('v50k','🚚','Truckload','volume','bronze','Lift ' + VOLW(50000) + ' total','Reach ' + VOLW(50000) + ' lifted across all workouts.', c => [c.volLb, 50000]),
+  B('v100k','🏗️','100k club','volume','silver','Lift ' + VOLW(100000) + ' total','Reach ' + VOLW(100000) + ' lifted across all workouts.', c => [c.volLb, 100000]),
+  B('v250k','🚂','Freight train','volume','silver','Lift ' + VOLW(250000) + ' total','Reach ' + VOLW(250000) + ' lifted in total.', c => [c.volLb, 250000]),
+  B('v500k','🏢','Half a million','volume','gold','Lift ' + VOLW(500000) + ' total','Reach ' + VOLW(500000) + ' lifted in total.', c => [c.volLb, 500000]),
+  B('v1m','🚀','Million club','volume','gold','Lift ' + VOLW(1000000) + ' total','Reach ' + VOLW(1000000) + ' lifted. Welcome to the club.', c => [c.volLb, 1000000]),
+  B('v5m','🌋','Mountain mover','volume','legend','Lift ' + VOLW(5000000) + ' total','Reach ' + VOLW(5000000) + ' lifted in total.', c => [c.volLb, 5000000]),
+  B('sv10k','📦','Big shift','volume','silver','Lift ' + VOLW(10000) + ' in one workout','Move ' + VOLW(10000) + ' or more in a single workout.', c => [c.maxSessVol * (P().units === 'kg' ? 2.2046 : 1), 10000]),
+  B('sv25k','🏋️‍♂️','Double shift','volume','gold','Lift ' + VOLW(25000) + ' in one workout','Move ' + VOLW(25000) + ' or more in a single workout.', c => [c.maxSessVol * (P().units === 'kg' ? 2.2046 : 1), 25000]),
+  B('sets500','🔁','Set builder','volume','silver','500 sets completed','Complete 500 working sets in total.', c => [c.sets, 500]),
+  B('sets2500','♾️','Set for life','volume','gold','2,500 sets completed','Complete 2,500 sets in total.', c => [c.sets, 2500]),
+  B('reps10k','🔢','10,000 reps','volume','silver','10,000 reps completed','Complete 10,000 reps across all your sets.', c => [c.reps, 10000]),
+  B('reps50k','🧮','50,000 reps','volume','legend','50,000 reps completed','Complete 50,000 reps across all your sets.', c => [c.reps, 50000]),
+  // Cardio
+  B('c1','👟','Lace up','cardio','bronze','First cardio session','Log your first run, walk, ride, row, swim or cardio class.', c => [c.cardio, 1]),
+  B('cardio10','🏃','Engine builder','cardio','bronze','10 cardio sessions','Log 10 cardio sessions.', c => [c.cardio, 10]),
+  B('c25','🚴','Cardio regular','cardio','silver','25 cardio sessions','Log 25 cardio sessions.', c => [c.cardio, 25]),
+  B('c50','🫀','Big engine','cardio','gold','50 cardio sessions','Log 50 cardio sessions.', c => [c.cardio, 50]),
+  B('c100','🌀','Perpetual motion','cardio','legend','100 cardio sessions','Log 100 cardio sessions.', c => [c.cardio, 100]),
+  B('hr1','⏳','Hour of power','cardio','silver','60+ minutes in one session','Log a single cardio session of 60 minutes or more.', c => [c.maxCardioMin, 60]),
+  B('min600','⌛','Ten-hour tank','cardio','silver','10 hours of cardio','Log 600 total minutes of cardio.', c => [c.cardioMin, 600]),
+  B('min3000','🛢️','Fifty-hour tank','cardio','gold','50 hours of cardio','Log 3,000 total minutes of cardio.', c => [c.cardioMin, 3000]),
+  B('d5k','5️⃣','5K finisher','cardio','bronze','3.1 miles in one session','Log a single session of 3.1 miles (5 km) or more.', c => [c.maxDist, 3.1]),
+  B('d10k','🔟','10K finisher','cardio','silver','6.2 miles in one session','Log a single session of 6.2 miles (10 km) or more.', c => [c.maxDist, 6.2]),
+  B('dhalf','🥈','Half marathoner','cardio','gold','13.1 miles in one session','Log a single session of 13.1 miles or more.', c => [c.maxDist, 13.1]),
+  B('dfull','🏅','Marathoner','cardio','legend','26.2 miles in one session','Log a single session of 26.2 miles or more. Legendary.', c => [c.maxDist, 26.2]),
+  B('dt26','🗺️','Marathon, spread out','cardio','bronze','26.2 total miles','Cover 26.2 miles across all your cardio sessions.', c => [c.dist, 26.2]),
+  B('dt100','🛤️','Century miles','cardio','silver','100 total miles','Cover 100 miles across all your sessions.', c => [c.dist, 100]),
+  B('dt500','🧭','Fort Mill to Florida','cardio','gold','500 total miles','Cover 500 miles in total, about the drive from Fort Mill to Jacksonville and back.', c => [c.dist, 500]),
+  B('dt1000','🌎','Thousand-mile club','cardio','legend','1,000 total miles','Cover 1,000 miles across all your sessions.', c => [c.dist, 1000]),
+  B('hybrid10','⚖️','Hybrid','cardio','silver','10 lift + cardio days','Do strength work and cardio in the same workout 10 times.', c => [c.combo, 10]),
+  // Shifts & timing
+  B('early5','🌅','Early bird','shifts','bronze','5 workouts before 7 AM','Start 5 workouts before 7:00 AM. The early shift.', c => [c.early, 5]),
+  B('early25','☕','First shift','shifts','silver','25 workouts before 7 AM','Start 25 workouts before 7:00 AM.', c => [c.early, 25]),
+  B('dawn','🌌','Dawn patrol','shifts','gold','Work out before 5 AM','Start a workout before 5:00 AM.', c => [c.dawn, 1]),
+  B('night5','🌙','Night shift','shifts','bronze','5 workouts after 8 PM','Start 5 workouts at 8:00 PM or later.', c => [c.night, 5]),
+  B('night25','🦉','Graveyard shift','shifts','silver','25 workouts after 8 PM','Start 25 workouts at 8:00 PM or later.', c => [c.night, 25]),
+  B('wknd10','🏖️','Weekend warrior','shifts','bronze','10 weekend workouts','Log 10 workouts on a Saturday or Sunday.', c => [c.weekend, 10]),
+  B('wknd50','🎪','Weekend legend','shifts','gold','50 weekend workouts','Log 50 workouts on a Saturday or Sunday.', c => [c.weekend, 50]),
+  B('mon10','📯','Never skip Monday','shifts','bronze','10 Monday workouts','Log 10 workouts on a Monday.', c => [c.monday, 10]),
+  B('mon52','🎺','Monday motivator','shifts','gold','52 Monday workouts','Log 52 Monday workouts. A year of strong starts.', c => [c.monday, 52]),
+  // Programs
+  B('prog1','📜','Signed on','programs','bronze','Start a program','Choose a program in the Programs tab or build your own.', c => [c.started, 1]),
+  B('custom1','✏️','Blueprint','programs','bronze','Build your own program','Create a custom program with the program builder or the AI coach.', c => [c.custom, 1]),
+  B('plan2','🗓️','Planner','programs','silver','Plan 2+ programs on your calendar','Use the year calendar to line up 2 or more program blocks.', c => [c.planned, 2]),
+  B('finisher','🎓','Program finisher','programs','silver','Complete a full program','Reach the end of a program, training most of the planned weeks.', c => [c.finished, 1]),
+  B('fin3','🎓','Graduate','programs','gold','Complete 3 programs','Finish 3 full programs.', c => [c.finished, 3]),
+  B('fin6','🏫','Professor','programs','legend','Complete 6 programs','Finish 6 full programs.', c => [c.finished, 6]),
+  B('coach1','🤖','Asked the coach','programs','bronze','Ask the AI coach a question','Open the AI coach and ask anything about training.', c => [c.coach, 1]),
+  B('coach25','🧠','Coachable','programs','silver','25 coach questions','Ask the AI coach 25 questions.', c => [c.coach, 25]),
+  // Body
+  B('check1','📏','Checked in','body','bronze','First body check-in','Log your first body check-in (weight, measurements or a photo) from the Progress tab.', c => [c.checkins, 1]),
+  B('check3','📐','Tracking','body','bronze','3 body check-ins','Log 3 body check-ins.', c => [c.checkins, 3]),
+  B('check6','📸','Transformation','body','silver','6 body check-ins','Log 6 body check-ins. Monthly check-ins show change the mirror misses.', c => [c.checkins, 6]),
+  B('check12','🪞','A year of check-ins','body','gold','12 body check-ins','Log 12 body check-ins.', c => [c.checkins, 12]),
+  B('photo1','🖼️','Picture this','body','bronze','First progress photo','Add a progress photo to a body check-in. Only you can see it.', c => [c.photos, 1]),
+  // Social
+  B('f1','🤝','Crew member','social','bronze','Follow a friend','Follow someone from the Friends tab.', c => [c.following, 1]),
+  B('f5','👥','Crew lead','social','silver','Follow 5 friends','Follow 5 people.', c => [c.following, 5]),
+  B('champ','🥊','Champion','social','silver','Win a group challenge','Finish first in a group challenge on the Friends tab.', c => [c.wins, 1]),
+  B('champ3','🏆','Dynasty','social','gold','Win 3 group challenges','Finish first in 3 group challenges.', c => [c.wins, 3]),
+  // App
+  B('avatar','🎭','Face of the mill','app','bronze','Choose an avatar','Pick an avatar in You → Avatar.', c => [c.avatar, 1]),
+  B('logo','🪨','Make it yours','app','bronze','Pick your own logo','Choose a MillStrong logo other than Classic in You → Look & feel.', c => [c.logo, 1]),
+  B('paint','🎨','Fresh paint','app','bronze','Change your color scheme','Choose a color scheme other than the default in You → Look & feel.', c => [c.themed, 1]),
+  B('remind','🔔','Shift whistle','app','bronze','Turn on reminders','Turn on workout reminders in You → Reminders.', c => [c.reminders, 1]),
+  B('install','📲','Home Screen hero','app','bronze','Install MillStrong','Add MillStrong to your Home Screen and open it from there.', c => [c.installed, 1]),
+  B('story','📖','History buff','app','bronze','Read the story behind the name','Read “The story behind the name” from the You tab or sign-in screen.', c => [c.story, 1]),
+  // Secret
+  B('comeback','🔙','Comeback kid','secret','silver','Return after 2+ weeks off','Life happens. Log a workout after a break of 14 days or more.', c => [c.comeback, 1], true),
+  B('newyear','🎆','New year, same grind','secret','silver','Work out on January 1','Log a workout on New Year’s Day.', c => [c.newyear, 1], true),
+  B('july4','🎇','Independence lift','secret','silver','Work out on July 4','Log a workout on the Fourth of July.', c => [c.july4, 1], true),
+  B('turkey','🦃','Turkey burner','secret','silver','Work out on Thanksgiving','Log a workout on Thanksgiving Day.', c => [c.turkey, 1], true),
+  B('xmas','🎄','Holiday hustle','secret','gold','Work out on Christmas Day','Log a workout on December 25.', c => [c.xmas, 1], true),
+  B('leap','🐸','Leap of faith','secret','legend','Work out on February 29','Log a workout on leap day. Only comes around every four years!', c => [c.leap, 1], true),
+  B('fri13','🐈‍⬛','Not superstitious','secret','gold','Work out on Friday the 13th','Log a workout on a Friday the 13th.', c => [c.fri13, 1], true),
+  B('year1','🎂','One year at the mill','secret','gold','A year since your first workout','Still going a year after your first logged workout (with a workout in the last 30 days).', c => [c.yearOn, 1], true)
 ];
-function badgeState() { const c = lifetime(); return BADGES.map(([id, icon, name, desc, f]) => { const [v, t] = f(c); return {id, icon, name, desc, v, t, done:v >= t}; }); }
+const BADGE_SECRET = new Set(['comeback','newyear','july4','turkey','xmas','leap','fri13','year1']);
+const TIER = {bronze:['Bronze','#b07a4a'], silver:['Silver','#8f9aa5'], gold:['Gold','#d4a017'], legend:['Legend','#7b4fd6']};
+function badgeState() { const c = lifetime(); return BADGES.map(b => { const [v, t] = b.f(c); return {id:b.id, icon:b.icon, name:b.name, desc:b.desc, how:b.how, cat:b.cat, tier:b.tier, secret:BADGE_SECRET.has(b.id), v:Number(v) || 0, t, done:(Number(v) || 0) >= t}; }); }
 let badgeBusy = false, pendingCelebrate = null;
 async function checkBadges(silent) {
   if (badgeBusy || !profile) return; badgeBusy = true;
@@ -2938,20 +3104,78 @@ async function checkBadges(silent) {
 function celebrate(b, more) {
   if (gymOn) { pendingCelebrate = [b, more]; toast('🏅 Badge unlocked: ' + b.name); return; }
   const panel = $('sheetIn'); $('sheet').hidden = false; $('sheet').classList.remove('tall'); if (navigator.vibrate) navigator.vibrate([60, 40, 120]);
-  panel.replaceChildren(h('div', {class:'grab'}), h('div', {class:'celebrate'}, h('div', {class:'bigicon', text:b.icon}), h('div', {class:'eyebrow', text:'Badge unlocked'}), h('h1', {text:b.name}), h('p', {class:'small', text:b.desc + (more ? ` · plus ${more} more!` : '')})),
+  panel.replaceChildren(h('div', {class:'grab'}), h('div', {class:'celebrate'}, h('div', {class:'bigicon', text:b.icon}), h('div', {class:'eyebrow', text:'Badge unlocked'}), h('h1', {text:b.name}), h('span', {class:'pill tierpill', style:`--tier:${(TIER[b.tier] || TIER.bronze)[1]}`, text:(TIER[b.tier] || TIER.bronze)[0]}), h('p', {class:'small', text:b.desc + (more ? ` · plus ${more} more!` : '')})),
     h('button', {class:'btn-acc', style:'padding:14px', text:'Share', on:{click:() => shareText(`🏅 ${b.name} unlocked on ${brandName()}: ${b.desc}`)}}), h('button', {class:'btn-ghost', text:'Nice!', on:{click:() => closeSheet(true)}}));
 }
 async function shareText(t) { try { if (navigator.share) { await navigator.share({text:t, url:location.origin + location.pathname}); return; } await navigator.clipboard.writeText(t + ' ' + location.origin + location.pathname); toast('Copied to clipboard', true); } catch {} }
+const BADGE_HOW = {
+  first:'Every journey starts with one. Clock in and finish any workout (strength or cardio) to earn it.',
+  w10:'Log 10 workouts in total. Any workout counts, whether it’s lifting, cardio or a class.',
+  w25:'Log 25 workouts in total. At 2 a week, that’s about 3 months of showing up.',
+  w50:'Log 50 workouts in total. Roughly 6 months of steady work at 2 a week.',
+  w100:'Log 100 workouts in total. A full year of consistency for most people.',
+  w250:'Log 250 workouts in total. This is a true lifelong habit.',
+  s4:'Hit your weekly streak goal (2 workouts by default) 4 weeks in a row. Time-off weeks you’ve scheduled won’t break it, and streak freezes can save a missed week.',
+  s12:'Keep your weekly streak alive for 12 straight weeks, about 3 months.',
+  s26:'Keep your weekly streak alive for 26 straight weeks, half a year.',
+  s52:'Keep your weekly streak alive for a full 52 weeks. One year without missing your goal.',
+  pr1:'Set a personal record: lift more weight, or more reps at the same weight, than you ever have on an exercise.',
+  pr10:'Set 10 personal records across any exercises.',
+  pr50:'Set 50 personal records. Progress, rep after rep.',
+  v100k:'Lift a combined 100,000 (in your units) across all workouts. Every set adds weight × reps to your total.',
+  v500k:'Lift a combined 500,000 across all your workouts.',
+  v1m:'Lift a combined 1,000,000 across all your workouts. Welcome to the club.',
+  cardio10:'Log 10 cardio sessions: runs, walks, rides, rowing, swims or classes.',
+  early5:'Start 5 workouts before 7:00 AM. The early shift.',
+  check1:'Log your first body check-in (weight, measurements or a progress photo) from the Progress tab.',
+  check6:'Log 6 body check-ins. Monthly check-ins show the change that the mirror misses.',
+  finisher:'Reach the final week of any program from start to finish.',
+  champ:'Finish first in a group challenge with friends on the Friends tab.'
+};
+function openBadge(b) {
+  const panel = $('sheetIn'), earned = (P().badges || {})[b.id], pct = Math.min(100, Math.round(b.v / b.t * 100));
+  const prog = b.t >= 1000 ? kfmt(Math.min(b.v, b.t)) + ' / ' + kfmt(b.t) : Math.min(b.v, b.t) + ' / ' + b.t;
+  const hide = b.secret && !b.done, rarity = TIER[b.tier] || TIER.bronze;
+  panel.replaceChildren(h('div', {class:'grab'}),
+    h('div', {class:'badge-hero' + (b.done ? ' on' : ''), style:`--tier:${rarity[1]}`}, h('span', {class:'bi', text:hide ? '❔' : b.icon}), h('h2', {text:hide ? 'Secret badge' : b.name}),
+      h('div', {class:'row', style:'gap:6px;justify-content:center;flex-wrap:wrap'}, h('span', {class:'pill tierpill', text:rarity[0]}), h('span', {class:'pill' + (b.done ? ' acc' : ''), text:b.done ? 'Earned' + (earned ? ' · ' + shortD(earned) : '') : hide ? 'Hidden' : 'In progress · ' + pct + '%'}))),
+    h('div', {class:'card tight'}, h('div', {class:'eyebrow', text:hide ? 'Hint' : 'How to earn it'}), h('p', {style:'margin:0;line-height:1.55', text:hide ? 'This one is a surprise. Keep showing up and it will find you.' : (b.how || BADGE_HOW[b.id] || b.desc)})),
+    b.done || hide ? null : h('div', {class:'card tight'}, h('div', {class:'row between'}, h('div', {class:'eyebrow', text:'Your progress'}), h('b', {text:prog})), h('i', {class:'bprog', style:'height:10px'}, h('i', {style:`width:${pct}%`})), h('p', {class:'small', text:b.t - b.v > 0 ? (b.t >= 1000 ? kfmt(b.t - b.v) : String(b.t - b.v)) + ' to go. Keep turning.' : ''})),
+    h('button', {class:'btn-line', text:'Close', on:{click:() => closeSheet(true)}}));
+  $('sheet').classList.remove('tall'); $('sheet').hidden = false;
+}
+function badgeTile(b) {
+  const hide = b.secret && !b.done, pct = Math.min(100, Math.round(b.v / b.t * 100));
+  const prog = b.done ? 'Earned' : hide ? 'Secret' : (b.t >= 1000 ? kfmt(Math.min(b.v, b.t)) + ' / ' + kfmt(b.t) : (Math.round(Math.min(b.v, b.t) * 10) / 10) + ' / ' + b.t);
+  return h('button', {class:'badge2 tier-' + b.tier + (b.done ? ' on' : '') + (hide ? ' secret' : ''), style:`--tier:${TIER[b.tier][1]}`, 'aria-label':(hide ? 'Secret badge' : b.name + ': ' + b.desc), on:{click:() => openBadge(b)}},
+    h('span', {class:'bi', text:hide ? '❔' : b.icon}), h('b', {text:hide ? '???' : b.name}), h('span', {text:prog}),
+    b.done || hide ? null : h('i', {class:'bprog'}, h('i', {style:`width:${pct}%`})));
+}
 function badgesCard(compact) {
   const st = badgeState(), got = st.filter(b => b.done).length;
   const card = h('div', {class:'card'}, h('div', {class:'row between'}, h('h3', {text:'Badges'}), h('span', {class:'pill acc', text:got + ' / ' + st.length})));
-  const list = compact ? [...st.filter(b => b.done).slice(-4), ...st.filter(b => !b.done).sort((a, b) => b.v / b.t - a.v / a.t).slice(0, 2)] : st;
-  card.append(h('div', {class:'badgegrid'}, ...list.map(b => h('div', {class:'badge2' + (b.done ? ' on' : ''), title:b.desc}, h('span', {class:'bi', text:b.icon}), h('b', {text:b.name}),
-    h('span', {text:b.done ? 'Earned' : (b.t >= 1000 ? kfmt(Math.min(b.v, b.t)) + ' / ' + kfmt(b.t) : Math.min(b.v, b.t) + ' / ' + b.t)}), b.done ? null : h('i', {class:'bprog'}, h('i', {style:`width:${Math.min(100, Math.round(b.v / b.t * 100))}%`}))))));
-  if (compact) card.append(h('button', {class:'link', text:'See all badges ›', on:{click:() => setView('me')}}));
+  if (compact) {
+    const have = P().badges || {}, recent = st.filter(b => b.done).sort((a, b) => (have[b.id] || '') < (have[a.id] || '') ? -1 : 1).slice(0, 3);
+    const next = st.filter(b => !b.done && !b.secret).sort((a, b) => b.v / b.t - a.v / a.t).slice(0, 6 - recent.length);
+    card.append(h('div', {class:'badgegrid'}, ...[...recent, ...next].map(badgeTile)));
+    card.append(h('p', {class:'small', style:'margin:0', text:'Tap any badge to see how to earn it.'}), h('button', {class:'link', text:'See all ' + st.length + ' badges ›', on:{click:async () => { await setView('me'); const s = document.querySelector('.setsec[data-k=badges]'); if (s) { s.open = true; s.scrollIntoView({behavior:'smooth', block:'start'}); } }}}));
+    return card;
+  }
+  const tierCount = t => st.filter(b => b.done && b.tier === t).length;
+  card.append(h('div', {class:'tierbar'}, ...Object.entries(TIER).map(([k, [n, c]]) => h('div', {class:'tierchip', style:`--tier:${c}`}, h('i', {}), h('b', {text:String(tierCount(k))}), h('span', {text:n})))),
+    h('p', {class:'small', style:'margin:0', text:'Tap any badge to see how to earn it. Secret badges reveal themselves when you earn them.'}));
+  let filter = 'all';
+  const body = h('div', {class:'view', style:'gap:14px'});
+  const draw = () => { body.replaceChildren();
+    for (const [k, n, g] of BADGE_CATS) { let list = st.filter(b => b.cat === k); if (filter === 'earned') list = list.filter(b => b.done); if (filter === 'next') list = list.filter(b => !b.done && !b.secret); if (!list.length) continue;
+      const all = st.filter(b => b.cat === k);
+      body.append(h('div', {class:'bcat'}, h('div', {class:'row between'}, h('div', {class:'row', style:'gap:8px'}, h('span', {class:'secic sm'}, millGlyph(g)), h('b', {text:n})), h('span', {class:'small', text:all.filter(b => b.done).length + ' / ' + all.length})),
+        h('div', {class:'badgegrid'}, ...list.map(badgeTile)))); }
+    if (!body.children.length) body.append(h('p', {class:'small', text:filter === 'earned' ? 'No badges yet. Your first one is one workout away.' : 'Nothing here.'}));
+  };
+  card.append(segCtl([['all','All'],['earned','Earned'],['next','Up next']], 'all', k => { filter = k; draw(); }), body); draw();
   return card;
 }
-
 /* ---- Weekly recap ---- */
 function recapData(ws) {
   const we = addDays(ws, 6), ls = logs.filter(l => l.date >= ws && l.date <= we && loggedDay(l));
