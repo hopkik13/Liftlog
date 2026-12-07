@@ -524,6 +524,27 @@ details[open]>summary .chev{transform:rotate(-135deg);margin-bottom:-4px}
 .avopt[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
 .stepn{font-family:var(--display);font-weight:800;font-size:18px;text-transform:uppercase;letter-spacing:.04em;color:var(--acc-text)}
 #setupView .segs{flex-wrap:wrap}
+
+/* owner dashboard */
+.minibars{display:flex;align-items:flex-end;gap:2px;height:56px;padding:4px 0;border-bottom:1px solid var(--line)}
+.minibars i{flex:1;background:var(--acc);border-radius:2px 2px 0 0;opacity:.85;min-height:3px}
+.tile .tsub{display:block;font-style:normal;font-size:11px;color:var(--faint);margin-top:2px}
+.urow .cost{display:flex;flex-direction:column;align-items:flex-end;flex:none}
+.urow .cost b{font-family:var(--display);font-size:18px}
+.urow .cost span{font-size:11px;color:var(--muted)}
+.setsec.owner .secic{background:var(--gold-soft);color:var(--gold)}
+
+/* story */
+.story-hero{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:6px 0 4px}
+.story-hero .millmark{filter:drop-shadow(0 6px 14px rgba(0,0,0,.25))}
+.card.story p{margin:0;line-height:1.6;color:var(--ink)}
+.card.story h3{margin:0}
+.pillars{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pillar{display:flex;flex-direction:column;gap:4px;background:var(--s2);border-radius:16px;padding:12px}
+.pillar .secic{width:34px;height:34px}
+.pillar b{font-family:var(--display);text-transform:uppercase;letter-spacing:.03em;font-size:17px}
+.gloss{display:flex;flex-direction:column;gap:8px}
+.gloss>div{display:flex;flex-direction:column;border-left:3px solid var(--acc);padding-left:10px}
 </style>
 </head>
 <body>
@@ -533,6 +554,7 @@ details[open]>summary .chev{transform:rotate(-135deg);margin-bottom:-4px}
 <div id="authView" class="auth" hidden>
   <div class="lockup"><span id="authMark"></span><div class="logo">Mill<br><em>Strong</em></div></div>
   <div class="est">Est. Fort Mill · SC</div>
+  <button type="button" class="link storylink" style="align-self:center">Why “MillStrong”? Read the story</button>
   <p class="small" style="font-size:15px">Stay MillStrong. Follow a program, log every workout, train with friends.</p>
   <div class="seg" role="tablist">
     <button id="tabIn" role="tab" aria-selected="true">Sign in</button>
@@ -551,6 +573,7 @@ details[open]>summary .chev{transform:rotate(-135deg);margin-bottom:-4px}
 <div id="resetView" class="auth" hidden>
   <div class="lockup"><span id="authMark"></span><div class="logo">Mill<br><em>Strong</em></div></div>
   <div class="est">Est. Fort Mill · SC</div>
+  <button type="button" class="link storylink" style="align-self:center">Why “MillStrong”? Read the story</button>
   <form id="resetForm" class="card">
     <div class="field"><label for="rPw">New password</label><input class="txt" id="rPw" type="password" autocomplete="new-password" minlength="6" required></div>
     <button class="btn-acc" type="submit" style="padding:14px">Save new password</button>
@@ -797,6 +820,7 @@ const store = DEMO ? {
   async incomingRequests() { return this._g('req_in', ['demo-jo']); },
   async acceptRequest(id) { this._s('req_in', this._g('req_in', ['demo-jo']).filter(x => x !== id)); const f = new Set(this._g('followers', ['demo-sam'])); f.add(id); this._s('followers', [...f]); },
   async declineRequest(id) { this._s('req_in', this._g('req_in', ['demo-jo']).filter(x => x !== id)); },
+  async isAdmin() { return true; }, async adminStats() { return DEMO_STATS(); }, async deleteAccount() { await this.deleteAll(); },
   async nextUsername(base) { const b = slugUser(base), taken = new Set(demoFriends().map(f => f.username)); let c = b, n = 2; while (taken.has(c)) c = b + '_' + n++; return c; },
   async getProfiles(ids) { const out = {}; for (const f of demoFriends()) if (ids.includes(f.id)) { const {workouts, ...p} = f; out[f.id] = p; } if (ids.includes(user.id)) out[user.id] = {id:user.id, ...(this._g('profile', {}) || {})}; return out; },
   async getFeed(ids) { const out = []; for (const f of demoFriends()) if (ids.includes(f.id)) f.workouts.forEach(w => out.push({user_id:f.id, date:w.date, data:w, updated_at:w.date + 'T12:00:00Z'}));
@@ -826,7 +850,7 @@ const store = DEMO ? {
   async saveWorkouts(ws) { for (let i = 0; i < ws.length; i += 200) { const {error} = await sb.from('workouts').upsert(ws.slice(i, i + 200).map(w => ({user_id:user.id, date:w.date, data:w, updated_at:w.savedAt || new Date().toISOString()})), {onConflict:'user_id,date'}); if (error) throw error; } },
   async deleteWorkout(date) { const {error} = await sb.from('workouts').delete().eq('user_id', user.id).eq('date', date); if (error) throw error; },
   async deleteAll() { for (const [t, c] of [['likes','user_id'],['follows','follower'],['workouts','user_id'],['profiles','id']]) { const {error} = await sb.from(t).delete().eq(c, user.id); if (error && t !== 'likes' && t !== 'follows') throw error; } },
-  async searchUsers(q) { q = String(q || '').replace(/[^\w .-]/g, '').trim(); let qb = sb.from('profiles').select('id,username,display_name' + (prefsReady ? ',prefs' : '') + (privacyReady ? ',is_private' : '')).neq('id', user.id).limit(25);
+  async searchUsers(q) { q = String(q || '').replace(/[^\w .-]/g, '').trim(); try { const {data, error} = await sb.rpc('search_people', {q}); if (!error && Array.isArray(data)) return data; } catch {} let qb = sb.from('profiles').select('id,username,display_name' + (prefsReady ? ',prefs' : '') + (privacyReady ? ',is_private' : '')).neq('id', user.id).limit(25);
     if (q) qb = qb.or(`username.ilike.*${q}*,display_name.ilike.*${q}*`); const {data, error} = await qb; if (error) throw error; return data; },
   async getFollowing() { if (privacyReady) { const {data, error} = await sb.from('follows').select('followee,status').eq('follower', user.id); if (!error) return data.filter(r => r.status !== 'pending').map(r => r.followee); }
     const {data, error} = await sb.from('follows').select('followee').eq('follower', user.id); if (error) throw error; return data.map(r => r.followee); },
@@ -834,13 +858,17 @@ const store = DEMO ? {
   async incomingRequests() { if (!privacyReady) return []; const {data, error} = await sb.from('follows').select('follower').eq('followee', user.id).eq('status', 'pending'); if (error) return []; return data.map(r => r.follower); },
   async acceptRequest(id) { const {error} = await sb.from('follows').update({status:'accepted'}).eq('follower', id).eq('followee', user.id); if (error) throw error; },
   async declineRequest(id) { const {error} = await sb.from('follows').delete().eq('follower', id).eq('followee', user.id); if (error) throw error; },
+  async isAdmin() { try { const {data, error} = await sb.rpc('is_admin'); return !error && data === true; } catch { return false; } },
+  async adminStats() { const {data, error} = await sb.rpc('admin_stats'); if (error) throw error; return data; },
+  async deleteAccount() { const {error} = await sb.rpc('delete_my_account'); if (error) { if (/function|not exist|schema/i.test(error.message)) return this.deleteAll(); throw error; } },
   async nextUsername(base) { const b = slugUser(base); try { const {data, error} = await sb.rpc('next_username', {base:b}); if (!error && data) return data; } catch {}
     const {data} = await sb.from('profiles').select('username,id').ilike('username', b + '%').limit(500); const taken = new Set((data || []).filter(r => r.id !== user.id).map(r => (r.username || '').toLowerCase())); let c = b, n = 2; while (taken.has(c)) c = b + '_' + n++; return c; },
   async followCounts() { const a = await sb.from('follows').select('followee', {count:'exact', head:true}).eq('follower', user.id); let b = sb.from('follows').select('follower', {count:'exact', head:true}).eq('followee', user.id); if (privacyReady) b = b.eq('status', 'accepted'); b = await b; return {following:a.count || 0, followers:b.count || 0}; },
   async follow(id) { const {error} = await sb.from('follows').insert({follower:user.id, followee:id}); if (error && error.code !== '23505') throw error;
     if (!privacyReady) return 'accepted'; const {data} = await sb.from('follows').select('status').eq('follower', user.id).eq('followee', id).maybeSingle(); return (data && data.status) || 'accepted'; },
   async unfollow(id) { const {error} = await sb.from('follows').delete().eq('follower', user.id).eq('followee', id); if (error) throw error; },
-  async getProfiles(ids) { if (!ids.length) return {}; const {data, error} = await sb.from('profiles').select('id,username,display_name,program,share_workouts' + (prefsReady ? ',prefs' : '') + (privacyReady ? ',is_private' : '')).in('id', ids); if (error) throw error; return Object.fromEntries(data.map(p => [p.id, p])); },
+  async getProfiles(ids) { if (!ids.length) return {}; const {data, error} = await sb.from('profiles').select('id,username,display_name,program,share_workouts' + (prefsReady ? ',prefs' : '') + (privacyReady ? ',is_private' : '')).in('id', ids); if (error) throw error; const out = Object.fromEntries(data.map(p => [p.id, p]));
+    const miss = ids.filter(i => !out[i]); if (miss.length) { try { const r = await sb.rpc('people_basic', {ids:miss}); (r.data || []).forEach(p => out[p.id] = Object.assign({locked:true}, p)); } catch {} } return out; },
   async getFeed(ids) { if (!ids.length) return []; const {data, error} = await sb.from('workouts').select('user_id,date,data,updated_at').in('user_id', ids).order('updated_at', {ascending:false}).limit(40); if (error) throw error; return data; },
   async getUserWorkouts(id) { const {data, error} = await sb.from('workouts').select('date,data').eq('user_id', id).order('date', {ascending:false}).limit(10); if (error) throw error; return data.map(r => ({...r.data, date:r.date})); },
   async getLikes(ownerIds) { if (!ownerIds.length) return []; const {data, error} = await sb.from('likes').select('user_id,owner_id,date').in('owner_id', ownerIds); if (error) throw error; return data; },
@@ -1301,7 +1329,7 @@ function userRow(u) {
   const b = h('button', {on:{click:async () => {
     b.disabled = true; try {
       if (following.includes(u.id) || pendingOut.includes(u.id)) { await store.unfollow(u.id); following = following.filter(x => x !== u.id); pendingOut = pendingOut.filter(x => x !== u.id); }
-      else { const st = await store.follow(u.id); if (st === 'pending') { pendingOut.push(u.id); toast('Request sent to ' + (u.display_name || u.username), true); } else { following.push(u.id); toast('Following ' + (u.display_name || u.username), true); } }
+      else { const st = await store.follow(u.id); store.notify({type:'social', to:u.id, kind:st === 'pending' ? 'follow_request' : 'follow'}).catch(() => {}); if (st === 'pending') { pendingOut.push(u.id); toast('Request sent to ' + (u.display_name || u.username), true); } else { following.push(u.id); toast('Following ' + (u.display_name || u.username), true); } }
       paint(); } catch (err) { toast('Failed: ' + err.message, true); } b.disabled = false; }}});
   paint();
   return h('div', {class:'urow'}, avatarEl(u, 'sm'),
@@ -1311,7 +1339,7 @@ function requestsCard(ids, profs) {
   const card = h('div', {class:'card'}, h('div', {class:'row between'}, h('h3', {text:'Follow requests'}), h('span', {class:'pill acc reqn', text:String(ids.length)})), h('p', {class:'small', text:'Your account is private. Accepted people can see your shared workouts, program and badges.'}));
   const done = row => { row.remove(); const left = card.querySelectorAll('.urow').length; if (!left) card.remove(); else card.querySelector('.reqn').textContent = String(left); };
   for (const id of ids) { const u = Object.assign({id}, profs[id] || {}); const row = h('div', {class:'urow'}, avatarEl(u, 'sm'), h('div', {class:'t'}, h('b', {text:u.display_name || u.username || 'Someone'}), h('span', {text:u.username ? '@' + u.username : ''})),
-      h('div', {class:'row', style:'gap:6px'}, h('button', {class:'btn-acc', text:'Accept', on:{click:async () => { try { await store.acceptRequest(id); done(row); toast('Accepted', true); } catch (err) { toast('Failed: ' + err.message, true); } }}}), h('button', {class:'btn-line', text:'Decline', on:{click:async () => { try { await store.declineRequest(id); done(row); } catch (err) { toast('Failed: ' + err.message, true); } }}})));
+      h('div', {class:'row', style:'gap:6px'}, h('button', {class:'btn-acc', text:'Accept', on:{click:async () => { try { await store.acceptRequest(id); store.notify({type:'social', to:id, kind:'follow_accept'}).catch(() => {}); done(row); toast('Accepted', true); } catch (err) { toast('Failed: ' + err.message, true); } }}}), h('button', {class:'btn-line', text:'Decline', on:{click:async () => { try { await store.declineRequest(id); done(row); } catch (err) { toast('Failed: ' + err.message, true); } }}})));
     card.append(row); }
   return card;
 }
@@ -1343,7 +1371,7 @@ function feedCard(r, p, likes, comments = [], profs = {}) {
 async function openProfile(id) {
   const panel = $('sheetIn'); panel.replaceChildren(h('div', {class:'grab'}), h('p', {class:'small', text:'Loading…'})); $('sheet').hidden = false;
   try {
-    const p = (await store.getProfiles([id]))[id] || {}; const isF = following.includes(id); const locked = p.is_private && !isF && id !== user.id;
+    const p = (await store.getProfiles([id]))[id] || {}; const isF = following.includes(id); const locked = (p.is_private || p.locked) && !isF && id !== user.id;
     const ws = isF ? await store.getUserWorkouts(id) : [];
     panel.replaceChildren(h('div', {class:'grab'}),
       h('div', {class:'fhead'}, avatarEl(p), h('div', {class:'who'}, h('b', {text:(p.display_name || p.username || 'Lifter') + (p.is_private ? ' 🔒' : '')}), h('span', {text:p.username ? '@' + p.username : ''})), userRow({id, ...p}).lastChild));
@@ -1559,7 +1587,7 @@ function openSetup() {
     openPicker(false);
   }}});
   v.replaceChildren(
-    h('div', {class:'vtop'}, h('div', {}, h('div', {class:'eyebrow', text:'Welcome to MillStrong'}), h('h1', {text:'Let’s set you up'}), h('div', {class:'sub', text:'About a minute. This personalizes your plan, your coach and how friends see you. You can change any of it later.'}))),
+    h('div', {class:'vtop'}, h('div', {}, h('div', {class:'eyebrow', text:'Welcome to MillStrong'}), h('h1', {text:'Let’s set you up'}), h('div', {class:'sub', text:'About a minute. This personalizes your plan, your coach and how friends see you. You can change any of it later.'}), h('button', {class:'link', style:'padding:6px 0 0', text:'Why “MillStrong”? Read the story', on:{click:openStory}}))),
     h('div', {class:'card'}, h('div', {class:'stepn', text:'1 · About you'}),
       h('div', {class:'field'}, h('span', {class:'flabel', text:'Your name'}), nameIn),
       h('div', {class:'field'}, h('span', {class:'flabel', text:'Username (made from your name, edit if you like)'}), userIn, unNote),
@@ -1576,6 +1604,78 @@ function openSetup() {
     h('button', {class:'link muted', style:'align-self:center', text:'Skip for now', on:{click:() => { try { localStorage.setItem('ms_setup_' + user.id, '1'); } catch {} openPicker(false); }}}));
   const dd = v.querySelector('.avdd'); if (dd) dd.open = true;
   showScreen('setupView'); window.scrollTo({top:0});
+}
+
+/* ====== Phase 1: owner dashboard ====== */
+const DEMO_STATS = () => { const t = todayStr(), days = n => Array.from({length:n}, (_, i) => addDays(t, i - n + 1));
+  return {members:14, new7:3, new30:9, active7:8, active30:11, workouts7:27, workouts30:96, private:4, push:7, follows:31, ai_today:6, ai_calls30:148, ai_cost_month:0.42, ai_cost30:0.61, ai_cost_all:0.88,
+    signups:days(30).filter((_, i) => i % 4 === 0).map((d, i) => ({d, n:1 + (i % 3)})), ai_days:days(30).map((d, i) => ({d, n:2 + (i * 7) % 9, c:0.005 + ((i * 7) % 9) * 0.003})),
+    people:[{name:'AJ Hopkins', username:'aj_hopkins', email:'aj@example.com', joined:addDays(t, -40), seen:t, last_workout:t, workouts:34, ai30:41, cost30:0.21, private:false},
+      {name:'Mom Hopkins', username:'mom_hopkins', email:'mom@example.com', joined:addDays(t, -6), seen:addDays(t, -1), last_workout:addDays(t, -2), workouts:3, ai30:12, cost30:0.05, private:true},
+      {name:'Sam Rivera', username:'sam_lifts', email:'sam@example.com', joined:addDays(t, -25), seen:addDays(t, -12), last_workout:addDays(t, -11), workouts:9, ai30:0, cost30:0, private:false}]}; };
+const money = v => { const n = Number(v) || 0; return n < 10 ? '$' + n.toFixed(2) : '$' + Math.round(n).toLocaleString(); };
+function miniBars(rows, key, fmt) {
+  const days = Array.from({length:30}, (_, i) => addDays(todayStr(), i - 29)), m = new Map(rows.map(r => [String(r.d).slice(0, 10), Number(r[key]) || 0]));
+  const vals = days.map(d => m.get(d) || 0), mx = Math.max(...vals) || 1;
+  return h('div', {class:'minibars', title:fmt ? fmt(vals.reduce((a, b) => a + b, 0)) : ''}, ...vals.map((v, i) => h('i', {style:`height:${Math.max(3, v / mx * 100)}%`, title:shortD(days[i]) + ': ' + (fmt ? fmt(v) : v)})));
+}
+function ownerCard() {
+  const card = h('div', {class:'card'}, h('p', {class:'small', text:'Loading…'}));
+  (async () => {
+    let s; try { s = await store.adminStats(); } catch (err) { card.replaceChildren(h('p', {class:'small', text:'Could not load: ' + err.message})); return; }
+    const k = (v, l, sub) => h('div', {class:'tile'}, h('b', {text:String(v)}), h('span', {text:l}), sub ? h('em', {class:'tsub', text:sub}) : null);
+    const ppl = s.people || [], q = h('input', {class:'txt', placeholder:'Search members', on:{input:() => draw()}}), list = h('div', {class:'hlist'});
+    const ago = d => { if (!d) return 'never'; const n = Math.round((parseD(todayStr()) - parseD(String(d).slice(0, 10))) / 864e5); return n <= 0 ? 'today' : n === 1 ? 'yesterday' : n + 'd ago'; };
+    const draw = () => { const t = keyOf(q.value); list.replaceChildren(...ppl.filter(p => !t || keyOf((p.name || '') + ' ' + (p.username || '') + ' ' + (p.email || '')).includes(t)).map(p =>
+      h('div', {class:'urow'}, h('div', {class:'t'}, h('b', {text:(p.name || p.email || 'Member') + (p.private ? ' 🔒' : '')}), h('span', {text:(p.username ? '@' + p.username + ' · ' : '') + (p.email || '')}),
+        h('span', {text:`Joined ${ago(p.joined)} · last workout ${ago(p.last_workout)} · ${p.workouts || 0} workouts`})),
+        h('div', {class:'cost'}, h('b', {text:money(p.cost30)}), h('span', {text:(p.ai30 || 0) + ' AI'}))))); if (!list.children.length) list.append(h('p', {class:'small', text:'No matches.'})); };
+    draw();
+    const avgPer = s.ai_calls30 ? (Number(s.ai_cost30) / s.ai_calls30) : 0, proj = Number(s.ai_cost_month) / Math.max(1, new Date().getDate()) * new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate();
+    card.replaceChildren(
+      h('div', {class:'eyebrow', text:'Members'}),
+      h('div', {class:'tiles'}, k(s.members, 'Members', '+' + s.new7 + ' this week'), k(s.active7, 'Active 7 days', Math.round(s.active7 / Math.max(1, s.members) * 100) + '% of members'), k(s.workouts7, 'Workouts 7 days', s.workouts30 + ' in 30 days')),
+      h('div', {class:'tiles'}, k(s.new30, 'New, 30 days'), k(s.private, 'Private accounts'), k(s.push, 'Reminders on')),
+      h('span', {class:'flabel', text:'Sign-ups, last 30 days'}), miniBars(s.signups || [], 'n'),
+      h('div', {class:'eyebrow', style:'margin-top:6px', text:'AI coach cost'}),
+      h('div', {class:'tiles'}, k(money(s.ai_cost_month), 'This month', 'on pace for ' + money(proj)), k(money(s.ai_cost30), 'Last 30 days', (s.ai_calls30 || 0) + ' calls'), k(money(s.ai_cost_all), 'All time', avgPer ? money(avgPer).replace('$0.00', '<$0.01') + ' per call' : '')),
+      h('span', {class:'flabel', text:'AI cost per day, last 30 days'}), miniBars(s.ai_days || [], 'c', money),
+      h('p', {class:'small', text:'Costs are estimated from list prices for each call, starting from when update 8 was run. Your Anthropic Console shows the exact bill. Daily cap per person: ' + 'set by COACH_DAILY_LIMIT (default 30).'}),
+      h('div', {class:'eyebrow', style:'margin-top:6px', text:'Members · ' + ppl.length}), q, list);
+  })();
+  return card;
+}
+
+/* ====== The story behind the name ====== */
+const STORY = [
+  {k:'mill', eyebrow:'Chapter 1', title:'Named for a fort and a mill', body:[
+    'MillStrong was born in Fort Mill, South Carolina, a town whose name comes from two things that once stood here: a colonial-era fort built in the 1750s on Catawba land, and a grist mill on nearby Steele Creek.',
+    'That grist mill, known as Webb’s Mill, was running in the 1770s or 1780s. Neighbors brought their corn and wheat, and a pair of heavy millstones turned it into the meal and flour that fed the whole community. The town took the name Fort Mill in 1830.']},
+  {k:'stone', eyebrow:'Chapter 2', title:'How a millstone works', body:[
+    'A grist mill grinds with two round stones. The bottom one stays still; the top one, the runner, turns on an iron bar set in its center “eye.” Cut into each face is a pattern of grooves called furrows that move the grain outward as it is ground.',
+    'No single turn does much. The magic is that it keeps turning, steady and patient, every day. That is the idea behind our logo: a grooved millstone with a dumbbell standing in for the iron bar at its heart.']},
+  {k:'spool', eyebrow:'Chapter 3', title:'A mill town', body:[
+    'In 1887 the Fort Mill Manufacturing Company opened, and Fort Mill became a textile town. For more than a hundred years the mills (later known as Springs) shaped the town’s work, its neighborhoods and its pride.',
+    'Mill work meant clocking in, pulling your shift, and showing up again the next day, alongside people you knew. The last of the mills here closed in the 2000s, but that spirit stuck around. You will see it all over this app.']},
+  {k:'dumbbell', eyebrow:'Chapter 4', title:'What MillStrong means', body:[
+    'Strength is not built in one heroic workout. It is ground out slowly, like flour at the mill: a few sessions a week, week after week, year after year.'],
+    pillars:[['punch','Show up','Your streak counts at just 2 workouts a week. Consistency beats intensity.'],['stone','Keep turning','Small, steady work adds up, at any age and any starting point.'],['hardhat','Put in the work','Clock in, do your shift, clock out. No shortcuts needed.'],['mill','Stronger together','Mill towns ran on neighbors. Bring your crew, cheer each other on.']]},
+  {k:'whistle', eyebrow:'Around the app', title:'Mill words you will see', glossary:[
+    ['Clock in / Clock out','Start and finish a workout.'],['Punch card','Your streak: a hole punched for every workout this week.'],['Shift','A training session or program block.'],['The Mill','Home base: your plans, progress and people.'],['Stay MillStrong','Our sign-off. It means: keep turning.']]}
+];
+function openStory() {
+  const panel = $('sheetIn'); $('sheet').classList.add('tall');
+  const hero = h('div', {class:'story-hero'}, logoSvg(currentLogo(), 92), h('div', {class:'logo', style:'font-size:46px'}, 'Mill', h('br'), h('em', {text:'Strong'})), h('div', {class:'est', style:'width:100%', text:'Est. Fort Mill · SC'}));
+  const chapters = STORY.map(c => { const card = h('div', {class:'card story'}, h('div', {class:'row', style:'gap:12px'}, h('span', {class:'secic'}, millGlyph(c.k)), h('div', {}, h('div', {class:'eyebrow', text:c.eyebrow}), h('h3', {text:c.title}))));
+    (c.body || []).forEach(p => card.append(h('p', {text:p})));
+    if (c.pillars) card.append(h('div', {class:'pillars'}, ...c.pillars.map(([g, t, d]) => h('div', {class:'pillar'}, h('span', {class:'secic'}, millGlyph(g)), h('b', {text:t}), h('span', {class:'small', text:d})))));
+    if (c.glossary) card.append(h('div', {class:'gloss'}, ...c.glossary.map(([t, d]) => h('div', {}, h('b', {text:t}), h('span', {class:'small', text:d})))));
+    return card; });
+  panel.replaceChildren(h('div', {class:'grab'}), hero, ...chapters,
+    h('div', {class:'card story', style:'text-align:center;align-items:center'}, h('p', {style:'font-family:var(--display);font-size:24px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin:0', text:'Keep turning. Stay MillStrong.'}), h('p', {class:'small', text:'Made with pride in Fort Mill, South Carolina.'})),
+    h('p', {class:'small', style:'text-align:center', text:'History sources: Town of Fort Mill; South Carolina Encyclopedia.'}),
+    h('button', {class:'btn-line', text:'Close', on:{click:() => closeSheet(true)}}));
+  $('sheet').hidden = false; panel.scrollTop = 0;
 }
 
 async function renderMe() {
@@ -1629,11 +1729,14 @@ async function renderMe() {
     sec('reminders', 'whistle', 'Reminders', 'Daily workout notifications', remindersCard),
     sec('badges', 'bolt', 'Badges', 'Everything you’ve earned', () => badgesCard(false)),
     sec('data', 'pail', 'Your data', 'Download a backup or import one', dataCard),
-    sec('install', 'wrench', 'Install the app', 'Add MillStrong to your Home Screen', installCard)));
+    sec('install', 'wrench', 'Install the app', 'Add MillStrong to your Home Screen', installCard),
+    (() => { const d = sec('story', 'stone', 'The story behind the name', 'Fort Mill, millstones and mill-town grit', () => null); d.querySelector('summary').addEventListener('click', e => { e.preventDefault(); openStory(); }); d.querySelector('.chev').style.transform = 'rotate(-45deg)'; return d; })()));
+  store.isAdmin().then(ok => { if (!ok) return; const d = sec('owner', 'mill', 'Owner dashboard', 'Members, activity and AI cost (only you see this)', ownerCard); d.classList.add('owner'); const l = v.querySelector('.setlist'); if (l) l.prepend(d); }).catch(() => {});
   const msg = h('div', {class:'msg', role:'status'});
   v.append(h('button', {class:'btn-line', text:'Sign out', on:{click:async () => { if (dirty) await save(true); await store.signOut(); location.reload(); }}}));
-  v.append(h('button', {class:'link warn', text:'Delete my account data', on:{click:async e => { const b = e.currentTarget; if (b.dataset.arm !== '1') { b.dataset.arm = '1'; b.textContent = 'Tap again: deletes your program, workouts and follows'; return; }
-    try { await store.deleteAll(); await store.signOut(); location.reload(); } catch (err) { msg.className = 'msg err'; msg.textContent = err.message; } }}}), msg);
+  v.append(h('button', {class:'link warn', text:'Delete my account', on:{click:async e => { const b = e.currentTarget; if (b.dataset.arm !== '1') { b.dataset.arm = '1'; b.textContent = 'Tap again to permanently delete your account, login and all data'; return; }
+    if (!confirm('Delete your MillStrong account forever? Your login, workouts, program, photos and follows will be erased. This can’t be undone.')) { b.dataset.arm = ''; b.textContent = 'Delete my account'; return; }
+    try { await store.deleteAccount(); try { await store.signOut(); } catch {} try { localStorage.clear(); } catch {} location.reload(); } catch (err) { msg.className = 'msg err'; msg.textContent = err.message; } }}}), msg);
   drawNavAv();
 }
 function drawNavAv() { const s = $('navAv'); if (s && profile) s.replaceChildren(avatarEl(meAsPerson(), 'xs')); }
@@ -3123,6 +3226,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && dir
     if (/type=recovery/.test(location.hash)) { showScreen('resetView'); return; }
   }
   applyLogoIcon();
+  document.querySelectorAll('.storylink').forEach(b => b.addEventListener('click', openStory));
   document.querySelectorAll('.auth').forEach(a => a.append(rooflineSvg()));
   setMode('in');
   try { user = await store.session(); } catch { user = null; }
