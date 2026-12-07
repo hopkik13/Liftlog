@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -31,6 +31,11 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%;background:var(--bg)}
+html,body{touch-action:manipulation;overflow-x:hidden;max-width:100%}
+body{min-height:100vh;min-height:100dvh}
+a,button,input,select,textarea,label,summary,[role=button]{touch-action:manipulation}
+input,select,textarea{font-size:16px!important}
+.gym{width:100vw;height:100vh;height:100dvh;overscroll-behavior:contain}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--body);-webkit-font-smoothing:antialiased}
 [hidden]{display:none!important}
 h1,h2,h3{margin:0;font-family:var(--display);font-weight:700;letter-spacing:.005em;text-transform:uppercase;line-height:1.05}
@@ -608,6 +613,14 @@ button.badge2{font:inherit;color:inherit;text-align:center;cursor:pointer;border
 .byweek{margin:6px 0 0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:var(--muted)}
 .byweek li.now{color:var(--ink);background:var(--acc-soft);border-radius:8px;padding:4px 6px}
 .fuelcard .rings{margin:4px 0}
+.clabel{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:2px 0 8px}
+.ctypes{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px;margin-bottom:14px}
+.ctype{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px 7px;border-radius:12px;background:var(--s2);border:1px solid var(--line);color:var(--ink);font:600 11.5px/1.1 var(--body);min-width:0}
+.ctype i{font-style:normal;font-size:20px;line-height:1}
+.ctype span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ctype[aria-pressed=true]{background:var(--acc-soft);border-color:var(--acc);box-shadow:0 0 0 1px var(--acc);color:var(--acc-text)}
+.cpace{margin:10px 0 0;color:var(--muted)}.cpace:empty{display:none}
+@media (max-width:340px){.rings .ring{width:100%;min-width:0;height:auto}.rings .ringsvg{width:64px;height:64px}.rings .ringsvg svg{width:100%;height:100%}}
 /* phase 4 */
 .crewt{display:flex;flex-direction:column}
 .crewemb{display:grid;place-items:center;border-radius:14px;flex:none}
@@ -622,6 +635,30 @@ button.crewcard{display:flex;flex-direction:column;gap:8px;text-align:left;font:
 .mcal i.blank{border:0}
 .mcal i.future{opacity:.35}
 .shiftcard{border:1px solid var(--acc);background:linear-gradient(160deg,var(--acc-soft),var(--s1))}
+/* launch kit */
+.legal h3{margin:0 0 4px}
+.legal p{margin:0;line-height:1.55}
+.tour{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:4px 4px 0}
+.tour h2{margin:0;font-family:var(--display);text-transform:uppercase;letter-spacing:.03em}
+.tourart{width:92px;height:92px;border-radius:28px;display:grid;place-items:center;background:var(--acc);color:#fff;box-shadow:0 10px 26px color-mix(in srgb,var(--acc) 40%,transparent)}
+.tourart svg{width:56px;height:56px}
+.dots{display:flex;gap:6px;justify-content:center}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--line2)}
+.dots i.on{background:var(--acc);width:22px;border-radius:4px}
+.faqsec{display:flex;flex-direction:column;gap:6px}
+.faq{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:0 12px}
+.faq>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;cursor:pointer}
+.faq>summary::-webkit-details-marker{display:none}
+.faq p{margin:0 0 12px;line-height:1.55;color:var(--muted)}
+.helprow{display:flex;align-items:center;gap:12px;padding:10px 0;border:0;border-top:1px solid var(--line);background:none;font:inherit;color:inherit;text-align:left;width:100%}
+.helprow:first-child{border-top:0}
+.helprow .hi{font-size:22px;width:38px;height:38px;display:grid;place-items:center;background:var(--s2);border-radius:12px;flex:none}
+.helprow b{display:block}
+.helprow .small{display:block}
+.fbrow{border-top:1px solid var(--line);padding:10px 0;display:flex;flex-direction:column;gap:4px}
+.fbrow p{margin:0;white-space:pre-wrap}
+.fbrow.new{border-left:3px solid var(--acc);padding-left:8px}
+.authlinks{display:flex;justify-content:center;gap:16px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -631,7 +668,7 @@ button.crewcard{display:flex;flex-direction:column;gap:8px;text-align:left;font:
 <div id="authView" class="auth" hidden>
   <div class="lockup"><span id="authMark"></span><div class="logo">Mill<br><em>Strong</em></div></div>
   <div class="est">Est. Fort Mill · SC</div>
-  <button type="button" class="link storylink" style="align-self:center">Why “MillStrong”? Read the story</button>
+  <div class="authlinks"><button type="button" class="link storylink">Why “MillStrong”? Read the story</button><button type="button" class="link privlink">Privacy & terms</button></div>
   <p class="small" style="font-size:15px">Stay MillStrong. Follow a program, log every workout, train with friends.</p>
   <div class="seg" role="tablist">
     <button id="tabIn" role="tab" aria-selected="true">Sign in</button>
@@ -650,7 +687,7 @@ button.crewcard{display:flex;flex-direction:column;gap:8px;text-align:left;font:
 <div id="resetView" class="auth" hidden>
   <div class="lockup"><span id="authMark"></span><div class="logo">Mill<br><em>Strong</em></div></div>
   <div class="est">Est. Fort Mill · SC</div>
-  <button type="button" class="link storylink" style="align-self:center">Why “MillStrong”? Read the story</button>
+  <div class="authlinks"><button type="button" class="link storylink">Why “MillStrong”? Read the story</button><button type="button" class="link privlink">Privacy & terms</button></div>
   <form id="resetForm" class="card">
     <div class="field"><label for="rPw">New password</label><input class="txt" id="rPw" type="password" autocomplete="new-password" minlength="6" required></div>
     <button class="btn-acc" type="submit" style="padding:14px">Save new password</button>
@@ -900,6 +937,8 @@ const store = DEMO ? {
   async incomingRequests() { return this._g('req_in', ['demo-jo']); },
   async acceptRequest(id) { this._s('req_in', this._g('req_in', ['demo-jo']).filter(x => x !== id)); const f = new Set(this._g('followers', ['demo-sam'])); f.add(id); this._s('followers', [...f]); },
   async declineRequest(id) { this._s('req_in', this._g('req_in', ['demo-jo']).filter(x => x !== id)); },
+  async sendFeedback(kind, message, context) { const f = this._g('feedback', []); f.unshift({id:Date.now(), kind, message, context, status:'new', created_at:new Date().toISOString(), name:profile.display_name}); this._s('feedback', f); },
+  async adminFeedback() { return this._g('feedback', []); }, async setFeedback(id, st) { this._s('feedback', this._g('feedback', []).map(f => f.id === id ? Object.assign(f, {status:st}) : f)); },
   async myCrews() { return this._g('crews', []); },
   async createCrew(name, g, e) { const cs = this._g('crews', []); const c = {id:Date.now(), name, weekly_goal:g, emblem:e, code:Math.random().toString(36).slice(2, 8).toUpperCase(), members:3, role:'owner'}; cs.push(c); this._s('crews', cs); return c.id; },
   async updateCrew(id, p) { this._s('crews', this._g('crews', []).map(c => c.id === id ? Object.assign(c, p) : c)); },
@@ -952,6 +991,9 @@ const store = DEMO ? {
   async incomingRequests() { if (!privacyReady) return []; const {data, error} = await sb.from('follows').select('follower').eq('followee', user.id).eq('status', 'pending'); if (error) return []; return data.map(r => r.follower); },
   async acceptRequest(id) { const {error} = await sb.from('follows').update({status:'accepted'}).eq('follower', id).eq('followee', user.id); if (error) throw error; },
   async declineRequest(id) { const {error} = await sb.from('follows').delete().eq('follower', id).eq('followee', user.id); if (error) throw error; },
+  async sendFeedback(kind, message, context) { const {error} = await sb.from('feedback').insert({user_id:user.id, kind, message, context}); if (error) throw error; },
+  async adminFeedback() { const {data, error} = await sb.rpc('admin_feedback'); if (error) throw error; return data || []; },
+  async setFeedback(id, st) { const {error} = await sb.rpc('admin_set_feedback', {fid:id, fstatus:st}); if (error) throw error; },
   async myCrews() { const {data, error} = await sb.from('crew_members').select('crew_id, role, crews(id, name, emblem, weekly_goal, code)').eq('user_id', user.id); if (error) throw error;
     const list = (data || []).filter(r => r.crews).map(r => Object.assign({role:r.role}, r.crews)); if (!list.length) return list;
     const m = await sb.from('crew_members').select('crew_id').in('crew_id', list.map(c => c.id)); const cnt = {}; (m.data || []).forEach(r => cnt[r.crew_id] = (cnt[r.crew_id] || 0) + 1); list.forEach(c => c.members = cnt[c.id] || 1); return list; },
@@ -1002,7 +1044,27 @@ function tplBaseOld(date) {
   if (d.alternate) { const n = Math.floor((parseD(weekStart(date)) - parseD(weekStart(profile.program.start || date))) / 864e5 / 7); const L = d.alternate.length; return d.alternate[((n % L) + L) % L]; }
   return d;
 }
-const blankCardio = () => ({minutes:'', distance:'', avgHr:'', maxHr:'', effort:''});
+const blankCardio = () => ({type:'', minutes:'', distance:'', avgHr:'', maxHr:'', effort:''});
+const CTYPES = [['run','🏃','Run'],['walk','🚶','Walk'],['bike','🚴','Cycle'],['row','🚣','Row'],['elliptical','⭕','Elliptical'],['swim','🏊','Swim'],['hike','🥾','Hike'],['stairs','🪜','Stairs'],['hiit','⚡','HIIT'],['other','➕','Other']];
+const CTYPE = Object.fromEntries(CTYPES.map(([k, i, n]) => [k, {icon:i, name:n}]));
+const ctName = c => c && CTYPE[c.type] ? CTYPE[c.type].name : '';
+const onFoot = c => !c || !c.type || ['run','walk','hike'].includes(c.type);
+function guessCType(st) {
+  const t = ((st.label || '') + ' ' + (st.aim || '')).toLowerCase();
+  if (/peloton|cycl|bike|spin|\bride\b/.test(t)) return 'bike';
+  if (/\brun|jog|stride|tempo|marathon|\b5k|\b10k|couch to/.test(t)) return 'run';
+  if (/walk/.test(t)) return 'walk';
+  if (/\brow/.test(t)) return 'row';
+  if (/swim/.test(t)) return 'swim';
+  if (/hike/.test(t)) return 'hike';
+  try { return localStorage.getItem('ms_ctype') || ''; } catch { return ''; }
+}
+function paceText(c) {
+  const m = nz(c.minutes), d = nz(c.distance); if (!m || !d) return '';
+  if (c.type === 'bike') return (d / (m / 60)).toFixed(1) + ' mph avg';
+  if (['run','walk','hike'].includes(c.type) || !c.type) { const p = m / d, mm = Math.floor(p), ss = Math.round((p - mm) * 60); return (ss === 60 ? mm + 1 + ':00' : mm + ':' + String(ss).padStart(2, '0')) + ' /mi pace'; }
+  return '';
+}
 function lastFor(name, before) {
   const k = keyOf(name); if (!k) return null;
   for (const l of logs) { if (l.date >= before) continue; const e = (l.exercises || []).find(x => keyOf(x.name) === k); if (e && (e.sets || []).some(hasR)) return {date:l.date, feel:e.feel || '', sets:e.sets.filter(hasR), all:e.sets}; }
@@ -1185,10 +1247,17 @@ function exCard(e, i) {
     h('div', {class:'feel', role:'group', 'aria-label':'How it felt'}, ...FEEL.map(([k, t]) => h('button', {class:k === 'pain' ? 'pain' : '', 'aria-pressed':String(e.feel === k), text:t, on:{click:() => { e.feel = e.feel === k ? '' : k; touch(); render(); }}}))));
 }
 function cardioCard() {
-  const f = (key, label, mode, ph) => { const inp = h('input', {class:'num', id:'c-' + key, inputmode:mode, placeholder:ph, on:{input:e => { state.cardio[key] = e.target.value; touch(); }}}); inp.value = state.cardio[key] ?? '';
+  if (!state.cardio.type) state.cardio.type = guessCType(state);
+  const pace = h('p', {class:'small cpace'});
+  const upd = () => { pace.textContent = paceText(state.cardio); };
+  const f = (key, label, mode, ph) => { const inp = h('input', {class:'num', id:'c-' + key, inputmode:mode, placeholder:ph, on:{input:e => { state.cardio[key] = e.target.value; upd(); touch(); }}}); inp.value = state.cardio[key] ?? '';
     return h('div', {class:'field'}, h('label', {for:'c-' + key, text:label}), inp); };
-  return h('div', {class:'card'}, h('h3', {text:'Cardio'}),
-    h('div', {class:'cgrid'}, f('minutes','Minutes','decimal','35'), f('distance','Distance (mi)','decimal','2.5'), f('avgHr','Avg HR','numeric','145'), f('maxHr','Max HR','numeric','170'), f('effort','Effort (1–10)','decimal','7')));
+  const types = h('div', {class:'ctypes', role:'group', 'aria-label':'Type of cardio'}, ...CTYPES.map(([k, ic, nm]) => h('button', {type:'button', class:'ctype', 'aria-pressed':String(state.cardio.type === k), on:{click:() => {
+    state.cardio.type = k; try { localStorage.setItem('ms_ctype', k); } catch {}
+    types.querySelectorAll('.ctype').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === k))); upd(); touch(); }}, 'data-k':k}, h('i', {text:ic}), h('span', {text:nm}))));
+  upd();
+  return h('div', {class:'card'}, h('h3', {text:'Cardio'}), h('label', {class:'clabel', text:'What did you do?'}), types,
+    h('div', {class:'cgrid'}, f('minutes','Minutes','decimal','35'), f('distance','Distance (mi)','decimal','2.5'), f('avgHr','Avg HR','numeric','145'), f('maxHr','Max HR','numeric','170'), f('effort','Effort (1–10)','decimal','7')), pace);
 }
 function computeStats(w) {
   const sets = (w.exercises || []).reduce((a, e) => a + (e.sets || []).filter(hasR).length, 0);
@@ -1384,7 +1453,7 @@ function renderProgress() {
   if (!logs.length) hl.append(h('p', {class:'empty', text:'No workouts yet. Your history shows up here.'}));
   for (const l of logs.slice(0, 40)) {
     const st = l.stats || computeStats(l); const k = l.kind || 'lift'; const d = parseD(l.date);
-    const sub = k === 'cardio' ? [l.cardio && l.cardio.minutes ? l.cardio.minutes + ' min' : '', l.cardio && l.cardio.distance ? l.cardio.distance + ' mi' : '', l.cardio && l.cardio.avgHr ? l.cardio.avgHr + ' bpm' : ''].filter(Boolean).join(' · ')
+    const sub = k === 'cardio' ? [ctName(l.cardio), l.cardio && l.cardio.minutes ? l.cardio.minutes + ' min' : '', l.cardio && l.cardio.distance ? l.cardio.distance + ' mi' : '', l.cardio && l.cardio.avgHr ? l.cardio.avgHr + ' bpm' : ''].filter(Boolean).join(' · ')
       : [st.sets ? st.sets + ' sets' : '', st.volume ? fmtNum(st.volume) + ' ' + U() : '', st.prs && st.prs.length ? '🏆 ' + st.prs.length + ' PR' : ''].filter(Boolean).join(' · ');
     hl.append(h('button', {class:'hrow k-' + k, on:{click:() => { setView('today'); go(l.date); }}}, h('span', {class:'ic', text:d.toLocaleDateString(undefined, {month:'short'}).toUpperCase() + '\n' + d.getDate(), style:'white-space:pre'}),
       h('span', {class:'t'}, h('b', {text:l.label || 'Workout'}), h('span', {text:sub || l.notes || shortD(l.date)}))));
@@ -1466,7 +1535,7 @@ function feedCard(r, p, likes, comments = [], profs = {}) {
   kb.onclick = async () => { const on = kb.getAttribute('aria-pressed') !== 'true'; kb.disabled = true;
     try { if (on) { await store.like(r.user_id, r.date); store.notify({type:'social', to:r.user_id, kind:'like', label:w.label}).catch(() => {}); } else await store.unlike(r.user_id, r.date); kb.setAttribute('aria-pressed', String(on)); const n = (Number(cnt.textContent) || 0) + (on ? 1 : -1); cnt.textContent = n > 0 ? String(n) : ''; } catch (err) { toast('Failed: ' + err.message, true); } kb.disabled = false; };
   const exl = h('div', {class:'fex'});
-  if (k === 'cardio') { const c = w.cardio || {}; exl.append(h('div', {}, h('b', {text:[c.minutes ? c.minutes + ' min' : '', c.distance ? c.distance + ' mi' : ''].filter(Boolean).join(' · ') || 'Cardio'}), h('span', {text:c.avgHr ? 'avg ' + c.avgHr + ' bpm' : ''}))); }
+  if (k === 'cardio') { const c = w.cardio || {}; exl.append(h('div', {}, h('b', {text:[ctName(c), c.minutes ? c.minutes + ' min' : '', c.distance ? c.distance + ' mi' : ''].filter(Boolean).join(' · ') || 'Cardio'}), h('span', {text:[c.avgHr ? 'avg ' + c.avgHr + ' bpm' : '', paceText(c)].filter(Boolean).join(' · ')}))); }
   for (const e of (w.exercises || []).filter(e => (e.sets || []).some(hasR)).slice(0, 5)) {
     const sets = e.sets.filter(hasR), best = sets.reduce((b, s) => e1rm(s.w, s.r) > e1rm(b.w, b.r) ? s : b, sets[0]);
     exl.append(h('div', {}, h('b', {text:(e.sets.some(s => s.pr) ? '🏆 ' : '') + e.name}), h('span', {text:sets.length + ' × ' + (nz(best.w) ? best.w + ' ' + U() + ' × ' + best.r : best.r + ' reps')})));
@@ -1739,7 +1808,7 @@ function ownerCard() {
   (async () => {
     let s; try { s = await store.adminStats(); } catch (err) { card.replaceChildren(h('p', {class:'small', text:'Could not load: ' + err.message})); return; }
     const k = (v, l, sub) => h('div', {class:'tile'}, h('b', {text:String(v)}), h('span', {text:l}), sub ? h('em', {class:'tsub', text:sub}) : null);
-    const invBox = h('div', {class:'view', style:'gap:8px'});
+    const invBox = h('div', {class:'view', style:'gap:8px'}), fbBox = h('div', {class:'view', style:'gap:8px'}); feedbackAdmin(fbBox);
     const ppl = s.people || [], q = h('input', {class:'txt', placeholder:'Search members', on:{input:() => draw()}}), list = h('div', {class:'hlist'});
     const ago = d => { if (!d) return 'never'; const n = Math.round((parseD(todayStr()) - parseD(String(d).slice(0, 10))) / 864e5); return n <= 0 ? 'today' : n === 1 ? 'yesterday' : n + 'd ago'; };
     const draw = () => { const t = keyOf(q.value); list.replaceChildren(...ppl.filter(p => !t || keyOf((p.name || '') + ' ' + (p.username || '') + ' ' + (p.email || '')).includes(t)).map(p =>
@@ -1757,7 +1826,7 @@ function ownerCard() {
       h('div', {class:'tiles'}, k(money(s.ai_cost_month), 'This month', 'on pace for ' + money(proj)), k(money(s.ai_cost30), 'Last 30 days', (s.ai_calls30 || 0) + ' calls'), k(money(s.ai_cost_all), 'All time', avgPer ? money(avgPer).replace('$0.00', '<$0.01') + ' per call' : '')),
       h('span', {class:'flabel', text:'AI cost per day, last 30 days'}), miniBars(s.ai_days || [], 'c', money),
       h('p', {class:'small', text:'Costs are estimated from list prices for each call, starting from when update 8 was run. Your Anthropic Console shows the exact bill. Daily cap per person: ' + 'set by COACH_DAILY_LIMIT (default 30).'}),
-      invBox, h('div', {class:'eyebrow', style:'margin-top:6px', text:'Members · ' + ppl.length}), q, list);
+      invBox, fbBox, h('div', {class:'eyebrow', style:'margin-top:6px', text:'Members · ' + ppl.length}), q, list);
     store.adminInvites().then(iv => invBox.replaceChildren(h('div', {class:'eyebrow', style:'margin-top:6px', text:'Invites'}), h('div', {class:'tiles'}, k(iv.total, 'Joined by invite'), k(iv.last30, 'Last 30 days'), k((iv.top[0] || {}).n || 0, 'Top inviter', (iv.top[0] || {}).name || '')))).catch(() => {});
   })();
   return card;
@@ -2283,6 +2352,119 @@ function openShiftReport(ym) {
     h('button', {class:'btn-line', text:'Close', on:{click:() => closeSheet(true)}}));
 }
 
+/* ====== Launch kit: feedback, privacy & terms, tour, help ====== */
+const FB_KINDS = [['bug','🐞 Bug'],['idea','💡 Idea'],['question','❓ Question'],['kudos','👏 Kudos']];
+function openFeedback(kind = 'idea') {
+  const panel = $('sheetIn'); $('sheet').hidden = false; $('sheet').classList.add('tall');
+  let k = kind; const ta = h('textarea', {style:'min-height:150px', maxlength:'4000', placeholder:'What happened, or what would make MillStrong better? The more detail the better.'}); const msg = h('div', {class:'msg', role:'status'});
+  panel.replaceChildren(h('div', {class:'grab'}), h('div', {class:'row between'}, h('h2', {style:'margin:0', text:'Send feedback'}), h('button', {class:'btn-ghost', 'aria-label':'Close', text:'✕', on:{click:() => closeSheet(true)}})),
+    h('p', {class:'small', text:'This goes straight to the person who runs MillStrong. Bugs, ideas, questions and kudos are all welcome.'}),
+    segCtl(FB_KINDS, k, x => k = x), ta,
+    h('p', {class:'small', style:'margin:0', text:'We’ll include which screen you were on, your phone type and the app version to help track down bugs. Nothing else.'}),
+    h('button', {class:'btn-acc', style:'padding:14px', text:'Send', on:{click:async e => { const t = ta.value.trim(); if (!t) { ta.focus(); return; } const b = e.currentTarget; b.disabled = true; b.textContent = 'Sending…';
+      try { await store.sendFeedback(k, t, {view, version:APP_VERSION, ua:navigator.userAgent.slice(0, 160), standalone:!!(window.matchMedia && matchMedia('(display-mode: standalone)').matches), w:innerWidth}); closeSheet(true); toast('Thanks! Feedback sent 🙌', true); }
+      catch (err) { msg.className = 'msg err'; msg.textContent = /relation|does not exist/i.test(err.message) ? 'Feedback isn’t set up yet. Please try again later.' : err.message; b.disabled = false; b.textContent = 'Send'; } }}}), msg);
+}
+const APP_VERSION = 'v26';
+['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
+let _lastTouch = 0; document.addEventListener('touchend', e => { const n = Date.now(); if (n - _lastTouch < 300 && !e.target.closest('input,textarea,select')) e.preventDefault(); _lastTouch = n; }, {passive:false});
+const PRIVACY_SECTIONS = [
+  ['The short version', ['MillStrong is a free fitness app made in Fort Mill, SC. We don’t sell your data, we don’t show ads, and you can delete your account and everything in it at any time.']],
+  ['What we store', ['Account: your email, name, username and avatar.', 'Training: workouts, programs, schedule, personal records and badges.', 'Body check-ins: weight, measurements and progress photos, if you add them.', 'Fuel: the foods, water and nutrition targets you log.', 'Coach info: the age range, health considerations and notes you choose to share, plus your AI coach chats.', 'App settings, reminder preferences and the device token used to send you notifications.', 'Feedback you send us.']],
+  ['Who can see what', ['Only you: body check-ins and photos, nutrition, health and coach info, and coach chats.', 'Followers: if sharing is on, people you approve (or anyone who follows a public account) can see your logged workouts, program and badges. Private accounts must approve each follower first.', 'Crews: members see each other’s workout counts, minutes and pounds lifted, never workout details.', 'Everyone signed in can find your name, username and avatar so they can send a follow request.', 'The app owner can see member names, emails, join dates, activity counts, AI usage and feedback in order to run and support the app.']],
+  ['Services we use', ['Supabase stores your data and handles sign-in.', 'GitHub Pages hosts the app itself.', 'Anthropic’s Claude API powers the AI coach. Only what’s needed for your question is sent (your profile basics, recent training and coach info). Under Anthropic’s commercial terms, API data isn’t used to train their models.', 'Open Food Facts receives the words or barcode you search for packaged foods.', 'Google Fonts and jsDelivr deliver fonts and small code libraries.', 'Your phone’s browser maker (Apple or Google) delivers notifications if you turn them on.']],
+  ['Your choices', ['Edit or delete any workout, check-in or food entry.', 'Switch your account between public and private, and turn workout sharing on or off, in You → Profile.', 'Turn reminders off in You → Reminders.', 'Download a backup of your data in You → Your data.', 'Delete your account in You. This removes your login and all of your data permanently.']],
+  ['Health note', ['MillStrong offers general fitness and nutrition information, not medical advice. Check with your doctor before starting a new exercise or nutrition plan, especially if you have a health condition, are pregnant, or are returning from injury.']],
+  ['Kids', ['MillStrong is meant for adults 18 and over.']],
+  ['Changes and contact', ['If this policy changes in a meaningful way, we’ll let you know in the app. Questions? Use Send feedback in the You tab.']]
+];
+const TERMS = ['Use MillStrong at your own risk and listen to your body. Stop if something hurts and get medical advice when needed.', 'Program suggestions, AI coach answers and nutrition numbers are estimates and general guidance, not professional advice.', 'Be respectful. Don’t post anything hateful, harassing or that isn’t yours to share. We may remove content or accounts that break these rules.', 'You own what you log. You let MillStrong store and display it as described in the privacy policy so the app can work.', 'MillStrong is provided as-is and may change, pause features or stop at any time. We’ll give notice when we can so you can download your data.', 'By creating an account you agree to these terms and the privacy policy.'];
+function openPrivacy(tab = 'privacy') {
+  const panel = $('sheetIn'); $('sheet').hidden = false; $('sheet').classList.add('tall'); panel.scrollTop = 0;
+  const body = h('div', {class:'view', style:'gap:10px'});
+  const draw = t => { body.replaceChildren(...(t === 'privacy' ? PRIVACY_SECTIONS.map(([hd, ps]) => h('div', {class:'card tight legal'}, h('h3', {text:hd}), ps.length > 1 ? h('ul', {class:'pnotes'}, ...ps.map(p => h('li', {text:p}))) : h('p', {text:ps[0]})))
+    : [h('div', {class:'card tight legal'}, h('h3', {text:'Terms of use'}), h('ol', {class:'pnotes'}, ...TERMS.map(p => h('li', {text:p}))))])); };
+  panel.replaceChildren(h('div', {class:'grab'}), h('div', {class:'row between'}, h('div', {}, h('div', {class:'eyebrow', text:'Last updated December 7, 2026'}), h('h2', {style:'margin:0', text:'Privacy & terms'})), h('button', {class:'btn-ghost', 'aria-label':'Close', text:'✕', on:{click:() => closeSheet(true)}})),
+    segCtl([['privacy','Privacy policy'],['terms','Terms of use']], tab, draw), body, h('button', {class:'btn-line', text:'Close', on:{click:() => closeSheet(true)}}));
+  draw(tab);
+}
+const TOUR = [
+  {g:'stone', t:'Welcome to MillStrong', b:['Strength is built like flour at the mill: a little at a time, every week.', 'Your streak counts when you hit your weekly goal (2 workouts by default).', 'Here’s a 1-minute tour of where everything lives.']},
+  {g:'dumbbell', t:'Workout: clock in', b:['Today’s planned session is waiting on the Workout tab. Tap Clock in to start.', 'Log each set’s weight and reps; the rest timer starts on its own.', 'Tap “How to do it” on any exercise for an animated demo and form tips. Clock out when you’re done.']},
+  {g:'mill', t:'Programs', b:['Pick a ready-made plan, from Walking Strong to Marathon: First Timer.', 'Or tap Build my own program and answer 7 quick pages.', 'Plan your year lets you line up programs back to back.']},
+  {g:'pail', t:'Fuel', b:['Log meals and water from the Fuel card on Home.', 'Search common foods, packaged foods or barcodes, or use Quick add.', 'Set your protein, calorie and water targets anytime.']},
+  {g:'punch', t:'Progress & badges', b:['Progress shows your streak, lifts, body check-ins and monthly Shift Reports.', 'There are 135+ badges to earn, including a few secret ones.', 'Share a workout, week or badge as an image with 📸 Share card.']},
+  {g:'hardhat', t:'Friends & crews', b:['Follow friends, cheer workouts with a 👊 and join challenges.', 'Start a crew with family or coworkers and chase a team goal together.', 'Share your invite link and you’ll follow each other automatically.']},
+  {g:'whistle', t:'Make it yours', b:['In the You tab: avatar, colors, logo, reminders and privacy.', 'Turn on reminders so the shift whistle nudges you on workout days.', 'Questions? You → Help & FAQ. Ideas or bugs? Send feedback anytime.']}
+];
+function openTour(i = 0) {
+  const panel = $('sheetIn'); $('sheet').hidden = false; $('sheet').classList.remove('tall');
+  const s = TOUR[i], last = i === TOUR.length - 1;
+  const done = () => { savePrefs({toured:true}).catch(() => {}); closeSheet(true); };
+  panel.replaceChildren(h('div', {class:'grab'}),
+    h('div', {class:'tour'}, h('span', {class:'tourart'}, millGlyph(s.g)), h('div', {class:'eyebrow', text:(i + 1) + ' of ' + TOUR.length}), h('h2', {text:s.t}), h('ul', {class:'pnotes', style:'text-align:left'}, ...s.b.map(x => h('li', {text:x})))),
+    h('div', {class:'dots'}, ...TOUR.map((_, j) => h('i', {class:j === i ? 'on' : ''}))),
+    h('div', {class:'g2'}, i ? h('button', {class:'btn-line', text:'‹ Back', on:{click:() => openTour(i - 1)}}) : h('button', {class:'btn-line', text:'Skip', on:{click:done}}),
+      h('button', {class:'btn-acc', text:last ? 'Let’s go 💪' : 'Next ›', on:{click:() => last ? done() : openTour(i + 1)}})));
+}
+const FAQ = [
+  ['Getting started', [
+    ['How does my streak work?', 'Each week (Monday to Sunday) that you hit your weekly goal adds a week to your streak. The default goal is 2 workouts; change it in You → Profile. Scheduled time off doesn’t break it, and you earn a streak freeze every 4 weeks that can save a missed week.'],
+    ['How do I put MillStrong on my Home Screen?', 'iPhone: open millstrong.app in Safari, tap Share, then Add to Home Screen. Android: open it in Chrome, tap ⋮, then Add to Home screen or Install app. It then opens full-screen like a regular app.'],
+    ['Is MillStrong free?', 'Yes. There are no ads and nothing to buy.'],
+    ['Can I see the tour again?', 'Yes. Go to You → Help & feedback → Take the tour.']]],
+  ['Workouts', [
+    ['How do I log a workout?', 'Open the Workout tab and tap Clock in. Enter weight and reps for each set and check it off. The rest timer starts automatically. Tap Clock out when you’re finished.'],
+    ['Can I change today’s exercises?', 'Yes. In a workout, use Swap on an exercise to pick a different one, or add exercises from the library. You can also move a workout to another day.'],
+    ['How do I log cardio?', 'On a cardio day, pick what you did (run, walk, cycle, row and more), then enter minutes and, if you like, distance and heart rate. MillStrong shows your pace for runs and walks and your average speed for rides. You can also add a cardio block to any workout.'],
+    ['What is RPE?', 'Rate of perceived exertion: how hard a set felt from 6 (easy) to 10 (nothing left). Turn it on in You → Training settings if you want to track it.'],
+    ['What counts as a PR?', 'Lifting more weight on an exercise than ever before, or more reps at your best weight.']]],
+  ['Programs', [
+    ['How do I start or switch programs?', 'Go to Programs, tap a program and choose Start this program. Your history stays; only upcoming workouts change.'],
+    ['What does Build my own program do?', 'You answer 7 short pages (goal, schedule, equipment and so on) and get a multi-week plan. You can also have the AI coach build it from your notes.'],
+    ['What’s the year calendar?', 'Plan your year lets you line up programs back to back, add time off, and the app switches programs automatically on the right dates.'],
+    ['Which running plan should I pick?', 'New to running: Walking Strong or Couch to 5K. Running 30 minutes: 5K to 10K or Faster 5K. Comfortable at 3+ miles: Half Marathon: First Timer. Comfortable at 6+ miles and running 3–4 times a week: Marathon: First Timer.']]],
+  ['Fuel', [
+    ['Where do the food numbers come from?', 'Common foods use approximate values based on USDA data. Packaged foods come from Open Food Facts, a free community database. Always check the label for exact numbers.'],
+    ['How is my protein target set?', 'At first it’s an estimate from your latest body weight. Set your own in Fuel → Targets.'],
+    ['Who can see what I eat?', 'Only you. Nutrition is never shared with followers or crews.']]],
+  ['Friends & crews', [
+    ['What’s the difference between public and private?', 'Public: anyone can follow you and see the workouts you share. Private: people send a request and see nothing until you accept. Change it in You → Profile.'],
+    ['How do invite links work?', 'Share your link from the Friends tab. When someone signs up from it, you follow each other automatically.'],
+    ['What can my crew see?', 'Your workout counts, minutes and pounds lifted for the leaderboard. Never workout details or nutrition.'],
+    ['How do I join a crew?', 'Tap the invite link, or go to Friends → Crews → Join and enter the 6-character code.']]],
+  ['Account & privacy', [
+    ['Who can see my body photos?', 'Only you.'],
+    ['How do I delete my account?', 'Go to You, scroll to the bottom and tap Delete my account (twice to confirm). This removes your login and all of your data permanently.'],
+    ['How do I back up my data?', 'You → Your data → Download backup. You can import it again later.'],
+    ['I forgot my password.', 'On the sign-in screen, tap Forgot password and check your email for a reset link.']]],
+  ['Troubleshooting', [
+    ['I’m not getting reminders.', 'On iPhone, notifications only work when MillStrong is added to your Home Screen and opened from there (iOS 16.4 or newer). Then go to You → Reminders and turn them on. On Android, allow notifications for Chrome or the installed app.'],
+    ['The app looks out of date.', 'Close MillStrong completely and reopen it. Updates download in the background and apply the next time it opens.'],
+    ['Does it work without internet?', 'Mostly. You can view your plan and log a workout at the gym; it syncs when you’re back online. Food search, the coach and friends need a connection.'],
+    ['Something else is wrong.', 'Use You → Help & feedback → Send feedback and choose Bug. Tell us what you tapped and what happened.']]]
+];
+function openHelp() {
+  const panel = $('sheetIn'); $('sheet').hidden = false; $('sheet').classList.add('tall'); panel.scrollTop = 0;
+  const q = h('input', {class:'txt', type:'search', placeholder:'Search help', on:{input:() => draw()}}); const body = h('div', {class:'view', style:'gap:12px'});
+  const draw = () => { const t = keyOf(q.value), words = t.split(/\s+/).filter(Boolean); body.replaceChildren();
+    for (const [sec, items] of FAQ) { const hits = items.filter(([a, b]) => !words.length || words.every(w => keyOf(a + ' ' + b).includes(w))); if (!hits.length) continue;
+      body.append(h('div', {class:'faqsec'}, h('div', {class:'eyebrow', text:sec}), ...hits.map(([a, b]) => { const d = h('details', {class:'faq'}, h('summary', {}, h('b', {text:a}), h('span', {class:'chev'})), h('p', {text:b})); if (words.length) d.open = true; return d; }))); }
+    if (!body.children.length) body.append(h('p', {class:'small', text:'No answers match. Try other words, or send us your question.'}), h('button', {class:'btn-acc', text:'Ask a question', on:{click:() => openFeedback('question')}})); };
+  panel.replaceChildren(h('div', {class:'grab'}), h('div', {class:'row between'}, h('h2', {style:'margin:0', text:'Help & FAQ'}), h('button', {class:'btn-ghost', 'aria-label':'Close', text:'✕', on:{click:() => closeSheet(true)}})), q, body,
+    h('div', {class:'g2'}, h('button', {class:'btn-line', text:'Take the tour', on:{click:() => openTour(0)}}), h('button', {class:'btn-acc', text:'Send feedback', on:{click:() => openFeedback()}})));
+  draw();
+}
+function helpCard() { return h('div', {class:'card'}, h('div', {class:'hlist'},
+  ...[['💬','Send feedback','Report a bug, share an idea or say hi', () => openFeedback()], ['❓','Help & FAQ','Answers to common questions', openHelp], ['🧭','Take the tour','A 1-minute walk through the app', () => openTour(0)], ['🔒','Privacy & terms','What we store and who can see it', () => openPrivacy()]].map(([i, t, s, fn]) =>
+    h('button', {class:'helprow', on:{click:fn}}, h('span', {class:'hi', text:i}), h('div', {class:'grow'}, h('b', {text:t}), h('span', {class:'small', text:s})), h('span', {class:'chev', style:'transform:rotate(-45deg)'}))))); }
+function feedbackAdmin(box) {
+  store.adminFeedback().then(list => { const fresh = list.filter(f => f.status === 'new').length;
+    const rows = h('div', {class:'hlist'}, ...list.slice(0, 50).map(f => { const st = h('button', {class:'chipbtn', text:f.status === 'done' ? '✓ Done' : f.status === 'seen' ? 'Seen' : 'New', on:{click:async () => { const next = f.status === 'new' ? 'seen' : f.status === 'seen' ? 'done' : 'new'; try { await store.setFeedback(f.id, next); f.status = next; st.textContent = next === 'done' ? '✓ Done' : next === 'seen' ? 'Seen' : 'New'; } catch (err) { toast(err.message, true); } }}});
+      return h('div', {class:'fbrow' + (f.status === 'new' ? ' new' : '')}, h('div', {class:'row between'}, h('b', {text:(FB_KINDS.find(k => k[0] === f.kind) || ['', f.kind])[1] + ' · ' + (f.name || 'Member')}), st), h('p', {text:f.message}), h('span', {class:'small', text:shortD(String(f.created_at).slice(0, 10)) + (f.context && f.context.view ? ' · on ' + f.context.view : '') + (f.context && f.context.version ? ' · ' + f.context.version : '')})); }));
+    box.replaceChildren(h('div', {class:'eyebrow', style:'margin-top:6px', text:'Feedback · ' + list.length + (fresh ? ' (' + fresh + ' new)' : '')}), list.length ? rows : h('p', {class:'small', text:'No feedback yet.'})); }).catch(() => {});
+}
+
 async function renderMe() {
   const v = $('v-me'); const nm = profile.display_name || user.name || '';
   const avBtn = h('button', {class:'avbtn', 'aria-label':'Change avatar', on:{click:() => { const s = v.querySelector('.setsec[data-k=avatar]'); if (s) { s.open = true; s.scrollIntoView({behavior:'smooth', block:'start'}); } }}}, avatarEl(meAsPerson(), 'xl'));
@@ -2335,6 +2517,7 @@ async function renderMe() {
     sec('reminders', 'whistle', 'Reminders', 'Daily workout notifications', remindersCard),
     sec('badges', 'bolt', 'Badges', 'Everything you’ve earned', () => badgesCard(false)),
     sec('data', 'pail', 'Your data', 'Download a backup or import one', dataCard),
+    sec('help', 'whistle', 'Help & feedback', 'FAQ, app tour, send feedback, privacy', helpCard),
     sec('install', 'wrench', 'Install the app', 'Add MillStrong to your Home Screen', installCard),
     (() => { const d = sec('story', 'stone', 'The story behind the name', 'Fort Mill, millstones and mill-town grit', () => null); d.querySelector('summary').addEventListener('click', e => { e.preventDefault(); openStory(); }); d.querySelector('.chev').style.transform = 'rotate(-45deg)'; return d; })()));
   store.isAdmin().then(ok => { if (!ok) return; const d = sec('owner', 'mill', 'Owner dashboard', 'Members, activity and AI cost (only you see this)', ownerCard); d.classList.add('owner'); const l = v.querySelector('.setlist'); if (l) l.prepend(d); }).catch(() => {});
@@ -3123,7 +3306,7 @@ function renderHome() {
   const last = logs.find(l => loggedDay(l) && l.date <= t);
   if (HP.last && last) { const st = last.stats || computeStats(last);
     v.append(h('button', {class:'card', style:'text-align:left', on:{click:() => { setView('today'); go(last.date); }}}, h('div', {class:'eyebrow', text:'Last workout · ' + relD(last.date)}), h('h3', {text:last.label || 'Workout'}),
-      last.kind === 'cardio' ? h('p', {class:'small', text:[last.cardio && last.cardio.minutes ? last.cardio.minutes + ' min' : '', last.cardio && last.cardio.distance ? last.cardio.distance + ' mi' : '', last.cardio && last.cardio.avgHr ? last.cardio.avgHr + ' bpm' : ''].filter(Boolean).join(' · ')}) :
+      last.kind === 'cardio' ? h('p', {class:'small', text:[ctName(last.cardio), last.cardio && last.cardio.minutes ? last.cardio.minutes + ' min' : '', last.cardio && last.cardio.distance ? last.cardio.distance + ' mi' : '', last.cardio && last.cardio.avgHr ? last.cardio.avgHr + ' bpm' : ''].filter(Boolean).join(' · ')}) :
       h('div', {class:'tiles'}, tile(st.sets, 'Sets'), tile(st.volume ? fmtNum(st.volume) : '—', 'Volume ' + U()), tile(st.minutes ? st.minutes + 'm' : '—', 'Duration')))); }
   if (P().home.badges !== false) v.append(badgesCard(true));
   // muscle balance mini
@@ -3610,7 +3793,7 @@ function lifetime() {
     const st = l.stats || computeStats(l), d = parseD(l.date), dow = d.getDay(), md = l.date.slice(5);
     c.vol += st.volume || 0; c.maxSessVol = Math.max(c.maxSessVol, st.volume || 0);
     const cm = nz(l.cardio && l.cardio.minutes), cd = nz(l.cardio && l.cardio.distance);
-    const isCardio = l.kind === 'cardio' || cm > 0 || cd > 0; if (isCardio) { c.cardio++; c.cardioMin += cm; c.dist += cd; c.maxDist = Math.max(c.maxDist, cd); c.maxCardioMin = Math.max(c.maxCardioMin, cm); }
+    const isCardio = l.kind === 'cardio' || cm > 0 || cd > 0; if (isCardio) { c.cardio++; c.cardioMin += cm; c.dist += cd; if (onFoot(l.cardio)) c.maxDist = Math.max(c.maxDist, cd); c.maxCardioMin = Math.max(c.maxCardioMin, cm); const ty = l.cardio && l.cardio.type; if (ty) { (c.ctypes = c.ctypes || new Set()).add(ty); if (ty === 'bike') { c.rides = (c.rides || 0) + 1; c.maxRide = Math.max(c.maxRide || 0, cd); } } }
     let lifted = false;
     for (const e of (l.exercises || [])) { const done_ = (e.sets || []).filter(hasR); if (!done_.length) continue; lifted = true; const nm = keyOf(e.name); exSet.add(nm);
       c.sets += done_.length; c.reps += done_.reduce((a, s) => a + nz(s.r), 0);
@@ -3719,11 +3902,15 @@ const BADGES = [
   B('hr1','⏳','Hour of power','cardio','silver','60+ minutes in one session','Log a single cardio session of 60 minutes or more.', c => [c.maxCardioMin, 60]),
   B('min600','⌛','Ten-hour tank','cardio','silver','10 hours of cardio','Log 600 total minutes of cardio.', c => [c.cardioMin, 600]),
   B('min3000','🛢️','Fifty-hour tank','cardio','gold','50 hours of cardio','Log 3,000 total minutes of cardio.', c => [c.cardioMin, 3000]),
-  B('d5k','5️⃣','5K finisher','cardio','bronze','3.1 miles in one session','Log a single session of 3.1 miles (5 km) or more.', c => [c.maxDist, 3.1]),
-  B('d10k','🔟','10K finisher','cardio','silver','6.2 miles in one session','Log a single session of 6.2 miles (10 km) or more.', c => [c.maxDist, 6.2]),
-  B('dhalf','🥈','Half marathoner','cardio','gold','13.1 miles in one session','Log a single session of 13.1 miles or more.', c => [c.maxDist, 13.1]),
-  B('dfull','🏅','Marathoner','cardio','legend','26.2 miles in one session','Log a single session of 26.2 miles or more. Legendary.', c => [c.maxDist, 26.2]),
-  B('dt26','🗺️','Marathon, spread out','cardio','bronze','26.2 total miles','Cover 26.2 miles across all your cardio sessions.', c => [c.dist, 26.2]),
+  B('d5k','5️⃣','5K finisher','cardio','bronze','3.1 miles in one session','Run, walk or hike 3.1 miles (5 km) or more in one session.', c => [c.maxDist, 3.1]),
+  B('d10k','🔟','10K finisher','cardio','silver','6.2 miles in one session','Run, walk or hike 6.2 miles (10 km) or more in one session.', c => [c.maxDist, 6.2]),
+  B('dhalf','🥈','Half marathoner','cardio','gold','13.1 miles in one session','Run, walk or hike 13.1 miles or more in one session.', c => [c.maxDist, 13.1]),
+  B('dfull','🏅','Marathoner','cardio','legend','26.2 miles in one session','Run, walk or hike 26.2 miles or more in one session. Legendary.', c => [c.maxDist, 26.2]),
+  B('ride1','🚴','Spin cycle','cardio','bronze','First logged ride','Log a cycling session (indoor bike, Peloton or outdoor ride) with the type set to Cycle.', c => [c.rides || 0, 1]),
+B('ride25','🛞','Quarter century','cardio','silver','25 miles in one ride','Log a single ride of 25 miles or more.', c => [c.maxRide || 0, 25]),
+B('ride100','🏆','Century ride','cardio','legend','100 miles in one ride','Log a single ride of 100 miles or more. Huge.', c => [c.maxRide || 0, 100]),
+B('cmix3','🔀','Cross-trainer','cardio','silver','3 kinds of cardio','Log at least three different types of cardio, like a run, a ride and a row.', c => [c.ctypes ? c.ctypes.size : 0, 3]),
+B('dt26','🗺️','Marathon, spread out','cardio','bronze','26.2 total miles','Cover 26.2 miles across all your cardio sessions.', c => [c.dist, 26.2]),
   B('dt100','🛤️','Century miles','cardio','silver','100 total miles','Cover 100 miles across all your sessions.', c => [c.dist, 100]),
   B('dt500','🧭','Fort Mill to Florida','cardio','gold','500 total miles','Cover 500 miles in total, about the drive from Fort Mill to Jacksonville and back.', c => [c.dist, 500]),
   B('dt1000','🌎','Thousand-mile club','cardio','legend','1,000 total miles','Cover 1,000 miles across all your sessions.', c => [c.dist, 1000]),
@@ -4143,7 +4330,8 @@ async function startApp() {
   load(curDate);
   const goP = new URLSearchParams(location.search).get('go'); if (goP) { try { history.replaceState(null, '', location.pathname); } catch {} }
   setView(['today','feed','prog','lib'].includes(goP) ? goP : (P().startTab === 'today' ? 'today' : 'home'));
-  setTimeout(async () => { await processInvite(); await processCrewLink(); try { inviteCountCache = await store.inviteCount(); } catch {} await checkBadges(true); syncUpcoming(); syncChallengeScores(); checkUnread(); }, 300);
+  setTimeout(async () => { await processInvite(); await processCrewLink();
+    if (!P().toured && logs.filter(loggedDay).length < 3 && $('sheet').hidden) setTimeout(() => { if ($('sheet').hidden && !P().toured) openTour(0); }, 900); try { inviteCountCache = await store.inviteCount(); } catch {} await checkBadges(true); syncUpcoming(); syncChallengeScores(); checkUnread(); }, 300);
 }
 $('prev').onclick = () => go(addDays(curDate, -1)); $('next').onclick = () => go(addDays(curDate, 1));
 $('date').onchange = e => { if (e.target.value) go(e.target.value); };
@@ -4162,6 +4350,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && dir
   }
   applyLogoIcon();
   document.querySelectorAll('.storylink').forEach(b => b.addEventListener('click', openStory));
+  document.querySelectorAll('.privlink').forEach(b => b.addEventListener('click', () => openPrivacy()));
   showInviteBanner();
   document.querySelectorAll('.auth').forEach(a => a.append(rooflineSvg()));
   setMode('in');
