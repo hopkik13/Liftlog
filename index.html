@@ -583,6 +583,31 @@ button.badge2{font:inherit;color:inherit;text-align:center;cursor:pointer;border
 .qrimg{width:220px;height:220px;background:#fff;border-radius:16px;padding:8px}
 .qrimg svg{width:100%;height:100%}
 .cardprev{width:100%;max-width:340px;align-self:center;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.35);background:#1a1917;min-height:200px}
+/* phase 3 */
+.rings{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
+.ring{display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+.ring>b{position:absolute;top:24px;left:0;right:0;font-family:var(--display);font-size:20px}
+.ring>span{font-size:11.5px;color:var(--muted);line-height:1.25}
+.datebar{display:flex;align-items:center;justify-content:space-between;background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:4px 8px}
+.datebar b{font-family:var(--display);font-size:20px;text-transform:uppercase;letter-spacing:.03em}
+.cups{display:flex;flex-wrap:wrap;gap:6px}
+.cup{width:30px;height:38px;border-radius:4px 4px 10px 10px;border:2px solid #3d8fd6;background:transparent;padding:0}
+.cup.on{background:linear-gradient(to top,#3d8fd6 75%,transparent 75%)}
+.frow{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:8px 0}
+.frow .t{flex:1;display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:none;border:0;padding:0;font:inherit;color:inherit;min-width:0}
+.frow .t b{font-size:15px}
+.frow .t span{font-size:12.5px;color:var(--muted)}
+.wkbars{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:90px}
+.wkb{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.wkb i{width:100%;border-radius:6px 6px 2px 2px;background:var(--s3)}
+.wkb i.hit{background:var(--acc)}
+.wkb span{font-size:11px;color:var(--muted)}
+.democard{display:flex;flex-direction:column;gap:8px;align-items:center;background:var(--s2);border-radius:18px;padding:12px}
+.democard .grow{align-self:stretch}
+.democard .demo{flex:none;background:var(--s1);border-radius:14px}
+.byweek{margin:6px 0 0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:var(--muted)}
+.byweek li.now{color:var(--ink);background:var(--acc-soft);border-radius:8px;padding:4px 6px}
+.fuelcard .rings{margin:4px 0}
 </style>
 </head>
 <body>
@@ -655,6 +680,7 @@ button.badge2{font:inherit;color:inherit;text-align:center;cursor:pointer;border
     <div id="v-prog" class="view" hidden></div>
     <div id="v-plan" class="view" hidden></div>
     <div id="v-me" class="view" hidden></div>
+    <div id="v-fuel" class="view" hidden></div>
   </div>
 
   <div class="abar" id="abar">
@@ -859,6 +885,8 @@ const store = DEMO ? {
   async incomingRequests() { return this._g('req_in', ['demo-jo']); },
   async acceptRequest(id) { this._s('req_in', this._g('req_in', ['demo-jo']).filter(x => x !== id)); const f = new Set(this._g('followers', ['demo-sam'])); f.add(id); this._s('followers', [...f]); },
   async declineRequest(id) { this._s('req_in', this._g('req_in', ['demo-jo']).filter(x => x !== id)); },
+  async listNutrition(from) { const all = this._g('nutri', {}); return Object.fromEntries(Object.entries(all).filter(([d]) => d >= from)); },
+  async saveNutrition(date, data) { const all = this._g('nutri', {}); all[date] = data; this._s('nutri', all); },
   async inviteCard(u) { const f = demoFriends().find(x => x.username === u); return f ? {username:f.username, display_name:f.display_name, prefs:{}} : null; },
   async acceptInvite(u) { const f = demoFriends().find(x => x.username === u); if (!f) return null; const s = new Set(this._g('follows', [])); s.add(f.id); this._s('follows', [...s]); this._s('invites_n', this._g('invites_n', 0)); return f.id; },
   async inviteCount() { return this._g('invites_n', 2); }, async adminInvites() { return {total:5, last30:3, top:[{name:'AJ Hopkins', n:4}, {name:'Sam Rivera', n:1}]}; },
@@ -900,6 +928,8 @@ const store = DEMO ? {
   async incomingRequests() { if (!privacyReady) return []; const {data, error} = await sb.from('follows').select('follower').eq('followee', user.id).eq('status', 'pending'); if (error) return []; return data.map(r => r.follower); },
   async acceptRequest(id) { const {error} = await sb.from('follows').update({status:'accepted'}).eq('follower', id).eq('followee', user.id); if (error) throw error; },
   async declineRequest(id) { const {error} = await sb.from('follows').delete().eq('follower', id).eq('followee', user.id); if (error) throw error; },
+  async listNutrition(from) { const {data, error} = await sb.from('nutrition_logs').select('date,data').eq('user_id', user.id).gte('date', from); if (error) throw error; return Object.fromEntries((data || []).map(r => [r.date, r.data])); },
+  async saveNutrition(date, d) { const {error} = await sb.from('nutrition_logs').upsert({user_id:user.id, date, data:d, updated_at:new Date().toISOString()}); if (error) throw error; },
   async inviteCard(u) { const {data, error} = await sb.rpc('invite_card', {uname:u}); if (error) return null; return (data || [])[0] || null; },
   async acceptInvite(u) { const {data, error} = await sb.rpc('accept_invite', {uname:u}); if (error) throw error; return data; },
   async inviteCount() { const {data, error} = await sb.rpc('my_invite_count'); if (error) return 0; return data || 0; },
@@ -1190,7 +1220,7 @@ function renderGym() {
     h('h1', {class:'gname', text:e.name}),
     h('p', {class:'small', style:'margin-top:6px', text:[e.auto && e.auto.why === 'up' ? '↑ Auto: ' + e.auto.w + ' ' + U() : e.target, e.aim].filter(Boolean).join(' · ')})));
   const note = stickyNote(e.name); if (note) box.append(h('p', {class:'note', text:'📝 ' + note}));
-  const cue = cueFor(e.name); if (cue) box.append(h('details', {class:'howto'}, h('summary', {text:'How to do it'}), h('p', {style:'margin:6px 0 0', text:cue}), h('a', {class:'link', href:demoUrl(e.name), target:'_blank', rel:'noopener', text:'▶ Watch a demo'})));
+  const cue = cueFor(e.name), dc = demoFor(e.name); if (cue || dc) box.append(h('details', {class:'howto'}, h('summary', {text:'How to do it'}), dc ? demoCard(e.name) : null, cue ? h('p', {style:'margin:6px 0 0', text:cue}) : null, h('a', {class:'link', href:demoUrl(e.name), target:'_blank', rel:'noopener', text:'▶ Watch a video demo'})));
   box.append(h('div', {class:'gchips'}, ...st.map((x, k) => h('button', {class:'gchip' + (x.wu ? ' wu' : '') + (hasR(x.q) ? ' done' : '') + (k === gym.k ? ' on' : ''), text:x.wu ? 'W' + (x.j + 1) : (x.q.type || String(x.j + 1)), on:{click:() => { gym.k = k; renderGym(); }}}))));
   const rp = gymRestPanel(); if (rp) box.append(rp);
   if (!step) {
@@ -1591,7 +1621,7 @@ function homePrefsCard() {
   card.append(h('div', {class:'field'}, h('span', {class:'flabel', text:'Your why (shows on Home)'}), motto),
     h('span', {class:'flabel', text:'Open the app to'}), segCtl([['home','Home'],['today','Today’s workout']], draft.startTab, k => draft.startTab = k),
     h('span', {class:'flabel', text:'Show on Home'}),
-    ...[['recap','Weekly recap'],['badges','Badges'],['coach','AI coach card'],['recovery','Recovery map'],['body','Monthly check-in reminder'],['volume','Weekly volume chart'],['prs','Recent PRs'],['last','Last workout'],['muscle','Muscle balance'],['friends','Friends activity']].map(([k, l]) => toggleRow(l, '', draft.home[k] !== false, v => draft.home[k] = v)),
+    ...[['fuel','Nutrition (fuel) card'],['recap','Weekly recap'],['badges','Badges'],['coach','AI coach card'],['recovery','Recovery map'],['body','Monthly check-in reminder'],['volume','Weekly volume chart'],['prs','Recent PRs'],['last','Last workout'],['muscle','Muscle balance'],['friends','Friends activity']].map(([k, l]) => toggleRow(l, '', draft.home[k] !== false, v => draft.home[k] = v)),
     prefSaveBtn(draft, 'home'));
   return card;
 }
@@ -1855,6 +1885,233 @@ function shareWorkout(l) { const d = workoutCardData(l); openShareCard('workout'
 function shareWeek(ws) { const r = recapData(ws), si = streakInfo(); openShareCard('week', {n:r.n, vol:r.vol, prs:r.prs, streak:si.streak, range:shortD(ws) + ' – ' + shortD(addDays(ws, 6)), best:r.best ? r.best.name + ' ' + fmtSet(r.best.s, 'weight') : '', top:r.top ? r.top[0] + ' · ' + r.top[1] + ' sets' : '', cardio:Math.round(r.cardio || 0), chg:r.prev ? Math.round((r.vol - r.prev) / r.prev * 100) : null}, `My week on MillStrong: ${r.n} workouts, ${kfmt(r.vol)} ${U()} lifted 💪`); }
 function shareBadge(b) { const t = TIER[b.tier] || TIER.bronze; openShareCard('badge', {icon:b.icon, name:b.name, desc:b.desc, tierName:t[0], tierColor:t[1]}, `🏅 ${b.name} unlocked on MillStrong: ${b.desc}`); }
 
+/* Common foods (approximate values per serving, based on USDA data) [name, serving, kcal, protein g, carbs g, fat g] */
+const FOODS = [
+  ['Chicken breast, cooked','4 oz',187,35,0,4],['Chicken thigh, cooked','4 oz',232,28,0,13],['Ground beef 90% lean, cooked','4 oz',245,30,0,13],['Ground beef 80% lean, cooked','4 oz',307,29,0,20],
+  ['Ground turkey 93%, cooked','4 oz',213,27,0,11],['Steak, sirloin, cooked','4 oz',229,34,0,9],['Pork tenderloin, cooked','4 oz',163,30,0,4],['Pork chop, cooked','4 oz',221,31,0,10],
+  ['Bacon','2 slices',86,6,0,7],['Deli turkey','2 oz',60,10,2,1],['Ham, sliced','2 oz',70,10,1,3],['Salmon, cooked','4 oz',233,25,0,14],
+  ['Tuna, canned in water','1 can (5 oz)',120,26,0,1],['Shrimp, cooked','4 oz',112,27,0,1],['Tilapia, cooked','4 oz',145,30,0,3],['Cod, cooked','4 oz',119,26,0,1],
+  ['Egg, large','1 egg',72,6,0,5],['Egg whites','1/2 cup',63,13,1,0],['Greek yogurt, plain nonfat','1 cup',130,23,9,0],['Greek yogurt, plain 2%','1 cup',170,22,9,5],
+  ['Cottage cheese, low fat','1 cup',163,28,6,2],['Milk, 2%','1 cup',122,8,12,5],['Milk, skim','1 cup',83,8,12,0],['Milk, whole','1 cup',149,8,12,8],
+  ['Cheddar cheese','1 oz',114,7,0,9],['Mozzarella, part skim','1 oz',72,7,1,5],['String cheese','1 stick',80,7,1,6],['Butter','1 tbsp',102,0,0,12],
+  ['Whey protein shake','1 scoop',120,24,3,1],['Protein bar','1 bar',210,20,22,7],['Tofu, firm','1/2 cup',181,22,4,11],['Black beans, cooked','1/2 cup',114,8,20,0],
+  ['Chickpeas, cooked','1/2 cup',134,7,22,2],['Lentils, cooked','1/2 cup',115,9,20,0],['Edamame','1/2 cup',94,9,7,4],['Peanut butter','2 tbsp',190,7,7,16],
+  ['Almonds','1 oz (23)',164,6,6,14],['Walnuts','1 oz',185,4,4,18],['Mixed nuts','1 oz',172,5,7,15],['Beef jerky','1 oz',116,9,3,7],
+  ['White rice, cooked','1 cup',205,4,45,0],['Brown rice, cooked','1 cup',216,5,45,2],['Quinoa, cooked','1 cup',222,8,39,4],['Pasta, cooked','1 cup',221,8,43,1],
+  ['Oatmeal, cooked','1 cup',158,6,27,3],['Rolled oats, dry','1/2 cup',150,5,27,3],['Bread, whole wheat','1 slice',81,4,14,1],['Bread, white','1 slice',75,2,14,1],
+  ['Bagel, plain','1 bagel',277,11,55,1],['English muffin','1 muffin',134,5,26,1],['Flour tortilla, 8"','1 tortilla',146,4,25,4],['Corn tortilla','1 tortilla',52,1,11,1],
+  ['Potato, baked','1 medium',161,4,37,0],['Sweet potato, baked','1 medium',103,2,24,0],['French fries','medium serving',365,4,48,17],['Granola','1/2 cup',300,7,32,15],
+  ['Cereal, Cheerios','1 cup',100,3,20,2],['Pancakes','2 medium',175,5,22,7],['Waffle, frozen','1 waffle',95,2,15,3],['Grits, cooked','1 cup',143,3,31,0],
+  ['Banana','1 medium',105,1,27,0],['Apple','1 medium',95,0,25,0],['Orange','1 medium',62,1,15,0],['Blueberries','1 cup',84,1,21,0],
+  ['Strawberries','1 cup',49,1,12,0],['Grapes','1 cup',104,1,27,0],['Avocado','1/2 fruit',120,1,6,11],['Raisins','1 small box',129,1,34,0],
+  ['Broccoli, cooked','1 cup',55,4,11,1],['Green beans, cooked','1 cup',44,2,10,0],['Spinach, raw','2 cups',14,2,2,0],['Mixed salad greens','2 cups',18,1,3,0],
+  ['Carrots','1 cup',52,1,12,0],['Corn','1 ear',90,3,19,1],['Peas','1/2 cup',62,4,11,0],['Bell pepper','1 medium',31,1,7,0],
+  ['Olive oil','1 tbsp',119,0,0,14],['Ranch dressing','2 tbsp',129,0,2,13],['Mayonnaise','1 tbsp',94,0,0,10],['Ketchup','1 tbsp',20,0,5,0],
+  ['Honey','1 tbsp',64,0,17,0],['Hummus','2 tbsp',70,2,4,5],['Salsa','2 tbsp',10,0,2,0],['Sugar','1 tsp',16,0,4,0],
+  ['Pizza, cheese','1 slice (14")',285,12,36,10],['Cheeseburger','1 burger',303,15,33,12],['Hamburger bun','1 bun',120,4,21,2],['Hot dog with bun','1',290,10,24,17],
+  ['Burrito, bean & cheese','1 burrito',380,15,50,13],['Chicken tenders','3 pieces',260,18,15,14],['Mac and cheese','1 cup',310,12,36,13],['Fried chicken (breast)','1 piece',364,35,13,19],
+  ['Grilled chicken sandwich','1 sandwich',380,32,44,8],['Turkey sandwich','1 sandwich',320,22,36,9],['PB&J sandwich','1 sandwich',380,12,46,17],['Chicken Caesar salad','1 bowl',440,35,15,26],
+  ['Chili with beans','1 cup',260,16,25,11],['Chicken noodle soup','1 cup',120,8,15,3],['Sushi roll (California)','8 pieces',255,9,38,7],['Fried rice','1 cup',238,6,34,9],
+  ['Potato chips','1 oz',152,2,15,10],['Pretzels','1 oz',108,3,23,1],['Popcorn, air-popped','3 cups',93,3,19,1],['Dark chocolate','1 oz',170,2,13,12],
+  ['Chocolate chip cookie','1 medium',148,2,20,7],['Ice cream, vanilla','1/2 cup',137,2,16,7],['Donut, glazed','1 donut',269,4,31,15],['Muffin, blueberry','1 medium',377,5,54,16],
+  ['Coffee, black','1 cup',2,0,0,0],['Latte, 2% milk','16 oz',190,12,18,7],['Orange juice','1 cup',112,2,26,0],['Soda','12 oz can',150,0,39,0],
+  ['Sports drink','20 oz',140,0,34,0],['Beer','12 oz',153,2,13,0],['Light beer','12 oz',103,1,6,0],['Wine, red','5 oz',125,0,4,0],
+  ['Sweet tea','16 oz',180,0,45,0],['Smoothie, fruit','16 oz',250,4,55,2],['Chocolate milk, low fat','1 cup',190,8,30,3],['Almond milk, unsweetened','1 cup',30,1,1,3]
+];
+/* ====== Phase 3: nutrition ("Fuel") ====== */
+let nutri = {}, nutriReady = true, fuelDate = null;
+const MEALS = [['breakfast','Breakfast'],['lunch','Lunch'],['dinner','Dinner'],['snack','Snacks']];
+function NT() { const n = Object.assign({protein:null, calories:null, water:null, macros:false}, P().nutri || {}); const kg = P().units === 'kg';
+  if (n.protein == null) { const bw = (bodyLogs.find(b => nz(b.weight)) || {}).weight; n.protein = bw ? Math.round(kg ? bw * 1.6 : bw * 0.7) : (kg ? 110 : 120); n.proteinAuto = true; }
+  if (n.water == null) n.water = kg ? 2000 : 64; return n; }
+const WU = () => P().units === 'kg' ? 'ml' : 'oz';
+function dayNutri(date) { return nutri[date] || {entries:[], water:0}; }
+function nutriTotals(date) { const d = dayNutri(date), t = {cal:0, p:0, c:0, f:0, water:nz(d.water)}; for (const e of d.entries || []) { t.cal += nz(e.cal); t.p += nz(e.p); t.c += nz(e.c); t.f += nz(e.f); } for (const k of ['cal','p','c','f']) t[k] = Math.round(t[k]); return t; }
+async function saveNutri(date) { const d = dayNutri(date); nutri[date] = d; try { await store.saveNutrition(date, d); } catch (err) { toast('Could not save: ' + err.message, true); } }
+function ring(val, goal, label, unit, color) {
+  const pct = goal ? Math.min(1, val / goal) : 0, R = 34, C = 2 * Math.PI * R;
+  const svg = `<svg viewBox="0 0 80 80" width="76" height="76"><circle cx="40" cy="40" r="${R}" fill="none" stroke="var(--s3)" stroke-width="8"/><circle cx="40" cy="40" r="${R}" fill="none" stroke="${color}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct)}" transform="rotate(-90 40 40)"/></svg>`;
+  const el = h('div', {class:'ring'}); const s = h('div', {class:'ringsvg'}); s.innerHTML = svg; el.append(s, h('b', {text:fmtNum(val) + (unit ? '' : '')}), h('span', {text:label + (goal ? ' / ' + fmtNum(goal) + unit : '')})); return el;
+}
+function fuelHomeCard() {
+  const t = nutriTotals(todayStr()), g = NT();
+  return h('div', {class:'card fuelcard'}, h('div', {class:'row between'}, h('div', {}, h('div', {class:'eyebrow', text:'Today’s fuel'}), h('h3', {text:t.p >= g.protein ? 'Protein goal hit 💪' : (g.protein - t.p) + ' g protein to go'})), h('button', {class:'chipbtn', text:'Open ›', on:{click:() => openFuel()}})),
+    h('div', {class:'rings'}, ring(t.p, g.protein, 'Protein', 'g', 'var(--acc)'), ring(t.cal, g.calories, 'Calories', '', '#d4a017'), ring(t.water, g.water, 'Water', ' ' + WU(), '#3d8fd6')),
+    h('div', {class:'g2'}, h('button', {class:'btn-acc', text:'+ Log food', on:{click:() => { fuelDate = todayStr(); openAddFood(mealNow()); }}}), h('button', {class:'btn-line', text:'💧 +' + (WU() === 'ml' ? '250 ml' : '8 oz'), on:{click:async () => { addWater(todayStr(), WU() === 'ml' ? 250 : 8); renderHome(); }}})));
+}
+function mealNow() { const hr = new Date().getHours(); return hr < 10 ? 'breakfast' : hr < 15 ? 'lunch' : hr < 21 ? 'dinner' : 'snack'; }
+async function addWater(date, n) { const d = dayNutri(date); d.water = Math.max(0, nz(d.water) + n); nutri[date] = d; await saveNutri(date); const g = NT(); if (n > 0 && d.water >= g.water && d.water - n < g.water) toast('💧 Water goal reached!', true); setTimeout(() => checkBadges(), 400); }
+function openFuel(date) { fuelDate = date || fuelDate || todayStr(); setView('fuel'); }
+function renderFuel() {
+  const v = $('v-fuel'), date = fuelDate || todayStr(), t = nutriTotals(date), g = NT(), d = dayNutri(date);
+  v.replaceChildren(h('div', {class:'vtop'}, h('div', {}, h('div', {class:'eyebrow', text:'Nutrition'}), h('h1', {text:'Fuel'})), h('button', {class:'chipbtn', text:'Targets', on:{click:openTargets}})),
+    h('div', {class:'datebar'}, h('button', {class:'btn-ghost', 'aria-label':'Previous day', text:'‹', on:{click:() => { fuelDate = addDays(date, -1); renderFuel(); }}}), h('b', {text:relD(date)}), h('button', {class:'btn-ghost', 'aria-label':'Next day', text:'›', disabled:date >= todayStr(), on:{click:() => { fuelDate = addDays(date, 1); renderFuel(); }}})),
+    h('div', {class:'card'}, h('div', {class:'rings'}, ring(t.p, g.protein, 'Protein', 'g', 'var(--acc)'), ring(t.cal, g.calories, 'Calories', '', '#d4a017'), ring(t.water, g.water, 'Water', ' ' + WU(), '#3d8fd6')),
+      g.macros ? h('div', {class:'fex'}, h('div', {}, h('b', {text:'Carbs'}), h('span', {text:t.c + ' g' + (g.carbs ? ' / ' + g.carbs + ' g' : '')})), h('div', {}, h('b', {text:'Fat'}), h('span', {text:t.f + ' g' + (g.fat ? ' / ' + g.fat + ' g' : '')}))) : null,
+      g.proteinAuto ? h('p', {class:'small', style:'margin:0', text:'Protein target is a starting estimate from your body weight. Set your own in Targets.'}) : null));
+  // water
+  const step = WU() === 'ml' ? 250 : 8, cups = Math.ceil(g.water / step), had = Math.floor(nz(d.water) / step);
+  v.append(h('div', {class:'card'}, h('div', {class:'row between'}, h('h3', {text:'💧 Water'}), h('span', {class:'small', text:nz(d.water) + ' / ' + g.water + ' ' + WU()})),
+    h('div', {class:'cups'}, ...Array.from({length:Math.min(16, cups)}, (_, i) => h('button', {class:'cup' + (i < had ? ' on' : ''), 'aria-label':'Cup ' + (i + 1), on:{click:async () => { const target = (i < had ? i : i + 1) * step; await addWater(date, target - nz(d.water)); renderFuel(); }}}))),
+    h('div', {class:'g2'}, h('button', {class:'btn-line', text:'− ' + step + ' ' + WU(), on:{click:async () => { await addWater(date, -step); renderFuel(); }}}), h('button', {class:'btn-acc', text:'+ ' + step + ' ' + WU(), on:{click:async () => { await addWater(date, step); renderFuel(); }}}))));
+  // meals
+  for (const [k, n] of MEALS) { const es = (d.entries || []).filter(e => (e.meal || 'snack') === k), tot = es.reduce((a, e) => a + nz(e.p), 0), cal = es.reduce((a, e) => a + nz(e.cal), 0);
+    v.append(h('div', {class:'card meal'}, h('div', {class:'row between'}, h('h3', {text:n}), h('span', {class:'small', text:es.length ? Math.round(cal) + ' cal · ' + Math.round(tot) + ' g protein' : ''})),
+      ...es.map(e => h('div', {class:'frow'}, h('button', {class:'t', on:{click:() => editEntry(date, e)}}, h('b', {text:e.name}), h('span', {text:[e.qtyText, Math.round(nz(e.cal)) + ' cal', Math.round(nz(e.p)) + ' g protein'].filter(Boolean).join(' · ')})))),
+      h('button', {class:'link', text:'+ Add to ' + n.toLowerCase(), on:{click:() => openAddFood(k)}}))); }
+  // week trend
+  const days = Array.from({length:7}, (_, i) => addDays(todayStr(), i - 6)), mx = Math.max(g.protein, ...days.map(x => nutriTotals(x).p)) || 1;
+  v.append(h('div', {class:'card'}, h('div', {class:'row between'}, h('h3', {text:'Protein, last 7 days'}), h('span', {class:'small', text:'avg ' + Math.round(days.reduce((a, x) => a + nutriTotals(x).p, 0) / 7) + ' g'})),
+    h('div', {class:'wkbars'}, ...days.map(x => { const p = nutriTotals(x).p; return h('div', {class:'wkb'}, h('i', {class:p >= g.protein ? 'hit' : '', style:`height:${Math.max(4, p / mx * 100)}%`}), h('span', {text:DOWN[DOW[parseD(x).getDay()]].slice(0, 1)})); })),
+    h('p', {class:'small', style:'margin:0', text:'Green bars hit your protein target. Food values are estimates.'})));
+}
+function editEntry(date, e) {
+  const panel = $('sheetIn'); $('sheet').hidden = false; $('sheet').classList.remove('tall');
+  const mult = h('input', {class:'txt', inputmode:'decimal', value:'1'});
+  panel.replaceChildren(h('div', {class:'grab'}), h('h2', {style:'margin:0', text:e.name}), h('p', {class:'small', text:[e.qtyText, Math.round(e.cal) + ' cal', Math.round(e.p) + ' g protein', Math.round(nz(e.c)) + ' g carbs', Math.round(nz(e.f)) + ' g fat'].filter(Boolean).join(' · ')}),
+    h('div', {class:'field'}, h('span', {class:'flabel', text:'Adjust amount (× current)'}), mult),
+    h('button', {class:'btn-acc', text:'Update', on:{click:async () => { const m = parseFloat(mult.value) || 1; for (const k of ['cal','p','c','f']) e[k] = Math.round(nz(e[k]) * m * 10) / 10; e.qtyText = (m !== 1 ? m + ' × ' : '') + (e.qtyText || ''); await saveNutri(date); closeSheet(true); renderFuel(); }}}),
+    h('button', {class:'btn-line warn', text:'Remove', on:{click:async () => { const d = dayNutri(date); d.entries = d.entries.filter(x => x !== e); await saveNutri(date); closeSheet(true); renderFuel(); }}}),
+    h('button', {class:'btn-ghost', text:'Cancel', on:{click:() => closeSheet(true)}}));
+}
+function recentFoods() { const seen = new Map(); for (const dt of Object.keys(nutri).sort().reverse()) for (const e of (nutri[dt].entries || [])) { const k = keyOf(e.name); if (!seen.has(k)) seen.set(k, e); if (seen.size >= 25) break; } return [...seen.values()]; }
+async function offSearch(q) {
+  const digits = /^\d{8,14}$/.test(q.trim());
+  const url = digits ? `https://world.openfoodfacts.org/api/v2/product/${q.trim()}.json?fields=product_name,brands,nutriments,serving_size,serving_quantity`
+    : `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=15&fields=product_name,brands,nutriments,serving_size,serving_quantity`;
+  const r = await fetch(url); if (!r.ok) throw new Error('Food database unavailable'); const j = await r.json();
+  const prods = digits ? (j.product ? [j.product] : []) : (j.products || []);
+  return prods.filter(p => p.product_name && p.nutriments).map(p => { const n = p.nutriments, sv = nz(p.serving_quantity);
+    const per = k => sv && n[k + '_serving'] != null ? n[k + '_serving'] : n[k + '_100g']; const kc = sv && n['energy-kcal_serving'] != null ? n['energy-kcal_serving'] : n['energy-kcal_100g'];
+    return {name:(p.product_name + (p.brands ? ' (' + String(p.brands).split(',')[0] + ')' : '')).slice(0, 70), serving:sv && n['energy-kcal_serving'] != null ? (p.serving_size || sv + ' g') : '100 g', cal:nz(kc), p:nz(per('proteins')), c:nz(per('carbohydrates')), f:nz(per('fat')), src:'off'}; }).filter(x => x.cal || x.p);
+}
+function openAddFood(meal) {
+  const date = fuelDate || todayStr(); const panel = $('sheetIn'); $('sheet').hidden = false; $('sheet').classList.add('tall');
+  let tab = 'search', mealK = meal || mealNow();
+  const q = h('input', {class:'txt', type:'search', placeholder:'Search foods or enter a barcode', on:{input:() => drawResults()}, onkeydown:null});
+  const list = h('div', {class:'hlist'}), onlineBox = h('div', {class:'hlist'});
+  const pick = f => pickAmount(date, mealK, f);
+  const row = f => h('div', {class:'frow'}, h('button', {class:'t', on:{click:() => pick(f)}}, h('b', {text:f.name}), h('span', {text:[f.serving, Math.round(f.cal) + ' cal', Math.round(f.p) + ' g protein'].join(' · ')})), h('button', {class:'chipbtn', text:'+', 'aria-label':'Add ' + f.name, on:{click:() => pick(f)}}));
+  const builtin = () => FOODS.map(([n, s, cal, p, c, f]) => ({name:n, serving:s, cal, p, c, f, src:'base'}));
+  let timer = null;
+  const drawResults = () => { const t = keyOf(q.value);
+    if (tab === 'recent') { const r = recentFoods(); list.replaceChildren(...(r.length ? r.map(e => row({name:e.name, serving:e.qtyText || '1 serving', cal:e.cal, p:e.p, c:e.c, f:e.f, src:'recent'})) : [h('p', {class:'small', text:'Foods you log will show up here for quick adding.'})])); onlineBox.replaceChildren(); return; }
+    const words = t.split(/\s+/).filter(Boolean), base = builtin().filter(f => !words.length || words.every(w => keyOf(f.name).includes(w))).slice(0, words.length ? 30 : 40);
+    const mine = (P().myFoods || []).filter(f => !words.length || words.every(w => keyOf(f.name).includes(w))).map(f => Object.assign({src:'mine'}, f));
+    list.replaceChildren(...[...mine, ...base].map(row)); if (!list.children.length) list.append(h('p', {class:'small', text:'No common foods match. Checking the online database…'}));
+    clearTimeout(timer); onlineBox.replaceChildren();
+    if (t.length >= 3) timer = setTimeout(async () => { onlineBox.replaceChildren(h('p', {class:'small', text:'Searching packaged foods…'}));
+      try { const r = await offSearch(q.value); onlineBox.replaceChildren(r.length ? h('div', {class:'eyebrow', style:'margin-top:8px', text:'Packaged & brand foods'}) : h('p', {class:'small', text:'No packaged foods found.'}), ...r.map(row), r.length ? h('p', {class:'small', text:'From Open Food Facts, a free community database. Check labels for exact values.'}) : null); }
+      catch (err) { onlineBox.replaceChildren(h('p', {class:'small', text:'Online food search unavailable right now. Use Quick add.'})); } }, 500);
+  };
+  const quick = () => { const f = {name:h('input', {class:'txt', placeholder:'e.g. Leftover lasagna'}), cal:h('input', {class:'txt', inputmode:'numeric', placeholder:'0'}), p:h('input', {class:'txt', inputmode:'decimal', placeholder:'0'}), c:h('input', {class:'txt', inputmode:'decimal', placeholder:'0'}), fat:h('input', {class:'txt', inputmode:'decimal', placeholder:'0'})};
+    const save = h('input', {type:'checkbox'});
+    return h('div', {class:'view', style:'gap:10px'}, h('div', {class:'field'}, h('span', {class:'flabel', text:'Name'}), f.name),
+      h('div', {class:'g2'}, h('div', {class:'field'}, h('span', {class:'flabel', text:'Calories'}), f.cal), h('div', {class:'field'}, h('span', {class:'flabel', text:'Protein (g)'}), f.p)),
+      h('div', {class:'g2'}, h('div', {class:'field'}, h('span', {class:'flabel', text:'Carbs (g)'}), f.c), h('div', {class:'field'}, h('span', {class:'flabel', text:'Fat (g)'}), f.fat)),
+      h('label', {class:'row', style:'gap:8px'}, save, h('span', {class:'small', text:'Save to My foods for next time'})),
+      h('button', {class:'btn-acc', text:'Add', on:{click:async () => { const food = {name:f.name.value.trim() || 'Quick add', serving:'1 serving', cal:nz(f.cal.value), p:nz(f.p.value), c:nz(f.c.value), f:nz(f.fat.value)};
+        if (!food.cal && !food.p) { toast('Enter calories or protein'); return; }
+        if (save.checked) { const mf = (P().myFoods || []).filter(x => keyOf(x.name) !== keyOf(food.name)); mf.unshift(food); await savePrefs({myFoods:mf.slice(0, 60)}); }
+        await addEntry(date, mealK, food, 1); }}})); };
+  const body = h('div', {class:'view', style:'gap:10px'});
+  const draw = () => { if (tab === 'quick') body.replaceChildren(quick()); else { body.replaceChildren(tab === 'search' ? q : null, list, onlineBox); drawResults(); } };
+  panel.replaceChildren(h('div', {class:'grab'}), h('div', {class:'row between'}, h('h2', {style:'margin:0', text:'Add food'}), h('button', {class:'btn-ghost', text:'✕', 'aria-label':'Close', on:{click:() => closeSheet(true)}})),
+    segCtl(MEALS.map(([k, n]) => [k, n]), mealK, k => mealK = k), segCtl([['search','Search'],['recent','Recent'],['quick','Quick add']], tab, k => { tab = k; draw(); }), body);
+  draw(); setTimeout(() => q.focus && tab === 'search' && q.focus(), 300);
+}
+function pickAmount(date, meal, f) {
+  const panel = $('sheetIn'); const per100 = /^100 ?g$/.test(f.serving || '');
+  let m = 1; const out = h('p', {class:'small'}); const amt = h('input', {class:'txt', inputmode:'decimal', value:per100 ? '100' : '1'});
+  const upd = () => { const v = parseFloat(amt.value) || 0; m = per100 ? v / 100 : v; out.textContent = `${Math.round(f.cal * m)} cal · ${Math.round(f.p * m)} g protein · ${Math.round(nz(f.c) * m)} g carbs · ${Math.round(nz(f.f) * m)} g fat`; };
+  amt.addEventListener('input', upd);
+  panel.replaceChildren(h('div', {class:'grab'}), h('h2', {style:'margin:0', text:f.name}), h('p', {class:'small', text:'Per ' + f.serving + ': ' + Math.round(f.cal) + ' cal, ' + Math.round(f.p) + ' g protein'}),
+    h('div', {class:'field'}, h('span', {class:'flabel', text:per100 ? 'How many grams?' : 'How many servings? (' + f.serving + ' each)'}), amt),
+    per100 ? null : h('div', {class:'row', style:'gap:6px;flex-wrap:wrap'}, ...[0.5, 1, 1.5, 2, 3].map(x => h('button', {class:'chipbtn', text:'×' + x, on:{click:() => { amt.value = String(x); upd(); }}}))),
+    out, h('button', {class:'btn-acc', style:'padding:14px', text:'Add to ' + (MEALS.find(x => x[0] === meal) || [,'meal'])[1].toLowerCase(), on:{click:() => addEntry(date, meal, f, m, per100 ? (parseFloat(amt.value) || 0) + ' g' : null)}}),
+    h('button', {class:'btn-ghost', text:'‹ Back', on:{click:() => openAddFood(meal)}}));
+  upd();
+}
+async function addEntry(date, meal, f, m, qtyText) {
+  const d = dayNutri(date); d.entries = d.entries || [];
+  d.entries.push({id:Date.now().toString(36), meal, name:f.name, qtyText:qtyText || (m === 1 ? f.serving : m + ' × ' + f.serving), cal:Math.round(f.cal * m), p:Math.round(f.p * m * 10) / 10, c:Math.round(nz(f.c) * m * 10) / 10, f:Math.round(nz(f.f) * m * 10) / 10});
+  nutri[date] = d; await saveNutri(date); closeSheet(true); toast('Added ' + f.name, true);
+  if (view === 'fuel') renderFuel(); else if (view === 'home') renderHome();
+  setTimeout(() => checkBadges(), 400);
+}
+function openTargets() {
+  const g = NT(), panel = $('sheetIn'); $('sheet').hidden = false; $('sheet').classList.add('tall');
+  const inp = (v, ph) => h('input', {class:'txt', inputmode:'numeric', value:v != null ? String(v) : '', placeholder:ph || ''});
+  const pr = inp((P().nutri || {}).protein, String(g.protein)), cal = inp(g.calories, 'Optional'), wa = inp((P().nutri || {}).water, String(g.water)), cb = inp(g.carbs, 'Optional'), ft = inp(g.fat, 'Optional');
+  let macros = !!g.macros;
+  panel.replaceChildren(h('div', {class:'grab'}), h('h2', {style:'margin:0', text:'Nutrition targets'}),
+    h('p', {class:'small', text:'Set what matters to you. Many lifters aim for about 0.7–1 g of protein per pound of body weight (1.6–2.2 g per kg). Leave calories blank to just track. For medical or weight-loss guidance, talk with your doctor or a registered dietitian.'}),
+    h('div', {class:'g2'}, h('div', {class:'field'}, h('span', {class:'flabel', text:'Protein (g / day)'}), pr), h('div', {class:'field'}, h('span', {class:'flabel', text:'Calories / day'}), cal)),
+    h('div', {class:'field'}, h('span', {class:'flabel', text:'Water (' + WU() + ' / day)'}), wa),
+    toggleRow('Track carbs and fat', 'Shows carbs and fat on the Fuel screen.', macros, v => { macros = v; mb.hidden = !v; }),
+    (() => { const mb = h('div', {class:'g2', hidden:!macros}, h('div', {class:'field'}, h('span', {class:'flabel', text:'Carbs (g)'}), cb), h('div', {class:'field'}, h('span', {class:'flabel', text:'Fat (g)'}), ft)); window.mb = mb; return mb; })(),
+    h('button', {class:'btn-acc', text:'Save targets', on:{click:async () => { const n = x => { const v = parseInt(x.value, 10); return v > 0 ? v : null; };
+      await savePrefs({nutri:{protein:n(pr), calories:n(cal), water:n(wa), carbs:n(cb), fat:n(ft), macros}}); closeSheet(true); toast('Targets saved', true); if (view === 'fuel') renderFuel(); else if (view === 'home') renderHome(); }}}),
+    h('button', {class:'btn-ghost', text:'Cancel', on:{click:() => closeSheet(true)}}));
+  var mb = window.mb;
+}
+async function loadNutrition() { try { nutri = await store.listNutrition(addDays(todayStr(), -400)); nutriReady = true; } catch (err) { nutri = {}; nutriReady = !/relation|does not exist|schema/i.test(err.message || ''); } }
+function nutriStats() { const g = NT(); let days = 0, pHit = 0, wHit = 0, streak = 0; const ds = Object.keys(nutri).sort();
+  for (const d of ds) { const t = nutriTotals(d), logged = (nutri[d].entries || []).length; if (logged) days++; if (logged && t.p >= g.protein) pHit++; if (t.water >= g.water) wHit++; }
+  for (let i = 0; i < 400; i++) { const d = addDays(todayStr(), -i); if ((dayNutri(d).entries || []).length) streak++; else if (i > 0) break; }
+  return {days, pHit, wHit, streak}; }
+/* ====== Phase 3: built-in exercise demos ====== */
+const DST = {A:[60,110], K:[60,88], H:[60,66], S:[60,36], E:[61,52], W:[62,68]};
+const DEMOS = {
+  squat:{name:'Squat', eq:'barback', A:{...DST, E:[52,46], W:[58,36]}, B:{A:[60,110], K:[70,90], H:[49,92], S:[64,64], E:[56,74], W:[62,64]}, cues:['Feet about shoulder-width, toes slightly out.','Sit hips back and down; knees track over toes.','Chest up, brace your core, drive up through your whole foot.']},
+  hinge:{name:'Hip hinge', eq:'bar', A:{...DST, W:[62,70]}, B:{A:[60,110], K:[65,92], H:[44,80], S:[70,64], E:[70,80], W:[70,95]}, cues:['Push your hips back like closing a car door with your butt.','Keep a flat back and the weight close to your legs.','Stand tall by squeezing your glutes, not leaning back.']},
+  lunge:{name:'Lunge', eq:'db', A:{...DST, K2:[60,88], A2:[60,110]}, B:{A:[76,110], K:[76,88], H:[58,84], S:[58,54], E:[59,70], W:[60,84], K2:[48,104], A2:[30,108]}, cues:['Take a long step; both knees bend to about 90°.','Front knee stays over your foot, torso tall.','Push through the front heel to come back up.']},
+  bench:{name:'Press (lying)', eq:'bench', A:{A:[86,110], K:[80,84], H:[60,80], S:[32,80], E:[32,64], W:[32,48]}, B:{A:[86,110], K:[80,84], H:[60,80], S:[32,80], E:[42,90], W:[34,70]}, lying:true, cues:['Shoulder blades pinched back and down, feet planted.','Lower to mid-chest with elbows about 45° from your body.','Press up and slightly back over your shoulders.']},
+  pushup:{name:'Push-up', eq:'none', A:{A:[102,106], K:[86,100], H:[70,94], S:[42,82], E:[42,95], W:[42,108]}, B:{A:[102,106], K:[86,103], H:[70,101], S:[42,98], E:[54,100], W:[42,108]}, lying:true, cues:['Hands under shoulders, body in one straight line.','Lower your chest toward the floor with elbows angled back.','Squeeze your glutes and core the whole time. Knees down is fine.']},
+  press:{name:'Overhead press', eq:'bar', A:{...DST, E:[52,46], W:[60,34]}, B:{...DST, E:[61,20], W:[62,6]}, cues:['Start with the weight at your shoulders, core braced.','Press straight up, moving your head back slightly as it passes.','Finish with arms locked out over your mid-foot.']},
+  row:{name:'Row', eq:'db', A:{A:[60,110], K:[66,92], H:[46,78], S:[72,62], E:[72,78], W:[72,92]}, B:{A:[60,110], K:[66,92], H:[46,78], S:[72,62], E:[60,70], W:[68,82]}, cues:['Hinge forward with a flat back.','Pull your elbow back toward your hip.','Squeeze your shoulder blade, then lower with control.']},
+  pull:{name:'Pull-up / pulldown', eq:'pullbar', A:{A:[62,108], K:[62,88], H:[60,66], S:[60,36], E:[60,22], W:[60,10]}, B:{A:[62,90], K:[62,70], H:[60,48], S:[60,18], E:[46,18], W:[60,10]}, cues:['Start from a full hang with shoulders engaged.','Pull your elbows down toward your ribs.','Chin over the bar (or bar to upper chest), then lower slowly.']},
+  curl:{name:'Curl', eq:'db', A:{...DST}, B:{...DST, W:[56,40]}, cues:['Elbows pinned at your sides.','Curl up without swinging your body.','Lower slowly. The way down counts too.']},
+  triceps:{name:'Triceps extension', eq:'db', A:{...DST, E:[64,16], W:[54,30]}, B:{...DST, E:[64,16], W:[66,0]}, cues:['Keep your elbows pointing forward and still.','Only your forearms move.','Fully straighten your arms at the top.']},
+  raise:{name:'Shoulder raise', eq:'db', A:{...DST}, B:{...DST, E:[74,40], W:[88,38]}, cues:['Slight bend in the elbows.','Raise to shoulder height, no higher.','Control the weight down; don’t swing.']},
+  core:{name:'Crunch / core', eq:'none', A:{A:[92,108], K:[78,90], H:[62,106], S:[32,106], E:[24,96], W:[28,102]}, B:{A:[92,108], K:[78,90], H:[62,106], S:[40,90], E:[30,82], W:[36,86]}, lying:true, cues:['Press your lower back gently into the floor.','Breathe out as you curl up.','Move slowly and keep your neck relaxed.']},
+  bridge:{name:'Glute bridge', eq:'none', A:{A:[84,108], K:[78,88], H:[58,104], S:[30,104], E:[40,106], W:[50,106]}, B:{A:[84,108], K:[78,84], H:[58,84], S:[30,104], E:[40,106], W:[50,106]}, lying:true, cues:['Feet flat, about hip-width.','Drive through your heels and squeeze your glutes.','Pause at the top with a straight line from knees to shoulders.']},
+  calf:{name:'Calf raise', eq:'none', A:{...DST}, B:{A:[60,102], K:[60,80], H:[60,58], S:[60,28], E:[61,44], W:[62,60]}, toes:true, cues:['Rise onto the balls of your feet.','Pause at the top.','Lower slowly all the way down.']},
+  carry:{name:'Carry / walk', eq:'db', A:{...DST, K:[66,88], A:[70,110], K2:[56,90], A2:[50,110]}, B:{...DST, K:[56,90], A:[50,110], K2:[66,88], A2:[70,110]}, cues:['Stand tall with shoulders back.','Short, steady steps.','Brace your core; don’t let the weight pull you sideways.']}
+};
+const DEMO_MAP = [[/calf/, 'calf'], [/hip thrust|glute bridge|bridge/, 'bridge'], [/lunge|split squat|step.?up|bulgarian/, 'lunge'], [/squat|leg press|wall sit|sit.?to.?stand/, 'squat'], [/deadlift|rdl|romanian|good morning|swing|hinge|back extension|hyperextension/, 'hinge'],
+  [/push.?up|dip/, 'pushup'], [/bench|chest press|floor press|incline|decline|pullover|fly|flye|pec deck/, 'bench'], [/overhead|shoulder press|military|arnold|push press|landmine press/, 'press'], [/pull.?up|chin.?up|pulldown|pull.?down/, 'pull'], [/row/, 'row'],
+  [/curl/, 'curl'], [/tricep|skull|extension|pushdown|kickback/, 'triceps'], [/raise|reverse fly|face pull|pull.?apart/, 'raise'], [/crunch|sit.?up|plank|dead bug|leg raise|hollow|ab |abs|core|twist|bird dog|pallof/, 'core'], [/carry|farmer|march|walk/, 'carry']];
+function demoFor(name) { const n = keyOf(name) + ' '; for (const [re, k] of DEMO_MAP) if (re.test(n)) return k; return null; }
+function demoEl(key, size = 160, fixedT = null) {
+  const D = DEMOS[key]; if (!D) return null; const ns = 'http://www.w3.org/2000/svg', mk = (t, a) => { const e = document.createElementNS(ns, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  const svg = mk('svg', {viewBox:'0 0 120 120', width:size, height:size, class:'demo', role:'img', 'aria-label':D.name + ' demonstration'});
+  svg.append(mk('line', {x1:4, y1:111, x2:116, y2:111, stroke:'var(--line2)', 'stroke-width':2}));
+  if (D.eq === 'bench') svg.append(mk('rect', {x:18, y:84, width:56, height:6, rx:2, fill:'var(--s3)'}), mk('rect', {x:44, y:90, width:5, height:21, fill:'var(--s3)'}));
+  if (D.eq === 'pullbar') svg.append(mk('line', {x1:30, y1:9, x2:90, y2:9, stroke:'var(--faint)', 'stroke-width':3, 'stroke-linecap':'round'}));
+  const ink = 'var(--ink)', limb = {stroke:ink, 'stroke-width':5, 'stroke-linecap':'round', 'stroke-linejoin':'round', fill:'none'};
+  const leg2 = mk('polyline', {...limb, opacity:.35}), body = mk('polyline', limb), arm = mk('polyline', limb), foot = mk('line', limb), head = mk('circle', {r:8, fill:ink});
+  const gear = mk('g', {fill:'var(--acc)'}); svg.append(leg2, body, arm, foot, head, gear);
+  const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  const pose = t => { const o = {}; for (const k of ['A','K','H','S','E','W','K2','A2']) { const a = D.A[k] || (k === 'K2' ? D.A.K : k === 'A2' ? D.A.A : null), b = D.B[k] || (k === 'K2' ? D.B.K : k === 'A2' ? D.B.A : null); o[k] = lerp(a, b, t); } return o; };
+  const P2 = p => p.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ');
+  const draw = t => { const p = pose(t), dx = p.S[0] - p.H[0], dy = p.S[1] - p.H[1], L = Math.hypot(dx, dy) || 1;
+    body.setAttribute('points', P2([p.A, p.K, p.H, p.S])); leg2.setAttribute('points', P2([p.H, p.K2, p.A2])); arm.setAttribute('points', P2([p.S, p.E, p.W]));
+    const toeY = D.toes ? 110 : p.A[1]; foot.setAttribute('x1', p.A[0]); foot.setAttribute('y1', p.A[1]); foot.setAttribute('x2', p.A[0] + 9); foot.setAttribute('y2', toeY);
+    head.setAttribute('cx', p.S[0] + dx / L * 11); head.setAttribute('cy', p.S[1] + dy / L * 11);
+    gear.replaceChildren();
+    const at = D.eq === 'barback' ? [p.S[0] + 2, p.S[1] - 2] : p.W;
+    if (D.eq === 'bar' || D.eq === 'barback' || D.eq === 'bench') gear.append(mk('circle', {cx:at[0], cy:at[1], r:D.eq === 'bench' ? 9 : 11, fill:'none', stroke:'var(--acc)', 'stroke-width':4}), mk('circle', {cx:at[0], cy:at[1], r:2.5}));
+    if (D.eq === 'db') gear.append(mk('rect', {x:p.W[0] - 7, y:p.W[1] - 3, width:14, height:6, rx:2}));
+  };
+  let start = null; const loop = ts => { if (!svg.isConnected && start !== null) return; if (start === null) start = ts; const ph = ((ts - start) / 2400) % 1, t = ph < .5 ? ease(ph * 2) : ease(2 - ph * 2); draw(t); requestAnimationFrame(loop); };
+  const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+  if (fixedT != null || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) { draw(fixedT != null ? fixedT : 1); return svg; }
+  draw(0); requestAnimationFrame(loop); return svg;
+}
+function demoCard(name) { const k = demoFor(name); if (!k) return null; const D = DEMOS[k];
+  return h('div', {class:'democard'}, demoEl(k, 180), h('div', {class:'grow'}, h('div', {class:'eyebrow', text:'Movement: ' + D.name}), h('ul', {class:'pnotes', style:'margin:4px 0 0'}, ...D.cues.map(c => h('li', {text:c}))))); }
+
 async function renderMe() {
   const v = $('v-me'); const nm = profile.display_name || user.name || '';
   const avBtn = h('button', {class:'avbtn', 'aria-label':'Change avatar', on:{click:() => { const s = v.querySelector('.setsec[data-k=avatar]'); if (s) { s.open = true; s.scrollIntoView({behavior:'smooth', block:'start'}); } }}}, avatarEl(meAsPerson(), 'xl'));
@@ -1901,6 +2158,7 @@ async function renderMe() {
     sec('avatar', 'stone', 'Avatar', 'Mill avatars, emoji or a photo', avatarCard),
     sec('look', 'spool', 'Look & feel', 'Light or dark, colors, your logo', lookCard),
     sec('training', 'dumbbell', 'Training settings', 'Units, rest timers, plates, RPE', trainingCard),
+    sec('nutrition', 'pail', 'Nutrition targets', 'Protein, calories and water goals', () => { const g = NT(); return h('div', {class:'card'}, h('div', {class:'fex'}, h('div', {}, h('b', {text:'Protein'}), h('span', {text:g.protein + ' g / day' + (g.proteinAuto ? ' (estimate)' : '')})), h('div', {}, h('b', {text:'Calories'}), h('span', {text:g.calories ? g.calories + ' / day' : 'Not set'})), h('div', {}, h('b', {text:'Water'}), h('span', {text:g.water + ' ' + WU() + ' / day'}))), h('div', {class:'g2'}, h('button', {class:'btn-acc', text:'Edit targets', on:{click:openTargets}}), h('button', {class:'btn-line', text:'Open Fuel', on:{click:() => openFuel()}}))); }),
     sec('home', 'mill', 'Home screen', 'Your why and what shows on Home', homePrefsCard),
     sec('health', 'pulse', 'Health & coach info', 'Private: only you and the AI coach', healthCard),
     sec('reminders', 'whistle', 'Reminders', 'Daily workout notifications', remindersCard),
@@ -1985,8 +2243,9 @@ function exDetail(name, opts = {}) {
   const hist = historyFor(name).slice(0, 6), b = bestBefore(name, '9999'), cue = cueFor(name), et = defaultEtype(name), inf = exInfo(name);
   const note = h('textarea', {placeholder:'Your notes: seat height, grip, cues…'}); note.value = stickyNote(name);
   panel.replaceChildren(h('div', {class:'grab'}), h('div', {class:'row between'}, h('div', {}, h('div', {class:'eyebrow', text:(muscleOf(name) || 'Exercise') + (inf && inf.alts ? ' · ' + allExercises().find(x => keyOf(x.name) === keyOf(name))?.equip : '')}), h('h1', {style:'font-size:30px', text:name})), h('button', {class:'btn-ghost', text:'✕', on:{click:() => closeSheet(true)}})),
+    demoCard(name),
     cue ? h('p', {class:'howto', text:cue}) : null,
-    h('a', {class:'btn-line demo', href:demoUrl(name), target:'_blank', rel:'noopener'}, '▶ Watch a form demo'),
+    h('a', {class:'btn-line demo', href:demoUrl(name), target:'_blank', rel:'noopener'}, '▶ Watch a video demo'),
     h('div', {class:'tiles'}, tile(b.w ? b.w + ' ' + U() : (b.r ? b.r : '—'), et === 'time' ? 'Longest' : b.w ? 'Heaviest' : 'Most reps'), tile(b.e ? Math.round(b.e) : '—', 'Best est. 1RM'), tile(historyFor(name).length, 'Sessions')),
     hist.length ? h('div', {class:'fex'}, ...hist.map(x => h('div', {}, h('b', {text:shortD(x.date)}), h('span', {text:x.sets.map(s => fmtSet(s, et)).join(', ')})))) : h('p', {class:'small', text:'You haven’t logged this yet.'}),
     h('div', {class:'field'}, h('span', {class:'flabel', text:'My notes (shows every time you do this exercise)'}), note),
@@ -2350,7 +2609,7 @@ function personalizeCard() {
   card.append(h('div', {class:'field'}, h('span', {class:'flabel', text:'Your why (shows on Home)'}), motto),
     h('span', {class:'flabel', text:'Open the app to'}), segCtl([['home','Home'],['today','Today’s workout']], draft.startTab, k => draft.startTab = k),
     h('span', {class:'flabel', text:'Show on Home'}),
-    ...[['recap','Weekly recap'],['badges','Badges'],['coach','AI coach card'],['recovery','Recovery map'],['body','Monthly check-in reminder'],['volume','Weekly volume chart'],['prs','Recent PRs'],['last','Last workout'],['muscle','Muscle balance'],['friends','Friends activity']].map(([k, l]) => toggleRow(l, '', draft.home[k] !== false, v => draft.home[k] = v)));
+    ...[['fuel','Nutrition (fuel) card'],['recap','Weekly recap'],['badges','Badges'],['coach','AI coach card'],['recovery','Recovery map'],['body','Monthly check-in reminder'],['volume','Weekly volume chart'],['prs','Recent PRs'],['last','Last workout'],['muscle','Muscle balance'],['friends','Friends activity']].map(([k, l]) => toggleRow(l, '', draft.home[k] !== false, v => draft.home[k] = v)));
   const msg = h('div', {class:'msg', role:'status'});
   card.append(h('button', {class:'btn-acc', style:'padding:14px', text:'Save personalization', on:{click:async () => { try { await savePrefs(draft); toast('Saved. Looking good.', true); renderMe(); } catch (err) { msg.className = 'msg err'; msg.textContent = err.message; } }}}), msg);
   return card;
@@ -2528,9 +2787,89 @@ const PRESETS = [
   ['runner','Runner’s Strength','Two short strength days to make you a stronger, more durable runner. Leaves room for 3 runs.',{goal:'endurance', level:'beg', weeks:8, days:2, minutes:30, equip:['db'], cardio:3}],
   ['beginner-gym','First 6 Weeks in the Gym','Learn the main lifts with machines and dumbbells, three full-body days.',{goal:'general', level:'beg', weeks:6, days:3, minutes:45, equip:['db','bench','cable','machine','treadmill'], cardio:1}]
 ].map(([id, name, desc, inp], i) => { const g = generateProgram(inp, 1); return Object.assign(g, {id, name, desc, custom:false, preset:true}); });
-const LIB = [...PROGRAMS.filter(p => p.id !== 'blank'), ...PRESETS];
+/* ====== Phase 3: cardio programs ====== */
+const RUNWEEKS = (arr) => arr.map(a => ({aim:a}));
+const C25K_A = ['Brisk 5-min walk, then 8 rounds of 60 s jog / 90 s walk. 5-min cool-down walk.','Warm-up walk, then 6 rounds of 90 s jog / 2 min walk. Cool down.','Warm-up walk, then 2 rounds of: 90 s jog, 90 s walk, 3 min jog, 3 min walk.','Warm-up, then jog 3 min, walk 90 s, jog 5 min, walk 2½ min, jog 3 min, walk 90 s, jog 5 min.','Warm-up, then 3 rounds of 5 min jog / 3 min walk.','Warm-up, then jog 5 min, walk 3, jog 8, walk 3, jog 5.','Warm-up walk, then jog 25 minutes without stopping. Easy pace!','Warm-up walk, then jog 28 minutes.','Warm-up walk, then jog 30 minutes (or a full 5K). You did it! 🎉'];
+const C25K_B = ['Brisk 5-min walk, then 8 rounds of 60 s jog / 90 s walk. Cool down.','Warm-up walk, then 6 rounds of 90 s jog / 2 min walk.','Warm-up walk, then 2 rounds of: 90 s jog, 90 s walk, 3 min jog, 3 min walk.','Warm-up, then jog 3 min, walk 90 s, jog 5 min, walk 2½ min, jog 3 min, walk 90 s, jog 5 min.','Warm-up, then jog 8 min, walk 5 min, jog 8 min.','Warm-up, then jog 10 min, walk 3 min, jog 10 min.','Warm-up walk, then jog 25 minutes.','Warm-up walk, then jog 28 minutes.','Warm-up walk, then jog 30 minutes.'];
+const C25K_C = ['Brisk 5-min walk, then 8 rounds of 60 s jog / 90 s walk. Cool down.','Warm-up walk, then 6 rounds of 90 s jog / 2 min walk.','Warm-up walk, then 2 rounds of: 90 s jog, 90 s walk, 3 min jog, 3 min walk.','Warm-up, then jog 3 min, walk 90 s, jog 5 min, walk 2½ min, jog 3 min, walk 90 s, jog 5 min.','Warm-up walk, then jog 20 minutes without stopping. Big milestone!','Warm-up walk, then jog 25 minutes.','Warm-up walk, then jog 25 minutes.','Warm-up walk, then jog 28 minutes.','Race day: jog 30 minutes or a full 5K (3.1 miles). 🏁'];
+const Z2 = w => ['30 min','30 min','35 min','40 min','40 min','45 min','45 min','50 min'][w];
+const Z2LONG = w => ['45 min','50 min','55 min','60 min','50 min (lighter week)','65 min','70 min','75 min'][w];
+const WALK = ['15 min easy walk.','20 min easy walk.','20 min walk, last 5 min a little brisker.','25 min walk at a steady pace.','25 min walk with 3 × 1 min brisk pickups.','30 min walk with 4 × 1 min brisk pickups or a gentle hill.','30–35 min brisk walk.','35–40 min brisk walk, or about 2 miles.'];
+const WALKLONG = ['20 min easy walk somewhere you enjoy.','25 min walk.','30 min walk.','35 min walk.','30 min walk (lighter week).','40 min walk.','45 min walk.','50 min walk or about 2.5 miles. Celebrate! 🎉'];
+const MOB = {label:'Mobility & stretch', kind:'rest', aim:'Optional 10 min: hip, hamstring, calf and chest stretches.', exercises:[]};
+const CARDIO_PROGRAMS = [
+  {id:'c25k', name:'Couch to 5K', cardioOnly:true, goal:'endurance', level:'beg', weeks:9, perWeek:0, minutes:30, equip:[], tags:['9 weeks','3 runs / wk','Beginner'], desc:'Go from walking to running 30 minutes (about a 5K) in 9 weeks with three short run-walk sessions a week. Slow is perfect.',
+    notes:['Run at a pace where you could still talk in short sentences.','Repeat a week if it felt too hard. There’s no rush.','Good shoes matter more than speed. Rest days help your legs adapt.'],
+    days:{mon:{label:'Run-walk', kind:'cardio', aim:C25K_A[0], byWeek:RUNWEEKS(C25K_A), exercises:[]}, tue:MOB, wed:{label:'Run-walk', kind:'cardio', aim:C25K_B[0], byWeek:RUNWEEKS(C25K_B), exercises:[]}, thu:{label:'Rest day', kind:'rest', aim:'Rest or an easy walk.', exercises:[]}, fri:{label:'Rest day', kind:'rest', aim:'', exercises:[]}, sat:{label:'Run-walk', kind:'cardio', aim:C25K_C[0], byWeek:RUNWEEKS(C25K_C), exercises:[]}, sun:{label:'Rest day', kind:'rest', aim:'', exercises:[]}}},
+  {id:'zone2', name:'Zone 2 Base Builder', cardioOnly:true, goal:'endurance', level:'beg', weeks:8, perWeek:0, minutes:45, equip:[], tags:['8 weeks','4 cardio / wk','All levels'], desc:'Build a bigger aerobic engine with easy, conversational cardio four days a week and one longer weekend session. Any machine or outdoors.',
+    notes:['Zone 2 means easy: you can talk in full sentences and breathe through your nose. Many people land around 60–70% of max heart rate.','Walk, jog, bike, row, swim or use the elliptical. Mix it up.','Week 5 is lighter on purpose so your body can absorb the work.'],
+    days:{mon:{label:'Rest day', kind:'rest', aim:'', exercises:[]}, tue:{label:'Zone 2', kind:'cardio', aim:Z2(0) + ' easy, conversational pace.', byWeek:Array.from({length:8}, (_, w) => ({aim:Z2(w) + ' easy, conversational pace.'})), exercises:[]}, wed:MOB,
+      thu:{label:'Zone 2', kind:'cardio', aim:Z2(0) + ' easy pace.', byWeek:Array.from({length:8}, (_, w) => ({aim:Z2(w) + ' easy pace' + (w >= 4 ? ', finish with 4 × 20 s relaxed strides.' : '.')})), exercises:[]}, fri:{label:'Rest day', kind:'rest', aim:'', exercises:[]},
+      sat:{label:'Long Zone 2', kind:'cardio', aim:Z2LONG(0) + ' steady and easy.', byWeek:Array.from({length:8}, (_, w) => ({aim:Z2LONG(w) + ' steady and easy.'})), exercises:[]}, sun:{label:'Easy walk', kind:'cardio', aim:'20–30 min relaxed walk.', exercises:[]}}},
+  {id:'walk8', name:'Walking Strong', cardioOnly:true, goal:'healthy', level:'beg', weeks:8, perWeek:0, minutes:30, equip:[], tags:['8 weeks','5 walks / wk','Gentle'], desc:'A gentle plan for building a daily walking habit, from 15 minutes to 40. Great for starting out, coming back, or staying active at any age.',
+    notes:['Walk tall, swing your arms and land softly.','Brisk means you can talk but not sing.','Sore or tired? Repeat the week. Check with your doctor first if you have a heart, lung or joint condition.'],
+    days:{mon:{label:'Walk', kind:'cardio', aim:WALK[0], byWeek:RUNWEEKS(WALK), exercises:[]}, tue:{label:'Walk', kind:'cardio', aim:WALK[0], byWeek:RUNWEEKS(WALK), exercises:[]}, wed:MOB, thu:{label:'Walk', kind:'cardio', aim:WALK[0], byWeek:RUNWEEKS(WALK), exercises:[]}, fri:{label:'Walk', kind:'cardio', aim:WALK[0], byWeek:RUNWEEKS(WALK), exercises:[]}, sat:{label:'Longer walk', kind:'cardio', aim:WALKLONG[0], byWeek:RUNWEEKS(WALKLONG), exercises:[]}, sun:{label:'Rest day', kind:'rest', aim:'', exercises:[]}}},
+  {id:'run10k', name:'5K to 10K', cardioOnly:true, goal:'endurance', level:'int', weeks:8, perWeek:0, minutes:45, equip:[], tags:['8 weeks','3 runs / wk','Intermediate'], desc:'Already running 30 minutes? Build to a 10K with one easy run, one workout and one long run each week.',
+    notes:['Keep easy runs truly easy. Most of your running should feel relaxed.','The long run builds endurance; slow it down.','Week 4 and week 7 are lighter.'],
+    days:{mon:{label:'Rest day', kind:'rest', aim:'', exercises:[]}, tue:{label:'Easy run', kind:'cardio', aim:'25 min easy.', byWeek:['25','30','30','25','35','35','30','30'].map(m => ({aim:m + ' min easy run.'})), exercises:[]}, wed:MOB,
+      thu:{label:'Workout', kind:'cardio', aim:'', byWeek:['Warm-up, 6 × 1 min faster / 2 min easy, cool down.','Warm-up, 5 × 2 min faster / 2 min easy.','Warm-up, 15 min steady (comfortably hard), cool down.','Warm-up, 6 × 1 min faster / 2 min easy.','Warm-up, 4 × 4 min faster / 2 min easy.','Warm-up, 20 min steady, cool down.','Warm-up, 5 × 1 min faster / 2 min easy.','Easy 20 min with 4 short strides. Rest up for the long run!'].map(a => ({aim:a})), exercises:[]},
+      fri:{label:'Rest day', kind:'rest', aim:'', exercises:[]}, sat:{label:'Long run', kind:'cardio', aim:'', byWeek:['3.5 mi','4 mi','4.5 mi','3.5 mi','5 mi','5.5 mi','4 mi','6.2 mi: your 10K! 🏁'].map(a => ({aim:'Long run: ' + a + ' easy.'})), exercises:[]}, sun:{label:'Optional walk', kind:'rest', aim:'Optional 20–30 min walk.', exercises:[]}}}
+];
+/* ---- Longer running programs (5K to marathon) ---- */
+const RD = (label, aims) => ({label, kind:'cardio', aim:aims[0], byWeek:aims.map(a => ({aim:a})), exercises:[]});
+const RREST = {label:'Rest day', kind:'rest', aim:'', exercises:[]};
+const mi = n => (Math.round(n * 2) / 2) + ' mi';
+const RACE = (n, name) => `🏁 Race day: ${name}! Start slower than you think, settle in, and enjoy it.`;
+function runProgram(o) { return Object.assign({cardioOnly:true, goal:'endurance', perWeek:0, equip:[]}, o); }
+const LR_HALF1 = [4, 4.5, 5, 4, 6, 6.5, 7, 5, 8, 9, 10, 13.1];
+const LR_HALF2 = [7, 8, 9, 7, 10, 11, 12, 9, 10, 13.1];
+const LR_MAR1 = [6, 7, 5, 8, 9, 7, 10, 12, 9, 14, 15, 10, 17, 12, 20, 12, 8, 26.2];
+const LR_MAR2 = [10, 11, 12, 9, 13, 14, 16, 12, 17, 18, 14, 20, 16, 20, 12, 26.2];
+const LR_10M = [4, 5, 5.5, 4.5, 6, 7, 8, 6, 9, 10];
+const RUN_PROGRAMS = [
+  runProgram({id:'5kfast', name:'Faster 5K', level:'int', weeks:6, minutes:40, tags:['6 weeks','4 runs / wk','Intermediate'], desc:'Already running a 5K? Get faster with one interval day, one tempo day and two easy runs, ending with a time trial.',
+    notes:['Intervals and tempo should feel hard but controlled. Easy days should feel truly easy.','Warm up with 10 min easy jogging before speed work.','Week 4 is lighter so your legs can bounce back.'],
+    days:{mon:RREST, tue:RD('Intervals', ['Warm-up, 6 × 400 m (or 2 min) fast, 90 s jog between. Cool down.','Warm-up, 5 × 600 m (or 3 min) fast, 2 min jog between.','Warm-up, 4 × 800 m (or 4 min) at 5K effort, 2 min jog between.','Warm-up, 6 × 1 min fast / 1 min easy. Lighter week.','Warm-up, 3 × 1 mile (or 8 min) at 5K effort, 3 min jog between.','Warm-up, 4 × 400 m quick and relaxed. Rest up!']),
+      wed:RD('Easy run', ['2.5 mi easy','3 mi easy','3 mi easy','2.5 mi easy','3.5 mi easy','2 mi easy']), thu:RD('Tempo', ['Warm-up, 12 min at comfortably hard pace, cool down.','Warm-up, 15 min tempo.','Warm-up, 18 min tempo.','Easy 25 min with 4 strides.','Warm-up, 20 min tempo.','Easy 15 min with 4 strides.']),
+      fri:RREST, sat:RD('Long easy run', ['4 mi easy','4.5 mi easy','5 mi easy','4 mi easy','5.5 mi easy','🏁 5K time trial: warm up, then run your best 5K!']), sun:{label:'Optional walk', kind:'rest', aim:'Optional 20–30 min walk or easy bike.', exercises:[]}}}),
+  runProgram({id:'10mile', name:'10-Mile / 15K Builder', level:'int', weeks:10, minutes:60, tags:['10 weeks','4 runs / wk','Intermediate'], desc:'Bridge from a 10K to 10 miles with a steady long-run build, one workout a week and easy miles in between.',
+    notes:['Add about half a mile to your long run each week. Slow and steady wins here.','Practice drinking water and taking a gel or chew on runs over an hour.','Weeks 4 and 8 are lighter.'],
+    days:{mon:RREST, tue:RD('Easy run', [3,3,3.5,3,3.5,4,4,3,4,3].map(n => mi(n) + ' easy')), wed:{label:'Strength or cross-train', kind:'rest', aim:'Optional: 20–30 min strength (legs and core) or easy bike.', exercises:[]},
+      thu:RD('Workout', ['Warm-up, 6 × 1 min faster / 2 min easy.','Warm-up, 15 min tempo.','Warm-up, 5 × 3 min at 10K effort / 2 min easy.','Easy 3 mi with strides.','Warm-up, 20 min tempo.','Warm-up, 4 × 1 mile at 10K–15K effort / 3 min easy.','Warm-up, 25 min tempo.','Easy 3 mi with strides.','Warm-up, 3 × 2 mi at goal pace / 3 min easy.','Easy 2 mi with 4 strides.']),
+      fri:RREST, sat:RD('Long run', LR_10M.map((n, i) => i === 9 ? RACE(n, '10 miles') : 'Long run: ' + mi(n) + ' easy.')), sun:RD('Recovery jog', [2,2,2.5,2,2.5,3,3,2,3,'—'].map(n => n === '—' ? 'Rest and celebrate. 🎉' : mi(n) + ' very easy, or walk.'))}}),
+  runProgram({id:'half1', name:'Half Marathon: First Timer', level:'beg', weeks:12, minutes:60, tags:['12 weeks','4 runs / wk','Beginner'], desc:'Your first 13.1. Start from a comfortable 3-mile run and build to race day with one long run, two easy runs and one short workout a week.',
+    notes:['Start this when you can run 3 miles without stopping.','Run-walk is completely fine, even on race day.','Long runs build up slowly with lighter weeks (4 and 8) built in. The last week is a taper so you start fresh.'],
+    days:{mon:RREST, tue:RD('Easy run', [3,3,3.5,3,3.5,4,4,3,4,4,4,3].map(n => mi(n) + ' easy')), wed:{label:'Strength or cross-train', kind:'rest', aim:'Optional: 20–30 min strength or easy bike/swim.', exercises:[]},
+      thu:RD('Workout', ['3 mi easy with 4 × 20 s strides at the end.','Warm-up, 6 × 1 min faster / 2 min easy.','3.5 mi with the middle 10 min comfortably hard.','3 mi easy with strides.','Warm-up, 5 × 2 min faster / 2 min easy.','4 mi with the middle 15 min at goal half-marathon pace.','Warm-up, 4 × 3 min faster / 2 min easy.','3 mi easy with strides.','4 mi with 2 mi at goal pace.','5 mi with 3 mi at goal pace.','4 mi with 2 mi at goal pace.','2 mi easy with 4 strides. Lay out your race gear!']),
+      fri:RREST, sat:RD('Long run', LR_HALF1.map((n, i) => i === 11 ? RACE(n, 'your half marathon') : 'Long run: ' + mi(n) + ' easy, conversational pace.')), sun:{label:'Optional walk', kind:'rest', aim:'Optional 20–40 min walk to loosen up.', exercises:[]}}}),
+  runProgram({id:'half2', name:'Half Marathon: Stronger', level:'int', weeks:10, minutes:70, tags:['10 weeks','5 runs / wk','Intermediate'], desc:'Have a half under your belt? Run it stronger with intervals, tempo work and long runs up to 12 miles.',
+    notes:['Start this when a 6–7 mile long run feels comfortable.','Most miles stay easy. The quality days do the heavy lifting.','Weeks 4 and 8 are lighter; week 10 tapers to race day.'],
+    days:{mon:RD('Recovery run', [3,3,3.5,3,3.5,4,4,3,3.5,2].map(n => mi(n) + ' very easy')), tue:RD('Intervals', ['Warm-up, 6 × 800 m at 10K pace, 2 min jog.','Warm-up, 5 × 1 km at 10K pace, 2 min jog.','Warm-up, 4 × 1 mile at 10K–half pace, 3 min jog.','4 mi easy with strides.','Warm-up, 6 × 1 km at 10K pace, 90 s jog.','Warm-up, 3 × 2 mi at half pace, 3 min jog.','Warm-up, 5 × 1 mile at 10K pace, 2 min jog.','4 mi easy with strides.','Warm-up, 4 × 1 km at 10K pace, 2 min jog.','3 mi easy with 4 strides.']),
+      wed:RREST, thu:RD('Tempo', ['Warm-up, 20 min tempo.','Warm-up, 25 min tempo.','Warm-up, 4 mi at half-marathon pace.','Easy 4 mi.','Warm-up, 30 min tempo.','Warm-up, 5 mi at half pace.','Warm-up, 2 × 15 min tempo / 3 min easy.','Easy 4 mi.','Warm-up, 4 mi at half pace.','Rest or 2 mi shakeout.']),
+      fri:RREST, sat:RD('Long run', LR_HALF2.map((n, i) => i === 9 ? RACE(n, 'your half marathon') : 'Long run: ' + mi(n) + (i >= 5 && i !== 7 ? ', last 2 mi at goal pace.' : ' easy.'))), sun:RD('Easy run', [4,4,4.5,3,5,5,5,4,4,'—'].map(n => n === '—' ? 'Rest and celebrate. 🎉' : mi(n) + ' easy'))}}),
+  runProgram({id:'mar1', name:'Marathon: First Timer', level:'int', weeks:18, minutes:75, tags:['18 weeks','4 runs / wk','First marathon'], desc:'An 18-week build to your first 26.2. Four runs a week, a long run that peaks at 20 miles, recovery weeks every few weeks and a proper taper.',
+    notes:['Start this when you can comfortably run 6 miles and have run 3–4 times a week for a couple of months.','Long runs are slow: 1–2 minutes per mile slower than goal pace. Walking breaks are fine.','Practice race-day fueling on every run over 90 minutes.','Check with your doctor before starting marathon training if you have any heart, lung or joint concerns.'],
+    days:{mon:RREST, tue:RD('Easy run', LR_MAR1.map((n, i) => i === 17 ? '3 mi easy shakeout.' : mi(Math.min(5, 3 + Math.floor(i / 5))) + ' easy')),
+      wed:RD('Mid-week run', LR_MAR1.map((n, i) => i === 17 ? '2 mi very easy with 4 strides.' : i >= 15 ? mi(Math.max(3, n * .4)) + ' easy' : mi(Math.max(4, Math.min(8, n * .45))) + ' steady')),
+      thu:RD('Easy run', LR_MAR1.map((n, i) => i === 17 ? 'Rest. Hydrate and lay out your race gear.' : mi(Math.min(5, 3 + Math.floor(i / 5))) + ' easy' + (i % 3 === 1 ? ' with 4 strides.' : '.'))),
+      fri:{label:'Rest or cross-train', kind:'rest', aim:'Rest, or 20–30 min easy bike, swim or strength.', exercises:[]},
+      sat:RD('Long run', LR_MAR1.map((n, i) => i === 17 ? RACE(n, 'your first marathon') : 'Long run: ' + mi(n) + ' slow and steady' + ([2, 5, 8, 11, 13].includes(i) ? ' (recovery week).' : i >= 15 ? ' (taper).' : '.'))),
+      sun:{label:'Optional walk', kind:'rest', aim:'Optional 20–40 min walk to loosen up.', exercises:[]}}}),
+  runProgram({id:'mar2', name:'Marathon: Stronger', level:'adv', weeks:16, minutes:90, tags:['16 weeks','5 runs / wk','Experienced'], desc:'For runners chasing a marathon goal time. Five runs a week with intervals, marathon-pace work and long runs up to 20 miles.',
+    notes:['Start this with a 10+ mile long run and 25+ miles a week already.','Marathon-pace segments in long runs teach your body race rhythm.','Weeks 4, 8, 11 and 13 are lighter; weeks 15–16 taper.'],
+    days:{mon:RD('Recovery run', LR_MAR2.map((n, i) => i === 15 ? '3 mi shakeout.' : mi(i >= 14 ? 3 : 4 + Math.floor(i / 6)) + ' very easy')),
+      tue:RD('Intervals', LR_MAR2.map((n, i) => i === 15 ? '4 mi easy with strides.' : i === 14 ? 'Warm-up, 4 × 1 km at half pace.' : [3, 7, 10, 12].includes(i) ? '5 mi easy with strides.' : ['Warm-up, 6 × 800 m at 10K pace.','Warm-up, 5 × 1 km at 10K pace.','Warm-up, 4 × 1 mile at half pace.','Warm-up, 6 × 1 km at 10K pace.','Warm-up, 3 × 2 mi at half pace.','Warm-up, 5 × 1 mile at 10K–half pace.','Warm-up, 8 × 800 m at 10K pace.','Warm-up, 4 × 1.5 mi at half pace.'][i % 8] + ' Recover 2–3 min between.')),
+      wed:RD('Mid-week run', LR_MAR2.map((n, i) => i === 15 ? 'Rest.' : mi(Math.max(5, Math.min(10, n * .5))) + ' steady')),
+      thu:RD('Marathon pace', LR_MAR2.map((n, i) => i === 15 ? '3 mi easy with 2 mi at marathon pace.' : 'Warm-up, ' + mi(Math.min(8, 3 + i * .4)) + ' at goal marathon pace, cool down.')),
+      fri:RREST,
+      sat:RD('Long run', LR_MAR2.map((n, i) => i === 15 ? RACE(n, 'your marathon') : 'Long run: ' + mi(n) + (n >= 16 && i < 14 ? ', last ' + mi(Math.min(8, n * .35)) + ' at marathon pace.' : ' easy.'))),
+      sun:RREST}})
+];
+CARDIO_PROGRAMS.push(...RUN_PROGRAMS);
+{ const ord = ['walk8','c25k','zone2','5kfast','run10k','10mile','half1','half2','mar1','mar2']; CARDIO_PROGRAMS.sort((a, b) => ord.indexOf(a.id) - ord.indexOf(b.id)); }
+const LIB = [...PROGRAMS.filter(p => p.id !== 'blank'), ...PRESETS, ...CARDIO_PROGRAMS];
 const ROWS = [
-  ['Build muscle', p => p.goal === 'muscle'], ['Get stronger', p => p.goal === 'strength' || p.id === 'hybrid'], ['Lean & conditioning', p => p.goal === 'lean' || p.goal === 'endurance'],
+  ['Cardio & running', p => !!p.cardioOnly], ['Build muscle', p => p.goal === 'muscle' && !p.cardioOnly], ['Get stronger', p => p.goal === 'strength' || p.id === 'hybrid'], ['Lean & conditioning', p => p.goal === 'lean' || p.goal === 'endurance'],
   ['Train at home', p => p.equip && p.equip.length && !p.equip.some(x => ['bb','cable','machine'].includes(x)) || (p.equip || []).join() === 'bw'], ['Beginner friendly', p => p.level === 'beg'], ['All programs', () => true]
 ];
 function progWeek(prog, date = todayStr()) { if (!prog || !prog.start) return null; return Math.floor((parseD(weekStart(date)) - parseD(weekStart(prog.start))) / 864e5 / 7) + 1; }
@@ -2569,6 +2908,7 @@ function renderHome() {
   } else v.append(h('section', {class:'hero'}, h('h1', {text:'Rest up'}), h('p', {text:'Nothing planned in the next week. Pick a program to get going.'})));
   homePrompts().forEach(x => v.append(x));
   { const rc = P().home.recap !== false ? recapCard() : null; if (rc) v.append(rc); }
+  if (P().home.fuel !== false && nutriReady) v.append(fuelHomeCard());
   if (P().home.coach !== false) v.append(coachHomeCard());
   // streak + week
   const si = streakInfo();
@@ -2648,7 +2988,7 @@ function progCard(p, wide) {
   return h('button', {class:'pcard' + (wide ? ' wide' : '') + ' g-' + (p.goal || 'general'), on:{click:() => programDetail(p)}},
     h('div', {class:'pc-top'}, h('span', {class:'pill', text:(GOALS[p.goal] || ['Custom'])[0]}), cur ? h('span', {class:'pill acc', text:'Current'}) : null),
     h('b', {text:p.name}),
-    h('div', {class:'pc-stats'}, h('span', {}, h('em', {text:p.weeks ? String(p.weeks) : '∞'}), ' wks'), h('span', {}, h('em', {text:String(p.perWeek || '—')}), ' days/wk'), p.minutes ? h('span', {}, h('em', {text:String(p.minutes)}), ' min') : null),
+    h('div', {class:'pc-stats'}, h('span', {}, h('em', {text:p.weeks ? String(p.weeks) : '∞'}), ' wks'), h('span', {}, h('em', {text:String(p.cardioOnly ? Object.values(p.days).filter(d => d.kind === 'cardio').length : (p.perWeek || '—'))}), p.cardioOnly ? (/walk|zone/i.test(p.id) ? ' sessions/wk' : ' runs/wk') : ' days/wk'), p.minutes ? h('span', {}, h('em', {text:String(p.minutes)}), ' min') : null),
     h('span', {class:'pc-sub', text:LEVELS[p.level] || 'Any level'}));
 }
 function renderLib() {
@@ -2672,7 +3012,7 @@ function programDetail(p, opts = {}) {
   const wk = cur ? progWeek(p) : null;
   panel.append(h('div', {class:'grab'}),
     h('div', {class:'pd-hero g-' + (p.goal || 'general')}, h('div', {class:'row', style:'gap:6px;flex-wrap:wrap'}, h('span', {class:'pill', text:(GOALS[p.goal] || ['Custom'])[0]}), h('span', {class:'pill', text:LEVELS[p.level] || 'Any level'}), p.custom ? h('span', {class:'pill acc', text:'Built for you'}) : null), h('h1', {text:p.name}), p.desc ? h('p', {text:p.desc}) : null),
-    h('div', {class:'tiles'}, tile(p.weeks || '∞', 'Weeks'), tile(p.perWeek || '—', 'Lift days / wk'), tile(p.minutes ? p.minutes : '—', 'Min / session')));
+    h('div', {class:'tiles'}, tile(p.weeks || '∞', 'Weeks'), (p.cardioOnly ? tile(Object.values(p.days).filter(d => d.kind === 'cardio').length, 'Cardio days / wk') : tile(p.perWeek || '—', 'Lift days / wk')), tile(p.minutes ? p.minutes : '—', 'Min / session')));
   if (p.notes && p.notes.length) panel.append(h('div', {class:'card tight'}, h('div', {class:'eyebrow', text:p.ai ? 'Coach\u2019s notes' : 'Notes'}), h('ul', {class:'pnotes'}, ...p.notes.map(n => h('li', {text:n})))));
   if (p.gentle) panel.append(h('p', {class:'small', text:'🐢 Gentle progression: weights go up only after you hit your reps two sessions in a row.'}));
   if (p.equip && p.equip.length) panel.append(h('div', {}, h('div', {class:'eyebrow', style:'margin-bottom:6px', text:'Equipment'}), h('div', {class:'row', style:'gap:6px;flex-wrap:wrap'}, ...equipChips(p.equip))));
@@ -2680,7 +3020,7 @@ function programDetail(p, opts = {}) {
   const sched = h('div', {class:'view', style:'gap:8px'});
   for (const d of DAYORDER) { const x = p.days[d]; if (!x) continue; const variants = x.alternate || [x];
     variants.forEach((t, k) => { const det = h('details', {class:'card dayed tight'}, h('summary', {}, h('span', {class:'dn k-' + (t.kind || 'lift'), text:DOWN[d].slice(0, 3)}), h('span', {class:'dtx'}, h('b', {text:t.label + (variants.length > 1 ? ' (week ' + 'AB'[k] + ')' : '')}), h('span', {text:t.kind === 'lift' ? (t.exercises || []).length + ' exercises · ~' + estMinutes(t) + ' min' : t.kind === 'cardio' ? 'Cardio' : 'Rest'}))));
-      if (t.aim) det.append(h('p', {class:'small', text:t.aim}));
+      if (t.byWeek && t.byWeek.length) det.append(h('ol', {class:'byweek'}, ...t.byWeek.map((x, i) => h('li', {class:cur && wk === i + 1 ? 'now' : ''}, h('b', {text:'Week ' + (i + 1) + ': '}), x.aim)))); else if (t.aim) det.append(h('p', {class:'small', text:t.aim}));
       if ((t.exercises || []).length) det.append(h('div', {class:'fex'}, ...t.exercises.map(e => h('div', {}, h('b', {text:e.name}), h('span', {text:(e.sets || 2) + ' × ' + String(e.aim || '').replace(/ reps.*$/, '').split(',')[0]})))));
       sched.append(det); }); }
   panel.append(h('div', {class:'eyebrow', text:'Weekly schedule'}), sched);
@@ -2860,6 +3200,7 @@ function chatSet(m) { try { localStorage.setItem(CKEY(), JSON.stringify(m.slice(
 function coachContext() {
   const prog = profile.program || {}, wk = progWeek(prog), ph = phaseOf(prog, wk), out = [];
   out.push('Name: ' + (firstName() || 'Lifter') + ' · Units: ' + U());
+  try { const ds = Array.from({length:7}, (_, i) => addDays(todayStr(), -i)).filter(d => (dayNutri(d).entries || []).length); if (ds.length) { const avg = k => Math.round(ds.reduce((a, d) => a + nutriTotals(d)[k], 0) / ds.length); const g = NT(); out.push(`Nutrition (avg of ${ds.length} logged days this week): ${avg('cal')} cal, ${avg('p')} g protein (target ${g.protein} g)` + (g.calories ? `, calorie target ${g.calories}` : '')); } } catch {}
   if (priv.age) out.push('Age range: ' + priv.age); if ((priv.health || []).length) out.push('Health considerations: ' + priv.health.map(x => (HEALTH.find(hh => hh[0] === x) || [, x])[1]).join(', ')); if (priv.about) out.push('About them: ' + priv.about);
   out.push('Program: ' + (prog.name || 'custom') + (prog.weeks ? ` (week ${wk} of ${prog.weeks})` : wk ? ` (week ${wk})` : '') + (ph ? ', ' + ph.label + ' phase' : '') + (prog.gentle ? ', gentle progression' : ''));
   for (const d of DAYORDER) { const t = tplFor(addDays(weekStart(todayStr()), DAYORDER.indexOf(d))); if (t) out.push(`  ${d}: ${t.label}${t.exercises && t.exercises.length ? ' — ' + t.exercises.map(e => e.name + ' ' + (e.sets || '') + '×' + (e.aim || '')).join('; ') : ''}`); }
@@ -2917,6 +3258,7 @@ function tplForProg(prog, date) {
   const days = (prog && prog.days) || {}, d = days[DOW[parseD(date).getDay()]];
   if (!d) return null;
   if (d.alternate) { const anchor = prog.altStart || prog.start || date; const n = Math.floor((parseD(weekStart(date)) - parseD(weekStart(anchor))) / 864e5 / 7); const L = d.alternate.length; return d.alternate[((n % L) + L) % L]; }
+  if (d.byWeek && d.byWeek.length) { const wk = progWeek(prog, date) || 1, i = Math.max(0, Math.min(d.byWeek.length - 1, wk - 1)); return Object.assign({}, d, d.byWeek[i]); }
   return d;
 }
 function tplBase(date) { const b = blockFor(date); return tplForProg(b && profile.program && profile.program.blockId !== b.id ? blockProgram(b) : profile.program, date); }
@@ -3003,7 +3345,7 @@ function addBlockPicker() {
   const panel = $('sheetIn'); $('sheet').hidden = false; $('sheet').classList.add('tall');
   const saved = (priv.savedPlans || []);
   const card = (p, extra) => h('button', {class:'pcard wide g-' + (p.goal || 'general'), on:{click:() => blockForm(Object.assign({program:snapshot(p), weeks:p.weeks || 12, label:p.name}, extra || {}))}},
-    h('b', {text:p.name}), h('div', {class:'pc-stats'}, h('span', {}, h('em', {text:p.weeks ? String(p.weeks) : '12'}), ' wks'), h('span', {}, h('em', {text:String(p.perWeek || '—')}), ' days/wk')));
+    h('b', {text:p.name}), h('div', {class:'pc-stats'}, h('span', {}, h('em', {text:p.weeks ? String(p.weeks) : '12'}), ' wks'), h('span', {}, h('em', {text:String(p.cardioOnly ? Object.values(p.days).filter(d => d.kind === 'cardio').length : (p.perWeek || '—'))}), p.cardioOnly ? (/walk|zone/i.test(p.id) ? ' sessions/wk' : ' runs/wk') : ' days/wk')));
   panel.replaceChildren(h('div', {class:'grab'}), h('div', {class:'row between'}, h('h1', {style:'font-size:30px', text:'Add a block'}), h('button', {class:'btn-ghost', text:'✕', on:{click:() => closeSheet(true)}})),
     profile.program && profile.program.days ? h('div', {}, h('div', {class:'eyebrow', style:'margin-bottom:6px', text:'Your current program'}), card(profile.program)) : null,
     saved.length ? h('div', {class:'view', style:'gap:8px'}, h('div', {class:'eyebrow', text:'My saved plans'}), h('div', {class:'pgrid'}, ...saved.map(p => card(p)))) : null,
@@ -3090,6 +3432,7 @@ function lifetime() {
   const c = {workouts:done.length, prs:0, vol:0, sets:0, reps:0, cardio:0, cardioMin:0, dist:0, maxDist:0, maxCardioMin:0, maxSessVol:0, heaviest:0, big3:0, uniqueEx:0,
     early:0, dawn:0, night:0, weekend:0, monday:0, maxWeek:0, maxMonth:0, months:0, comeback:0, newyear:0, july4:0, xmas:0, turkey:0, leap:0, fri13:0, yearOn:0, lifts:0, combo:0,
     checkins:bodyLogs.length, photos:bodyLogs.filter(b => (b.photos || []).length || b.photo).length, best:streakInfo().best, wins:(P().champWins || []).length, following:(typeof following !== 'undefined' ? following.length : 0), invites:inviteCountCache};
+  try { const ns = nutriStats(); c.nDays = ns.days; c.pHit = ns.pHit; c.wHit = ns.wHit; c.nStreak = ns.streak; } catch { c.nDays = c.pHit = c.wHit = c.nStreak = 0; }
   const bestW = {}, bestRepAt = {}, exSet = new Set(), wk = {}, mo = {}; let prev = null; const big = {sq:0, bp:0, dl:0};
   for (const l of done) {
     const st = l.stats || computeStats(l), d = parseD(l.date), dow = d.getDay(), md = l.date.slice(5);
@@ -3120,7 +3463,9 @@ function lifetime() {
   if (done.length && (parseD(t) - parseD(done[0].date)) / 864e5 >= 365 && (parseD(t) - parseD(done[done.length - 1].date)) / 864e5 <= 30) c.yearOn = 1;
   let fin = 0; try { fin = blocks().filter(b => blockEnd(b) < t && !(b.program && b.program.off) && logs.filter(l => l.date >= b.start && l.date <= blockEnd(b) && loggedDay(l)).length >= Math.max(4, b.weeks * Math.max(1, b.program.perWeek || 2) * .6)).length; } catch {}
   if (profile.program && profile.program.weeks && progWeek(profile.program) > profile.program.weeks) fin = Math.max(fin, 1);
-  c.finished = fin; c.started = profile.program ? 1 : 0; c.custom = profile.program && (profile.program.custom || profile.program.ai) ? 1 : 0;
+  const doneProg = (ids) => { try { return blocks().some(b => b.program && ids.includes(b.program.id) && blockEnd(b) < t) || (profile.program && ids.includes(profile.program.id) && profile.program.weeks && progWeek(profile.program) > profile.program.weeks) ? 1 : 0; } catch { return 0; } };
+  c.halfDone = doneProg(['half1','half2']); c.marDone = doneProg(['mar1','mar2']);
+  c.finished = fin; try { c.c25k = blocks().some(b => b.program && b.program.id === 'c25k' && blockEnd(b) < t) || (profile.program && profile.program.id === 'c25k' && progWeek(profile.program) > 9) ? 1 : 0; } catch { c.c25k = 0; } c.started = profile.program ? 1 : 0; c.custom = profile.program && (profile.program.custom || profile.program.ai) ? 1 : 0;
   try { c.planned = blocks().filter(b => !(b.program && b.program.off)).length; } catch { c.planned = 0; }
   const pp = P(); c.avatar = pp.avatar ? 1 : 0; c.logo = pp.logo && pp.logo !== 'classic' ? 1 : 0; c.themed = pp.accent && pp.accent !== 'fairway' ? 1 : 0;
   c.reminders = typeof priv !== 'undefined' && priv && priv.reminders && priv.reminders.enabled ? 1 : 0;
@@ -3129,7 +3474,7 @@ function lifetime() {
   return c;
 }
 const kfmt = n => n >= 1e6 ? (n / 1e6).toFixed(n % 1e6 ? 1 : 0) + 'M' : n >= 1000 ? Math.round(n / 1000) + 'k' : String(Math.round(n));
-const BADGE_CATS = [['milestones','Milestones','punch'],['streaks','Streaks','stone'],['strength','Strength','anvil'],['volume','Volume','brick'],['cardio','Cardio','runner'],['shifts','Shifts & timing','whistle'],['programs','Programs','mill'],['body','Body check-ins','spool'],['social','Crew','hardhat'],['app','Make it yours','wrench'],['secret','Secret','bolt']];
+const BADGE_CATS = [['milestones','Milestones','punch'],['fuel','Fuel','pail'],['streaks','Streaks','stone'],['strength','Strength','anvil'],['volume','Volume','brick'],['cardio','Cardio','runner'],['shifts','Shifts & timing','whistle'],['programs','Programs','mill'],['body','Body check-ins','spool'],['social','Crew','hardhat'],['app','Make it yours','wrench'],['secret','Secret','bolt']];
 const W = n => P().units === 'kg' ? Math.round(n / 2.2046 / 2.5) * 2.5 + ' kg' : n + ' lb';
 const VOLW = n => P().units === 'kg' ? kfmt(Math.round(n / 2.2046)) + ' kg' : kfmt(n) + ' lb';
 const B = (id, icon, name, cat, tier, desc, how, f) => ({id, icon, name, cat, tier, desc, how, f});
@@ -3228,8 +3573,23 @@ const BADGES = [
   B('finisher','🎓','Program finisher','programs','silver','Complete a full program','Reach the end of a program, training most of the planned weeks.', c => [c.finished, 1]),
   B('fin3','🎓','Graduate','programs','gold','Complete 3 programs','Finish 3 full programs.', c => [c.finished, 3]),
   B('fin6','🏫','Professor','programs','legend','Complete 6 programs','Finish 6 full programs.', c => [c.finished, 6]),
+  B('c25kdone','🏁','5K graduate','programs','gold','Finish Couch to 5K','Complete the 9-week Couch to 5K program.', c => [c.c25k, 1]),
+  B('halfdone','🥈','Half marathon graduate','programs','gold','Finish a half marathon program','Complete Half Marathon: First Timer or Stronger.', c => [c.halfDone, 1]),
+  B('mardone','🏛️','Marathon graduate','programs','legend','Finish a marathon program','Complete Marathon: First Timer or Stronger. 26.2!', c => [c.marDone, 1]),
   B('coach1','🤖','Asked the coach','programs','bronze','Ask the AI coach a question','Open the AI coach and ask anything about training.', c => [c.coach, 1]),
   B('coach25','🧠','Coachable','programs','silver','25 coach questions','Ask the AI coach 25 questions.', c => [c.coach, 25]),
+  // Fuel
+  B('n1','🥚','First bite','fuel','bronze','Log food for the first time','Log anything you eat or drink on the Fuel screen.', c => [c.nDays, 1]),
+  B('n7','🍽️','Food journal','fuel','bronze','Log food on 7 days','Log food on 7 different days.', c => [c.nDays, 7]),
+  B('n30','📓','Fuel tracker','fuel','silver','Log food on 30 days','Log food on 30 different days.', c => [c.nDays, 30]),
+  B('n100','🧾','Fuel master','fuel','gold','Log food on 100 days','Log food on 100 different days.', c => [c.nDays, 100]),
+  B('ns7','🔗','Week of fuel','fuel','silver','Log food 7 days in a row','Log food every day for 7 days straight.', c => [c.nStreak, 7]),
+  B('p1n','🥩','Protein goal','fuel','bronze','Hit your protein target','Reach your daily protein target once.', c => [c.pHit, 1]),
+  B('p7n','🍗','Protein week','fuel','silver','Hit protein on 7 days','Reach your protein target on 7 days.', c => [c.pHit, 7]),
+  B('p30n','🦴','Built from protein','fuel','gold','Hit protein on 30 days','Reach your protein target on 30 days.', c => [c.pHit, 30]),
+  B('w1n','💧','Hydrated','fuel','bronze','Hit your water goal','Drink your daily water goal once.', c => [c.wHit, 1]),
+  B('w7n','🚰','Water works','fuel','silver','Hit water on 7 days','Reach your water goal on 7 days.', c => [c.wHit, 7]),
+  B('w30n','🌊','Mill pond','fuel','gold','Hit water on 30 days','Reach your water goal on 30 days. Mills ran on water, and so do you.', c => [c.wHit, 30]),
   // Body
   B('check1','📏','Checked in','body','bronze','First body check-in','Log your first body check-in (weight, measurements or a photo) from the Progress tab.', c => [c.checkins, 1]),
   B('check3','📐','Tracking','body','bronze','3 body check-ins','Log 3 body check-ins.', c => [c.checkins, 3]),
@@ -3529,9 +3889,10 @@ function setView(v) {
   if (view === 'plan' && v !== 'plan' && progDirty && !confirm('Discard unsaved program changes?')) return;
   if (v !== 'plan') progDraft = null;
   if (view === 'today' && v !== 'today' && dirty) save(true);
-  view = v; const navV = v === 'plan' || v === 'year' ? 'lib' : v;
+  view = v; const navV = v === 'plan' || v === 'year' ? 'lib' : v === 'fuel' ? 'home' : v;
   document.querySelectorAll('.nav [role=tab]').forEach(t => t.setAttribute('aria-selected', String(t.dataset.v === navV)));
-  for (const k of ['home','lib','year','today','feed','prog','plan','me']) $('v-' + k).hidden = k !== v;
+  for (const k of ['home','lib','year','today','feed','prog','plan','me','fuel']) $('v-' + k).hidden = k !== v;
+  if (v === 'fuel') renderFuel();
   if (v === 'year') renderYear();
   $('abar').hidden = v !== 'today';
   if (v === 'home') renderHome(); if (v === 'lib') renderLib();
@@ -3601,7 +3962,7 @@ async function afterLogin() {
 async function startApp() {
   showScreen('appView');
   try { logs = await store.listWorkouts(); cacheData(); } catch (err) { const c = cachedData(); logs = c ? c.logs : []; if (!c) setStatus('Could not load history: ' + err.message, 'err'); else toast('Offline: showing your saved data', true); }
-  const q = queueGet(); for (const w of q) { logs = logs.filter(l => l.date !== w.date); logs.push(w); } flushQueue(); await loadBody(); await loadPrivate(); await applySchedule(true);
+  const q = queueGet(); for (const w of q) { logs = logs.filter(l => l.date !== w.date); logs.push(w); } flushQueue(); await loadBody(); await loadPrivate(); await loadNutrition(); await applySchedule(true);
   logs.sort((a, b) => a.date < b.date ? 1 : -1);
   load(curDate);
   const goP = new URLSearchParams(location.search).get('go'); if (goP) { try { history.replaceState(null, '', location.pathname); } catch {} }
