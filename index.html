@@ -567,6 +567,12 @@ button.badge2{font:inherit;color:inherit;text-align:center;cursor:pointer;border
 .secic.sm svg{width:17px;height:17px}
 .tierpill{background:color-mix(in srgb,var(--tier) 20%,transparent);color:var(--ink);border:1px solid var(--tier)}
 .badge-hero.on .bi{filter:drop-shadow(0 0 14px color-mix(in srgb,var(--tier) 60%,transparent))}
+
+.bgroup{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--line);border-radius:18px;background:var(--s1)}
+.opts.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(56px,1fr));gap:8px}
+.opts.chips .opt{padding:11px 6px;text-align:center;justify-content:center;align-items:center}
+.opts.chips .opt b{font-size:15px;white-space:nowrap}
+.opts.chips .opt span{display:none}
 </style>
 </head>
 <body>
@@ -2504,9 +2510,9 @@ function renderLib() {
     h('div', {class:'row', style:'gap:6px;flex-wrap:wrap'}, h('span', {class:'pill acc', text:prog.weeks ? 'Week ' + Math.min(wk, prog.weeks) + ' of ' + prog.weeks : 'Week ' + (wk || 1)}), ...equipChips(prog.equip).slice(0, 3)),
     prog.weeks ? h('div', {class:'gbar', style:'height:8px'}, h('i', {style:`width:${Math.min(100, Math.round(wk / prog.weeks * 100))}%`})) : null,
     h('div', {class:'g2'}, h('button', {class:'btn-line', text:'View schedule', on:{click:() => programDetail(prog, {current:true})}}), h('button', {class:'btn-line', text:'Edit program', on:{click:() => setView('plan')}}))));
+  v.append(h('button', {class:'buildcta', on:{click:() => openBuilder()}}, h('span', {class:'eyebrow', text:'Personalized'}), h('b', {text:'Build my own program'}), h('span', {text:'Answer a few questions about your goal, schedule and equipment. Get a multi-week plan with phases and deload weeks.'}), h('span', {class:'cta', text:'Start ›'})));
   { const nb = nextBlock(), bl = blocks(); v.append(h('button', {class:'card libcta', on:{click:() => openYear()}}, h('div', {class:'grow'}, h('div', {class:'eyebrow', text:'Calendar'}), h('b', {text:'Plan your year'}), h('p', {class:'small', style:'margin:0', text:bl.length ? bl.length + ' block' + (bl.length > 1 ? 's' : '') + ' scheduled' + (nb ? ' · next: ' + nb.label + ' on ' + shortD(nb.start) : '') : 'Line up programs back to back for the whole year. The app switches automatically.'})), h('span', {style:'font-size:24px;color:var(--faint)', text:'›'}))); }
   v.append(h('button', {class:'card libcta', on:{click:() => openExPicker({})}}, h('div', {class:'grow'}, h('div', {class:'eyebrow', text:'Library'}), h('b', {text:'Exercise library'}), h('p', {class:'small', style:'margin:0', text:allExercises().length + ' exercises with form tips, demo videos, your bests and custom exercises.'})), h('span', {style:'font-size:24px;color:var(--faint)', text:'›'})));
-  v.append(h('button', {class:'buildcta', on:{click:() => openBuilder()}}, h('span', {class:'eyebrow', text:'Personalized'}), h('b', {text:'Build my own program'}), h('span', {text:'Answer a few questions about your goal, schedule and equipment. Get a multi-week plan with phases and deload weeks.'}), h('span', {class:'cta', text:'Start ›'})));
   for (const [title, fn] of ROWS) { const items = LIB.filter(fn); if (!items.length) continue;
     if (title === 'All programs') { v.append(h('h3', {style:'margin-top:6px', text:title})); const g = h('div', {class:'pgrid'}, ...items.map(p => progCard(p, true))); v.append(g); continue; }
     v.append(h('div', {class:'row between', style:'margin-top:6px'}, h('h3', {text:title}), h('span', {class:'small', text:items.length + ' programs'})), h('div', {class:'carousel'}, ...items.map(p => progCard(p))));
@@ -2600,18 +2606,22 @@ function gentleReady(e, top, last) { const prev = historyFor(e.name, last.date)[
 /* ---- Builder steps (replaces v3) ---- */
 const BSTEPS = [
   {k:'goal', q:'What’s your main goal?', type:'one', opts:[['healthy', GOALS.healthy[0], GOALS.healthy[1]], ...Object.entries(GOALS).filter(([k]) => k !== 'healthy').map(([k, [a, b]]) => [k, a, b])]},
-  {k:'age', q:'What’s your age range?', type:'one', note:'This helps set a safe starting point and pace.', opts:AGES.map(a => [a, a, ''])},
-  {k:'level', q:'How experienced are you?', type:'one', opts:[['beg','Beginner','New to lifting or coming back after a long break'],['int','Intermediate','Lifting consistently for 6+ months'],['adv','Advanced','Years of structured training']]},
-  {k:'health', q:'Any of these apply to you?', type:'many', note:'Optional and private: only you (and the coach, if you use it) can see this. Not medical advice; check with your doctor if you have a condition.', opts:HEALTH},
-  {k:'weeks', q:'How long should the program run?', type:'one', opts:[[4,'4 weeks','A quick block'],[6,'6 weeks',''],[8,'8 weeks','Most popular'],[12,'12 weeks','Three full phases'],[16,'16 weeks','Long-haul plan']]},
-  {k:'days', q:'How many strength days a week?', type:'one', opts:[[2,'2 days','Full body'],[3,'3 days','Full body'],[4,'4 days','Upper / lower'],[5,'5 days','Upper / lower / push / pull / legs'],[6,'6 days','Push / pull / legs ×2']]},
-  {k:'minutes', q:'How long is each session?', type:'one', opts:[[30,'30 min','4 exercises'],[45,'45 min','5 exercises'],[60,'60 min','6 exercises'],[75,'75 min','7 exercises']]},
+  {k:'you', q:'About you', type:'group', note:'This sets a safe starting point and pace.', groups:[
+    {k:'age', label:'Age range', type:'one', chips:true, opts:AGES.map(a => [a, a, ''])},
+    {k:'level', label:'Experience', type:'one', opts:[['beg','Beginner','New to lifting or coming back after a long break'],['int','Intermediate','Lifting consistently for 6+ months'],['adv','Advanced','Years of structured training']]}]},
+  {k:'care', q:'Anything to work around?', type:'group', optional:true, note:'Optional and private: only you (and the coach, if you use it) can see this. Not medical advice; check with your doctor if you have a condition.', groups:[
+    {k:'health', label:'Health considerations', type:'many', opts:HEALTH},
+    {k:'avoid', label:'Joints to go easy on', type:'many', chips:true, note:'We’ll skip the exercises that load these the most.', opts:[['knees','Knees',''],['back','Lower back',''],['shoulders','Shoulders','']]}]},
+  {k:'sched', q:'Your schedule', type:'group', note:'Pick what fits real life. You can move days around later.', groups:[
+    {k:'weeks', label:'Program length', type:'one', chips:true, opts:[[4,'4 wks',''],[6,'6 wks',''],[8,'8 wks',''],[12,'12 wks',''],[16,'16 wks','']]},
+    {k:'days', label:'Strength days a week', type:'one', chips:true, opts:[[2,'2',''],[3,'3',''],[4,'4',''],[5,'5',''],[6,'6','']]},
+    {k:'minutes', label:'Minutes per session', type:'one', chips:true, opts:[[30,'30',''],[45,'45',''],[60,'60',''],[75,'75','']]},
+    {k:'cardio', label:'Cardio days a week', type:'one', chips:true, opts:[[0,'None',''],[1,'1',''],[2,'2',''],[3,'3','']]}]},
   {k:'equip', q:'What equipment do you have?', type:'many', note:'Pick everything you can use. Bodyweight moves are always included.', opts:[['__gym','Full gym','Everything below'], ...EQUIP.map(([k, n]) => [k, n, ''])]},
-  {k:'cardio', q:'How many cardio days a week?', type:'one', opts:[[0,'None','Just strength'],[1,'1 day',''],[2,'2 days',''],[3,'3 days','']]},
-  {k:'focus', q:'Any areas to focus on?', type:'many', note:'Optional. These get priority and extra work.', opts:[['upper','Upper body',''],['lower','Lower body',''],['arms','Arms',''],['shoulders','Shoulders',''],['chest','Chest',''],['back','Back',''],['glutes','Glutes',''],['core','Core','']]},
-  {k:'avoid', q:'Anything to go easy on?', type:'many', note:'Optional. We’ll skip the exercises that load these the most.', opts:[['knees','Knees','Skips deep squats and lunges'],['back','Lower back','Skips barbell deadlifts, rows, back squats'],['shoulders','Shoulders','Skips overhead barbell pressing']]},
-  {k:'about', q:'Anything else the coach should know?', type:'text', note:'Optional. In your own words: why you’re training, what you want to be able to do, injuries, what you enjoy. The AI coach uses this; the standard builder doesn’t.', ph:'e.g. I’m 61 and want to keep up with my grandkids and garden without back pain. My right knee gets stiff on stairs.'}
+  {k:'focus', q:'Any areas to focus on?', type:'many', note:'Optional. These get priority and extra work.', chips:true, opts:[['upper','Upper body',''],['lower','Lower body',''],['arms','Arms',''],['shoulders','Shoulders',''],['chest','Chest',''],['back','Back',''],['glutes','Glutes',''],['core','Core','']]},
+  {k:'about', q:'Anything else the coach should know?', type:'text', note:'Optional. In your own words: why you’re training, what you want to be able to do, injuries, what you enjoy. The AI coach uses this; the standard builder doesn’t.', ph:'e.g. I’m 61 and want to keep up with my grandkids and garden without back pain. My left knee gets sore on stairs.'}
 ];
+const SCHED_HINT = {days:{2:'Full body',3:'Full body',4:'Upper / lower',5:'Upper / lower / push / pull / legs',6:'Push / pull / legs ×2'}, minutes:{30:'about 4 exercises',45:'about 5 exercises',60:'about 6 exercises',75:'about 7 exercises'}};
 function openBuilder(prefill) {
   bInp = prefill ? clone(prefill) : {goal:null, age:priv.age || null, level:null, health:priv.health || [], weeks:null, days:null, minutes:null, equip:[], cardio:null, focus:[], avoid:[], about:priv.about || ''}; bStep = 0;
   $('sheet').hidden = false; $('sheet').classList.add('tall'); renderBuilder();
@@ -2621,30 +2631,42 @@ function renderBuilder() {
   const st = BSTEPS[bStep];
   panel.append(h('div', {class:'grab'}), h('div', {class:'row between'}, h('span', {class:'eyebrow', text:'Build my program · ' + (bStep + 1) + ' of ' + BSTEPS.length}), h('button', {class:'btn-ghost', text:'✕', 'aria-label':'Close', on:{click:() => closeSheet(true)}})),
     h('div', {class:'gbar'}, h('i', {style:`width:${Math.round((bStep + 1) / BSTEPS.length * 100)}%`})), h('h1', {style:'font-size:32px', text:st.q}), st.note ? h('p', {class:'small', text:st.note}) : null);
-  const val = bInp[st.k], last = bStep === BSTEPS.length - 1;
+  const last = bStep === BSTEPS.length - 1;
+  const optList = (g, after) => {
+    const val = bInp[g.k], list = h('div', {class:g.chips ? 'opts chips' : 'opts'});
+    for (const [k, a, b] of g.opts) {
+      const sel = g.type === 'one' ? val === k : k === '__gym' ? FULL_GYM.every(x => (val || []).includes(x)) : (val || []).includes(k);
+      list.append(h('button', {class:'opt', 'aria-pressed':String(sel), on:{click:() => {
+        if (g.type === 'one') { bInp[g.k] = k; after(true); return; }
+        let arr = [...(bInp[g.k] || [])];
+        if (k === '__gym') arr = sel ? [] : [...FULL_GYM]; else if (k === 'none') arr = sel ? [] : ['none']; else arr = sel ? arr.filter(x => x !== k) : [...arr.filter(x => x !== 'none'), k];
+        bInp[g.k] = arr; after(false); }}}, h('b', {text:a}), b ? h('span', {text:b}) : null));
+    }
+    return list;
+  };
+  let ready = true, skip = false;
   if (st.type === 'text') {
     const ta = h('textarea', {style:'min-height:140px', placeholder:st.ph || '', on:{input:e => bInp.about = e.target.value}}); ta.value = bInp.about || '';
     panel.append(ta);
-  } else {
-    const list = h('div', {class:'opts'});
-    for (const [k, a, b] of st.opts) {
-      const sel = st.type === 'one' ? val === k : k === '__gym' ? FULL_GYM.every(x => (val || []).includes(x)) : (val || []).includes(k);
-      list.append(h('button', {class:'opt', 'aria-pressed':String(sel), on:{click:() => {
-        if (st.type === 'one') { bInp[st.k] = k; renderBuilder(); setTimeout(() => { if (bStep < BSTEPS.length - 1) { bStep++; renderBuilder(); } }, 160); return; }
-        let arr = [...(bInp[st.k] || [])];
-        if (k === '__gym') arr = sel ? [] : [...FULL_GYM]; else if (k === 'none') arr = sel ? [] : ['none']; else arr = sel ? arr.filter(x => x !== k) : [...arr.filter(x => x !== 'none'), k];
-        bInp[st.k] = arr; renderBuilder(); }}}, h('b', {text:a}), b ? h('span', {text:b}) : null));
+  } else if (st.type === 'group') {
+    for (const g of st.groups) {
+      const hint = SCHED_HINT[g.k] && bInp[g.k] != null ? SCHED_HINT[g.k][bInp[g.k]] : '';
+      panel.append(h('div', {class:'bgroup'}, h('div', {class:'row between'}, h('span', {class:'flabel', text:g.label}), hint ? h('span', {class:'small', text:hint}) : null), g.note ? h('p', {class:'small', style:'margin:0', text:g.note}) : null,
+        optList(g, () => { const y = panel.scrollTop; renderBuilder(); $('sheetIn').scrollTop = y; })));
     }
-    panel.append(list);
+    ready = st.groups.every(g => g.type !== 'one' || bInp[g.k] != null);
+    skip = !!st.optional && st.groups.every(g => !(bInp[g.k] || []).length);
+  } else {
+    panel.append(optList(st, auto => { if (auto && st.type === 'one') { renderBuilder(); setTimeout(() => { if (bStep < BSTEPS.length - 1) { bStep++; renderBuilder(); } }, 160); } else renderBuilder(); }));
+    ready = st.type !== 'one' || bInp[st.k] != null; skip = st.type === 'many' && !(bInp[st.k] || []).length;
   }
-  const ready = st.type !== 'one' || val != null;
   const finish = async ai => { const inp = clone(bInp); window.__lastBuilder = inp; await savePrivate({age:inp.age, health:(inp.health || []).filter(x => x !== 'none'), about:inp.about || ''});
     if (ai) return aiBuild(inp); programDetail(generateProgram(inp, 1), {preview:true}); };
   const actions = h('div', {class:'pd-actions'});
   if (last) actions.append(h('button', {class:'btn-acc', style:'padding:15px', text:'Build my program', on:{click:() => finish(false)}}),
     h('button', {class:'btn-line aibtn', style:'padding:14px', text:'✨ Build with the AI coach', on:{click:() => finish(true)}}),
     h('p', {class:'small', style:'margin:0;text-align:center', text:'The AI coach reads everything you entered, including your note, and writes a plan just for you.'}));
-  else actions.append(h('button', {class:'btn-acc', style:'padding:15px', disabled:!ready, text:st.type === 'many' && !(val || []).length ? 'Skip' : 'Next', on:{click:() => { bStep++; renderBuilder(); }}}));
+  else actions.append(h('button', {class:'btn-acc', style:'padding:15px', disabled:!ready, text:skip ? 'Skip' : 'Next', on:{click:() => { bStep++; renderBuilder(); }}}));
   if (bStep) actions.append(h('button', {class:'btn-ghost', text:'‹ Back', on:{click:() => { bStep--; renderBuilder(); }}}));
   panel.append(actions);
 }
