@@ -2404,7 +2404,7 @@ function openFeedback(kind = 'idea') {
       try { await store.sendFeedback(k, t, {view, version:APP_VERSION, ua:navigator.userAgent.slice(0, 160), standalone:!!(window.matchMedia && matchMedia('(display-mode: standalone)').matches), w:innerWidth}); closeSheet(true); toast('Thanks! Feedback sent 🙌', true); }
       catch (err) { msg.className = 'msg err'; msg.textContent = /relation|does not exist/i.test(err.message) ? 'Feedback isn’t set up yet. Please try again later.' : err.message; b.disabled = false; b.textContent = 'Send'; } }}}), msg);
 }
-const APP_VERSION = 'v29';
+const APP_VERSION = 'v30';
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 let _lastTouch = 0; document.addEventListener('touchend', e => { const n = Date.now(); if (n - _lastTouch < 300 && !e.target.closest('input,textarea,select')) e.preventDefault(); _lastTouch = n; }, {passive:false});
 const PRIVACY_SECTIONS = [
@@ -4381,7 +4381,10 @@ function singles() {
   S('legs','lower','Leg day','Heavy squats and hinges, plus lunges and calves.',['bb'], libDay('ppl','wed'));
   S('glutes','lower','Glutes & hamstrings','Single-leg RDLs, hip thrusts and leg curls.',['db','bench'], libDay('db-home','fri'));
   try { const g = generateProgram({goal:'healthy', level:'beg', weeks:8, days:3, minutes:40, equip:['db','band'], cardio:0, age:'60–74', health:[], focus:[], avoid:[]}, 7); const ls = DAYORDER.map(d => g.days[d]).filter(x => x && x.kind === 'lift');
-    ['A','B','C'].forEach((L, i) => ls[i] && S('steady-' + L, 'steady', 'Strong & steady ' + L, 'Gentle full-body strength with balance and mobility. Great for staying strong and independent.', ['db','band'], clone(ls[i]))); } catch {}
+    const ST = {A:['Steady A · Squat & push', 'Start here. Goblet squats, floor press and band rows, plus marching for balance.'],
+      B:['Steady B · Lunge & reach', 'Shoulder press, band pulldowns and lunges, plus a heel-to-toe balance walk.'],
+      C:['Steady C · Everyday strength', 'Chair sit-to-stands, chest press, rows and lunges. Moves you use every day.']};
+    ['A','B','C'].forEach((L, i) => ls[i] && S('steady-' + L, 'steady', ST[L][0], ST[L][1], ['db','band'], clone(ls[i]))); } catch {}
   S('core15','core','Core 15','Fifteen minutes for a stronger middle and a happier back.',['bw'], {kind:'lift', aim:'Move slowly and keep your back flat. Rest 30–45 s between sets.', exercises:[sx('Dead bug',3,'8 each side'), sx('Bird dog',3,'8 each side'), sx('Glute bridge',3,'12–15 reps'), sx('Side plank',2,'20–30 sec each side'), sx('Plank',2,'30–45 sec')]}, 15);
   S('mobility','core','Mobility & balance','Loosen up your hips, back and shoulders, then practice balance. Good on rest days.',['bw'], {kind:'lift', aim:'Easy and controlled. Hold onto a counter for balance work if you need to.', exercises:[sx('Cat-cow',2,'8 slow reps'), sx('Thoracic rotation',2,'8 each side'), sx('Hip flexor stretch',2,'30 sec each side'), sx('Glute bridge',2,'10 reps'), sx('Single-leg stand',2,'20–30 sec each side'), sx('Heel-to-toe walk',2,'30 sec')]}, 20);
   S('z2','cardio','Zone 2 · 30–45 min','Easy, steady effort: you can talk in full sentences. Walk, bike, row or jog.',[], card('Zone 2', '30–45 min at an easy, conversational pace (Zone 2).'), 40);
@@ -4582,7 +4585,7 @@ function openPicker(canCancel) {
   pickSel = null; $('pickGo').disabled = true; $('pickCancel').hidden = !canCancel;
   const list = $('pickList'); list.replaceChildren();
   list.append(h('button', {class:'buildcta', on:{click:() => openBuilder()}}, h('span', {class:'eyebrow', text:'Personalized'}), h('b', {text:'Build my own program'}), h('span', {text:'Answer a few questions and get a plan built around your goal, schedule and equipment.'}), h('span', {class:'cta', text:'Start ›'})));
-  list.append(h('button', {class:'buildcta', style:'background:var(--s1)', on:{click:async () => { await startProgram(PROGRAMS.find(x => x.id === 'blank')); libTab = 'single'; setView('lib'); }}}, h('span', {class:'eyebrow', text:'No program'}), h('b', {text:'Just do single workouts'}), h('span', {text:'Skip the program. Pick a one-off workout whenever you want to train.'}), h('span', {class:'cta', text:'Go ›'})));
+  list.append(h('button', {class:'buildcta', style:'background:var(--s1)', on:{click:async () => { await startProgram(PROGRAMS.find(x => x.id === 'blank')); libTab = 'single'; setView('lib'); toast('You’re all set. Pick a workout whenever you like.', true); }}}, h('span', {class:'eyebrow', text:'No program'}), h('b', {text:'Just do single workouts'}), h('span', {text:'Skip the program. Pick a one-off workout whenever you want to train.'}), h('span', {class:'cta', text:'Go ›'})));
   list.append(h('p', {class:'small', text:'Or start with one of these. Tap to see the full schedule.'}));
   for (const p of [...LIB, PROGRAMS.find(x => x.id === 'blank')]) list.append(progCard(p, true));
   $('pickGo').hidden = true;
