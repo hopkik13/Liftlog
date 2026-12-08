@@ -123,8 +123,9 @@ body[data-kind=rest] .hero{background:var(--s1)}
 .exhead{display:flex;gap:12px;align-items:flex-start}
 .exnum{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--s3);font-family:var(--display);font-weight:800;font-size:16px;color:var(--muted)}
 .exnum.done{background:var(--acc);color:var(--acc-ink)}
-.exname{flex:1;min-width:0;cursor:text;overflow-wrap:anywhere;font-family:var(--display);font-size:23px;font-weight:700;text-transform:uppercase;border:0;background:transparent;padding:0;width:100%;line-height:1.1}
+.exname{flex:1;min-width:0;cursor:pointer;text-align:left;color:inherit;overflow-wrap:anywhere;font-family:var(--display);font-size:23px;font-weight:700;text-transform:uppercase;border:0;background:transparent;padding:0;width:100%;line-height:1.1}
 .exname::placeholder{color:var(--faint)}
+.exname.pickname{color:var(--acc-text,var(--acc));font-size:18px}
 .exsub{font-size:13px;color:var(--muted);margin-top:2px}
 .badges{display:flex;flex-wrap:wrap;gap:6px}
 .more{background:none;border:0;color:var(--faint);padding:2px 4px;font-size:20px;line-height:1}
@@ -1255,8 +1256,8 @@ function exCard(e, i) {
     return g;
   };
   let name;
-  if (e.name.trim()) name = h('div', {class:'exname', role:'button', tabindex:'0', title:'Tap to rename', text:e.name, on:{click:ev => { const inp = h('input', {class:'exname', 'aria-label':'Exercise name', on:{input:x => { e.name = x.target.value; touch(); }, blur:() => render()}}); inp.value = e.name; ev.currentTarget.replaceWith(inp); inp.focus(); }}});
-  else name = h('input', {class:'exname', placeholder:'Exercise name', 'aria-label':'Exercise name', on:{input:ev => { e.name = ev.target.value; touch(); }, change:() => render()}});
+  if (e.name.trim()) name = h('button', {class:'exname', title:'Tap for details, history and demo', text:e.name, on:{click:() => exDetail(e.name, {closeOnly:true})}});
+  else name = h('button', {class:'exname pickname', text:'＋ Choose an exercise', on:{click:() => openExPicker({title:'Choose an exercise', onPick:n => { if (!n) return; const last = lastFor(n, state.date), w = last ? String(Math.max(0, ...last.sets.map(s => nz(s.w))) || '') : ''; e.name = n; if (w) e.sets.forEach(x => { if (!hasR(x)) x.w = w; }); closeSheet(true); touch(); render(); }})}});
   const planned = e.warmups.filter(w => w.plan && !hasR(w));
   const badges = h('div', {class:'badges'});
   if (e.ss) badges.append(h('span', {class:'pill ss', text:'⛓ Superset ' + e.ss}));
@@ -2403,7 +2404,7 @@ function openFeedback(kind = 'idea') {
       try { await store.sendFeedback(k, t, {view, version:APP_VERSION, ua:navigator.userAgent.slice(0, 160), standalone:!!(window.matchMedia && matchMedia('(display-mode: standalone)').matches), w:innerWidth}); closeSheet(true); toast('Thanks! Feedback sent 🙌', true); }
       catch (err) { msg.className = 'msg err'; msg.textContent = /relation|does not exist/i.test(err.message) ? 'Feedback isn’t set up yet. Please try again later.' : err.message; b.disabled = false; b.textContent = 'Send'; } }}}), msg);
 }
-const APP_VERSION = 'v28';
+const APP_VERSION = 'v29';
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 let _lastTouch = 0; document.addEventListener('touchend', e => { const n = Date.now(); if (n - _lastTouch < 300 && !e.target.closest('input,textarea,select')) e.preventDefault(); _lastTouch = n; }, {passive:false});
 const PRIVACY_SECTIONS = [
@@ -2655,7 +2656,7 @@ function exDetail(name, opts = {}) {
 function addExercise(name) {
   const last = name ? lastFor(name, state.date) : null; const w = last ? String(Math.max(0, ...last.sets.map(s => nz(s.w))) || '') : '';
   state.exercises.push({name, aim:'', target:'', warmups:[], sets:[{w, r:''},{w, r:''},{w, r:''}]}); touch(); render();
-  if (!name) { const ins = $('main').querySelectorAll('input.exname'); ins[ins.length - 1]?.focus(); }
+
 }
 function swapExercise(i, inGym) {
   const e = state.exercises[i], mus = muscleOf(e.name);
