@@ -634,6 +634,27 @@ button.badge2{font:inherit;color:inherit;text-align:center;cursor:pointer;border
 .zrow em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}.zrow span{color:var(--muted);font-size:13px}
 .zrow.z1{--zc:#94a3b8}.zrow.z2{--zc:#38bdf8}.zrow.z3{--zc:#22c55e}.zrow.z4{--zc:#f59e0b}.zrow.z5{--zc:#ef4444}
 .pushstat{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:12px;background:var(--s2)}
+.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qact{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px;border-radius:18px;background:var(--s1);border:1px solid var(--line);text-align:left;min-width:0}
+.qact .qic{font-size:22px;line-height:1;margin-bottom:6px}.qact b{font-size:15px}.qact .small{line-height:1.3}
+.qgrid.big .qact{padding:18px}.qgrid.big .qact b{font-size:18px}
+.qlist{display:flex;flex-direction:column;gap:4px}
+.qrow{display:flex;align-items:center;gap:12px;padding:10px 6px;border-radius:12px;background:none;text-align:left;width:100%;color:var(--ink)}
+.qrow+.qrow{border-top:1px solid var(--line);border-radius:0}
+.qrow.todo{padding:0;gap:4px}.qrow .qmain{display:flex;align-items:center;gap:12px;flex:1;min-width:0;padding:10px 6px;background:none;text-align:left;color:var(--ink)}
+.qrow .qic{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:12px;background:var(--s2);font-size:19px}
+.qrow .grow{min-width:0;display:flex;flex-direction:column}.qrow .grow b{font-size:15px}.qrow .grow .small{margin:0;overflow:hidden;text-overflow:ellipsis}
+.qchev{color:var(--muted);font-size:22px;line-height:1;flex:none}
+.qrow,.qrow .qmain,.qx{border:0;box-shadow:none}.qrow.todo>.qmain{padding-left:0}.qlist>.qrow:first-child{padding-top:4px}
+.qx{flex:none;width:34px;height:34px;border-radius:10px;background:none;color:var(--muted);font-size:14px}
+.weekcard h3{margin:2px 0 0}.weekcard .strip{margin:4px 0}
+.streakpill{display:flex;flex-direction:column;align-items:center;padding:6px 12px;border-radius:14px;background:var(--acc-soft);color:var(--acc-text,var(--acc))}
+.streakpill b{font:800 24px/1 var(--display,inherit)}.streakpill span{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.favstar{position:absolute;top:14px;right:14px;color:#d4a017;font-size:18px;line-height:1}
+body.easy .wrap,body.easy #sheetIn,body.easy .gym .in{zoom:1.13}
+body.easy .nav span{font-size:13px;font-weight:700}
+body.easy .hero .fex{display:none}
+body.easy .chipbtn{font-size:14px;padding:8px 12px}
 @media (max-width:340px){.rings .ring{width:100%;min-width:0;height:auto}.rings .ringsvg{width:64px;height:64px}.rings .ringsvg svg{width:100%;height:100%}}
 /* phase 4 */
 .crewt{display:flex;flex-direction:column}
@@ -1110,7 +1131,7 @@ function fromTemplate(date, tt) {
   const t = tt || tplFor(date);
   if (!t) return {date, label:DOWN[DOW[parseD(date).getDay()]], kind:'rest', aim:'', exercises:[], cardio:blankCardio(), notes:''};
   const prog = t.single ? null : profile.program, wk = progWeek(prog, date), ph = phaseOf(prog, wk), dl = isDeload(prog, wk);
-  return {date, label:t.label || 'Workout', kind:t.kind || 'lift', aim:(dl ? 'Deload week: one fewer set, use ~70% of your normal weights and focus on form. ' : '') + (t.aim || ''),
+  return {date, single:t.single || undefined, label:t.label || 'Workout', kind:t.kind || 'lift', aim:(dl ? 'Deload week: one fewer set, use ~70% of your normal weights and focus on form. ' : '') + (t.aim || ''),
     exercises:(t.exercises || []).map(e0 => {
       const e = Object.assign({}, e0, ph && (e0.t === 'c' || e0.t === 'i') ? {aim:ph.reps[e0.t] + ' reps'} : {}, dl ? {sets:Math.max(1, (Number(e0.sets) || 2) - 1)} : {});
       const last = lastFor(e.name, date), auto = last && !dl ? autoNext(e, last) : null;
@@ -1194,6 +1215,7 @@ function render() {
   const main = $('main'); main.replaceChildren();
   const ppc = programProgressCard(); if (ppc) main.append(ppc);
   const da = dayActions(); if (da) main.append(da);
+  const la = loggedActions(); if (la) main.append(la);
   if (state.kind === 'lift' && state.exercises.some(e => e.name.trim())) {
     const started = state.exercises.some(e => e.sets.some(hasR));
     main.append(h('button', {class:'btn-acc startbtn', on:{click:openGym}}, svgPlay(), h('span', {text:started ? 'Clock back in' : 'Clock in'})));
@@ -1261,7 +1283,7 @@ function exCard(e, i) {
     h('div', {class:'feel', role:'group', 'aria-label':'How it felt'}, ...FEEL.map(([k, t]) => h('button', {class:k === 'pain' ? 'pain' : '', 'aria-pressed':String(e.feel === k), text:t, on:{click:() => { e.feel = e.feel === k ? '' : k; touch(); render(); }}}))));
 }
 function cardioCard() {
-  if (!state.cardio.type) state.cardio.type = guessCType(state);
+  if (!state.cardio.type) state.cardio.type = (tplFor(state.date) || {}).ctype || guessCType(state);
   const pace = h('p', {class:'small cpace'}), info = hrInfo();
   const upd = () => { const z = zoneOf(state.cardio.avgHr, info); pace.textContent = [paceText(state.cardio), z ? 'Avg HR in Zone ' + z + ' · ' + ZNAME[z - 1].toLowerCase() : z === 0 ? 'Avg HR below Zone 1' : ''].filter(Boolean).join(' · '); };
   const f = (key, label, mode, ph) => { const inp = h('input', {class:'num', id:'c-' + key, inputmode:mode, placeholder:ph, on:{input:e => { state.cardio[key] = e.target.value; upd(); touch(); }}}); inp.value = state.cardio[key] ?? '';
@@ -1415,7 +1437,8 @@ async function finishWorkout() {
       h('div', {class:'tiles', style:'width:100%'}, tile(st.minutes ? st.minutes + ' min' : '—', 'Duration'), tile(st.sets, 'Sets'), tile(st.volume ? fmtNum(st.volume) : '—', 'Volume ' + U())),
       st.prs.length ? h('div', {class:'pill gold', style:'font-size:14px;padding:8px 14px', text:'🏆 ' + st.prs.length + ' PR' + (st.prs.length > 1 ? 's' : '') + ': ' + st.prs.join(', ')}) : null,
       h('p', {class:'small', text:'Saved. Friends who follow you will see it in their feed.'}),
-      h('button', {class:'btn-acc', style:'padding:14px 22px', text:'📸 Share card', on:{click:() => shareWorkout(logs.find(x => x.date === state.date) || state)}})));
+      h('button', {class:'btn-acc', style:'padding:14px 22px', text:'📸 Share card', on:{click:() => shareWorkout(logs.find(x => x.date === state.date) || state)}}),
+      h('button', {class:'btn-line', text:'☆ Save as favorite', on:{click:async ev => { const b = ev.currentTarget; b.textContent = (await toggleFav(singleFromLog(logs.find(x => x.date === state.date) || state))) ? '★ Saved to favorites' : '☆ Save as favorite'; }}})));
 }
 const tile = (v, l) => h('div', {class:'tile'}, h('b', {text:String(v)}), h('span', {text:l}));
 
@@ -1703,7 +1726,7 @@ function setSec(icon, title, sub, build, open) {
   if (open) { d.open = true; built = true; const c = build(); if (c) body.append(c); }
   return d;
 }
-const PREF_PARTS = {avatar:['avatar'], look:['logo','accent','mode'], training:['units','bar','restMain','restIso','restWarm','rpe','sound'], home:['motto','startTab','home']};
+const PREF_PARTS = {avatar:['avatar'], look:['logo','accent','mode','easy'], training:['units','bar','restMain','restIso','restWarm','rpe','sound'], home:['motto','startTab','home','hv']};
 function prefSaveBtn(draft, part, after) {
   const msg = h('div', {class:'msg', role:'status'});
   return h('div', {style:'display:flex;flex-direction:column;gap:6px'}, h('button', {class:'btn-acc', style:'padding:13px', text:'Save', on:{click:async () => { try { const patch = {}; for (const k of PREF_PARTS[part]) patch[k] = draft[k]; await savePrefs(patch); toast('Saved', true); if (after) after(); } catch (err) { msg.className = 'msg err'; msg.textContent = err.message; } }}}), msg);
@@ -1714,7 +1737,8 @@ function lookCard() {
   if (!draft.logo) draft.logo = currentLogo();
   const lg = h('div', {class:'logogrid'}, ...LOGO_ORDER.map(k => h('button', {class:'logo-sw', 'aria-pressed':String(draft.logo === k), 'aria-label':LOGOS[k].name, on:{click:e => { draft.logo = k; lg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); }}}, logoSvg(k, 56), h('span', {text:LOGOS[k].name}))));
   const acc = h('div', {class:'accents'}, ...Object.entries(ACCENTS).map(([k, [n, c]]) => h('button', {class:'acc-sw', 'aria-pressed':String(draft.accent === k), 'aria-label':n, on:{click:e => { draft.accent = k; acc.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); applyTheme(draft); }}}, h('i', {style:`background:${c}`}), h('span', {text:n}))));
-  card.append(h('span', {class:'flabel', text:'Appearance'}), segCtl(MODES, draft.mode, k => { draft.mode = k; applyTheme(draft); }),
+  card.append(toggleRow('Easy view', 'Bigger text and buttons, and a simpler Home screen.', !!draft.easy, v => { draft.easy = v; applyTheme(draft); }),
+    h('span', {class:'flabel', text:'Appearance'}), segCtl(MODES, draft.mode, k => { draft.mode = k; applyTheme(draft); }),
     h('span', {class:'flabel', text:'Color scheme'}), acc,
     h('span', {class:'flabel', text:'Your MillStrong logo'}), lg, h('p', {class:'small', text:'Shows on Home and the sign-in screen. On iPhone it also becomes your Home Screen icon: after saving, remove MillStrong from your Home Screen and add it again from Safari. Android keeps the classic icon.'}),
     prefSaveBtn(draft, 'look', () => renderMe()));
@@ -1741,7 +1765,7 @@ function homePrefsCard() {
   card.append(h('div', {class:'field'}, h('span', {class:'flabel', text:'Your why (shows on Home)'}), motto),
     h('span', {class:'flabel', text:'Open the app to'}), segCtl([['home','Home'],['today','Today’s workout']], draft.startTab, k => draft.startTab = k),
     h('span', {class:'flabel', text:'Show on Home'}),
-    ...[['fuel','Nutrition (fuel) card'],['recap','Weekly recap'],['badges','Badges'],['coach','AI coach card'],['recovery','Recovery map'],['body','Monthly check-in reminder'],['volume','Weekly volume chart'],['prs','Recent PRs'],['last','Last workout'],['muscle','Muscle balance'],['friends','Friends activity']].map(([k, l]) => toggleRow(l, '', draft.home[k] !== false, v => draft.home[k] = v)),
+    ...[['fuel','Food and water buttons'],['coach','AI coach button'],['progress','Progress summary'],['friends','Friends activity'],['recap','Weekly recap reminder'],['body','Monthly check-in reminder'],['recovery','Recovery map (extra)'],['volume','Weekly volume chart (extra)'],['muscle','Muscle balance (extra)'],['badges','Badges (extra)']].map(([k, l]) => toggleRow(l, '', !!draft.hv[k], v => draft.hv[k] = v)),
     prefSaveBtn(draft, 'home'));
   return card;
 }
@@ -2379,7 +2403,7 @@ function openFeedback(kind = 'idea') {
       try { await store.sendFeedback(k, t, {view, version:APP_VERSION, ua:navigator.userAgent.slice(0, 160), standalone:!!(window.matchMedia && matchMedia('(display-mode: standalone)').matches), w:innerWidth}); closeSheet(true); toast('Thanks! Feedback sent 🙌', true); }
       catch (err) { msg.className = 'msg err'; msg.textContent = /relation|does not exist/i.test(err.message) ? 'Feedback isn’t set up yet. Please try again later.' : err.message; b.disabled = false; b.textContent = 'Send'; } }}}), msg);
 }
-const APP_VERSION = 'v27';
+const APP_VERSION = 'v28';
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 let _lastTouch = 0; document.addEventListener('touchend', e => { const n = Date.now(); if (n - _lastTouch < 300 && !e.target.closest('input,textarea,select')) e.preventDefault(); _lastTouch = n; }, {passive:false});
 const PRIVACY_SECTIONS = [
@@ -2431,6 +2455,8 @@ const FAQ = [
     ['How do I log a workout?', 'Open the Workout tab and tap Clock in. Enter weight and reps for each set and check it off. The rest timer starts automatically. Tap Clock out when you’re finished.'],
     ['Can I change today’s exercises?', 'Yes. In a workout, use Swap on an exercise to pick a different one, or add exercises from the library. You can also move a workout to another day.'],
     ['How do I log cardio?', 'On a cardio day, pick what you did (run, walk, cycle, row and more), then enter minutes and, if you like, distance and heart rate. MillStrong shows your pace for runs and walks and your average speed for rides. You can also add a cardio block to any workout.'],
+    ['What is easy view?', 'A setting with bigger text and buttons and a simpler Home screen: today’s workout, quick buttons, your favorites and your week. Turn it on or off under You → Look & feel, or with the link at the bottom of Home.'],
+    ['How do I save or repeat a workout?', 'Open any single workout and tap “☆ Add to favorites”. To repeat something you already did, open that day on the Workout tab and tap “↻ Do this again” or “☆ Save as favorite”. Favorites show on Home and at the top of Single workouts.'],
     ['How do I change which days I train?', 'Go to Programs and tap “Change my days” on your current program. Pick a workout for each day. Choosing one that’s already on another day swaps the two. You also get to pick your days when you start a new program.'],
     ['Can I just do a workout without a program?', 'Yes. Go to Programs and tap “Single workouts”, or tap “＋ Pick a single workout” on the Workout tab. Choose today, tomorrow or any date. It won’t change your program, and “Back to my plan” undoes it.'],
     ['How are my heart rate zones set?', 'From your age. Max heart rate is estimated as 208 − 0.7 × age, which fits adults of every age better than the old 220 − age. Zone 2 is 60–70% of that. Add your exact age (and your tested max, if you know it) under You → Heart rate zones.'],
@@ -2906,10 +2932,10 @@ const ACCENTS = {
 const MODES = [['auto','Auto'],['light','Light'],['dark','Dark'],['oled','True black']];
 const AV_EMOJI = ['🏋️','💪','🔥','⚡','🦍','🐻','🐺','🦅','🦁','🐉','🚀','🏃','🚴','🧗','🥊','⛰️','🌊','🎯','👑','🤘'];
 const AV_COLORS = ['#006747','#c6f135','#38bdf8','#ff7a3d','#ff5c8a','#a78bfa','#34d399','#fbbf24','#f43f5e','#64748b','#ffffff'];
-const PREF_DEFAULTS = {accent:'fairway', mode:'auto', units:'lb', restMain:180, restIso:120, restWarm:90, sound:true, bar:null, motto:'', startTab:'home', home:{volume:true, prs:true, last:true, muscle:true, friends:true, recovery:true, body:true, recap:true, badges:true, coach:true}, rpe:false, customEx:[], exNotes:{}, avatar:null};
+const PREF_DEFAULTS = {accent:'fairway', mode:'auto', units:'lb', restMain:180, restIso:120, restWarm:90, sound:true, bar:null, motto:'', startTab:'home', home:{volume:true, prs:true, last:true, muscle:true, friends:true, recovery:true, body:true, recap:true, badges:true, coach:true}, hv:{fuel:true, coach:true, progress:true, friends:true, recap:true, body:true, recovery:false, volume:false, muscle:false, badges:false}, easy:false, rpe:false, customEx:[], exNotes:{}, avatar:null};
 let prefsReady = true;
 function localPrefs() { try { return JSON.parse(localStorage.getItem('ll_prefs_' + (user && user.id)) || 'null'); } catch { return null; } }
-function P() { const base = Object.assign({}, PREF_DEFAULTS, (profile && profile.prefs) || {}, prefsReady ? {} : localPrefs() || {}); base.home = Object.assign({}, PREF_DEFAULTS.home, base.home || {}); return base; }
+function P() { const base = Object.assign({}, PREF_DEFAULTS, (profile && profile.prefs) || {}, prefsReady ? {} : localPrefs() || {}); base.home = Object.assign({}, PREF_DEFAULTS.home, base.home || {}); base.hv = Object.assign({}, PREF_DEFAULTS.hv, base.hv || {}); if (base.home.fuel === false && !(profile && profile.prefs && profile.prefs.hv)) base.hv.fuel = false; return base; }
 function U() { return P().units === 'kg' ? 'kg' : 'lb'; }
 const lightMQ = window.matchMedia ? matchMedia('(prefers-color-scheme: light)') : null;
 function resolvedMode(pr = P()) { return (pr.mode || 'auto') === 'auto' ? (lightMQ && lightMQ.matches ? 'light' : 'dark') : pr.mode; }
@@ -2918,7 +2944,7 @@ function applyTheme(pr = P()) {
   r.style.setProperty('--acc', a[1]); r.style.setProperty('--acc-ink', a[2]); r.style.setProperty('--acc-rgb', a[3]);
   r.style.setProperty('--acc-soft', `rgba(${a[3]},${a[4] ? (mode === 'light' ? .12 : .22) : (mode === 'light' ? .16 : .12)})`);
   if (a[4]) r.style.setProperty('--acc-text', mode === 'light' ? a[1] : a[4]); else r.style.removeProperty('--acc-text');
-  r.dataset.mode = mode;
+  r.dataset.mode = mode; document.body && document.body.classList.toggle('easy', !!pr.easy);
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = mode === 'light' ? '#f1ebe0' : mode === 'oled' ? '#000000' : '#11100e';
 }
 if (lightMQ) lightMQ.addEventListener('change', () => { if ((P().mode || 'auto') === 'auto') applyTheme(); });
@@ -2985,7 +3011,7 @@ function personalizeCard() {
   card.append(h('div', {class:'field'}, h('span', {class:'flabel', text:'Your why (shows on Home)'}), motto),
     h('span', {class:'flabel', text:'Open the app to'}), segCtl([['home','Home'],['today','Today’s workout']], draft.startTab, k => draft.startTab = k),
     h('span', {class:'flabel', text:'Show on Home'}),
-    ...[['fuel','Nutrition (fuel) card'],['recap','Weekly recap'],['badges','Badges'],['coach','AI coach card'],['recovery','Recovery map'],['body','Monthly check-in reminder'],['volume','Weekly volume chart'],['prs','Recent PRs'],['last','Last workout'],['muscle','Muscle balance'],['friends','Friends activity']].map(([k, l]) => toggleRow(l, '', draft.home[k] !== false, v => draft.home[k] = v)));
+    ...[['fuel','Food and water buttons'],['coach','AI coach button'],['progress','Progress summary'],['friends','Friends activity'],['recap','Weekly recap reminder'],['body','Monthly check-in reminder'],['recovery','Recovery map (extra)'],['volume','Weekly volume chart (extra)'],['muscle','Muscle balance (extra)'],['badges','Badges (extra)']].map(([k, l]) => toggleRow(l, '', !!draft.hv[k], v => draft.hv[k] = v)));
   const msg = h('div', {class:'msg', role:'status'});
   card.append(h('button', {class:'btn-acc', style:'padding:14px', text:'Save personalization', on:{click:async () => { try { await savePrefs(draft); toast('Saved. Looking good.', true); renderMe(); } catch (err) { msg.className = 'msg err'; msg.textContent = err.message; } }}}), msg);
   return card;
@@ -3281,68 +3307,55 @@ function renderHome() {
       h('div', {class:'meta'}, h('span', {class:'pill ' + (t.kind === 'cardio' ? 'cardio' : 'acc'), text:isToday ? (nw.started ? 'In progress' : 'Today') : 'Up next · ' + relD(nw.date)}), mins ? h('span', {class:'pill', text:'~' + mins + ' min'}) : null, t.exercises && t.exercises.length ? h('span', {class:'pill', text:t.exercises.length + ' exercises'}) : null),
       h('h1', {text:t.label}), t.aim ? h('p', {text:t.aim}) : null, t.kind === 'lift' ? h('div', {style:'margin-top:12px'}, exl) : null,
       h('button', {class:'btn-acc startbtn', style:'margin-top:16px', on:{click:() => { setView('today'); go(nw.date); if (t.kind === 'lift' && nw.date === todayStr()) openGym(); }}}, svgPlay(), h('span', {text:isToday ? (t.kind === 'lift' ? (nw.started ? 'Clock back in' : 'Clock in') : 'Log cardio') : 'Preview workout'}))));
-  } else v.append(h('section', {class:'hero'}, h('h1', {text:'Rest up'}), h('p', {text:'Nothing planned in the next week. Pick a program to get going.'})));
-  homePrompts().forEach(x => v.append(x));
-  { const sc = P().home.recap !== false ? shiftCard() : null; if (sc) v.append(sc); }
-  { const rc = P().home.recap !== false ? recapCard() : null; if (rc) v.append(rc); }
-  if (P().home.fuel !== false && nutriReady) v.append(fuelHomeCard());
-  if (P().home.coach !== false) v.append(coachHomeCard());
-  // streak + week
-  const si = streakInfo();
-  v.append(h('div', {class:'g2'},
-    h('div', {class:'card tight'}, h('div', {class:'eyebrow', text:'Punch card'}), h('div', {class:'row'}, h('span', {class:'streak', text:String(si.streak)}), h('span', {class:'small', style:'font-weight:700;text-transform:uppercase;letter-spacing:.08em', text:si.streak === 1 ? 'week' : 'weeks'})), h('div', {class:'punch', title:'This week'}, ...Array.from({length:Math.min(7, Math.max(si.goal, si.thisN))}, (_, i) => h('i', {class:i < si.thisN ? 'on' : ''}))), h('p', {class:'small', text:(si.thisN >= si.goal ? 'Secured this week ✓' : (si.goal - si.thisN) + ' more to keep it') + (si.freezes ? ' · 🧊 ' + si.freezes : '') + (si.frozeLastWeek ? ' · freeze used' : '')})),
-    h('div', {class:'card tight', style:'align-items:center'}, h('div', {class:'eyebrow', style:'align-self:flex-start', text:'This week'}), h('div', {class:'ring', style:'width:84px;height:84px'}, ringSvg(si.thisN / si.planned, 84, 8), h('b', {style:'font-size:22px', text:si.thisN + '/' + si.planned})))));
-  // week strip
-  const ws = weekStart(todayStr()), strip = h('div', {class:'strip'});
+  } else { const solo = !prog.days || prog.id === 'blank';
+    v.append(h('section', {class:'hero'}, h('h1', {text:solo ? 'Ready when you are' : 'Rest up'}), h('p', {text:solo ? 'Pick a single workout for today, or start a program for a full plan.' : 'Nothing planned in the next week. Enjoy the rest, or pick a single workout.'}),
+      h('button', {class:'btn-acc startbtn', style:'margin-top:16px', on:{click:() => { libTab = 'single'; setView('lib'); }}}, svgPlay(), h('span', {text:'Pick a workout'})))); }
+  const HV = P().hv, easy = !!P().easy, ws = weekStart(todayStr()), t = todayStr();
+  // 1. things that need you (one compact list)
+  const td = todoCard(easy); if (td) v.append(td);
+  // 2. quick actions
+  v.append(quickActions(easy, HV));
+  // 3. favorites
+  const favs = favList(); if (favs.length) v.append(h('div', {class:'card tight'}, h('div', {class:'row between'}, h('h3', {text:'⭐ Your favorites'}), h('button', {class:'link', text:'All', on:{click:() => { libTab = 'single'; setView('lib'); }}})),
+    h('div', {class:'qlist'}, ...favs.slice(0, easy ? 6 : 4).map(s => h('button', {class:'qrow', on:{click:() => openSingle(s)}}, h('span', {class:'qic', text:s.tpl.kind === 'cardio' ? '🏃' : '🏋️'}), h('span', {class:'grow'}, h('b', {text:s.name}), h('span', {class:'small', text:'~' + s.mins + ' min' + (s.tpl.exercises.length ? ' · ' + s.tpl.exercises.length + ' exercises' : '')})), h('span', {class:'qchev', text:'›'}))))));
+  // 4. this week: strip + streak
+  const si = streakInfo(), strip = h('div', {class:'strip'});
   for (let i = 0; i < 7; i++) { const ds = addDays(ws, i), l = logs.find(x => x.date === ds), k = kindOfDay(ds);
-    strip.append(h('button', {class:'sd ' + (k === 'lift' ? 'lift ' : '') + (loggedDay(l) ? 'logged k-' + (l.kind || 'lift') : '') + (ds === todayStr() ? ' cur' : ''), on:{click:() => { setView('today'); go(ds); }}}, h('span', {text:'MTWTFSS'[i]}), h('b', {text:String(parseD(ds).getDate())}), h('i'))); }
-  v.append(strip);
-  if (P().home.body !== false && bodyReady && !bodyLogs.some(b => b.date >= todayStr().slice(0, 8) + '01')) v.append(h('div', {class:'card tight checkin'}, h('div', {class:'eyebrow', text:'Monthly check-in'}), h('b', {text:'Log your weight' + (todayStr().endsWith('-01') ? ' — it\u2019s the 1st!' : ' for ' + new Date().toLocaleDateString(undefined, {month:'long'}))}), h('p', {class:'small', style:'margin:0', text:'Weight, measurements and a progress photo. Takes a minute.'}), h('button', {class:'btn-acc', text:'+ Check in', on:{click:() => openBodyEntry()}})));
-  if (P().home.recovery !== false && logs.length) v.append(recoveryCard(true));
-  // current plan
-  if (prog.days) {
+    strip.append(h('button', {class:'sd ' + (k === 'lift' ? 'lift ' : '') + (loggedDay(l) ? 'logged k-' + (l.kind || 'lift') : '') + (ds === t ? ' cur' : ''), on:{click:() => { setView('today'); go(ds); }}}, h('span', {text:'MTWTFSS'[i]}), h('b', {text:String(parseD(ds).getDate())}), h('i'))); }
+  v.append(h('div', {class:'card tight weekcard'}, h('div', {class:'row between'}, h('div', {}, h('div', {class:'eyebrow', text:'This week'}), h('h3', {text:si.thisN + ' of ' + si.planned + ' done'})),
+      h('div', {class:'streakpill', title:'Weeks in a row you hit your goal'}, h('b', {text:String(si.streak)}), h('span', {text:si.streak === 1 ? 'week streak' : 'week streak'}))),
+    strip, h('p', {class:'small', style:'margin:0', text:(si.thisN >= si.goal ? 'Streak secured this week ✓' : (si.goal - si.thisN) + ' more to keep your streak') + (si.freezes ? ' · 🧊 ' + si.freezes + ' freeze' + (si.freezes > 1 ? 's' : '') : '')})));
+  if (easy) { v.append(h('button', {class:'link', style:'align-self:center;margin:6px 0', text:'Switch to full view', on:{click:() => setEasy(false)}})); return; }
+  // 5. program
+  if (prog.days && prog.id !== 'blank') {
     const pct = prog.weeks && wk ? Math.min(100, Math.round(wk / prog.weeks * 100)) : null, done = prog.weeks && wk > prog.weeks;
-    const pc = h('div', {class:'card'}, h('div', {class:'row between'}, h('div', {class:'eyebrow', text:'Current program'}), h('button', {class:'link', text:'View', on:{click:() => setView('lib')}})),
-      h('h3', {style:'font-size:24px', text:prog.name || 'My program'}),
-      h('div', {class:'row', style:'flex-wrap:wrap;gap:6px'}, h('span', {class:'pill acc', text:done ? 'Complete ✓' : prog.weeks ? 'Week ' + wk + ' of ' + prog.weeks : 'Week ' + (wk || 1)}), ph ? h('span', {class:'pill', text:ph.label + ' phase'}) : null, isDeload(prog, wk) ? h('span', {class:'pill warn', text:'Deload week'}) : null));
-    { const nb = nextBlock(); pc.append(h('button', {class:'link', text:nb ? '📅 Up next: ' + nb.label + ' · ' + shortD(nb.start) : '📅 Plan your year', on:{click:() => openYear()}})); }
-    if (pct != null) pc.append(h('div', {class:'gbar', style:'height:8px'}, h('i', {style:`width:${pct}%`})), h('p', {class:'small', text:done ? 'You finished this program. Pick your next one in Programs.' : `${pct}% through · ${Math.max(0, prog.weeks - wk)} week${prog.weeks - wk === 1 ? '' : 's'} to go`}));
-    if (prog.phases && prog.phases.length > 1) pc.append(phaseBar(prog, wk));
-    v.append(pc);
+    v.append(h('div', {class:'card tight'}, h('div', {class:'row between'}, h('div', {}, h('div', {class:'eyebrow', text:'Your program'}), h('h3', {text:prog.name || 'My program'})), h('span', {class:'pill acc', text:done ? 'Complete ✓' : prog.weeks ? 'Week ' + wk + ' of ' + prog.weeks : 'Week ' + (wk || 1)})),
+      pct != null ? h('div', {class:'gbar', style:'height:8px'}, h('i', {style:`width:${pct}%`})) : null,
+      h('p', {class:'small', style:'margin:0', text:done ? 'You finished this program. Pick your next one in Programs.' : [ph ? ph.label + ' phase' : '', isDeload(prog, wk) ? 'Deload week' : '', pct != null ? Math.max(0, prog.weeks - wk) + ' week' + (prog.weeks - wk === 1 ? '' : 's') + ' to go' : ''].filter(Boolean).join(' · ')}),
+      h('div', {class:'row', style:'gap:16px;flex-wrap:wrap'}, h('button', {class:'link', text:'📅 Change my days', on:{click:() => changeMyDays()}}), h('button', {class:'link', text:'View schedule', on:{click:() => programDetail(prog, {current:true})}}))));
   }
-  // stats
-  const t = todayStr(), m0 = t.slice(0, 8) + '01';
-  const monthN = logs.filter(l => l.date >= m0 && l.date <= t && loggedDay(l)).length;
-  const vThis = weekVolume(ws), vLast = weekVolume(addDays(ws, -7));
-  const prs30 = logs.filter(l => l.date >= addDays(t, -30)).reduce((a, l) => a + ((l.stats && l.stats.prs) || computeStats(l).prs).length, 0);
-  v.append(h('div', {class:'tiles'}, tile(monthN, 'Workouts this month'), tile(vThis ? (vThis / 1000).toFixed(1) + 'k' : '0', U() + ' lifted this week'), tile(prs30, 'PRs, last 30 days')));
-  if (vLast) v.lastChild.children[1].append(h('span', {class:'small', style:'display:block;margin-top:2px;color:' + (vThis >= vLast ? 'var(--good)' : 'var(--muted)'), text:(vThis >= vLast ? '▲ ' : '▼ ') + Math.abs(Math.round((vThis - vLast) / vLast * 100)) + '% vs last wk'}));
-  // volume trend
-  const weeks8 = []; for (let i = 7; i >= 0; i--) { const w = addDays(ws, -7 * i); weeks8.push({w, v:weekVolume(w)}); }
-  const HP = P().home;
-  if (HP.volume && weeks8.some(x => x.v)) v.append(h('div', {class:'card'}, h('div', {class:'row between'}, h('h3', {text:'Weekly volume'}), h('span', {class:'small', text:'last 8 weeks'})), barChart(weeks8)));
-  // recent PRs
-  const prs = []; for (const l of logs) { if (prs.length >= 5) break; for (const e of l.exercises || []) for (const s of e.sets || []) if (s.pr && hasR(s) && prs.length < 5) { prs.push({date:l.date, name:e.name, s}); break; } }
-  if (HP.prs && prs.length) v.append(h('div', {class:'card tight'}, h('h3', {text:'🏆 Recent PRs'}), h('div', {class:'fex'}, ...prs.map(p => h('div', {}, h('b', {text:p.name}), h('span', {text:(nz(p.s.w) ? p.s.w + ' × ' + p.s.r : p.s.r + ' reps') + ' · ' + shortD(p.date)}))))));
-  // last workout
-  const last = logs.find(l => loggedDay(l) && l.date <= t);
-  if (HP.last && last) { const st = last.stats || computeStats(last);
-    v.append(h('button', {class:'card', style:'text-align:left', on:{click:() => { setView('today'); go(last.date); }}}, h('div', {class:'eyebrow', text:'Last workout · ' + relD(last.date)}), h('h3', {text:last.label || 'Workout'}),
-      last.kind === 'cardio' ? h('p', {class:'small', text:[ctName(last.cardio), last.cardio && last.cardio.minutes ? last.cardio.minutes + ' min' : '', last.cardio && last.cardio.distance ? last.cardio.distance + ' mi' : '', last.cardio && last.cardio.avgHr ? last.cardio.avgHr + ' bpm' : ''].filter(Boolean).join(' · ')}) :
-      h('div', {class:'tiles'}, tile(st.sets, 'Sets'), tile(st.volume ? fmtNum(st.volume) : '—', 'Volume ' + U()), tile(st.minutes ? st.minutes + 'm' : '—', 'Duration')))); }
-  if (P().home.badges !== false) v.append(badgesCard(true));
-  // muscle balance mini
-  const counts = {}; for (const l of logs) if (l.date >= ws && l.date <= addDays(ws, 6)) for (const e of l.exercises || []) { const m = muscleOf(e.name); if (m) counts[m] = (counts[m] || 0) + (e.sets || []).filter(hasR).length; }
-  const under = MAJOR.filter(m => (counts[m] || 0) < 6);
-  if (HP.muscle) v.append(h('button', {class:'card tight', style:'text-align:left', on:{click:() => setView('prog')}}, h('div', {class:'eyebrow', text:'Muscle balance this week'}),
-    h('p', {style:'margin:0', text:under.length ? 'Still under target: ' + under.join(', ') : 'All major muscles in range. Nice balance.'}), h('span', {class:'link', text:'See progress ›'})));
-  // friends activity
-  if (socialReady && HP.friends) { const fa = h('div', {class:'card tight'}, h('div', {class:'row between'}, h('h3', {text:'Friends'}), h('button', {class:'link', text:'Open feed', on:{click:() => setView('feed')}})), h('p', {class:'small', text:'Loading…'})); v.append(fa);
+  // 6. progress summary
+  if (HV.progress !== false) {
+    const m0 = t.slice(0, 8) + '01', monthN = logs.filter(l => l.date >= m0 && l.date <= t && loggedDay(l)).length, vThis = weekVolume(ws);
+    const prs30 = logs.filter(l => l.date >= addDays(t, -30)).reduce((a, l) => a + ((l.stats && l.stats.prs) || computeStats(l).prs).length, 0);
+    const last = logs.find(l => loggedDay(l) && l.date <= t);
+    v.append(h('div', {class:'card tight'}, h('div', {class:'row between'}, h('h3', {text:'Progress'}), h('button', {class:'link', text:'See all ›', on:{click:() => setView('prog')}})),
+      h('div', {class:'tiles'}, tile(monthN, 'Workouts this month'), tile(vThis ? kfmt(vThis) : '0', U() + ' this week'), tile(prs30, 'PRs, 30 days')),
+      last ? h('button', {class:'qrow', on:{click:() => { setView('today'); go(last.date); }}}, h('span', {class:'qic', text:last.kind === 'cardio' ? '🏃' : '✅'}), h('span', {class:'grow'}, h('b', {text:'Last: ' + (last.label || 'Workout')}), h('span', {class:'small', text:relD(last.date) + (last.kind === 'cardio' && last.cardio ? [ctName(last.cardio), last.cardio.minutes ? last.cardio.minutes + ' min' : ''].filter(Boolean).map(x => ' · ' + x).join('') : (() => { const st = last.stats || computeStats(last); return (st.sets ? ' · ' + st.sets + ' sets' : '') + (st.minutes ? ' · ' + st.minutes + ' min' : ''); })())})), h('span', {class:'qchev', text:'›'})) : null));
+  }
+  // 7. friends
+  if (socialReady && HV.friends !== false) { const fa = h('div', {class:'card tight'}, h('div', {class:'row between'}, h('h3', {text:'Friends'}), h('button', {class:'link', text:'Open feed', on:{click:() => setView('feed')}})), h('p', {class:'small', text:'Loading…'})); v.append(fa);
     (async () => { try { following = await store.getFollowing(); if (!following.length) { fa.lastChild.textContent = 'Follow friends to see their workouts here.'; return; }
       const [rows, profs] = await Promise.all([store.getFeed(following), store.getProfiles(following)]); const since = addDays(todayStr(), -14); const items = rows.filter(r => loggedDay(r.data) && r.date >= since).slice(0, 3);
       fa.lastChild.remove(); if (!items.length) fa.append(h('p', {class:'small', text:'No friend workouts in the last two weeks.'}));
       items.forEach(r => { const p = profs[r.user_id] || {}, st = r.data.stats || computeStats(r.data); fa.append(h('div', {class:'urow'}, avatarEl(p, 'sm'), h('div', {class:'t'}, h('b', {text:(p.display_name || p.username || 'Friend') + ' · ' + (r.data.label || 'Workout')}), h('span', {text:relD(r.date) + (st.sets ? ' · ' + st.sets + ' sets' : '') + (st.prs && st.prs.length ? ' · 🏆 ' + st.prs.length : '')})))); });
     } catch (err) { fa.lastChild.textContent = 'Could not load friends.'; } })(); }
+  // 8. optional extras (off unless turned on in settings)
+  if (HV.recovery && logs.length) v.append(recoveryCard(true));
+  if (HV.volume) { const weeks8 = []; for (let i = 7; i >= 0; i--) { const w = addDays(ws, -7 * i); weeks8.push({w, v:weekVolume(w)}); } if (weeks8.some(x => x.v)) v.append(h('div', {class:'card'}, h('div', {class:'row between'}, h('h3', {text:'Weekly volume'}), h('span', {class:'small', text:'last 8 weeks'})), barChart(weeks8))); }
+  if (HV.muscle) { const counts = {}; for (const l of logs) if (l.date >= ws && l.date <= addDays(ws, 6)) for (const e of l.exercises || []) { const m = muscleOf(e.name); if (m) counts[m] = (counts[m] || 0) + (e.sets || []).filter(hasR).length; }
+    const under = MAJOR.filter(m => (counts[m] || 0) < 6); v.append(h('button', {class:'card tight', style:'text-align:left', on:{click:() => setView('prog')}}, h('div', {class:'eyebrow', text:'Muscle balance this week'}), h('p', {style:'margin:0', text:under.length ? 'Still under target: ' + under.join(', ') : 'All major muscles in range. Nice balance.'}))); }
+  if (HV.badges) v.append(badgesCard(true));
 }
 function phaseBar(prog, wk) {
   const wrap = h('div', {class:'phasebar'});
@@ -4381,13 +4394,15 @@ function singles() {
 }
 function singleCard(s) {
   return h('button', {class:'pcard wide g-' + (s.cat === 'cardio' ? 'endurance' : s.cat === 'steady' ? 'healthy' : 'general'), on:{click:() => openSingle(s)}},
-    h('div', {class:'pc-top'}, h('span', {class:'pill' + (s.cat === 'cardio' ? ' cardio' : ''), text:(SINGLE_CATS.find(c => c[0] === s.cat) || [, ''])[1]})),
+    h('div', {class:'pc-top'}, h('span', {class:'pill' + (s.cat === 'cardio' ? ' cardio' : ''), text:(SINGLE_CATS.find(c => c[0] === s.cat) || [, s.fromLog ? relD(s.id.slice(4)) : 'Yours'])[1]}), isFav(s) ? h('span', {class:'favstar', text:'★'}) : null),
     h('b', {text:s.name}),
     h('div', {class:'pc-stats'}, s.tpl.kind === 'lift' ? h('span', {}, h('em', {text:String(s.tpl.exercises.length)}), ' exercises') : null, h('span', {}, h('em', {text:'~' + s.mins}), ' min')),
     h('span', {class:'pc-sub', text:s.desc}));
 }
 function singlesView() {
   const out = [h('p', {class:'small', style:'margin:0', text:'One-off workouts. Pick one for today or any day. No program needed, and it won’t change your program.'})];
+  const fv = favList(); if (fv.length) out.push(h('h3', {style:'margin-top:8px', text:'⭐ Your favorites'}), h('div', {class:'pgrid'}, ...fv.map(singleCard)));
+  const rc = recentForRepeat(); if (rc.length) out.push(h('h3', {style:'margin-top:8px', text:'↻ Do one again'}), h('div', {class:'pgrid'}, ...rc.map(singleCard)));
   for (const [k, title] of SINGLE_CATS) { const items = singles().filter(s => s.cat === k); if (!items.length) continue;
     out.push(h('h3', {style:'margin-top:8px', text:title}), h('div', {class:'pgrid'}, ...items.map(singleCard))); }
   return out;
@@ -4398,13 +4413,15 @@ function openSingle(s) {
   const di = h('input', {class:'txt', type:'date', min:today, value:date, on:{change:e => { if (e.target.value) { date = e.target.value; seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.k === date))); } }}});
   const seg = segCtl([[today, 'Today'], [addDays(today, 1), 'Tomorrow']], date, k => { date = k; di.value = k; });
   panel.append(h('div', {class:'grab'}),
-    h('div', {class:'pd-hero g-' + (s.cat === 'cardio' ? 'endurance' : 'general')}, h('span', {class:'pill', text:'Single workout'}), h('h1', {text:s.name}), h('p', {text:s.desc})),
+    h('div', {class:'pd-hero g-' + (s.cat === 'cardio' ? 'endurance' : 'general')}, h('span', {class:'pill', text:s.fromLog ? 'Do it again' : 'Single workout'}), h('h1', {text:s.name}), h('p', {text:s.desc})),
     h('div', {class:'tiles'}, t.kind === 'lift' ? tile(t.exercises.length, 'Exercises') : tile('Cardio', 'Type'), tile('~' + s.mins, 'Minutes'), tile(s.equip.length ? s.equip.length : '0', 'Equipment')),
     s.equip.length ? h('div', {class:'row', style:'gap:6px;flex-wrap:wrap'}, ...equipChips(s.equip)) : null,
     t.aim ? h('p', {class:'small', text:t.aim}) : null,
     t.exercises.length ? h('div', {class:'card tight'}, h('div', {class:'fex'}, ...t.exercises.map(e => h('div', {}, h('b', {text:e.name}), h('span', {text:(e.sets || 2) + ' × ' + String(e.aim || '').replace(/ reps.*$/, '')}))))) : null,
     h('span', {class:'flabel', text:'When?'}), seg, di,
-    h('div', {class:'pd-actions'}, h('button', {class:'btn-acc', style:'padding:15px', text:'Do this workout', on:{click:() => pickSingle(s, date)}}), h('button', {class:'btn-ghost', text:'Close', on:{click:closeSheet}})));
+    h('div', {class:'pd-actions'}, h('button', {class:'btn-acc', style:'padding:15px', text:'Do this workout', on:{click:() => pickSingle(s, date)}}),
+      h('button', {class:'btn-line', text:isFav(s) ? '★ In your favorites' : '☆ Add to favorites', on:{click:async ev => { const b = ev.currentTarget; b.textContent = (await toggleFav(s)) ? '★ In your favorites' : '☆ Add to favorites'; if (view === 'lib') renderLib(); if (view === 'home') renderHome(); }}}),
+      h('button', {class:'btn-ghost', text:'Close', on:{click:closeSheet}})));
 }
 async function pickSingle(s, date) {
   const t = Object.assign(clone(s.tpl), {single:s.id});
@@ -4413,7 +4430,7 @@ async function pickSingle(s, date) {
   if (saved || (date === curDate && dirty)) {
     if (date !== curDate) load(date);
     for (const e of fromTemplate(date, t).exercises) if (!state.exercises.some(x => keyOf(x.name) === keyOf(e.name))) state.exercises.push(e);
-    if (t.kind === 'cardio') { state.showCardio = true; if (!state.cardio.type) state.cardio.type = guessCType(t); }
+    if (t.kind === 'cardio') { state.showCardio = true; if (!state.cardio.type) state.cardio.type = t.ctype || guessCType(t); }
     setView('today'); touch(); render(); toast('Added ' + s.name + ' to ' + relD(date).toLowerCase(), true); return;
   }
   const sg = Object.assign({}, priv.singles || {}); for (const k of Object.keys(sg)) if (k < addDays(todayStr(), -14)) delete sg[k]; sg[date] = t;
@@ -4484,6 +4501,79 @@ function testResultText(d) {
   if (d.sent > 0) return 'Sent to ' + d.sent + ' device' + (d.sent > 1 ? 's' : '') + '. It should arrive in a few seconds.' + (d.failed ? ' (' + d.failed + ' old device' + (d.failed > 1 ? 's were' : ' was') + ' removed.)' : '');
   if (d.devices === 0 || d.devices === undefined) throw new Error('The server has no phone on file for you. Tap “Re-register this phone”.');
   throw new Error('The server couldn’t deliver it' + (d.errors && d.errors.length ? ' (' + d.errors.join(', ') + ')' : '') + '. Tap “Re-register this phone”. If it still fails, the notify function may need updating in Supabase.');
+}
+
+/* ====== v28: Home to-do list, quick actions, easy view ====== */
+function openMeSection(k) { setView('me'); setTimeout(() => { const d = document.querySelector('.setsec[data-k=' + k + ']'); if (d) { d.open = true; d.scrollIntoView({behavior:'smooth', block:'start'}); } }, 80); }
+async function setEasy(on) { await savePrefs({easy:!!on}); try { localStorage.setItem('ms_hide_easy', '1'); } catch {} toast(on ? 'Easy view is on' : 'Full view is on', true); if (view === 'home') renderHome(); else if (view === 'me') renderMe(); }
+function openRecap() { const c = recapCard(); if (!c) return; const panel = $('sheetIn'); panel.replaceChildren(h('div', {class:'grab'}), c, h('button', {class:'btn-ghost', text:'Close', on:{click:closeSheet}})); $('sheet').hidden = false; panel.scrollTop = 0; }
+function todoItems(easy) {
+  const items = [], dis = k => { try { return localStorage.getItem(k); } catch { return null; } };
+  const add = (key, icon, title, sub, act) => items.push({key, icon, title, sub, act});
+  if (isIOS && !isStandalone() && !DEMO && !dis('ll_hide_install')) add('ll_hide_install', '📲', 'Add MillStrong to your Home Screen', 'Tap Share, then Add to Home Screen. iPhone reminders need it.', () => openHelp());
+  else if (pushNeedsFix && pushSupported()) add(null, '🔔', 'Reminders aren’t reaching this phone', 'Tap to turn them back on', async () => { try { await enableNotifications(remDefaults()); toast('Reminders are back on', true); renderHome(); } catch (err) { toast(err.message, true); } });
+  else if (pushSupported() && !(priv.reminders && priv.reminders.enabled) && !dis('ll_hide_remind')) add('ll_hide_remind', '🔔', 'Turn on daily reminders', 'Today’s workout on your phone each morning', () => openMeSection('reminders'));
+  if (!easy && !P().easy && ['60–74', '75+'].includes(priv.age) && !dis('ms_hide_easy')) add('ms_hide_easy', '🔍', 'Try easy view', 'Bigger text and a simpler Home screen', () => setEasy(true));
+  if (easy) return items;
+  const now = todayStr();
+  if (Number(now.slice(8, 10)) <= 10) { const ym = prevMonth(now.slice(0, 7)), key = 'ms_shift_' + ym; if (!dis(key)) { const d = shiftData(ym); if (d.n) add(key, '📋', 'Your ' + new Date(ym + '-15T12:00').toLocaleDateString(undefined, {month:'long'}) + ' Shift Report is in', d.n + ' workouts · ' + d.prs + ' PRs · ' + d.badges.length + ' badges', () => { try { localStorage.setItem(key, '1'); } catch {} openShiftReport(ym); }); } }
+  { const lw = addDays(weekStart(now), -7), key = 'll_recap_' + lw; if (!dis(key) && P().hv.recap !== false) { const r = recapData(lw); if (r.n) add(key, '🗓️', 'Your week in review', r.n + ' workout' + (r.n > 1 ? 's' : '') + ' · ' + kfmt(r.vol) + ' ' + U() + ' lifted' + (r.prs ? ' · ' + r.prs + ' PRs' : ''), () => openRecap()); } }
+  { const mk = 'ms_hide_body_' + now.slice(0, 7); if (P().hv.body !== false && bodyReady && !dis(mk) && !bodyLogs.some(b => b.date >= now.slice(0, 8) + '01')) add(mk, '⚖️', 'Monthly check-in', 'Log your weight for ' + new Date().toLocaleDateString(undefined, {month:'long'}), () => openBodyEntry()); }
+  return items;
+}
+function todoCard(easy) {
+  const items = todoItems(easy); if (!items.length) return null;
+  let open = false; const list = h('div', {class:'qlist'});
+  const draw = () => { list.replaceChildren(...items.slice(0, open ? 99 : 3).map(it => h('div', {class:'qrow todo'},
+    h('button', {class:'qmain', on:{click:() => it.act()}}, h('span', {class:'qic', text:it.icon}), h('span', {class:'grow'}, h('b', {text:it.title}), h('span', {class:'small', text:it.sub})), h('span', {class:'qchev', text:'›'})),
+    it.key ? h('button', {class:'qx', 'aria-label':'Dismiss', text:'✕', on:{click:() => { try { localStorage.setItem(it.key, '1'); } catch {} items.splice(items.indexOf(it), 1); if (!items.length) card.remove(); else draw(); }}}) : null)));
+    if (items.length > 3 && !open) list.append(h('button', {class:'link', style:'align-self:flex-start;margin:2px 0 0 4px', text:'+ ' + (items.length - 3) + ' more', on:{click:() => { open = true; draw(); }}})); };
+  const card = h('div', {class:'card tight'}, h('div', {class:'eyebrow', text:'For you'}), list); draw(); return card;
+}
+function quickActions(easy, HV) {
+  const acts = [], fuel = nutriReady && HV.fuel !== false;
+  if (fuel) { const tt = nutriTotals(todayStr()), g = NT();
+    acts.push(['🍽️', 'Log food', tt.p >= g.protein ? 'Protein goal hit' : (g.protein - tt.p) + ' g protein to go', () => { fuelDate = todayStr(); openAddFood(mealNow()); }]);
+    acts.push(['💧', 'Add water', tt.water + ' of ' + g.water + ' ' + WU(), async ev => { const b = ev.currentTarget; await addWater(todayStr(), WU() === 'ml' ? 250 : 8); const n = nutriTotals(todayStr()); b.querySelector('.small').textContent = n.water + ' of ' + g.water + ' ' + WU(); toast('+' + (WU() === 'ml' ? '250 ml' : '8 oz') + ' water', true); }]); }
+  acts.push(['🏋️', 'Single workout', 'Pick one and go', () => { libTab = 'single'; setView('lib'); }]);
+  if (!easy && HV.coach !== false) acts.push(['✨', 'Ask coach', 'Swaps, plans, questions', () => openCoach()]);
+  else acts.push(['📈', 'My progress', 'Charts and PRs', () => setView('prog')]);
+  return h('div', {class:'qgrid' + (easy ? ' big' : '')}, ...acts.map(([ic, l, sub, fn]) => h('button', {class:'qact', on:{click:fn}}, h('span', {class:'qic', text:ic}), h('b', {text:l}), h('span', {class:'small', text:sub}))));
+}
+
+/* ====== v28: favorites and repeat ====== */
+function tplFromLog(l) {
+  if (l.kind === 'cardio' || !(l.exercises || []).some(e => e.name && e.name.trim())) { const c = l.cardio || {};
+    return {label:l.label || 'Cardio', kind:'cardio', aim:l.aim || [ctName(c), c.minutes ? c.minutes + ' min' : '', c.distance ? c.distance + ' mi' : ''].filter(Boolean).join(' · '), exercises:[], ctype:c.type || ''}; }
+  return {label:l.label || 'Workout', kind:'lift', aim:l.aim || '', exercises:l.exercises.filter(e => e.name && e.name.trim()).map(e => { const done = (e.sets || []).filter(hasR), reps = done.map(s => nz(s.r)).filter(Boolean);
+    return {name:e.name, sets:Math.max(1, done.length || (e.sets || []).length || 3), aim:e.aim || (reps.length ? (Math.min(...reps) === Math.max(...reps) ? reps[0] : Math.min(...reps) + '–' + Math.max(...reps)) + ' reps' : '8–12 reps'), warmups:[], weight:'', t:e.t || 'i'}; })};
+}
+function singleFromLog(l) {
+  const tpl = tplFromLog(l), st = l.stats || computeStats(l);
+  return {id:'log-' + l.date, fromLog:true, cat:tpl.kind === 'cardio' ? 'cardio' : 'mine', name:l.label || 'Workout', desc:'Repeat of your workout from ' + shortD(l.date) + '.', equip:[], mins:st.minutes || (tpl.kind === 'cardio' ? nz(l.cardio && l.cardio.minutes) || 30 : estMinutes(tpl) || 40), tpl};
+}
+function favList() {
+  return (priv.favs || []).map(f => f.tpl ? Object.assign({equip:[], cat:'mine', desc:'Your saved workout.'}, f) : singles().find(s => s.id === f.id)).filter(Boolean);
+}
+const isFav = s => (priv.favs || []).some(f => f.id === s.id);
+async function toggleFav(s) {
+  let favs = [...(priv.favs || [])];
+  if (isFav(s)) { favs = favs.filter(f => f.id !== s.id); await savePrivate({favs}); toast('Removed from favorites', true); return false; }
+  if (singles().some(x => x.id === s.id)) favs.unshift({id:s.id});
+  else { let name = s.name; if (favs.some(f => f.name === name)) name += ' (' + shortD(todayStr()) + ')';
+    const id = 'c-' + Date.now().toString(36); favs.unshift({id, name, cat:s.cat === 'cardio' ? 'cardio' : 'mine', desc:'Saved from your workout.', mins:s.mins, tpl:Object.assign(clone(s.tpl), {label:name})}); s.id = id; s.name = name; s.fromLog = false; }
+  await savePrivate({favs:favs.slice(0, 30)}); toast('Saved to favorites ⭐', true); return true;
+}
+function recentForRepeat(n = 4) {
+  const seen = new Set(), out = [];
+  for (const l of logs) { if (!loggedDay(l) || l.date > todayStr()) continue; const k = (l.label || '') + '|' + (l.kind || 'lift'); if (seen.has(k)) continue; seen.add(k); out.push(singleFromLog(l)); if (out.length >= n) break; }
+  return out;
+}
+function loggedActions() {
+  const l = logs.find(x => x.date === state.date); if (!l || !loggedDay(l)) return null;
+  const s = singleFromLog(l);
+  return h('div', {class:'dayacts'}, h('button', {class:'chipbtn', text:'↻ Do this again', on:{click:() => openSingle(s)}}),
+    h('button', {class:'chipbtn', text:'☆ Save as favorite', on:{click:async ev => { const b = ev.currentTarget; if (await toggleFav(s)) b.textContent = '★ Saved'; else b.textContent = '☆ Save as favorite'; }}}));
 }
 
 /* ====== Program picker ====== */
