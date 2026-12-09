@@ -6,9 +6,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="MillStrong">
+<meta name="apple-mobile-web-app-title" content="Grael">
 <meta name="theme-color" content="#11100e">
-<title>MillStrong</title>
+<title>Grael</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -475,7 +475,7 @@ details.howto summary{cursor:pointer;font-weight:600;color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media (max-width:370px){.sets{grid-template-columns:30px 60px 1fr 1fr 22px;gap:6px}.hero h1{font-size:32px}.mrow{grid-template-columns:96px 1fr 40px}}
 
-/* ====== MillStrong: mill-forward styling ====== */
+/* ====== Grael: brand styling ====== */
 body{background-image:repeating-linear-gradient(0deg,rgba(140,120,90,.035) 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,rgba(140,120,90,.03) 0 1px,transparent 1px 4px)}
 :root[data-mode=oled] body{background-image:none}
 h1,h2,h3{letter-spacing:.015em}
@@ -491,7 +491,7 @@ h1,h2,h3{letter-spacing:.015em}
 h1.brand{font-family:var(--stencil);font-weight:900;letter-spacing:.02em;font-size:clamp(22px,6.6vw,34px)}
 .millhead{min-width:0}
 .vtop>div:first-child{min-width:0;flex:1}
-.hero{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 70' preserveAspectRatio='none'%3E%3Cpath fill='rgba(140,120,90,0.10)' d='M0 70V40l30-22v22l30-22v22l30-22v22l30-22v22h14V6h12v34l30-22v22l30-22v22l30-22v22l30-22v52z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right bottom;background-size:100% 56px}
+.hero{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 70' preserveAspectRatio='none'%3E%3Cpath fill='rgba(140,120,90,0.10)' d='M0,70L0,50L26,38L44,44L74,20L96,34L130,54L158,34L180,44L214,12L244,36L262,30L300,52L300,70Z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right bottom;background-size:100% 56px}
 .startbtn{font-family:var(--stencil);letter-spacing:.1em}
 .punch{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
 .punch i{width:15px;height:15px;border-radius:50%;border:2px dashed var(--line2);background:transparent}
@@ -502,11 +502,11 @@ h1.brand{font-family:var(--stencil);font-weight:900;letter-spacing:.02em;font-si
 .badge2.on{background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 26%,var(--s2)),var(--s2))}
 .millhead{display:flex;align-items:center;gap:10px}
 
-/* ====== MillStrong: settings + avatars + setup ====== */
+/* ====== Grael: settings + avatars + setup ====== */
 .navme .navav{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;padding:1px}
 .navme[aria-selected=true] .navav{box-shadow:0 0 0 2px var(--acc-text)}
 .navme .av.xs{width:24px;height:24px}
-.av.mill svg{width:62%;height:62%}
+.av.mill svg{width:62%;height:62%}.av.mill svg.crestsvg,.crewemb svg.crestsvg{width:74%;height:74%}
 .setlist{display:flex;flex-direction:column;background:var(--s1);border:1px solid var(--line);border-radius:20px;overflow:hidden}
 .setsec{border-top:1px solid var(--line)}
 .setsec:first-child{border-top:0}
@@ -702,10 +702,10 @@ button.crewcard{display:flex;flex-direction:column;gap:8px;text-align:left;font:
 
 <!-- Sign in / sign up -->
 <div id="authView" class="auth" hidden>
-  <div class="lockup"><span id="authMark"></span><div class="logo">Mill<br><em>Strong</em></div></div>
-  <div class="est">Est. Fort Mill · SC</div>
-  <div class="authlinks"><button type="button" class="link storylink">Why “MillStrong”? Read the story</button><button type="button" class="link privlink">Privacy & terms</button></div>
-  <p class="small" style="font-size:15px">Stay MillStrong. Follow a program, log every workout, train with friends.</p>
+  <div class="lockup"><span id="authMark"></span><div class="logo">Grael</div></div>
+  <div class="est">The grit of the Gael</div>
+  <div class="authlinks"><button type="button" class="link storylink">Why “Grael”? Read the story</button><button type="button" class="link privlink">Privacy & terms</button></div>
+  <p class="small" style="font-size:15px">Lift your stone. Follow a program, log every workout, train with friends.</p>
   <div class="seg" role="tablist">
     <button id="tabIn" role="tab" aria-selected="true">Sign in</button>
     <button id="tabUp" role="tab" aria-selected="false">Create account</button>
@@ -721,9 +721,9 @@ button.crewcard{display:flex;flex-direction:column;gap:8px;text-align:left;font:
 </div>
 
 <div id="resetView" class="auth" hidden>
-  <div class="lockup"><span id="authMark"></span><div class="logo">Mill<br><em>Strong</em></div></div>
-  <div class="est">Est. Fort Mill · SC</div>
-  <div class="authlinks"><button type="button" class="link storylink">Why “MillStrong”? Read the story</button><button type="button" class="link privlink">Privacy & terms</button></div>
+  <div class="lockup"><span id="authMark"></span><div class="logo">Grael</div></div>
+  <div class="est">The grit of the Gael</div>
+  <div class="authlinks"><button type="button" class="link storylink">Why “Grael”? Read the story</button><button type="button" class="link privlink">Privacy & terms</button></div>
   <form id="resetForm" class="card">
     <div class="field"><label for="rPw">New password</label><input class="txt" id="rPw" type="password" autocomplete="new-password" minlength="6" required></div>
     <button class="btn-acc" type="submit" style="padding:14px">Save new password</button>
@@ -1434,7 +1434,7 @@ async function finishWorkout() {
   const box = $('gymIn'); box.replaceChildren(
     h('div', {class:'gtop'}, h('div', {class:'grow'}), h('button', {class:'btn-line', text:'Done', on:{click:closeGym}})),
     h('div', {class:'gpanel summary', style:'text-align:center;align-items:center;padding:28px 18px'},
-      h('div', {class:'eyebrow', text:'Workout complete'}), h('div', {class:'big', text:'Nice work'}), h('h3', {text:state.label}),
+      h('div', {class:'eyebrow', text:'Workout complete'}), h('div', {class:'big', text:['Stone lifted','Nice work','Grit +1','That’s BTB','Clocked out strong'][Math.floor(Math.random() * 5)]}), h('h3', {text:state.label}),
       h('div', {class:'tiles', style:'width:100%'}, tile(st.minutes ? st.minutes + ' min' : '—', 'Duration'), tile(st.sets, 'Sets'), tile(st.volume ? fmtNum(st.volume) : '—', 'Volume ' + U())),
       st.prs.length ? h('div', {class:'pill gold', style:'font-size:14px;padding:8px 14px', text:'🏆 ' + st.prs.length + ' PR' + (st.prs.length > 1 ? 's' : '') + ': ' + st.prs.join(', ')}) : null,
       h('p', {class:'small', text:'Saved. Friends who follow you will see it in their feed.'}),
@@ -1665,14 +1665,14 @@ async function saveProg() {
 }
 
 /* ====== Profile ====== */
-/* ====== MillStrong: mill avatars ====== */
+/* ====== Grael: mill avatars ====== */
 const MILL_AV = {
-  stone:['Millstone','<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.2"/><path d="M14 9.5 19 6.5M14.6 12.4 20.5 11.5M12.6 14.2 15 20M10 14.4 6 19M9.4 11.6 3.6 12.4M11.4 9.8 9 4"/>'],
+  stone:['Stone','<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.2"/><path d="M14 9.5 19 6.5M14.6 12.4 20.5 11.5M12.6 14.2 15 20M10 14.4 6 19M9.4 11.6 3.6 12.4M11.4 9.8 9 4"/>'],
   gear:['Gear', null],
-  wheel:['Water wheel','<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="1.8"/><path d="M12 4.5v15M4.5 12h15M6.7 6.7l10.6 10.6M17.3 6.7 6.7 17.3"/><path stroke-width="3" d="M12 1.5v2M12 20.5v2M1.5 12h2M20.5 12h2M4.6 4.6 6 6M18 18l1.4 1.4M19.4 4.6 18 6M6 18l-1.4 1.4"/>'],
-  spool:['Spool','<path d="M5 4h14M5 20h14M7.5 4v16M16.5 4v16"/><path stroke-width="1.4" d="M7.5 8h9M7.5 11h9M7.5 14h9M7.5 17h9"/>'],
-  mill:['The Mill','<path d="M3 20v-8l4-3v3l4-3v3l4-3v3h1.5V4h3v16z"/><path d="M2 20h20M6.5 15.5h1M10.5 15.5h1M14.5 15.5h1"/>'],
-  stack:['Smokestack','<path d="M9 21V9h6v12M8 9h8M7 21h10"/><path d="M12 6c-2-1-1-3.5 1.5-3.5M15.5 5c.5-1.5 3-1.5 3.5 0"/>'],
+  wheel:['Wheel','<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="1.8"/><path d="M12 4.5v15M4.5 12h15M6.7 6.7l10.6 10.6M17.3 6.7 6.7 17.3"/><path stroke-width="3" d="M12 1.5v2M12 20.5v2M1.5 12h2M20.5 12h2M4.6 4.6 6 6M18 18l1.4 1.4M19.4 4.6 18 6M6 18l-1.4 1.4"/>'],
+  spool:['Thistle','<path d="M12 22v-9"/><path d="M8.5 11a3.5 3.5 0 0 0 7 0z"/><path d="M9 10 7.5 4M10.5 9.5 10 3M12 9.5V2.5M13.5 9.5 14 3M15 10l1.5-6"/><path d="M12 18c-2-.5-4-2-4.5-4M12 16c2-.5 3.5-2 4-3.5"/>'],
+  mill:['Highlands','<path d="M2 20 9 8l4 6 3-4 6 10z"/><path d="m7 11.4 2 .8 1.6-1.2"/>'],
+  stack:['Cairn','<ellipse cx="12" cy="19" rx="8" ry="2.5"/><ellipse cx="12" cy="14.5" rx="6" ry="2.2"/><ellipse cx="12" cy="10.2" rx="4.4" ry="2"/><ellipse cx="12" cy="6.3" rx="2.8" ry="1.7"/>'],
   bell:['Kettlebell','<path d="M8.5 10C7 4.5 17 4.5 15.5 10"/><circle cx="12" cy="14.5" r="6"/>'],
   dumbbell:['Dumbbell','<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>'],
   anvil:['Anvil','<path d="M3 7h13c0 2.5 2 3.5 5 3.5v1c-3 0-4 1-5 2.5H9c-1-1.5-3-2.5-6-2.5z"/><path d="M9 14v3M15 14v3M7 20h10l-2-3H9z"/>'],
@@ -1684,33 +1684,47 @@ const MILL_AV = {
   pail:['Lunch pail','<rect x="4" y="10" width="16" height="10" rx="2"/><path d="M4 13.5h16M8 10c0-5 8-5 8 0"/>'],
   punch:['Punch card','<rect x="4.5" y="3" width="15" height="18" rx="2"/><path d="M8 3v3"/><circle cx="9" cy="10" r="1.2"/><circle cx="15" cy="10" r="1.2"/><circle cx="9" cy="15" r="1.2"/><circle cx="12" cy="15" r="1.2"/><circle cx="15" cy="15" r="1.2"/>'],
   brick:['Brick','<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 9.7h18M3 14.3h18M9 5v4.7M15 5v4.7M6 9.7v4.6M12 9.7v4.6M18 9.7v4.6M9 14.3V19M15 14.3V19"/>'],
-  cotton:['Cotton boll','<circle cx="9" cy="9" r="3.2"/><circle cx="15" cy="9" r="3.2"/><circle cx="12" cy="13.5" r="3.2"/><path d="M12 17v5M9 20.5l3-2 3 2"/>'],
+  cotton:['Lifting stone','<ellipse cx="12" cy="11" rx="7" ry="6"/><path d="M3 21h18M5 21v-3.5h14V21"/>'],
+  cr_saltire:['Saltire','<defs><mask id="@@" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><g stroke="#000" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6.8 5.8 17.2 16.8M17.2 5.8 6.8 16.8"/></g></mask></defs><path d="M4 3h16v8.5c0 5-3.6 8.2-8 9.5-4.4-1.3-8-4.5-8-9.5z" fill="currentColor" stroke="none" mask="url(#@@)"/>'],
+  cr_thistle:['Thistle crest','<defs><mask id="@@" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><g stroke="#000" fill="none" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 18.6v-4.4"/><ellipse cx="12" cy="12.6" rx="2.9" ry="2.4" fill="#000"/><path d="M9.6 10.8 8.3 7.6M10.6 10.3 10 6.7M12 10.1V6.3M13.4 10.3 14 6.7M14.4 10.8l1.3-3.2"/><path d="M12 17.2c-1.7-.1-3-1-3.5-2.4M12 16.6c1.7-.1 2.9-.9 3.4-2.2"/></g></mask></defs><path d="M4 3h16v8.5c0 5-3.6 8.2-8 9.5-4.4-1.3-8-4.5-8-9.5z" fill="currentColor" stroke="none" mask="url(#@@)"/>'],
+  cr_shamrock:['Shamrock','<defs><mask id="@@" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><g stroke="#000" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g fill="#000" stroke="none"><circle cx="12" cy="8.3" r="2.3"/><circle cx="9.3" cy="11.4" r="2.3"/><circle cx="14.7" cy="11.4" r="2.3"/></g><path d="M12 12c0 2.6.6 4.2 1.9 5.6"/></g></mask></defs><path d="M4 3h16v8.5c0 5-3.6 8.2-8 9.5-4.4-1.3-8-4.5-8-9.5z" fill="currentColor" stroke="none" mask="url(#@@)"/>'],
+  cr_harp:['Harp','<defs><mask id="@@" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><g stroke="#000" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 6v11.5M8.5 6c3 0 5.3 1.4 7.5 4.4L8.5 17.5"/><path d="M10.6 7.2v8.1M12.6 8.2v5.2M14.4 9.5v2.2" stroke-width="1.1"/></g></mask></defs><path d="M4 3h16v8.5c0 5-3.6 8.2-8 9.5-4.4-1.3-8-4.5-8-9.5z" fill="currentColor" stroke="none" mask="url(#@@)"/>'],
+  cr_stag:['Stag','<defs><mask id="@@" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><g stroke="#000" fill="none" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17.5v-4.2M12 13.3c-2.2 0-4-2.2-4.4-6.3M12 13.3c2.2 0 4-2.2 4.4-6.3M8.4 10.2 6.6 9.3M7.9 8.3 6.8 6.6M15.6 10.2l1.8-.9M16.1 8.3l1.1-1.7"/></g></mask></defs><path d="M4 3h16v8.5c0 5-3.6 8.2-8 9.5-4.4-1.3-8-4.5-8-9.5z" fill="currentColor" stroke="none" mask="url(#@@)"/>'],
+  cr_tower:['Tower','<defs><mask id="@@" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><g stroke="#000" fill="none" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8.3 18V9.3h7.4V18M8.3 9.3V6.6h1.5v1.5h1.5V6.6h1.4v1.5h1.5V6.6h1.5v2.7M11 18v-2.8h2V18"/></g></mask></defs><path d="M4 3h16v8.5c0 5-3.6 8.2-8 9.5-4.4-1.3-8-4.5-8-9.5z" fill="currentColor" stroke="none" mask="url(#@@)"/>'],
+  cr_sword:['Claymore','<defs><mask id="@@" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><g stroke="#000" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5.2v10.3M9 14.2h6M12 15.5v2"/><circle cx="12" cy="18.4" r=".9" fill="#000"/></g></mask></defs><path d="M4 3h16v8.5c0 5-3.6 8.2-8 9.5-4.4-1.3-8-4.5-8-9.5z" fill="currentColor" stroke="none" mask="url(#@@)"/>'],
+  cr_cross:['Celtic cross','<defs><mask id="@@" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><g stroke="#000" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5.2v13M8 9.6h8"/><circle cx="12" cy="9.6" r="2.6"/></g></mask></defs><path d="M4 3h16v8.5c0 5-3.6 8.2-8 9.5-4.4-1.3-8-4.5-8-9.5z" fill="currentColor" stroke="none" mask="url(#@@)"/>'],
+  cr_knot:['Celtic knot','<defs><mask id="@@" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><g stroke="#000" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.2c2.9 2.6 3.7 7 1.4 9.4-2.5 2.5-6.6.9-7-1.7M12 6.2c-2.9 2.6-3.7 7-1.4 9.4 2.5 2.5 6.6.9 7-1.7M6.4 13.9c3.1-1.4 8.1-1.4 11.2 0"/></g></mask></defs><path d="M4 3h16v8.5c0 5-3.6 8.2-8 9.5-4.4-1.3-8-4.5-8-9.5z" fill="currentColor" stroke="none" mask="url(#@@)"/>'],
+  cr_chevron:['Chevron','<defs><mask id="@@" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><g stroke="#000" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 15.2 12 9.8l5.8 5.4"/><circle cx="8.6" cy="7.2" r=".9" fill="#000"/><circle cx="15.4" cy="7.2" r=".9" fill="#000"/><circle cx="12" cy="16.6" r=".9" fill="#000"/></g></mask></defs><path d="M4 3h16v8.5c0 5-3.6 8.2-8 9.5-4.4-1.3-8-4.5-8-9.5z" fill="currentColor" stroke="none" mask="url(#@@)"/>'],
+  cr_crown:['Crown','<defs><mask id="@@" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><g stroke="#000" fill="none" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.2 15.2h9.6l.9-6-3.1 2.4L12 7.2l-2.6 4.4-3.1-2.4z" fill="#000"/></g></mask></defs><path d="M4 3h16v8.5c0 5-3.6 8.2-8 9.5-4.4-1.3-8-4.5-8-9.5z" fill="currentColor" stroke="none" mask="url(#@@)"/>'],
+  cr_stone:['Stone crest','<defs><mask id="@@" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><g stroke="#000" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10.6" r="3.6"/><path d="M7.5 16.4h9"/></g></mask></defs><path d="M4 3h16v8.5c0 5-3.6 8.2-8 9.5-4.4-1.3-8-4.5-8-9.5z" fill="currentColor" stroke="none" mask="url(#@@)"/>'],
   pulse:['Heartbeat','<path d="M2 12h4l2.5-6 4 12 3-8 1.5 2H22"/>'],
   runner:['Runner','<circle cx="15" cy="4.5" r="2"/><path d="M8 21l3-6 3 2v5M6 11l3-3h4l2 4 3 1M11 8l-1 5"/>']
 };
 (function () { const pts = []; for (let i = 0; i < 32; i++) { const a = i / 32 * Math.PI * 2, r = (i % 4 < 2) ? 10 : 7.6; pts.push((12 + r * Math.cos(a)).toFixed(2) + ' ' + (12 + r * Math.sin(a)).toFixed(2)); } MILL_AV.gear[1] = `<path d="M${pts.join(' L')}Z"/><circle cx="12" cy="12" r="3.2"/>`; })();
 const MILL_AV_COLORS = ['#006747','#a8432e','#56616d','#3d5a80','#b8733a','#cfc4b1','#1d1a16','#c6a14a'];
 function avInk(hex) { const m = /^#([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return '#ffffff'; const n = parseInt(m[1], 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return (r * 299 + g * 587 + b * 114) / 1000 > 160 ? '#1d1a16' : '#ffffff'; }
-function millGlyph(key) { const d = MILL_AV[key]; const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor'); s.setAttribute('stroke-width', '1.9'); s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round'); s.innerHTML = d ? d[1] : ''; return s; }
+let glyphSeq = 0;
+const isCrest = k => String(k || '').startsWith('cr_');
+function millGlyph(key) { const d = MILL_AV[key]; const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor'); s.setAttribute('stroke-width', '1.9'); s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round'); s.innerHTML = d ? d[1].replaceAll('@@', 'gm' + (++glyphSeq)) : ''; if (key && String(key).startsWith('cr_')) s.classList.add('crestsvg'); return s; }
 
 /* Avatar picker as a dropdown */
 function avatarPicker(draft, onChange) {
   const cur = () => draft.avatar || null;
   const label = () => { const a = cur(); return a && a.photo ? 'Your photo' : a && a.mill ? (MILL_AV[a.mill] || ['Mill'])[0] : a && a.emoji ? 'Emoji ' + a.emoji : 'Your initial'; };
   const prevSlot = h('span', {}), nameSlot = h('span', {class:'small'});
-  const redraw = () => { prevSlot.replaceChildren(avatarEl({display_name:meAsPerson().display_name, prefs:{avatar:cur()}}, '')); nameSlot.textContent = label(); grid.querySelectorAll('[data-k]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === (tab === 'mill' ? (cur() && cur().mill) : (cur() && cur().emoji))))); if (onChange) onChange(); };
+  const redraw = () => { prevSlot.replaceChildren(avatarEl({display_name:meAsPerson().display_name, prefs:{avatar:cur()}}, '')); nameSlot.textContent = label(); grid.querySelectorAll('[data-k]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === (tab === 'mill' || tab === 'crest' ? (cur() && cur().mill) : (cur() && cur().emoji))))); if (onChange) onChange(); };
   const setAv = a => { draft.avatar = a; redraw(); };
   const color = () => (cur() && cur().color) || '#006747';
-  let tab = cur() && cur().emoji ? 'emoji' : 'mill';
+  let tab = cur() && cur().emoji ? 'emoji' : cur() && isCrest(cur().mill) ? 'crest' : 'mill';
   const grid = h('div', {class:'avgrid'});
   const drawGrid = () => {
     grid.replaceChildren();
-    if (tab === 'mill') for (const [k, [n]] of Object.entries(MILL_AV)) grid.append(h('button', {class:'avopt', 'data-k':k, 'aria-label':n, title:n, on:{click:() => setAv({mill:k, color:color()})}}, avatarEl({prefs:{avatar:{mill:k, color:color()}}}, 'sm')));
+    if (tab === 'mill' || tab === 'crest') for (const [k, [n]] of Object.entries(MILL_AV).filter(([k]) => isCrest(k) === (tab === 'crest'))) grid.append(h('button', {class:'avopt', 'data-k':k, 'aria-label':n, title:n, on:{click:() => setAv({mill:k, color:color()})}}, avatarEl({prefs:{avatar:{mill:k, color:color()}}}, 'sm')));
     else if (tab === 'emoji') for (const x of AV_EMOJI) grid.append(h('button', {class:'avopt', 'data-k':x, 'aria-label':'Emoji ' + x, on:{click:() => setAv({emoji:x, color:color()})}}, avatarEl({prefs:{avatar:{emoji:x, color:color()}}}, 'sm')));
     else grid.append(h('div', {class:'row', style:'gap:8px;flex-wrap:wrap;grid-column:1/-1'}, h('button', {class:'chipbtn', text:'📷 Upload photo', on:{click:() => file.click()}}), h('button', {class:'chipbtn', text:'Use my initial', on:{click:() => setAv({color:color()})}})));
     redraw();
   };
-  const tabs = segCtl([['mill','Mill'],['emoji','Emoji'],['photo','Photo / initial']], tab, k => { tab = k; drawGrid(); });
+  const tabs = segCtl([['mill','Icons'],['crest','Crests'],['emoji','Emoji'],['photo','Photo']], tab, k => { tab = k; drawGrid(); });
   const file = h('input', {type:'file', accept:'image/*', hidden:true, on:{change:async e => { const f = e.target.files[0]; if (!f) return; try { setAv({photo:await resizePhoto(f)}); } catch (err) { toast(err.message, true); } e.target.value = ''; }}});
   const cols = h('div', {class:'swatches'}, ...[...MILL_AV_COLORS, ...AV_COLORS.filter(c => !MILL_AV_COLORS.includes(c))].map(c => h('button', {class:'sw', style:`background:${c}`, 'aria-label':'Background color', on:{click:() => { const a = cur(); setAv(Object.assign({}, a && !a.photo ? a : {}, {color:c})); drawGrid(); }}})));
   const dd = h('details', {class:'avdd'}, h('summary', {}, prevSlot, h('div', {class:'grow'}, h('b', {text:'Avatar'}), nameSlot), h('span', {class:'chev'})),
@@ -1741,7 +1755,7 @@ function lookCard() {
   card.append(toggleRow('Easy view', 'Bigger text and buttons, and a simpler Home screen.', !!draft.easy, v => { draft.easy = v; applyTheme(draft); }),
     h('span', {class:'flabel', text:'Appearance'}), segCtl(MODES, draft.mode, k => { draft.mode = k; applyTheme(draft); }),
     h('span', {class:'flabel', text:'Color scheme'}), acc,
-    h('span', {class:'flabel', text:'Your MillStrong logo'}), lg, h('p', {class:'small', text:'Shows on Home and the sign-in screen. On iPhone it also becomes your Home Screen icon: after saving, remove MillStrong from your Home Screen and add it again from Safari. Android keeps the classic icon.'}),
+    h('span', {class:'flabel', text:'Your Grael logo'}), lg, h('p', {class:'small', text:'Shows on Home and the sign-in screen. On iPhone it also becomes your Home Screen icon: after saving, remove Grael from your Home Screen and add it again from Safari. Android keeps the classic icon.'}),
     prefSaveBtn(draft, 'look', () => renderMe()));
   return card;
 }
@@ -1763,7 +1777,7 @@ function trainingCard() {
 function homePrefsCard() {
   const draft = clone(P()); const card = h('div', {class:'card'});
   const motto = h('input', {class:'txt', value:draft.motto || '', maxlength:'80', placeholder:'e.g. Training for my first half marathon', on:{input:e => draft.motto = e.target.value}});
-  card.append(h('div', {class:'field'}, h('span', {class:'flabel', text:'Your why (shows on Home)'}), motto),
+  card.append(h('div', {class:'field'}, h('span', {class:'flabel', text:'Your stone: what you’re lifting for (shows on Home)'}), motto),
     h('span', {class:'flabel', text:'Open the app to'}), segCtl([['home','Home'],['today','Today’s workout']], draft.startTab, k => draft.startTab = k),
     h('span', {class:'flabel', text:'Show on Home'}),
     ...[['fuel','Food and water buttons'],['coach','AI coach button'],['progress','Progress summary'],['friends','Friends activity'],['recap','Weekly recap reminder'],['body','Monthly check-in reminder'],['recovery','Recovery map (extra)'],['volume','Weekly volume chart (extra)'],['muscle','Muscle balance (extra)'],['badges','Badges (extra)']].map(([k, l]) => toggleRow(l, '', !!draft.hv[k], v => draft.hv[k] = v)),
@@ -1810,7 +1824,7 @@ function openSetup() {
     openPicker(false);
   }}});
   v.replaceChildren(
-    h('div', {class:'vtop'}, h('div', {}, h('div', {class:'eyebrow', text:'Welcome to MillStrong'}), h('h1', {text:'Let’s set you up'}), h('div', {class:'sub', text:'About a minute. This personalizes your plan, your coach and how friends see you. You can change any of it later.'}), h('button', {class:'link', style:'padding:6px 0 0', text:'Why “MillStrong”? Read the story', on:{click:openStory}}))),
+    h('div', {class:'vtop'}, h('div', {}, h('div', {class:'eyebrow', text:'Welcome to Grael'}), h('h1', {text:'Let’s set you up'}), h('div', {class:'sub', text:'About a minute. This personalizes your plan, your coach and how friends see you. You can change any of it later.'}), h('button', {class:'link', style:'padding:6px 0 0', text:'Why “Grael”? Read the story', on:{click:openStory}}))),
     h('div', {class:'card'}, h('div', {class:'stepn', text:'1 · About you'}),
       h('div', {class:'field'}, h('span', {class:'flabel', text:'Your name'}), nameIn),
       h('div', {class:'field'}, h('span', {class:'flabel', text:'Username (made from your name, edit if you like)'}), userIn, unNote),
@@ -1873,33 +1887,35 @@ function ownerCard() {
 
 /* ====== The story behind the name ====== */
 const STORY = [
-  {k:'mill', eyebrow:'Chapter 1', title:'Named for a fort and a mill', body:[
-    'MillStrong was born in Fort Mill, South Carolina, a town whose name comes from two things that once stood here: a colonial-era fort built in the 1750s on Catawba land, and a grist mill on nearby Steele Creek.',
-    'That grist mill, known as Webb’s Mill, was running in the 1770s or 1780s. Neighbors brought their corn and wheat, and a pair of heavy millstones turned it into the meal and flour that fed the whole community. The town took the name Fort Mill in 1830.']},
-  {k:'stone', eyebrow:'Chapter 2', title:'How a millstone works', body:[
-    'A grist mill grinds with two round stones. The bottom one stays still; the top one, the runner, turns on an iron bar set in its center “eye.” Cut into each face is a pattern of grooves called furrows that move the grain outward as it is ground.',
-    'No single turn does much. The magic is that it keeps turning, steady and patient, every day. That is the idea behind our logo: a grooved millstone with a dumbbell standing in for the iron bar at its heart.']},
-  {k:'spool', eyebrow:'Chapter 3', title:'A mill town', body:[
-    'In 1887 the Fort Mill Manufacturing Company opened, and Fort Mill became a textile town. For more than a hundred years the mills (later known as Springs) shaped the town’s work, its neighborhoods and its pride.',
-    'Mill work meant clocking in, pulling your shift, and showing up again the next day, alongside people you knew. The last of the mills here closed in the 2000s, but that spirit stuck around. You will see it all over this app.']},
-  {k:'dumbbell', eyebrow:'Chapter 4', title:'What MillStrong means', body:[
-    'Strength is not built in one heroic workout. It is ground out slowly, like flour at the mill: a few sessions a week, week after week, year after year.'],
-    pillars:[['punch','Show up','Your streak counts at just 2 workouts a week. Consistency beats intensity.'],['stone','Keep turning','Small, steady work adds up, at any age and any starting point.'],['hardhat','Put in the work','Clock in, do your shift, clock out. No shortcuts needed.'],['mill','Stronger together','Mill towns ran on neighbors. Bring your crew, cheer each other on.']]},
-  {k:'whistle', eyebrow:'Around the app', title:'Mill words you will see', glossary:[
-    ['Clock in / Clock out','Start and finish a workout.'],['Punch card','Your streak: a hole punched for every workout this week.'],['Shift','A training session or program block.'],['The Mill','Home base: your plans, progress and people.'],['Stay MillStrong','Our sign-off. It means: keep turning.']]}
+  {k:'stone', eyebrow:'Chapter 1', title:'Grit + Gael', body:[
+    'Grael is a made-up word built from two real ones. Grit is the stubborn kind of strength that keeps showing up. Gael is the old name for the Celtic peoples of Ireland, Scotland and the Isle of Man.',
+    'Say it like “grail”: the thing worth chasing.']},
+  {k:'anvil', eyebrow:'Chapter 2', title:'Stones of strength', body:[
+    'Long before barbells, Gaelic communities tested strength with stones. In the Scottish Highlands a clan kept its clach cuid fir, the “manhood stone.” A young man who could lift it to his waist was counted a man.',
+    'Heavy clach-neart, “stones of strength,” sat near churches so people could practice. Ireland had its own stone-lifting tradition, and the Highland Games still carry it on today.',
+    'Your stone might be a heavy squat, a first 5K, or simply showing up three times a week. Whatever it is, you lift it a little at a time.']},
+  {k:'dumbbell', eyebrow:'Chapter 3', title:'Milo and the calf', body:[
+    'An old Greek legend tells of Milo of Croton, a wrestler who lifted a newborn calf every day. The calf grew, and so did Milo. By the time it was a full-grown bull, he could still lift it.',
+    'It is the oldest story about getting stronger the right way: a little more, every day.']},
+  {k:'hardhat', eyebrow:'Chapter 4', title:'Where it started', body:[
+    'Grael started in Fort Mill, South Carolina, built by a new dad who wanted to get stronger, in body and mind, for the people counting on him. Our stone logo began as a millstone, a nod to the mill town where it all began.',
+    'Back in college he had a three-letter reminder: BTB, Be the Best. Not better than everyone else. Just your best, or don’t bother. Everything in this app is built around that idea.'],
+    pillars:[['punch','Show up','Your streak counts at just 2 workouts a week. Consistency beats intensity.'],['stone','Lift your stone','Pick something heavy for you and keep at it. Steady work adds up at any age.'],['hardhat','Put in the work','Clock in, do your shift, clock out. No shortcuts needed.'],['wheel','Stronger together','Bring your crew and cheer each other on.']]},
+  {k:'whistle', eyebrow:'Around the app', title:'Words you will see', glossary:[
+    ['Clock in / Clock out','Start and finish a workout.'],['Punch card','Your streak: a hole punched for every workout this week.'],['Shift','A training session or program block.'],['Crew','Your training group, with a shared weekly goal.'],['BTB','Be the Best. Your best, every rep.'],['Lift your stone','Our sign-off. Whatever your stone is, keep lifting it.']]}
 ];
 function openStory() {
   try { localStorage.setItem('ms_story', '1'); } catch {} setTimeout(() => { try { checkBadges(); } catch {} }, 1500);
   const panel = $('sheetIn'); $('sheet').classList.add('tall');
-  const hero = h('div', {class:'story-hero'}, logoSvg(currentLogo(), 92), h('div', {class:'logo', style:'font-size:46px'}, 'Mill', h('br'), h('em', {text:'Strong'})), h('div', {class:'est', style:'width:100%', text:'Est. Fort Mill · SC'}));
+  const hero = h('div', {class:'story-hero'}, logoSvg(currentLogo(), 92), h('div', {class:'logo', style:'font-size:56px'}, 'Grael'), h('div', {class:'est', style:'width:100%', text:'The grit of the Gael'}));
   const chapters = STORY.map(c => { const card = h('div', {class:'card story'}, h('div', {class:'row', style:'gap:12px'}, h('span', {class:'secic'}, millGlyph(c.k)), h('div', {}, h('div', {class:'eyebrow', text:c.eyebrow}), h('h3', {text:c.title}))));
     (c.body || []).forEach(p => card.append(h('p', {text:p})));
     if (c.pillars) card.append(h('div', {class:'pillars'}, ...c.pillars.map(([g, t, d]) => h('div', {class:'pillar'}, h('span', {class:'secic'}, millGlyph(g)), h('b', {text:t}), h('span', {class:'small', text:d})))));
     if (c.glossary) card.append(h('div', {class:'gloss'}, ...c.glossary.map(([t, d]) => h('div', {}, h('b', {text:t}), h('span', {class:'small', text:d})))));
     return card; });
   panel.replaceChildren(h('div', {class:'grab'}), hero, ...chapters,
-    h('div', {class:'card story', style:'text-align:center;align-items:center'}, h('p', {style:'font-family:var(--display);font-size:24px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin:0', text:'Keep turning. Stay MillStrong.'}), h('p', {class:'small', text:'Made with pride in Fort Mill, South Carolina.'})),
-    h('p', {class:'small', style:'text-align:center', text:'History sources: Town of Fort Mill; South Carolina Encyclopedia.'}),
+    h('div', {class:'card story', style:'text-align:center;align-items:center'}, h('p', {style:'font-family:var(--display);font-size:24px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin:0', text:'Lift your stone.'}), h('p', {class:'small', text:'Made with pride in Fort Mill, South Carolina.'})),
+    h('p', {class:'small', style:'text-align:center', text:'Background: Scottish and Irish stone-lifting traditions, the Highland Games, and the Greek legend of Milo of Croton.'}),
     h('button', {class:'btn-line', text:'Close', on:{click:() => closeSheet(true)}}));
   $('sheet').hidden = false; panel.scrollTop = 0;
 }
@@ -1913,7 +1929,7 @@ async function showInviteBanner() {
   let p = null; try { p = await store.inviteCard(u); } catch {} if (!p) return;
   const nm = p.display_name || '@' + p.username;
   document.querySelectorAll('.invitebanner').forEach(x => x.remove());
-  const card = h('div', {class:'card invitebanner'}, h('div', {class:'row', style:'gap:12px'}, avatarEl({display_name:nm, prefs:p.prefs || {}}, ''), h('div', {}, h('div', {class:'eyebrow', text:'You’re invited'}), h('b', {style:'font-size:18px', text:nm + ' invited you to MillStrong'}))),
+  const card = h('div', {class:'card invitebanner'}, h('div', {class:'row', style:'gap:12px'}, avatarEl({display_name:nm, prefs:p.prefs || {}}, ''), h('div', {}, h('div', {class:'eyebrow', text:'You’re invited'}), h('b', {style:'font-size:18px', text:nm + ' invited you to Grael'}))),
     h('p', {class:'small', style:'margin:0', text:'Create a free account and you’ll follow each other automatically, so you can cheer on each other’s workouts.'}));
   const form = document.querySelector('#authView .card'); if (form) form.before(card); else $('authView').append(card);
   const up = $('tabUp'); if (up && up.getAttribute('aria-selected') !== 'true') up.click();
@@ -1937,7 +1953,7 @@ function inviteCard() {
     h('div', {class:'row', style:'gap:10px'}, h('span', {class:'secic'}, millGlyph('hardhat')), h('div', {}, h('div', {class:'eyebrow', text:'Grow your crew'}), h('h3', {text:'Invite friends'}))),
     h('button', {class:'linkbox', 'aria-label':'Copy invite link', on:{click:async () => { try { await navigator.clipboard.writeText(link); toast('Invite link copied', true); } catch { toast(link); } }}}, h('span', {text:shown}), h('b', {text:'Copy'})),
     h('div', {class:'g2'},
-      h('button', {class:'btn-acc', text:'Share invite', on:{click:async () => { const t = 'Train with me on MillStrong 💪 Join from my link and we’ll follow each other:'; try { if (navigator.share) await navigator.share({title:'Join me on MillStrong', text:t, url:link}); else { await navigator.clipboard.writeText(t + ' ' + link); toast('Invite copied', true); } } catch {} }}}),
+      h('button', {class:'btn-acc', text:'Share invite', on:{click:async () => { const t = 'Train with me on Grael 💪 Join from my link and we’ll follow each other:'; try { if (navigator.share) await navigator.share({title:'Join me on Grael', text:t, url:link}); else { await navigator.clipboard.writeText(t + ' ' + link); toast('Invite copied', true); } } catch {} }}}),
       h('button', {class:'btn-line', text:'Show QR code', on:{click:async e => { const b = e.currentTarget; if (!qrBox.hidden) { qrBox.hidden = true; b.textContent = 'Show QR code'; return; }
         try { const qr = (await loadQR())(0, 'M'); qr.addData(link); qr.make(); const qi = h('div', {class:'qrimg'}); qi.innerHTML = qr.createSvgTag({cellSize:6, margin:2, scalable:true}); qrBox.replaceChildren(qi, h('span', {class:'small', text:'Have a friend scan this with their phone camera.'})); qrBox.hidden = false; b.textContent = 'Hide QR code'; }
         catch (err) { toast(err.message, true); } }}})),
@@ -1960,15 +1976,15 @@ async function drawCard(kind, d, fmt) {
   const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#23211e'); g.addColorStop(1, '#0d0c0b'); x.fillStyle = g; x.fillRect(0, 0, W, H);
   x.strokeStyle = 'rgba(255,240,220,.025)'; x.lineWidth = 1; for (let i = 0; i < W; i += 6) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, H); x.stroke(); } for (let i = 0; i < H; i += 6) { x.beginPath(); x.moveTo(0, i); x.lineTo(W, i); x.stroke(); }
   const glow = x.createRadialGradient(W * .85, H * .1, 10, W * .85, H * .1, W * .9); glow.addColorStop(0, acc + '55'); glow.addColorStop(1, 'transparent'); x.fillStyle = glow; x.fillRect(0, 0, W, H);
-  // roofline
-  const ry = H - 230; x.fillStyle = 'rgba(255,240,220,.06)'; x.beginPath(); x.moveTo(0, H); x.lineTo(0, ry + 90);
-  for (let i = 0; i < 6; i++) { const bx = i * 120; x.lineTo(bx + 120, ry + 30); x.lineTo(bx + 120, ry + 90); } x.lineTo(760, ry + 90); x.lineTo(760, ry - 80); x.lineTo(810, ry - 80); x.lineTo(810, ry + 90);
-  for (let bx = 810; bx < W; bx += 120) { x.lineTo(bx + 120, ry + 30); x.lineTo(bx + 120, ry + 90); } x.lineTo(W, H); x.closePath(); x.fill();
+  // mountains
+  const ry = H - 230, mtn = (pts, col) => { x.fillStyle = col; x.beginPath(); x.moveTo(0, H); pts.forEach(([px, py]) => x.lineTo(px / 400 * W, ry + py * 1.6 - 40)); x.lineTo(W, H); x.closePath(); x.fill(); };
+  mtn([[0, 50], [40, 30], [70, 44], [130, 10], [170, 36], [230, 22], [280, 46], [330, 16], [370, 34], [400, 24]], 'rgba(255,240,220,.035)');
+  mtn([[0, 64], [30, 50], [48, 56], [84, 26], [108, 42], [122, 36], [160, 62], [192, 40], [218, 52], [258, 14], [290, 40], [310, 32], [342, 56], [370, 38], [400, 52]], 'rgba(255,240,220,.06)');
   // header
   const pad = 80, top = fmt === 'post' ? 70 : 120;
   const logo = await svgToImage(logoSvg(currentLogo(), 120, {}), 120); try { x.drawImage(logo, pad, top, 120, 120); } catch {}
-  x.fillStyle = cream; x.font = `900 66px ${ST}`; x.textBaseline = 'top'; x.fillText('MILL', pad + 145, top + 2); x.fillStyle = acc === '#006747' ? '#2fb37c' : acc; x.fillText('STRONG', pad + 145, top + 60);
-  x.fillStyle = muted; x.font = `600 22px ${SN}`; x.textAlign = 'right'; x.fillText('EST. FORT MILL · SC', W - pad, top + 50); x.textAlign = 'left';
+  x.fillStyle = cream; x.font = `900 92px ${ST}`; x.textBaseline = 'top'; x.fillText('GRAEL', pad + 145, top + 16);
+  x.fillStyle = muted; x.font = `600 22px ${SN}`; x.textAlign = 'right'; x.fillText('THE GRIT OF THE GAEL', W - pad, top + 50); x.textAlign = 'left';
   const cStart = top + (fmt === 'post' ? 190 : 230), cEnd = H - (fmt === 'post' ? 190 : 300);
   const real = x; let y = cStart;
   const body = () => {
@@ -2005,7 +2021,7 @@ async function drawCard(kind, d, fmt) {
   { const scratch = document.createElement('canvas'); scratch.width = W; scratch.height = H; x = scratch.getContext('2d'); x.textBaseline = 'top'; y = cStart; body(); const used = y - cStart; x = real; y = cStart + Math.max(0, (cEnd - cStart - used) / 2) * (fmt === 'post' ? .6 : .8); body(); }
   // footer
   const fy = H - (fmt === 'post' ? 150 : 190); x.fillStyle = cream; x.font = `700 36px ${SN}`; x.fillText(d.who || '', pad, fy); x.fillStyle = muted; x.font = `500 30px ${SN}`; x.fillText(d.handle || '', pad, fy + 50);
-  x.textAlign = 'right'; x.fillStyle = cream; x.font = `900 44px ${ST}`; x.fillText('STAY MILLSTRONG', W - pad, fy - 4); x.fillStyle = muted; x.font = `600 30px ${SN}`; x.fillText(location.host || 'millstrong.app', W - pad, fy + 50); x.textAlign = 'left';
+  x.textAlign = 'right'; x.fillStyle = cream; x.font = `900 44px ${ST}`; x.fillText('LIFT YOUR STONE', W - pad, fy - 4); x.fillStyle = muted; x.font = `600 30px ${SN}`; x.fillText(location.host || 'grael', W - pad, fy + 50); x.textAlign = 'left';
   return cv;
 }
 function roundRect(x, a, b, w, hgt, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + hgt, r); x.arcTo(a + w, b + hgt, a, b + hgt, r); x.arcTo(a, b + hgt, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
@@ -2021,18 +2037,18 @@ async function openShareCard(kind, data, text) {
   let fmt = 'story', blob = null; const img = h('img', {class:'cardprev', alt:'Share card preview'}); const msg = h('p', {class:'small', style:'text-align:center', text:'Making your card…'});
   const d = Object.assign({}, data, meTag());
   const render = async () => { msg.textContent = 'Making your card…'; const cv = await drawCard(kind, d, fmt); blob = await new Promise(r => cv.toBlob(r, 'image/png')); img.src = URL.createObjectURL(blob); msg.textContent = fmt === 'story' ? 'Sized for Instagram and Facebook Stories.' : 'Sized for a feed post or a text.'; };
-  const fname = 'MillStrong ' + (kind === 'badge' || kind === 'month' ? d.name : kind === 'week' ? 'week' : (d.label || 'workout')) + '.png';
+  const fname = 'Grael ' + (kind === 'badge' || kind === 'month' ? d.name : kind === 'week' ? 'week' : (d.label || 'workout')) + '.png';
   panel.replaceChildren(h('div', {class:'grab'}), h('div', {class:'row between'}, h('h2', {style:'margin:0', text:'Share card'}), h('button', {class:'btn-ghost', 'aria-label':'Close', text:'✕', on:{click:() => closeSheet(true)}})),
     segCtl([['story','Story 9:16'],['post','Post 4:5']], fmt, k => { fmt = k; render(); }), img, msg,
     h('button', {class:'btn-acc', style:'padding:15px', text:'Share image', on:{click:async () => { if (!blob) return; const file = new File([blob], fname, {type:'image/png'});
       try { if (navigator.canShare && navigator.canShare({files:[file]})) { await navigator.share({files:[file], text:text || ''}); return; } } catch (err) { if (err && err.name === 'AbortError') return; }
       const a = h('a', {href:URL.createObjectURL(blob), download:fname}); document.body.append(a); a.click(); a.remove(); toast('Image saved. Look in your Downloads or Photos.', true); }}}),
-    h('button', {class:'btn-line', text:'Share as text instead', on:{click:() => shareText(text || 'Stay MillStrong 💪')}}));
+    h('button', {class:'btn-line', text:'Share as text instead', on:{click:() => shareText(text || 'Lift your stone 💪')}}));
   await render();
 }
-function shareWorkout(l) { const d = workoutCardData(l); openShareCard('workout', d, `${d.label} done on MillStrong 💪${d.prs.length ? ' New PR: ' + d.prs.join(', ') + ' 🏆' : ''}`); }
-function shareWeek(ws) { const r = recapData(ws), si = streakInfo(); openShareCard('week', {n:r.n, vol:r.vol, prs:r.prs, streak:si.streak, range:shortD(ws) + ' – ' + shortD(addDays(ws, 6)), best:r.best ? r.best.name + ' ' + fmtSet(r.best.s, 'weight') : '', top:r.top ? r.top[0] + ' · ' + r.top[1] + ' sets' : '', cardio:Math.round(r.cardio || 0), chg:r.prev ? Math.round((r.vol - r.prev) / r.prev * 100) : null}, `My week on MillStrong: ${r.n} workouts, ${kfmt(r.vol)} ${U()} lifted 💪`); }
-function shareBadge(b) { const t = TIER[b.tier] || TIER.bronze; openShareCard('badge', {icon:b.icon, name:b.name, desc:b.desc, tierName:t[0], tierColor:t[1]}, `🏅 ${b.name} unlocked on MillStrong: ${b.desc}`); }
+function shareWorkout(l) { const d = workoutCardData(l); openShareCard('workout', d, `${d.label} done on Grael 💪${d.prs.length ? ' New PR: ' + d.prs.join(', ') + ' 🏆' : ''}`); }
+function shareWeek(ws) { const r = recapData(ws), si = streakInfo(); openShareCard('week', {n:r.n, vol:r.vol, prs:r.prs, streak:si.streak, range:shortD(ws) + ' – ' + shortD(addDays(ws, 6)), best:r.best ? r.best.name + ' ' + fmtSet(r.best.s, 'weight') : '', top:r.top ? r.top[0] + ' · ' + r.top[1] + ' sets' : '', cardio:Math.round(r.cardio || 0), chg:r.prev ? Math.round((r.vol - r.prev) / r.prev * 100) : null}, `My week on Grael: ${r.n} workouts, ${kfmt(r.vol)} ${U()} lifted 💪`); }
+function shareBadge(b) { const t = TIER[b.tier] || TIER.bronze; openShareCard('badge', {icon:b.icon, name:b.name, desc:b.desc, tierName:t[0], tierColor:t[1]}, `🏅 ${b.name} unlocked on Grael: ${b.desc}`); }
 
 /* Common foods (approximate values per serving, based on USDA data) [name, serving, kcal, protein g, carbs g, fat g] */
 const FOODS = [
@@ -2263,7 +2279,7 @@ function demoCard(name) { const k = demoFor(name); if (!k) return null; const D 
 
 /* ====== Phase 4: Crews ====== */
 let myCrews = [], crewsReady = true;
-const CREW_ICONS = ['mill','stone','gear','wheel','spool','hardhat','anvil','whistle','punch','bell','runner','pulse'];
+const CREW_ICONS = ['mill','stone','gear','wheel','spool','hardhat','anvil','whistle','punch','bell','runner','pulse','cr_saltire','cr_thistle','cr_shamrock','cr_harp','cr_stag','cr_tower','cr_sword','cr_cross','cr_knot','cr_chevron','cr_crown','cr_stone'];
 function crewEmblem(c, size = 44) { const e = (c && c.emblem) || {}; const col = e.color || '#006747'; const el = h('span', {class:'crewemb', style:`width:${size}px;height:${size}px;background:${col};color:${avInk(col)}`}); el.append(millGlyph(MILL_AV[e.icon] ? e.icon : 'mill')); return el; }
 function crewLink(c) { return location.origin + location.pathname.replace(/index\.html$/, '') + '?crew=' + c.code; }
 async function loadCrews() { try { myCrews = await store.myCrews(); crewsReady = true; } catch (err) { myCrews = []; crewsReady = !/relation|does not exist|schema|function/i.test(err.message || ''); } }
@@ -2294,7 +2310,7 @@ async function openCrew(id, tab = 'week') {
   const board = h('div', {class:'hlist'}, ...rows.map((r, i) => h('div', {class:'urow' + (r.user_id === user.id ? ' me' : '')}, h('span', {class:'rank', text:medal(i)}), avatarEl({display_name:r.display_name, prefs:r.prefs || {}}, 'sm'),
     h('div', {class:'t'}, h('b', {text:(r.display_name || r.username || 'Member') + (r.role === 'owner' ? ' · captain' : '')}), h('span', {text:[r.minutes ? r.minutes + ' min' : '', r.volume ? kfmt(r.volume) + ' ' + U() : ''].filter(Boolean).join(' · ') || 'Nothing logged yet'})),
     h('div', {class:'cost'}, h('b', {text:String(r.workouts)}), h('span', {text:'workouts'})))));
-  const share = async () => { const link = crewLink(c), t = `Join my crew "${c.name}" on MillStrong 💪 Code: ${c.code}`; try { if (navigator.share) await navigator.share({title:'Join ' + c.name, text:t, url:link}); else { await navigator.clipboard.writeText(t + ' ' + link); toast('Invite copied', true); } } catch {} };
+  const share = async () => { const link = crewLink(c), t = `Join my crew "${c.name}" on Grael 💪 Code: ${c.code}`; try { if (navigator.share) await navigator.share({title:'Join ' + c.name, text:t, url:link}); else { await navigator.clipboard.writeText(t + ' ' + link); toast('Invite copied', true); } } catch {} };
   panel.replaceChildren(h('div', {class:'grab'}),
     h('div', {class:'row', style:'gap:14px'}, crewEmblem(c, 60), h('div', {class:'grow'}, h('div', {class:'eyebrow', text:'Crew'}), h('h1', {style:'font-size:30px;margin:0', text:c.name})), h('button', {class:'btn-ghost', 'aria-label':'Close', text:'✕', on:{click:() => closeSheet(true)}})),
     h('div', {class:'card tight'}, h('div', {class:'row between'}, h('div', {class:'eyebrow', text:'Team goal this week'}), h('b', {text:wk + ' / ' + c.weekly_goal})), h('div', {class:'gbar', style:'height:12px'}, h('i', {style:`width:${pct}%`})),
@@ -2386,8 +2402,8 @@ function openShiftReport(ym) {
     d.best.length || d.top ? h('div', {class:'card tight'}, h('div', {class:'eyebrow', text:'Highlights'}), h('div', {class:'fex'}, d.top ? h('div', {}, h('b', {text:'Most trained'}), h('span', {text:d.top[0] + ' · ' + d.top[1] + ' sets'})) : null, ...d.best.map(([n, s]) => h('div', {}, h('b', {text:n}), h('span', {text:'best ' + s}))))) : null,
     d.nLogged ? h('div', {class:'card tight'}, h('div', {class:'eyebrow', text:'Fuel'}), h('div', {class:'fex'}, h('div', {}, h('b', {text:'Days logged'}), h('span', {text:String(d.nLogged)})), h('div', {}, h('b', {text:'Avg protein'}), h('span', {text:d.avgP + ' g'})), h('div', {}, h('b', {text:'Protein goal hit'}), h('span', {text:d.pHit + ' days'})), h('div', {}, h('b', {text:'Water goal hit'}), h('span', {text:d.wHit + ' days'})))) : null,
     d.badges.length ? h('div', {class:'card tight'}, h('div', {class:'eyebrow', text:'Badges earned · ' + d.badges.length}), h('div', {class:'row', style:'gap:8px;flex-wrap:wrap;font-size:30px'}, ...d.badges.map(b => h('span', {title:b.name, text:b.icon})))) : null,
-    h('p', {class:'small', style:'text-align:center', text:d.n ? (d.n >= p.n ? 'More shifts than last month. Keep turning. 💪' : 'Every month is a new shift. Let’s get back on the floor.') : 'No workouts logged this month yet.'}),
-    d.n ? h('button', {class:'btn-acc', style:'padding:14px', text:'📸 Share my month', on:{click:() => openShareCard('month', {name:monthName(ym), n:d.n, hours:d.mins ? Math.round(d.mins / 60 * 10) / 10 : 0, prs:d.prs, vol:d.vol, cmin:d.cmin, days:d.days.size, badges:d.badges.length, streak:si.streak, top:d.top ? d.top[0] : ''}, `My ${monthName(ym)} on MillStrong: ${d.n} workouts, ${d.prs} PRs 💪`)}}) : null,
+    h('p', {class:'small', style:'text-align:center', text:d.n ? (d.n >= p.n ? 'More shifts than last month. Keep lifting. 💪' : 'Every month is a new shift. Let’s get back on the floor.') : 'No workouts logged this month yet.'}),
+    d.n ? h('button', {class:'btn-acc', style:'padding:14px', text:'📸 Share my month', on:{click:() => openShareCard('month', {name:monthName(ym), n:d.n, hours:d.mins ? Math.round(d.mins / 60 * 10) / 10 : 0, prs:d.prs, vol:d.vol, cmin:d.cmin, days:d.days.size, badges:d.badges.length, streak:si.streak, top:d.top ? d.top[0] : ''}, `My ${monthName(ym)} on Grael: ${d.n} workouts, ${d.prs} PRs 💪`)}}) : null,
     h('button', {class:'btn-line', text:'Close', on:{click:() => closeSheet(true)}}));
 }
 
@@ -2395,29 +2411,29 @@ function openShiftReport(ym) {
 const FB_KINDS = [['bug','🐞 Bug'],['idea','💡 Idea'],['question','❓ Question'],['kudos','👏 Kudos']];
 function openFeedback(kind = 'idea') {
   const panel = $('sheetIn'); $('sheet').hidden = false; $('sheet').classList.add('tall');
-  let k = kind; const ta = h('textarea', {style:'min-height:150px', maxlength:'4000', placeholder:'What happened, or what would make MillStrong better? The more detail the better.'}); const msg = h('div', {class:'msg', role:'status'});
+  let k = kind; const ta = h('textarea', {style:'min-height:150px', maxlength:'4000', placeholder:'What happened, or what would make Grael better? The more detail the better.'}); const msg = h('div', {class:'msg', role:'status'});
   panel.replaceChildren(h('div', {class:'grab'}), h('div', {class:'row between'}, h('h2', {style:'margin:0', text:'Send feedback'}), h('button', {class:'btn-ghost', 'aria-label':'Close', text:'✕', on:{click:() => closeSheet(true)}})),
-    h('p', {class:'small', text:'This goes straight to the person who runs MillStrong. Bugs, ideas, questions and kudos are all welcome.'}),
+    h('p', {class:'small', text:'This goes straight to the person who runs Grael. Bugs, ideas, questions and kudos are all welcome.'}),
     segCtl(FB_KINDS, k, x => k = x), ta,
     h('p', {class:'small', style:'margin:0', text:'We’ll include which screen you were on, your phone type and the app version to help track down bugs. Nothing else.'}),
     h('button', {class:'btn-acc', style:'padding:14px', text:'Send', on:{click:async e => { const t = ta.value.trim(); if (!t) { ta.focus(); return; } const b = e.currentTarget; b.disabled = true; b.textContent = 'Sending…';
       try { await store.sendFeedback(k, t, {view, version:APP_VERSION, ua:navigator.userAgent.slice(0, 160), standalone:!!(window.matchMedia && matchMedia('(display-mode: standalone)').matches), w:innerWidth}); closeSheet(true); toast('Thanks! Feedback sent 🙌', true); }
       catch (err) { msg.className = 'msg err'; msg.textContent = /relation|does not exist/i.test(err.message) ? 'Feedback isn’t set up yet. Please try again later.' : err.message; b.disabled = false; b.textContent = 'Send'; } }}}), msg);
 }
-const APP_VERSION = 'v30';
+const APP_VERSION = 'v34';
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 let _lastTouch = 0; document.addEventListener('touchend', e => { const n = Date.now(); if (n - _lastTouch < 300 && !e.target.closest('input,textarea,select')) e.preventDefault(); _lastTouch = n; }, {passive:false});
 const PRIVACY_SECTIONS = [
-  ['The short version', ['MillStrong is a free fitness app made in Fort Mill, SC. We don’t sell your data, we don’t show ads, and you can delete your account and everything in it at any time.']],
+  ['The short version', ['Grael is a free fitness app made in Fort Mill, SC. We don’t sell your data, we don’t show ads, and you can delete your account and everything in it at any time.']],
   ['What we store', ['Account: your email, name, username and avatar.', 'Training: workouts, programs, schedule, personal records and badges.', 'Body check-ins: weight, measurements and progress photos, if you add them.', 'Fuel: the foods, water and nutrition targets you log.', 'Coach info: the age range, health considerations and notes you choose to share, plus your AI coach chats.', 'App settings, reminder preferences and the device token used to send you notifications.', 'Feedback you send us.']],
   ['Who can see what', ['Only you: body check-ins and photos, nutrition, health and coach info, and coach chats.', 'Followers: if sharing is on, people you approve (or anyone who follows a public account) can see your logged workouts, program and badges. Private accounts must approve each follower first.', 'Crews: members see each other’s workout counts, minutes and pounds lifted, never workout details.', 'Everyone signed in can find your name, username and avatar so they can send a follow request.', 'The app owner can see member names, emails, join dates, activity counts, AI usage and feedback in order to run and support the app.']],
   ['Services we use', ['Supabase stores your data and handles sign-in.', 'GitHub Pages hosts the app itself.', 'Anthropic’s Claude API powers the AI coach. Only what’s needed for your question is sent (your profile basics, recent training and coach info). Under Anthropic’s commercial terms, API data isn’t used to train their models.', 'Open Food Facts receives the words or barcode you search for packaged foods.', 'Google Fonts and jsDelivr deliver fonts and small code libraries.', 'Your phone’s browser maker (Apple or Google) delivers notifications if you turn them on.']],
   ['Your choices', ['Edit or delete any workout, check-in or food entry.', 'Switch your account between public and private, and turn workout sharing on or off, in You → Profile.', 'Turn reminders off in You → Reminders.', 'Download a backup of your data in You → Your data.', 'Delete your account in You. This removes your login and all of your data permanently.']],
-  ['Health note', ['MillStrong offers general fitness and nutrition information, not medical advice. Check with your doctor before starting a new exercise or nutrition plan, especially if you have a health condition, are pregnant, or are returning from injury.']],
-  ['Kids', ['MillStrong is meant for adults 18 and over.']],
+  ['Health note', ['Grael offers general fitness and nutrition information, not medical advice. Check with your doctor before starting a new exercise or nutrition plan, especially if you have a health condition, are pregnant, or are returning from injury.']],
+  ['Kids', ['Grael is meant for adults 18 and over.']],
   ['Changes and contact', ['If this policy changes in a meaningful way, we’ll let you know in the app. Questions? Use Send feedback in the You tab.']]
 ];
-const TERMS = ['Use MillStrong at your own risk and listen to your body. Stop if something hurts and get medical advice when needed.', 'Program suggestions, AI coach answers and nutrition numbers are estimates and general guidance, not professional advice.', 'Be respectful. Don’t post anything hateful, harassing or that isn’t yours to share. We may remove content or accounts that break these rules.', 'You own what you log. You let MillStrong store and display it as described in the privacy policy so the app can work.', 'MillStrong is provided as-is and may change, pause features or stop at any time. We’ll give notice when we can so you can download your data.', 'By creating an account you agree to these terms and the privacy policy.'];
+const TERMS = ['Use Grael at your own risk and listen to your body. Stop if something hurts and get medical advice when needed.', 'Program suggestions, AI coach answers and nutrition numbers are estimates and general guidance, not professional advice.', 'Be respectful. Don’t post anything hateful, harassing or that isn’t yours to share. We may remove content or accounts that break these rules.', 'You own what you log. You let Grael store and display it as described in the privacy policy so the app can work.', 'Grael is provided as-is and may change, pause features or stop at any time. We’ll give notice when we can so you can download your data.', 'By creating an account you agree to these terms and the privacy policy.'];
 function openPrivacy(tab = 'privacy') {
   const panel = $('sheetIn'); $('sheet').hidden = false; $('sheet').classList.add('tall'); panel.scrollTop = 0;
   const body = h('div', {class:'view', style:'gap:10px'});
@@ -2428,11 +2444,11 @@ function openPrivacy(tab = 'privacy') {
   draw(tab);
 }
 const TOUR = [
-  {g:'stone', t:'Welcome to MillStrong', b:['Strength is built like flour at the mill: a little at a time, every week.', 'Your streak counts when you hit your weekly goal (2 workouts by default).', 'Here’s a 1-minute tour of where everything lives.']},
+  {g:'stone', t:'Welcome to Grael', b:['Strength is built like Milo lifting his calf: a little more at a time, every week.', 'Your streak counts when you hit your weekly goal (2 workouts by default).', 'Here’s a 1-minute tour of where everything lives.']},
   {g:'dumbbell', t:'Workout: clock in', b:['Today’s planned session is waiting on the Workout tab. Tap Clock in to start.', 'Log each set’s weight and reps; the rest timer starts on its own.', 'Tap “How to do it” on any exercise for an animated demo and form tips. Clock out when you’re done.']},
   {g:'mill', t:'Programs', b:['Pick a ready-made plan, from Walking Strong to Marathon: First Timer.', 'Or tap Build my own program and answer 7 quick pages.', 'Plan your year lets you line up programs back to back.']},
   {g:'pail', t:'Fuel', b:['Log meals and water from the Fuel card on Home.', 'Search common foods, packaged foods or barcodes, or use Quick add.', 'Set your protein, calorie and water targets anytime.']},
-  {g:'punch', t:'Progress & badges', b:['Progress shows your streak, lifts, body check-ins and monthly Shift Reports.', 'There are 135+ badges to earn, including a few secret ones.', 'Share a workout, week or badge as an image with 📸 Share card.']},
+  {g:'punch', t:'Progress & badges', b:['Progress shows your streak, lifts, body check-ins and monthly Shift Reports.', 'There are 136+ badges to earn, including a few secret ones.', 'Share a workout, week or badge as an image with 📸 Share card.']},
   {g:'hardhat', t:'Friends & crews', b:['Follow friends, cheer workouts with a 👊 and join challenges.', 'Start a crew with family or coworkers and chase a team goal together.', 'Share your invite link and you’ll follow each other automatically.']},
   {g:'whistle', t:'Make it yours', b:['In the You tab: avatar, colors, logo, reminders and privacy.', 'Turn on reminders so the shift whistle nudges you on workout days.', 'Questions? You → Help & FAQ. Ideas or bugs? Send feedback anytime.']}
 ];
@@ -2449,13 +2465,13 @@ function openTour(i = 0) {
 const FAQ = [
   ['Getting started', [
     ['How does my streak work?', 'Each week (Monday to Sunday) that you hit your weekly goal adds a week to your streak. The default goal is 2 workouts; change it in You → Profile. Scheduled time off doesn’t break it, and you earn a streak freeze every 4 weeks that can save a missed week.'],
-    ['How do I put MillStrong on my Home Screen?', 'iPhone: open millstrong.app in Safari, tap Share, then Add to Home Screen. Android: open it in Chrome, tap ⋮, then Add to Home screen or Install app. It then opens full-screen like a regular app.'],
-    ['Is MillStrong free?', 'Yes. There are no ads and nothing to buy.'],
+    ['How do I put Grael on my Home Screen?', 'iPhone: open the app’s web address in Safari, tap Share, then Add to Home Screen. Android: open it in Chrome, tap ⋮, then Add to Home screen or Install app. It then opens full-screen like a regular app.'],
+    ['Is Grael free?', 'Yes. There are no ads and nothing to buy.'],
     ['Can I see the tour again?', 'Yes. Go to You → Help & feedback → Take the tour.']]],
   ['Workouts', [
     ['How do I log a workout?', 'Open the Workout tab and tap Clock in. Enter weight and reps for each set and check it off. The rest timer starts automatically. Tap Clock out when you’re finished.'],
     ['Can I change today’s exercises?', 'Yes. In a workout, use Swap on an exercise to pick a different one, or add exercises from the library. You can also move a workout to another day.'],
-    ['How do I log cardio?', 'On a cardio day, pick what you did (run, walk, cycle, row and more), then enter minutes and, if you like, distance and heart rate. MillStrong shows your pace for runs and walks and your average speed for rides. You can also add a cardio block to any workout.'],
+    ['How do I log cardio?', 'On a cardio day, pick what you did (run, walk, cycle, row and more), then enter minutes and, if you like, distance and heart rate. Grael shows your pace for runs and walks and your average speed for rides. You can also add a cardio block to any workout.'],
     ['What is easy view?', 'A setting with bigger text and buttons and a simpler Home screen: today’s workout, quick buttons, your favorites and your week. Turn it on or off under You → Look & feel, or with the link at the bottom of Home.'],
     ['How do I save or repeat a workout?', 'Open any single workout and tap “☆ Add to favorites”. To repeat something you already did, open that day on the Workout tab and tap “↻ Do this again” or “☆ Save as favorite”. Favorites show on Home and at the top of Single workouts.'],
     ['How do I change which days I train?', 'Go to Programs and tap “Change my days” on your current program. Pick a workout for each day. Choosing one that’s already on another day swaps the two. You also get to pick your days when you start a new program.'],
@@ -2484,8 +2500,8 @@ const FAQ = [
     ['How do I back up my data?', 'You → Your data → Download backup. You can import it again later.'],
     ['I forgot my password.', 'On the sign-in screen, tap Forgot password and check your email for a reset link.']]],
   ['Troubleshooting', [
-    ['I’m not getting reminders.', 'On iPhone, notifications only work when MillStrong is added to your Home Screen and opened from there (iOS 16.4 or newer). Then go to You → Reminders and turn them on. On Android, allow notifications for Chrome or the installed app.'],
-    ['The app looks out of date.', 'Close MillStrong completely and reopen it. Updates download in the background and apply the next time it opens.'],
+    ['I’m not getting reminders.', 'On iPhone, notifications only work when Grael is added to your Home Screen and opened from there (iOS 16.4 or newer). Then go to You → Reminders and turn them on. On Android, allow notifications for Chrome or the installed app.'],
+    ['The app looks out of date.', 'Close Grael completely and reopen it. Updates download in the background and apply the next time it opens.'],
     ['Does it work without internet?', 'Mostly. You can view your plan and log a workout at the gym; it syncs when you’re back online. Food search, the coach and friends need a connection.'],
     ['Something else is wrong.', 'Use You → Help & feedback → Send feedback and choose Bug. Tell us what you tapped and what happened.']]]
 ];
@@ -2546,14 +2562,14 @@ async function renderMe() {
       msg.className = 'msg'; msg.textContent = 'Imported ' + ws.length + ' workouts' + (d.program ? ' and your program' : '') + '.'; load(curDate); checkBadges(true);
     } catch (err) { msg.className = 'msg err'; msg.textContent = 'Import failed: ' + err.message; } e.target.value = ''; }}});
   return (h('div', {class:'card'}, h('p', {class:'small', text:'Download a backup of your program and every workout, or import one.'}),
-    h('div', {class:'g2'}, h('button', {class:'btn-line', text:'Download backup', on:{click:() => { const blob = new Blob([JSON.stringify({version:1, exported:new Date().toISOString(), program:profile.program, workouts:logs}, null, 1)], {type:'application/json'}); const a = h('a', {href:URL.createObjectURL(blob), download:'millstrong-backup-' + todayStr() + '.json'}); document.body.append(a); a.click(); a.remove(); }}}),
+    h('div', {class:'g2'}, h('button', {class:'btn-line', text:'Download backup', on:{click:() => { const blob = new Blob([JSON.stringify({version:1, exported:new Date().toISOString(), program:profile.program, workouts:logs}, null, 1)], {type:'application/json'}); const a = h('a', {href:URL.createObjectURL(blob), download:'grael-backup-' + todayStr() + '.json'}); document.body.append(a); a.click(); a.remove(); }}}),
       h('button', {class:'btn-line', text:'Import file', on:{click:() => file.click()}})), file));
   };
   const installCard = () => h('div', {class:'card'}, h('p', {class:'small', text:'iPhone: open this site in Safari, tap Share, then Add to Home Screen. Android: open it in Chrome, tap the ⋮ menu, then Add to Home screen or Install app. It opens full-screen like a regular app.'}));
   const sec = (k, g, t, sub, fn) => { const d = setSec('', t, sub, fn); d.dataset.k = k; d.querySelector('.secic').replaceChildren(millGlyph(g)); return d; };
   v.append(h('div', {class:'eyebrow', style:'margin-top:4px', text:'Settings'}), h('div', {class:'setlist'},
     sec('profile', 'hardhat', 'Profile', 'Name, username, streak goal, sharing', profileCard),
-    sec('avatar', 'stone', 'Avatar', 'Mill avatars, emoji or a photo', avatarCard),
+    sec('avatar', 'stone', 'Avatar', 'Icons, crests, emoji or a photo', avatarCard),
     sec('look', 'spool', 'Look & feel', 'Light or dark, colors, your logo', lookCard),
     sec('training', 'dumbbell', 'Training settings', 'Units, rest timers, plates, RPE', trainingCard),
     sec('nutrition', 'pail', 'Nutrition targets', 'Protein, calories and water goals', () => { const g = NT(); return h('div', {class:'card'}, h('div', {class:'fex'}, h('div', {}, h('b', {text:'Protein'}), h('span', {text:g.protein + ' g / day' + (g.proteinAuto ? ' (estimate)' : '')})), h('div', {}, h('b', {text:'Calories'}), h('span', {text:g.calories ? g.calories + ' / day' : 'Not set'})), h('div', {}, h('b', {text:'Water'}), h('span', {text:g.water + ' ' + WU() + ' / day'}))), h('div', {class:'g2'}, h('button', {class:'btn-acc', text:'Edit targets', on:{click:openTargets}}), h('button', {class:'btn-line', text:'Open Fuel', on:{click:() => openFuel()}}))); }),
@@ -2564,13 +2580,13 @@ async function renderMe() {
     sec('badges', 'bolt', 'Badges', 'Everything you’ve earned', () => badgesCard(false)),
     sec('data', 'pail', 'Your data', 'Download a backup or import one', dataCard),
     sec('help', 'whistle', 'Help & feedback', 'FAQ, app tour, send feedback, privacy', helpCard),
-    sec('install', 'wrench', 'Install the app', 'Add MillStrong to your Home Screen', installCard),
-    (() => { const d = sec('story', 'stone', 'The story behind the name', 'Fort Mill, millstones and mill-town grit', () => null); d.querySelector('summary').addEventListener('click', e => { e.preventDefault(); openStory(); }); d.querySelector('.chev').style.transform = 'rotate(-45deg)'; return d; })()));
+    sec('install', 'wrench', 'Install the app', 'Add Grael to your Home Screen', installCard),
+    (() => { const d = sec('story', 'stone', 'The story behind the name', 'Gaels, lifting stones and grit', () => null); d.querySelector('summary').addEventListener('click', e => { e.preventDefault(); openStory(); }); d.querySelector('.chev').style.transform = 'rotate(-45deg)'; return d; })()));
   store.isAdmin().then(ok => { if (!ok) return; const d = sec('owner', 'mill', 'Owner dashboard', 'Members, activity and AI cost (only you see this)', ownerCard); d.classList.add('owner'); const l = v.querySelector('.setlist'); if (l) l.prepend(d); }).catch(() => {});
   const msg = h('div', {class:'msg', role:'status'});
   v.append(h('button', {class:'btn-line', text:'Sign out', on:{click:async () => { if (dirty) await save(true); await store.signOut(); location.reload(); }}}));
   v.append(h('button', {class:'link warn', text:'Delete my account', on:{click:async e => { const b = e.currentTarget; if (b.dataset.arm !== '1') { b.dataset.arm = '1'; b.textContent = 'Tap again to permanently delete your account, login and all data'; return; }
-    if (!confirm('Delete your MillStrong account forever? Your login, workouts, program, photos and follows will be erased. This can’t be undone.')) { b.dataset.arm = ''; b.textContent = 'Delete my account'; return; }
+    if (!confirm('Delete your Grael account forever? Your login, workouts, program, photos and follows will be erased. This can’t be undone.')) { b.dataset.arm = ''; b.textContent = 'Delete my account'; return; }
     try { await store.deleteAccount(); try { await store.signOut(); } catch {} try { localStorage.clear(); } catch {} location.reload(); } catch (err) { msg.className = 'msg err'; msg.textContent = err.message; } }}}), msg);
   drawNavAv();
 }
@@ -2820,11 +2836,11 @@ function modeToggle() {
   return b;
 }
 
-/* ---- MillStrong logo collection ---- */
+/* ---- Grael logo collection ---- */
 const LOGOS = {
   classic:{name:'Classic', shape:'stone', bg:['#12805a','#003a28'], mark:'db', bar:'#f5c33b'},
   steel:{name:'Steel', shape:'stone', bg:['#12805a','#003a28'], mark:'db', bar:'#e4e8ec'},
-  brick:{name:'Mill brick', shape:'stone', bg:['#96402c','#5c2218'], mark:'db', bar:'#f5c33b', bricks:true},
+  brick:{name:'Brick', shape:'stone', bg:['#96402c','#5c2218'], mark:'db', bar:'#f5c33b', bricks:true},
   iron:{name:'Iron', shape:'stone', bg:['#3a4046','#181b1f'], mark:'db', bar:'#2fb37c'},
   night:{name:'Night shift', shape:'stone', bg:['#1c1c1c','#000000'], mark:'db', bar:'#f5c33b', dark:true},
   canvas:{name:'Canvas', shape:'stone', bg:['#f4eee2','#dfd5c2'], mark:'db', bar:'#006747', rim:'#b3a892'},
@@ -2832,17 +2848,17 @@ const LOGOS = {
   pulse:{name:'Heartbeat', shape:'stone', bg:['#12805a','#003a28'], mark:'beat', bar:'#f5c33b'},
   mono:{name:'Monogram', shape:'stone', bg:['#12805a','#003a28'], mark:'mono', bar:'#006747'},
   kettle:{name:'Stone bell', shape:'kettle', bg:['#96402c','#5c2218'], bar:'#f5c33b'},
-  wheel:{name:'Water wheel', shape:'wheel', bg:['#1b6f8a','#0b3443'], bar:'#f5c33b'},
-  gear:{name:'Gearworks', shape:'gear', bg:['#3a4046','#181b1f'], bar:'#f5c33b'},
-  spool:{name:'Spool', shape:'spool', bg:['#12805a','#003a28'], bar:'#f4eee2'},
-  mill:{name:'The Mill', shape:'mill', bg:['#96402c','#5c2218'], bar:'#f5c33b'}
+  wheel:{name:'Thistle', shape:'wheel', bg:['#5b3f7a','#2a1c3a'], bar:'#e7a6ea'},
+  gear:{name:'Gear', shape:'gear', bg:['#3a4046','#181b1f'], bar:'#f5c33b'},
+  spool:{name:'Cairn', shape:'spool', bg:['#3d5a80','#1c2b3f'], bar:'#f5c33b'},
+  mill:{name:'Highlands', shape:'mill', bg:['#12805a','#003a28'], bar:'#f5c33b'}
 };
 const LOGO_ORDER = Object.keys(LOGOS);
 let logoSeq = 0;
 function logoSvg(id, size = 44, opts = {}) {
   const L = LOGOS[id] || LOGOS.classic, ns = 'http://www.w3.org/2000/svg', uid = 'lg' + (++logoSeq);
   const el = (t, a, ...kids) => { const n = document.createElementNS(ns, t); for (const k in a) n.setAttribute(k, a[k]); kids.forEach(k => n.append(k)); return n; };
-  const svg = el('svg', {viewBox:'0 0 100 100', width:size, height:size, class:'millmark', role:'img', 'aria-label':'MillStrong logo: ' + L.name});
+  const svg = el('svg', {viewBox:'0 0 100 100', width:size, height:size, class:'millmark', role:'img', 'aria-label':'Grael logo: ' + L.name});
   const stoneC = L.dark ? '#57534d' : '#d9d0c0', furC = L.dark ? '#2c2a27' : '#8f8676', rimC = L.rim || (L.dark ? '#3a3733' : '#a59b8a');
   // background tile
   const g = el('linearGradient', {id:uid, x1:0, y1:0, x2:0, y2:1}, el('stop', {offset:0, 'stop-color':L.bg[0]}), el('stop', {offset:1, 'stop-color':L.bg[1]}));
@@ -2859,7 +2875,7 @@ function logoSvg(id, size = 44, opts = {}) {
   if (L.shape === 'stone') {
     const R = 36; shadow(50, 50, R);
     svg.append(el('circle', {cx:50, cy:50, r:R, fill:stoneC}), el('circle', {cx:50, cy:50, r:R - 1.3, fill:'none', stroke:rimC, 'stroke-width':2.6}));
-    if (L.mark === 'mono') { furrows(50, 50, R, 8, furC, .35); svg.append(el('text', {x:50, y:51, 'text-anchor':'middle', 'dominant-baseline':'central', 'font-family':'"Big Shoulders Stencil Display","Big Shoulders Display","Barlow Condensed",Impact,sans-serif', 'font-weight':900, 'font-size':34, fill:L.bar, 'letter-spacing':'.5'}, 'MS')); }
+    if (L.mark === 'mono') { furrows(50, 50, R, 8, furC, .35); svg.append(el('text', {x:50, y:51, 'text-anchor':'middle', 'dominant-baseline':'central', 'font-family':'"Big Shoulders Stencil Display","Big Shoulders Display","Barlow Condensed",Impact,sans-serif', 'font-weight':900, 'font-size':34, fill:L.bar, 'letter-spacing':'.5'}, 'G')); }
     else { furrows(50, 50, R, 8, furC); svg.append(el('circle', {cx:50, cy:50, r:8, fill:L.themed ? 'rgba(0,0,0,.35)' : L.bg[1]}));
       if (L.mark === 'beat') svg.append(el('polyline', {points:'22,50 36,50 41,40 47,61 53,36 58,55 62,50 78,50', fill:'none', stroke:L.bar, 'stroke-width':4.2, 'stroke-linejoin':'round', 'stroke-linecap':'round'}));
       else svg.append(dumbbell(50, 50, 40, L.bar)); }
@@ -2868,26 +2884,26 @@ function logoSvg(id, size = 44, opts = {}) {
     shadow(50, 58, 28); svg.append(el('circle', {cx:50, cy:58, r:28, fill:stoneC}), el('circle', {cx:50, cy:58, r:27, fill:'none', stroke:rimC, 'stroke-width':2.4}));
     furrows(50, 58, 28, 6, furC); svg.append(el('circle', {cx:50, cy:58, r:6, fill:L.bg[1]}));
   } else if (L.shape === 'wheel') {
-    shadow(50, 50, 38); const gW = el('g', {});
-    for (let k = 0; k < 12; k++) gW.append(el('rect', {x:47, y:10, width:6, height:13, rx:1.2, fill:L.bar, transform:`rotate(${k * 30} 50 50)`}));
-    for (let k = 0; k < 6; k++) gW.append(el('rect', {x:48.4, y:22, width:3.2, height:56, fill:stoneC, transform:`rotate(${k * 30} 50 50)`}));
-    gW.append(el('circle', {cx:50, cy:50, r:30, fill:'none', stroke:stoneC, 'stroke-width':4.5}), el('circle', {cx:50, cy:50, r:21, fill:'none', stroke:stoneC, 'stroke-width':2.5}), el('circle', {cx:50, cy:50, r:9, fill:stoneC}), el('circle', {cx:50, cy:50, r:3.5, fill:L.bg[1]}));
-    svg.append(gW, el('path', {d:'M8 84 q8 -5 16 0 t16 0 t16 0 t16 0 t16 0 t16 0', fill:'none', stroke:'rgba(255,255,255,.55)', 'stroke-width':3, 'stroke-linecap':'round'}));
+    const leaf = 'M50 80 C40 78 30 70 27 60 L33 63 L31 56 L37 60 L37 53 L42 60 C44 66 47 72 50 74 Z';
+    svg.append(el('path', {d:'M50 90 V58', stroke:'rgba(0,0,0,.28)', 'stroke-width':5, transform:'translate(0 2)'}), el('path', {d:'M50 90 V58', stroke:'#8fc28c', 'stroke-width':4.5, 'stroke-linecap':'round'}));
+    svg.append(el('path', {d:leaf, fill:'#8fc28c'}), el('path', {d:leaf, fill:'#7bb078', transform:'translate(100 0) scale(-1 1)'}));
+    for (let k = -4; k <= 4; k++) { const a = k * 13 * Math.PI / 180; svg.append(el('line', {x1:50 + Math.sin(a) * 9, y1:44 - Math.cos(a) * 4, x2:50 + Math.sin(a) * 26, y2:44 - Math.cos(a) * 30, stroke:L.bar, 'stroke-width':3.4, 'stroke-linecap':'round'})); }
+    svg.append(el('ellipse', {cx:50, cy:56, rx:15, ry:13, fill:'rgba(0,0,0,.25)', transform:'translate(0 2)'}), el('ellipse', {cx:50, cy:56, rx:15, ry:13, fill:'#9fcf9b'}));
+    for (let k = 0; k < 4; k++) svg.append(el('path', {d:`M${37 + k * 7} 48 l7 16 M${44 + k * 7} 48 l-7 16`, stroke:'#6f9d6c', 'stroke-width':1.4, fill:'none', opacity:.8}));
+    svg.append(el('rect', {x:34, y:42, width:32, height:5, rx:2.5, fill:'#9fcf9b'}));
   } else if (L.shape === 'gear') {
     const pts = [], T = 10; for (let i = 0; i < T * 4; i++) { const a = (i / (T * 4)) * Math.PI * 2 - Math.PI / 2, r = (i % 4 < 2) ? 39 : 31; pts.push((50 + r * Math.cos(a)).toFixed(1) + ',' + (50 + r * Math.sin(a)).toFixed(1)); }
     svg.append(el('polygon', {points:pts.join(' '), fill:'rgba(0,0,0,.3)', transform:'translate(0 2.2)'}), el('polygon', {points:pts.join(' '), fill:'#c3cad1', 'stroke-linejoin':'round'}), el('circle', {cx:50, cy:50, r:25, fill:'none', stroke:'#8f98a2', 'stroke-width':2.5}), el('circle', {cx:50, cy:50, r:13, fill:L.bg[1]}), dumbbell(50, 50, 40, L.bar));
   } else if (L.shape === 'spool') {
-    svg.append(el('rect', {x:24, y:24, width:52, height:56, rx:4, fill:'rgba(0,0,0,.25)', transform:'translate(0 2)'}));
-    svg.append(el('rect', {x:29, y:26, width:42, height:50, fill:L.bar}));
-    for (let y = 30; y < 74; y += 4.5) svg.append(el('line', {x1:29, y1:y, x2:71, y2:y + 1.6, stroke:'rgba(120,100,70,.35)', 'stroke-width':1.3}));
-    svg.append(el('rect', {x:20, y:17, width:60, height:10, rx:3, fill:'#c79a5b'}), el('rect', {x:20, y:75, width:60, height:10, rx:3, fill:'#c79a5b'}), el('rect', {x:20, y:17, width:60, height:3, rx:1.5, fill:'rgba(255,255,255,.3)'}));
-    svg.append(el('path', {d:'M71 60 C82 62 84 74 78 88', fill:'none', stroke:L.bar, 'stroke-width':2.6, 'stroke-linecap':'round'}));
+    const stones = [[50, 76, 28, 9], [48, 62, 22, 8], [52, 49, 17, 7], [49, 37.5, 12, 6], [51, 28, 7.5, 4.5]];
+    stones.forEach(([cx, cy, rx, ry]) => svg.append(el('ellipse', {cx, cy:cy + 2.2, rx, ry, fill:'rgba(0,0,0,.28)'})));
+    stones.forEach(([cx, cy, rx, ry], i) => svg.append(el('ellipse', {cx, cy, rx, ry, fill:i % 2 ? '#cfc5b3' : stoneC, stroke:rimC, 'stroke-width':1.6})));
+    svg.append(el('rect', {x:14, y:85, width:72, height:3, rx:1.5, fill:L.bar, opacity:.8}));
   } else if (L.shape === 'mill') {
-    svg.append(el('circle', {cx:74, cy:16, r:5, fill:L.bar, opacity:.55}), el('circle', {cx:80, cy:9, r:3.5, fill:L.bar, opacity:.4}));
-    svg.append(el('path', {d:'M12 82 V52 L24 42 V52 L36 42 V52 L48 42 V52 L60 42 V52 H68 V22 H78 V82 Z', fill:'rgba(0,0,0,.3)', transform:'translate(0 2)'}));
-    svg.append(el('path', {d:'M12 82 V52 L24 42 V52 L36 42 V52 L48 42 V52 L60 42 V52 H68 V22 H78 V82 Z', fill:'#efe6d4'}), el('rect', {x:66.5, y:20, width:13, height:4, fill:'#d4c7ae'}));
-    for (let k = 0; k < 4; k++) svg.append(el('rect', {x:16 + k * 12, y:60, width:6, height:9, rx:1, fill:L.bar}));
-    svg.append(el('rect', {x:8, y:82, width:84, height:3, rx:1.5, fill:'#efe6d4'}));
+    svg.append(el('circle', {cx:70, cy:30, r:10, fill:L.bar}));
+    svg.append(el('path', {d:'M4 84 L30 46 L44 62 L62 34 L96 84 Z', fill:'rgba(255,255,255,.18)'}));
+    svg.append(el('path', {d:'M6 86 L36 44 L50 60 L60 50 L94 86 Z', fill:'rgba(0,0,0,.3)', transform:'translate(0 2)'}), el('path', {d:'M6 86 L36 44 L50 60 L60 50 L94 86 Z', fill:stoneC}));
+    svg.append(el('path', {d:'M36 44 L29 54 L34 52 L37 56 L41 51 Z', fill:'#ffffff', opacity:.9}), el('path', {d:'M60 50 L55 56 L59 55 L62 58 L64 54 Z', fill:'#ffffff', opacity:.9}));
   }
   return svg;
 }
@@ -2899,7 +2915,7 @@ function applyLogoIcon(id = currentLogo()) {
   document.querySelectorAll('#authMark, .authmark').forEach(m => { const n = logoSvg(id, 78); n.classList.add('authmark'); m.replaceWith(n); });
 }
 
-/* ---- MillStrong millstone mark ---- */
+/* ---- Grael millstone mark ---- */
 function millstoneSvg(size = 40, opts = {}) {
   const ns = 'http://www.w3.org/2000/svg', R = 50, E = 11, draft = E * 1.35, spc = 7, el = (t, a) => { const n = document.createElementNS(ns, t); for (const k in a) n.setAttribute(k, a[k]); return n; };
   const svg = el('svg', {viewBox:'0 0 100 100', width:size, height:size, class:'millmark' + (opts.spin ? ' spin' : ''), 'aria-hidden':'true'});
@@ -2922,13 +2938,14 @@ function millstoneSvg(size = 40, opts = {}) {
 function rooflineSvg() {
   const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', '0 0 400 90'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('class', 'roofline'); svg.setAttribute('aria-hidden', 'true');
   const p = document.createElementNS(ns, 'path'); p.setAttribute('fill', 'currentColor');
-  p.setAttribute('d', 'M0 90V55l36-26v26l36-26v26l36-26v26l36-26v26h16V8h14v47l36-26v26l36-26v26l36-26v26l36-26v26h12V22h12v33L400 29V90z'); svg.append(p); return svg;
+  p.setAttribute('d', 'M0 90L0 64L30 50L48 56L84 26L108 42L122 36L160 62L192 40L218 52L258 14L290 40L310 32L342 56L370 38L400 52L400 90Z');
+  const bkp = document.createElementNS(ns, 'path'); bkp.setAttribute('fill', 'currentColor'); bkp.setAttribute('opacity', '.45'); bkp.setAttribute('d', 'M0 90L0 50L40 30L70 44L130 10L170 36L230 22L280 46L330 16L370 34L400 24L400 90Z'); svg.append(bkp, p); return svg;
 }
 /* ====== v4: personalization + program progress ====== */
 const ACCENTS = {
-  fairway:['Fairway','#006747','#ffffff','0,103,71','#3fbf8a'], volt:['Volt','#c6f135','#0b0d06','198,241,53'], ocean:['Ocean','#38bdf8','#04121a','56,189,248'], ember:['Ember','#ff7a3d','#1a0a02','255,122,61'],
+  fairway:['Fairway','#006747','#ffffff','0,103,71','#3fbf8a'], heather:['Heather','#8e5ba8','#ffffff','142,91,168','#c39bd6'], loch:['Loch','#1f5f7a','#ffffff','31,95,122','#5fa8c4'], moss:['Moss','#5d7a34','#ffffff','93,122,52','#9cc36a'], tartan:['Tartan','#a3202e','#ffffff','163,32,46','#e0707b'], volt:['Volt','#c6f135','#0b0d06','198,241,53'], ocean:['Ocean','#38bdf8','#04121a','56,189,248'], ember:['Ember','#ff7a3d','#1a0a02','255,122,61'],
   rose:['Rose','#ff5c8a','#1a0309','255,92,138'], violet:['Violet','#a78bfa','#0f0a1f','167,139,250'], mint:['Mint','#34d399','#02140c','52,211,153'],
-  gold:['Gold','#fbbf24','#1a1400','251,191,36'], brick:['Mill brick','#a8432e','#ffffff','168,67,46','#e0846a'], iron:['Iron','#56616d','#ffffff','86,97,109','#aab5c0'], crimson:['Crimson','#f43f5e','#1a0306','244,63,94'], ice:['Ice','#e5e7eb','#111317','229,231,235']
+  gold:['Gold','#fbbf24','#1a1400','251,191,36'], brick:['Brick','#a8432e','#ffffff','168,67,46','#e0846a'], iron:['Iron','#56616d','#ffffff','86,97,109','#aab5c0'], crimson:['Crimson','#f43f5e','#1a0306','244,63,94'], ice:['Ice','#e5e7eb','#111317','229,231,235']
 };
 const MODES = [['auto','Auto'],['light','Light'],['dark','Dark'],['oled','True black']];
 const AV_EMOJI = ['🏋️','💪','🔥','⚡','🦍','🐻','🐺','🦅','🦁','🐉','🚀','🏃','🚴','🧗','🥊','⛰️','🌊','🎯','👑','🤘'];
@@ -2992,7 +3009,7 @@ function personalizeCard() {
   // logo
   if (!draft.logo) draft.logo = currentLogo();
   const lg = h('div', {class:'logogrid'}, ...LOGO_ORDER.map(k => h('button', {class:'logo-sw', 'aria-pressed':String(draft.logo === k), 'aria-label':LOGOS[k].name, on:{click:e => { draft.logo = k; lg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); }}}, logoSvg(k, 56), h('span', {text:LOGOS[k].name}))));
-  card.append(h('span', {class:'flabel', text:'Your MillStrong logo'}), lg, h('p', {class:'small', text:'Shows on Home and the sign-in screen. On iPhone it also becomes your Home Screen icon: after saving, remove MillStrong from your Home Screen and add it again from Safari. Android keeps the classic icon.'}));
+  card.append(h('span', {class:'flabel', text:'Your Grael logo'}), lg, h('p', {class:'small', text:'Shows on Home and the sign-in screen. On iPhone it also becomes your Home Screen icon: after saving, remove Grael from your Home Screen and add it again from Safari. Android keeps the classic icon.'}));
   // colors
   const acc = h('div', {class:'accents'}, ...Object.entries(ACCENTS).map(([k, [n, c]]) => h('button', {class:'acc-sw', 'aria-pressed':String(draft.accent === k), 'aria-label':n, on:{click:e => { draft.accent = k; acc.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); applyTheme(draft); }}}, h('i', {style:`background:${c}`}), h('span', {text:n}))));
   card.append(h('span', {class:'flabel', text:'Color scheme'}), acc, h('span', {class:'flabel', text:'Appearance'}), segCtl(MODES, draft.mode, k => { draft.mode = k; applyTheme(draft); }));
@@ -3009,7 +3026,7 @@ function personalizeCard() {
     toggleRow('Rest timer sound', 'Beep and vibrate when rest is over.', draft.sound !== false, v => draft.sound = v));
   // home
   const motto = h('input', {class:'txt', value:draft.motto || '', maxlength:'80', placeholder:'e.g. Training for my first half marathon', on:{input:e => draft.motto = e.target.value}});
-  card.append(h('div', {class:'field'}, h('span', {class:'flabel', text:'Your why (shows on Home)'}), motto),
+  card.append(h('div', {class:'field'}, h('span', {class:'flabel', text:'Your stone: what you’re lifting for (shows on Home)'}), motto),
     h('span', {class:'flabel', text:'Open the app to'}), segCtl([['home','Home'],['today','Today’s workout']], draft.startTab, k => draft.startTab = k),
     h('span', {class:'flabel', text:'Show on Home'}),
     ...[['fuel','Food and water buttons'],['coach','AI coach button'],['progress','Progress summary'],['friends','Friends activity'],['recap','Weekly recap reminder'],['body','Monthly check-in reminder'],['recovery','Recovery map (extra)'],['volume','Weekly volume chart (extra)'],['muscle','Muscle balance (extra)'],['badges','Badges (extra)']].map(([k, l]) => toggleRow(l, '', !!draft.hv[k], v => draft.hv[k] = v)));
@@ -3058,7 +3075,7 @@ function programProgressCard() {
 /* ====== v3: names, exercise DB, generator, library, home, programs, builder ====== */
 function firstName() { return String((profile && profile.display_name) || (user && user.name) || '').trim().split(/\s+/)[0] || ''; }
 function possessive(n) { return n ? (/s$/i.test(n) ? n + '’' : n + '’s') : 'My'; }
-function brandName() { return possessive(firstName()) + ' MillStrong'; }
+function brandName() { return possessive(firstName()) + ' Grael'; }
 
 /* Exercise DB: [name, pattern, equipment ("a+b|c" = a and b, or c), flags]
    flags: c compound, k knee-heavy, b back-heavy, s shoulder-heavy, a advanced, t timed */
@@ -3295,7 +3312,7 @@ function greeting() { const hr = new Date().getHours(); return hr < 12 ? 'Good m
 function renderHome() {
   const v = $('v-home'); const fn = firstName();
   document.title = brandName();
-  v.replaceChildren(h('div', {class:'vtop'}, h('div', {}, h('div', {class:'eyebrow', text:greeting() + (fn ? ', ' + fn : '')}), h('div', {class:'millhead'}, logoSvg(currentLogo(), 42), h('h1', {class:'brand', text:''}, h('span', {class:'acc-text', text:possessive(fn)}), h('br'), 'MillStrong')), P().motto ? h('p', {class:'motto', text:'“' + P().motto + '”'}) : null),
+  v.replaceChildren(h('div', {class:'vtop'}, h('div', {}, h('div', {class:'eyebrow', text:greeting() + (fn ? ', ' + fn : '')}), h('div', {class:'millhead'}, logoSvg(currentLogo(), 42), h('h1', {class:'brand', text:''}, h('span', {class:'acc-text', text:possessive(fn)}), h('br'), 'Grael')), P().motto ? h('p', {class:'motto', text:'“' + P().motto + '”'}) : null),
     h('div', {class:'row', style:'gap:8px'}, modeToggle())));
   drawNavAv();
   // next workout hero
@@ -3861,7 +3878,7 @@ function lifetime() {
   c.halfDone = doneProg(['half1','half2']); c.marDone = doneProg(['mar1','mar2']);
   c.finished = fin; try { c.c25k = blocks().some(b => b.program && b.program.id === 'c25k' && blockEnd(b) < t) || (profile.program && profile.program.id === 'c25k' && progWeek(profile.program) > 9) ? 1 : 0; } catch { c.c25k = 0; } c.started = profile.program ? 1 : 0; c.custom = profile.program && (profile.program.custom || profile.program.ai) ? 1 : 0;
   try { c.planned = blocks().filter(b => !(b.program && b.program.off)).length; } catch { c.planned = 0; }
-  const pp = P(); c.avatar = pp.avatar ? 1 : 0; c.logo = pp.logo && pp.logo !== 'classic' ? 1 : 0; c.themed = pp.accent && pp.accent !== 'fairway' ? 1 : 0;
+  const pp = P(); c.avatar = pp.avatar ? 1 : 0; c.crest = (pp.avatar && isCrest(pp.avatar.mill)) || (typeof myCrews !== 'undefined' && myCrews.some(x => x.emblem && isCrest(x.emblem.icon))) ? 1 : 0; c.logo = pp.logo && pp.logo !== 'classic' ? 1 : 0; c.themed = pp.accent && pp.accent !== 'fairway' ? 1 : 0;
   c.reminders = typeof priv !== 'undefined' && priv && priv.reminders && priv.reminders.enabled ? 1 : 0;
   c.installed = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone ? 1 : 0;
   try { c.story = localStorage.getItem('ms_story') ? 1 : 0; c.coach = Number(localStorage.getItem('ms_coach_n') || 0); } catch { c.story = 0; c.coach = 0; }
@@ -3882,11 +3899,11 @@ const BADGES = [
   B('w75','🎯','Locked in','milestones','silver','75 workouts logged','Log 75 workouts in total.', c => [c.workouts, 75]),
   B('w100','💯','Century','milestones','silver','100 workouts logged','Log 100 workouts. A full year of consistency for most people.', c => [c.workouts, 100]),
   B('w150','⚙️','Well oiled','milestones','gold','150 workouts logged','Log 150 workouts in total.', c => [c.workouts, 150]),
-  B('w200','🛠️','Mill hand','milestones','gold','200 workouts logged','Log 200 workouts in total.', c => [c.workouts, 200]),
+  B('w200','🪨','Stone lifter','milestones','gold','200 workouts logged','Log 200 workouts in total.', c => [c.workouts, 200]),
   B('w250','🏛️','Iron habit','milestones','gold','250 workouts logged','Log 250 workouts. This is a true lifelong habit.', c => [c.workouts, 250]),
   B('w365','📅','A year of days','milestones','legend','365 workouts logged','Log 365 workouts: one for every day of the year, however long it takes.', c => [c.workouts, 365]),
-  B('w500','🏭','Foreman','milestones','legend','500 workouts logged','Log 500 workouts in total.', c => [c.workouts, 500]),
-  B('w1000','🗿','Millstone','milestones','legend','1,000 workouts logged','Log 1,000 workouts. You are the stone that keeps turning.', c => [c.workouts, 1000]),
+  B('w500','🛡️','Clan chief','milestones','legend','500 workouts logged','Log 500 workouts in total.', c => [c.workouts, 500]),
+  B('w1000','🗿','Standing stone','milestones','legend','1,000 workouts logged','Log 1,000 workouts. Like the old standing stones, you’re still here.', c => [c.workouts, 1000]),
   // Streaks
   B('s2','🕯️','Spark','streaks','bronze','2-week streak','Hit your weekly goal (2 workouts by default) 2 weeks in a row.', c => [c.best, 2]),
   B('s4','🔥','On fire','streaks','bronze','4-week streak','Hit your weekly goal 4 weeks in a row. Scheduled time off and streak freezes won’t break it.', c => [c.best, 4]),
@@ -3987,7 +4004,7 @@ B('dt26','🗺️','Marathon, spread out','cardio','bronze','26.2 total miles','
   B('p30n','🦴','Built from protein','fuel','gold','Hit protein on 30 days','Reach your protein target on 30 days.', c => [c.pHit, 30]),
   B('w1n','💧','Hydrated','fuel','bronze','Hit your water goal','Drink your daily water goal once.', c => [c.wHit, 1]),
   B('w7n','🚰','Water works','fuel','silver','Hit water on 7 days','Reach your water goal on 7 days.', c => [c.wHit, 7]),
-  B('w30n','🌊','Mill pond','fuel','gold','Hit water on 30 days','Reach your water goal on 30 days. Mills ran on water, and so do you.', c => [c.wHit, 30]),
+  B('w30n','🌊','Loch','fuel','gold','Hit water on 30 days','Reach your water goal on 30 days. Mills ran on water, and so do you.', c => [c.wHit, 30]),
   // Body
   B('check1','📏','Checked in','body','bronze','First body check-in','Log your first body check-in (weight, measurements or a photo) from the Progress tab.', c => [c.checkins, 1]),
   B('check3','📐','Tracking','body','bronze','3 body check-ins','Log 3 body check-ins.', c => [c.checkins, 3]),
@@ -3998,20 +4015,21 @@ B('dt26','🗺️','Marathon, spread out','cardio','bronze','26.2 total miles','
   B('f1','🤝','Crew member','social','bronze','Follow a friend','Follow someone from the Friends tab.', c => [c.following, 1]),
   B('f5','👥','Crew lead','social','silver','Follow 5 friends','Follow 5 people.', c => [c.following, 5]),
   B('inv1','📨','Recruiter','social','silver','1 friend joined from your link','Share your invite link from the Friends tab. When someone signs up from it, you earn this.', c => [c.invites, 1]),
-  B('inv3','📣','Shift lead','social','gold','3 friends joined from your link','Bring 3 friends to MillStrong with your invite link.', c => [c.invites, 3]),
-  B('inv10','🏭','Plant manager','social','legend','10 friends joined from your link','Bring 10 people to MillStrong with your invite link. You built a crew!', c => [c.invites, 10]),
+  B('inv3','📣','Shift lead','social','gold','3 friends joined from your link','Bring 3 friends to Grael with your invite link.', c => [c.invites, 3]),
+  B('inv10','🏰','Chieftain','social','legend','10 friends joined from your link','Bring 10 people to Grael with your invite link. You built a crew!', c => [c.invites, 10]),
   B('crew1','🦺','Clocked into a crew','social','bronze','Create or join a crew','Start a crew or join one with a code from the Friends tab.', c => [c.crews, 1]),
   B('crewhit1','🏗️','Team shift','social','silver','Your crew hits its weekly goal','Hit your crew’s weekly team goal together.', c => [c.crewHits, 1]),
-  B('crewhit4','🏭','Well-run mill','social','gold','Crew goal hit 4 times','Hit a crew weekly goal 4 times.', c => [c.crewHits, 4]),
-  B('crewhit12','🏆','Mill of the year','social','legend','Crew goal hit 12 times','Hit a crew weekly goal 12 times. Legendary teamwork.', c => [c.crewHits, 12]),
+  B('crewhit4','🛡️','Well-run crew','social','gold','Crew goal hit 4 times','Hit a crew weekly goal 4 times.', c => [c.crewHits, 4]),
+  B('crewhit12','🏆','Crew of the year','social','legend','Crew goal hit 12 times','Hit a crew weekly goal 12 times. Legendary teamwork.', c => [c.crewHits, 12]),
   B('champ','🥊','Champion','social','silver','Win a group challenge','Finish first in a group challenge on the Friends tab.', c => [c.wins, 1]),
   B('champ3','🏆','Dynasty','social','gold','Win 3 group challenges','Finish first in 3 group challenges.', c => [c.wins, 3]),
   // App
-  B('avatar','🎭','Face of the mill','app','bronze','Choose an avatar','Pick an avatar in You → Avatar.', c => [c.avatar, 1]),
-  B('logo','🪨','Make it yours','app','bronze','Pick your own logo','Choose a MillStrong logo other than Classic in You → Look & feel.', c => [c.logo, 1]),
+  B('avatar','🎭','Face of the crew','app','bronze','Choose an avatar','Pick an avatar in You → Avatar.', c => [c.avatar, 1]),
+  B('crest','🛡️','Clan colors','app','bronze','Wear a crest','Pick a crest avatar in You → Avatar → Crests, or give your crew a crest emblem.', c => [c.crest || 0, 1]),
+  B('logo','🪨','Make it yours','app','bronze','Pick your own logo','Choose a Grael logo other than Classic in You → Look & feel.', c => [c.logo, 1]),
   B('paint','🎨','Fresh paint','app','bronze','Change your color scheme','Choose a color scheme other than the default in You → Look & feel.', c => [c.themed, 1]),
   B('remind','🔔','Shift whistle','app','bronze','Turn on reminders','Turn on workout reminders in You → Reminders.', c => [c.reminders, 1]),
-  B('install','📲','Home Screen hero','app','bronze','Install MillStrong','Add MillStrong to your Home Screen and open it from there.', c => [c.installed, 1]),
+  B('install','📲','Home Screen hero','app','bronze','Install Grael','Add Grael to your Home Screen and open it from there.', c => [c.installed, 1]),
   B('story','📖','History buff','app','bronze','Read the story behind the name','Read “The story behind the name” from the You tab or sign-in screen.', c => [c.story, 1]),
   // Secret
   B('comeback','🔙','Comeback kid','secret','silver','Return after 2+ weeks off','Life happens. Log a workout after a break of 14 days or more.', c => [c.comeback, 1], true),
@@ -4021,7 +4039,7 @@ B('dt26','🗺️','Marathon, spread out','cardio','bronze','26.2 total miles','
   B('xmas','🎄','Holiday hustle','secret','gold','Work out on Christmas Day','Log a workout on December 25.', c => [c.xmas, 1], true),
   B('leap','🐸','Leap of faith','secret','legend','Work out on February 29','Log a workout on leap day. Only comes around every four years!', c => [c.leap, 1], true),
   B('fri13','🐈‍⬛','Not superstitious','secret','gold','Work out on Friday the 13th','Log a workout on a Friday the 13th.', c => [c.fri13, 1], true),
-  B('year1','🎂','One year at the mill','secret','gold','A year since your first workout','Still going a year after your first logged workout (with a workout in the last 30 days).', c => [c.yearOn, 1], true)
+  B('year1','🎂','One year of grit','secret','gold','A year since your first workout','Still going a year after your first logged workout (with a workout in the last 30 days).', c => [c.yearOn, 1], true)
 ];
 const BADGE_SECRET = new Set(['comeback','newyear','july4','turkey','xmas','leap','fri13','year1']);
 const TIER = {bronze:['Bronze','#b07a4a'], silver:['Silver','#8f9aa5'], gold:['Gold','#d4a017'], legend:['Legend','#7b4fd6']};
@@ -4075,7 +4093,7 @@ function openBadge(b) {
     h('div', {class:'badge-hero' + (b.done ? ' on' : ''), style:`--tier:${rarity[1]}`}, h('span', {class:'bi', text:hide ? '❔' : b.icon}), h('h2', {text:hide ? 'Secret badge' : b.name}),
       h('div', {class:'row', style:'gap:6px;justify-content:center;flex-wrap:wrap'}, h('span', {class:'pill tierpill', text:rarity[0]}), h('span', {class:'pill' + (b.done ? ' acc' : ''), text:b.done ? 'Earned' + (earned ? ' · ' + shortD(earned) : '') : hide ? 'Hidden' : 'In progress · ' + pct + '%'}))),
     h('div', {class:'card tight'}, h('div', {class:'eyebrow', text:hide ? 'Hint' : 'How to earn it'}), h('p', {style:'margin:0;line-height:1.55', text:hide ? 'This one is a surprise. Keep showing up and it will find you.' : (b.how || BADGE_HOW[b.id] || b.desc)})),
-    b.done || hide ? null : h('div', {class:'card tight'}, h('div', {class:'row between'}, h('div', {class:'eyebrow', text:'Your progress'}), h('b', {text:prog})), h('i', {class:'bprog', style:'height:10px'}, h('i', {style:`width:${pct}%`})), h('p', {class:'small', text:b.t - b.v > 0 ? (b.t >= 1000 ? kfmt(b.t - b.v) : String(b.t - b.v)) + ' to go. Keep turning.' : ''})),
+    b.done || hide ? null : h('div', {class:'card tight'}, h('div', {class:'row between'}, h('div', {class:'eyebrow', text:'Your progress'}), h('b', {text:prog})), h('i', {class:'bprog', style:'height:10px'}, h('i', {style:`width:${pct}%`})), h('p', {class:'small', text:b.t - b.v > 0 ? (b.t >= 1000 ? kfmt(b.t - b.v) : String(b.t - b.v)) + ' to go. Keep lifting.' : ''})),
     b.done ? h('button', {class:'btn-acc', text:'📸 Share card', on:{click:() => shareBadge(b)}}) : null,
     h('button', {class:'btn-line', text:'Close', on:{click:() => closeSheet(true)}}));
   $('sheet').classList.remove('tall'); $('sheet').hidden = false;
@@ -4181,7 +4199,7 @@ function remindersCard() {
   const r = remDefaults();
   const card = h('div', {class:'card'}, h('div', {class:'row between'}, h('h3', {text:'Reminders'}), h('span', {class:'pill ' + (r.enabled ? 'good' : ''), text:r.enabled ? 'On' : 'Off'})));
   if (!pushSupported()) { card.append(h('p', {class:'small', text:'This browser can’t show notifications. On Android, open the app in Chrome. On iPhone, add it to your Home Screen first.'})); return card; }
-  if (isIOS && !isStandalone() && !DEMO) { card.append(h('p', {class:'small', text:'On iPhone, notifications only work from the Home Screen app:'}), h('ol', {class:'pnotes'}, h('li', {text:'Tap the Share button in Safari'}), h('li', {text:'Choose "Add to Home Screen", then Add'}), h('li', {text:'Open MillStrong from your Home Screen and come back here'}))); return card; }
+  if (isIOS && !isStandalone() && !DEMO) { card.append(h('p', {class:'small', text:'On iPhone, notifications only work from the Home Screen app:'}), h('ol', {class:'pnotes'}, h('li', {text:'Tap the Share button in Safari'}), h('li', {text:'Choose "Add to Home Screen", then Add'}), h('li', {text:'Open Grael from your Home Screen and come back here'}))); return card; }
   const time = h('input', {class:'txt', type:'time', value:r.time, on:{change:e => r.time = e.target.value || '06:30'}});
   const toggles = [['restDays','Remind me on rest days too'],['evening','Evening nudge at 7 PM if I haven’t logged'],['weekly','Sunday 6 PM: preview my week'],['social','Friend activity (fist bumps, comments)']].map(([k, l]) => toggleRow(l, '', !!r[k], v => r[k] = v));
   const msg = h('div', {class:'msg', role:'status'});
@@ -4191,7 +4209,7 @@ function remindersCard() {
   else card.append(h('div', {class:'g2'}, h('button', {class:'btn-acc', text:'Save settings', on:{click:() => run(async () => { r.tz = Intl.DateTimeFormat().resolvedOptions().timeZone; await savePrivate({reminders:r}); await syncUpcoming(true); }, 'Saved.')}}), h('button', {class:'btn-line', text:'Send a test', on:{click:async () => { msg.className = 'msg'; msg.textContent = 'Sending…'; try { msg.textContent = testResultText(await store.notify({type:'test'})); } catch (err) { msg.className = 'msg err'; msg.textContent = err.message; } }}})),
     (() => { const st = h('div', {class:'pushstat'}, h('span', {class:'small', text:'Checking this phone…'})); (async () => { const sub = DEMO ? {} : await currentSub(), perm = 'Notification' in window ? Notification.permission : 'default';
       const row = (ok, t) => h('div', {class:'small'}, h('b', {style:'color:' + (ok ? 'var(--good)' : 'var(--warn)'), text:ok ? '✓ ' : '✕ '}), t);
-      st.replaceChildren(row(perm === 'granted' || DEMO, perm === 'granted' || DEMO ? 'Notifications allowed on this phone' : perm === 'denied' ? 'Blocked in your phone’s settings for MillStrong' : 'Not allowed yet on this phone'), row(!!sub, sub ? 'This phone is registered' : 'This phone isn’t registered (common after reinstalling or moving to millstrong.app)'));
+      st.replaceChildren(row(perm === 'granted' || DEMO, perm === 'granted' || DEMO ? 'Notifications allowed on this phone' : perm === 'denied' ? 'Blocked in your phone’s settings for Grael' : 'Not allowed yet on this phone'), row(!!sub, sub ? 'This phone is registered' : 'This phone isn’t registered (common after reinstalling or after a web address change)'));
       if (!sub || perm !== 'granted') st.append(h('button', {class:'btn-acc', style:'margin-top:6px', text:'🔔 Re-register this phone', on:{click:() => run(() => enableNotifications(r), 'Registered. Check for a test notification.')}})); })(); return st; })(),
     h('button', {class:'link warn', text:'Turn off notifications on this device', on:{click:() => run(() => disableNotifications(r), 'Notifications off.')}}));
   card.append(msg);
@@ -4200,7 +4218,7 @@ function remindersCard() {
 function homePrompts() {
   const out = []; const dismissed = k => { try { return localStorage.getItem(k); } catch { return null; } };
   if (isIOS && !isStandalone() && !DEMO && !dismissed('ll_hide_install')) out.push(h('div', {class:'card tight checkin'}, h('div', {class:'row between'}, h('div', {class:'eyebrow', text:'Get the app'}), h('button', {class:'btn-ghost', text:'✕', on:{click:ev => { try { localStorage.setItem('ll_hide_install', '1'); } catch {} ev.currentTarget.closest('.card').remove(); }}})),
-    h('b', {text:'Add MillStrong to your Home Screen'}), h('p', {class:'small', style:'margin:0', text:'Tap Share → Add to Home Screen. It opens full-screen and can send you daily reminders.'})));
+    h('b', {text:'Add Grael to your Home Screen'}), h('p', {class:'small', style:'margin:0', text:'Tap Share → Add to Home Screen. It opens full-screen and can send you daily reminders.'})));
   else if (pushNeedsFix && pushSupported()) out.push(h('div', {class:'card tight checkin'}, h('div', {class:'eyebrow', text:'Reminders paused'}), h('b', {text:'Your reminders aren’t reaching this phone'}), h('p', {class:'small', style:'margin:0', text:'Turn them back on to get today’s workout each morning.'}), h('button', {class:'btn-acc', text:'Turn reminders back on', on:{click:async ev => { const b = ev.currentTarget; b.disabled = true; try { await enableNotifications(remDefaults()); toast('Reminders are back on', true); b.closest('.card').remove(); } catch (err) { toast(err.message, true); b.disabled = false; } }}})));
   else if (pushSupported() && !(priv.reminders && priv.reminders.enabled) && !dismissed('ll_hide_remind')) out.push(h('div', {class:'card tight checkin'}, h('div', {class:'row between'}, h('div', {class:'eyebrow', text:'Stay on track'}), h('button', {class:'btn-ghost', text:'✕', on:{click:ev => { try { localStorage.setItem('ll_hide_remind', '1'); } catch {} ev.currentTarget.closest('.card').remove(); }}})),
     h('b', {text:'Turn on daily reminders'}), h('p', {class:'small', style:'margin:0', text:'Get today’s workout on your phone each morning, plus a nudge if you miss a day.'}), h('button', {class:'btn-acc', text:'Set up reminders', on:{click:() => setView('me')}})));
@@ -4259,7 +4277,7 @@ function openChallenge(c, profs) {
     h('div', {class:'hlist'}, ...(c.members.length ? c.members.map((m, i) => { const p = m.user_id === user.id ? meAsPerson() : (profs[m.user_id] || {});
       return h('div', {class:'urow'}, h('span', {class:'rk', text:i < 3 ? ['🥇','🥈','🥉'][i] : '#' + (i + 1)}), avatarEl(p, 'sm'), h('div', {class:'t'}, h('b', {text:m.user_id === user.id ? 'You' : (p.display_name || p.username || 'Friend')}), goal ? h('i', {class:'bprog'}, h('i', {style:`width:${Math.min(100, Number(m.score) / goal * 100)}%`})) : null), h('b', {text:fmtScore(c, Number(m.score))})); }) : [h('p', {class:'small', text:'No one has joined yet.'})])),
     t <= c.end_date ? (c.joined ? h('button', {class:'btn-line', text:'Leave challenge', on:{click:async () => { await store.leaveChallenge(c.id); chCache = null; closeSheet(true); renderFeed(); }}}) : h('button', {class:'btn-acc', style:'padding:14px', text:'Join challenge', on:{click:async () => { try { await store.joinChallenge(c.id, myScore(c)); chCache = null; closeSheet(true); renderFeed(); toast('Joined. Good luck!', true); } catch (err) { toast(err.message, true); } }}})) : null,
-    h('button', {class:'btn-line', text:'Invite friends (copy link)', on:{click:() => shareText(`Join my "${c.title}" challenge on MillStrong! Sign up, follow me, then join it in the Friends tab.`)}}),
+    h('button', {class:'btn-line', text:'Invite friends (copy link)', on:{click:() => shareText(`Join my "${c.title}" challenge on Grael! Sign up, follow me, then join it in the Friends tab.`)}}),
     c.creator === user.id ? h('button', {class:'link warn', text:'Delete challenge', on:{click:async ev => { const b = ev.currentTarget; if (b.dataset.arm !== '1') { b.dataset.arm = '1'; b.textContent = 'Tap again to delete'; return; } await store.deleteChallenge(c.id); chCache = null; closeSheet(true); renderFeed(); }}}) : null);
 }
 function newChallengeForm() {
@@ -4514,7 +4532,7 @@ function openRecap() { const c = recapCard(); if (!c) return; const panel = $('s
 function todoItems(easy) {
   const items = [], dis = k => { try { return localStorage.getItem(k); } catch { return null; } };
   const add = (key, icon, title, sub, act) => items.push({key, icon, title, sub, act});
-  if (isIOS && !isStandalone() && !DEMO && !dis('ll_hide_install')) add('ll_hide_install', '📲', 'Add MillStrong to your Home Screen', 'Tap Share, then Add to Home Screen. iPhone reminders need it.', () => openHelp());
+  if (isIOS && !isStandalone() && !DEMO && !dis('ll_hide_install')) add('ll_hide_install', '📲', 'Add Grael to your Home Screen', 'Tap Share, then Add to Home Screen. iPhone reminders need it.', () => openHelp());
   else if (pushNeedsFix && pushSupported()) add(null, '🔔', 'Reminders aren’t reaching this phone', 'Tap to turn them back on', async () => { try { await enableNotifications(remDefaults()); toast('Reminders are back on', true); renderHome(); } catch (err) { toast(err.message, true); } });
   else if (pushSupported() && !(priv.reminders && priv.reminders.enabled) && !dis('ll_hide_remind')) add('ll_hide_remind', '🔔', 'Turn on daily reminders', 'Today’s workout on your phone each morning', () => openMeSection('reminders'));
   if (!easy && !P().easy && ['60–74', '75+'].includes(priv.age) && !dis('ms_hide_easy')) add('ms_hide_easy', '🔍', 'Try easy view', 'Bigger text and a simpler Home screen', () => setEasy(true));
