@@ -651,6 +651,11 @@ button.badge2{font:inherit;color:inherit;text-align:center;cursor:pointer;border
 .weekcard h3{margin:2px 0 0}.weekcard .strip{margin:4px 0}
 .streakpill{display:flex;flex-direction:column;align-items:center;padding:6px 12px;border-radius:14px;background:var(--acc-soft);color:var(--acc-text,var(--acc))}
 .streakpill b{font:800 24px/1 var(--display,inherit)}.streakpill span{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.gritcard{gap:8px}.gritcard h3{margin:0}
+.gritcard .gquote{margin:0;font:600 19px/1.4 var(--body);letter-spacing:-.01em;quotes:none}
+.gritcard .gstory{margin:0;font-size:15.5px;line-height:1.55}
+.gritcard .gby{font-style:italic}
+.gritcard.g-story{border-left:4px solid var(--acc)}.gritcard.g-grael .gquote{color:var(--acc-text,var(--acc))}
 .favstar{position:absolute;top:14px;right:14px;color:#d4a017;font-size:18px;line-height:1}
 body.easy .wrap,body.easy #sheetIn,body.easy .gym .in{zoom:1.13}
 body.easy .nav span{font-size:13px;font-weight:700}
@@ -1219,7 +1224,7 @@ function render() {
   const la = loggedActions(); if (la) main.append(la);
   if (state.kind === 'lift' && state.exercises.some(e => e.name.trim())) {
     const started = state.exercises.some(e => e.sets.some(hasR));
-    main.append(h('button', {class:'btn-acc startbtn', on:{click:openGym}}, svgPlay(), h('span', {text:started ? 'Clock back in' : 'Clock in'})));
+    main.append(h('button', {class:'btn-acc startbtn', on:{click:openGym}}, svgPlay(), h('span', {text:started ? 'Clock back in' : 'Start'})));
   }
   state.exercises.forEach((e, i) => main.append(exCard(e, i)));
   if (state.kind === 'rest' && !state.exercises.length) main.append(h('div', {class:'card'}, h('p', {class:'empty', text:'Rest day. Recovery is where you grow. Log anything extra you did below.'})));
@@ -1350,7 +1355,7 @@ function renderGym() {
   const box = $('gymIn'); box.replaceChildren(); clearInterval(holdT);
   const exs = state.exercises.filter(e => e.name.trim());
   const totalSets = exs.reduce((a, e) => a + e.sets.length, 0), doneSets = exs.reduce((a, e) => a + e.sets.filter(hasR).length, 0);
-  box.append(h('div', {class:'gtop'}, h('button', {class:'btn-line', text:'✕ Close', on:{click:closeGym}}), h('div', {class:'grow'}), h('span', {class:'clock', id:'gclock', text:'0:00'}), h('button', {class:'btn-acc', text:'Clock out', on:{click:finishWorkout}})),
+  box.append(h('div', {class:'gtop'}, h('button', {class:'btn-line', text:'✕ Close', on:{click:closeGym}}), h('div', {class:'grow'}), h('span', {class:'clock', id:'gclock', text:'0:00'}), h('button', {class:'btn-acc', text:'Finish', on:{click:finishWorkout}})),
     h('div', {class:'gbar'}, h('i', {style:`width:${totalSets ? Math.round(doneSets / totalSets * 100) : 0}%`})));
   updateClock();
   const e = state.exercises[gym.i]; if (!e) { box.append(h('p', {class:'empty', text:'No exercises.'})); return; }
@@ -1369,7 +1374,7 @@ function renderGym() {
     box.append(h('div', {class:'gpanel'}, h('h3', {text:'✓ ' + e.name + ' done'}),
       h('div', {class:'feel'}, ...FEEL.map(([k, t]) => h('button', {class:k === 'pain' ? 'pain' : '', 'aria-pressed':String(e.feel === k), text:t, on:{click:() => { e.feel = e.feel === k ? '' : k; touch(); autoSave(); renderGym(); }}}))),
       nextI >= 0 ? h('button', {class:'btn-acc glog', text:'Next: ' + state.exercises[nextI].name, on:{click:() => { gym = {i:nextI, k:firstStepK(nextI)}; renderGym(); window.scrollTo(0, 0); }}})
-        : h('button', {class:'btn-acc glog', text:'Clock out · finish', on:{click:finishWorkout}})));
+        : h('button', {class:'btn-acc glog', text:'Finish workout', on:{click:finishWorkout}})));
   } else {
     const s = step.q, p = !step.wu && last ? last.all[step.j] : null;
     const wDef = s.w !== '' && s.w != null ? s.w : (p && nz(p.w) ? p.w : (et === 'weight' ? numPart(e.target) : ''));
@@ -1434,7 +1439,7 @@ async function finishWorkout() {
   const box = $('gymIn'); box.replaceChildren(
     h('div', {class:'gtop'}, h('div', {class:'grow'}), h('button', {class:'btn-line', text:'Done', on:{click:closeGym}})),
     h('div', {class:'gpanel summary', style:'text-align:center;align-items:center;padding:28px 18px'},
-      h('div', {class:'eyebrow', text:'Workout complete'}), h('div', {class:'big', text:['Stone lifted','Nice work','Grit +1','That’s BTB','Clocked out strong'][Math.floor(Math.random() * 5)]}), h('h3', {text:state.label}),
+      h('div', {class:'eyebrow', text:'Workout complete'}), h('div', {class:'big', text:['Stone lifted','Nice work','Grit +1','One more stone','Finished strong'][Math.floor(Math.random() * 5)]}), h('h3', {text:state.label}),
       h('div', {class:'tiles', style:'width:100%'}, tile(st.minutes ? st.minutes + ' min' : '—', 'Duration'), tile(st.sets, 'Sets'), tile(st.volume ? fmtNum(st.volume) : '—', 'Volume ' + U())),
       st.prs.length ? h('div', {class:'pill gold', style:'font-size:14px;padding:8px 14px', text:'🏆 ' + st.prs.length + ' PR' + (st.prs.length > 1 ? 's' : '') + ': ' + st.prs.join(', ')}) : null,
       h('p', {class:'small', text:'Saved. Friends who follow you will see it in their feed.'}),
@@ -1458,10 +1463,10 @@ function streakInfoOld() {
 function ringSvg(frac, size = 96, sw = 9) { const R = (size - sw) / 2, C = 2 * Math.PI * R; const s = svgEl('svg', {width:size, height:size, viewBox:`0 0 ${size} ${size}`}); s.append(svgEl('circle', {cx:size/2, cy:size/2, r:R, fill:'none', stroke:'var(--s3)', 'stroke-width':sw}), svgEl('circle', {cx:size/2, cy:size/2, r:R, fill:'none', stroke:'var(--acc)', 'stroke-width':sw, 'stroke-linecap':'round', 'stroke-dasharray':C, 'stroke-dashoffset':C * (1 - Math.min(1, frac))})); return s; }
 function renderProgress() {
   const v = $('v-prog'); v.replaceChildren(h('div', {class:'vtop'}, h('div', {}, h('div', {class:'eyebrow', text:'Your training'}), h('h1', {text:'Progress'}))));
-  v.append(h('button', {class:'card libcta', on:{click:() => openShiftReport(Number(todayStr().slice(8, 10)) <= 10 ? null : todayStr().slice(0, 7))}}, h('div', {class:'grow'}, h('div', {class:'eyebrow', text:'Monthly'}), h('b', {text:'Shift Reports'}), h('p', {class:'small', style:'margin:0', text:'Your month in review: workouts, PRs, punch card, fuel and badges.'})), h('span', {class:'chev', style:'transform:rotate(-45deg)'})));
+  v.append(h('button', {class:'card libcta', on:{click:() => openShiftReport(Number(todayStr().slice(8, 10)) <= 10 ? null : todayStr().slice(0, 7))}}, h('div', {class:'grow'}, h('div', {class:'eyebrow', text:'Monthly'}), h('b', {text:'Monthly Reports'}), h('p', {class:'small', style:'margin:0', text:'Your month in review: workouts, PRs, streak, fuel and badges.'})), h('span', {class:'chev', style:'transform:rotate(-45deg)'})));
   const si = streakInfo();
   v.append(h('div', {class:'card ringcard'}, h('div', {class:'ring'}, ringSvg(si.thisN / si.planned), h('b', {text:si.thisN + '/' + si.planned})),
-    h('div', {class:'grow'}, h('div', {class:'eyebrow', text:'Punch card'}), h('div', {class:'streak', text:si.streak + (si.streak === 1 ? ' week' : ' weeks')}),
+    h('div', {class:'grow'}, h('div', {class:'eyebrow', text:'Streak'}), h('div', {class:'streak', text:si.streak + (si.streak === 1 ? ' week' : ' weeks')}),
       h('p', {class:'small', text:(si.thisN >= si.goal ? 'Streak secured this week 🔥 ' : `${si.goal - si.thisN} more workout${si.goal - si.thisN === 1 ? '' : 's'} this week keeps your streak alive. `) + `${si.thisN} of ${si.planned} planned done. Best: ${si.best}.` + (si.freezes ? ` 🧊 ${si.freezes} streak freeze${si.freezes > 1 ? 's' : ''} saved (earn 1 every 4 weeks; planned time off never breaks a streak).` : ' Planned time off never breaks a streak.')}))));
   v.append(recoveryCard(false)); v.append(bodyCard());
   // weekly sets per muscle
@@ -1680,9 +1685,9 @@ const MILL_AV = {
   wrench:['Wrench','<path d="M15 3.5a5 5 0 0 0-4.6 6.9L3.8 17 6.9 20.1l6.6-6.6A5 5 0 0 0 20.5 9l-3 3-3-1-1-3z"/>'],
   bolt:['Hex nut','<path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><circle cx="12" cy="12" r="3.2"/>'],
   hardhat:['Hard hat','<path d="M3 17.5h18M5 17.5v-2a7 7 0 0 1 14 0v2M10 8.6V6.2h4v2.4"/>'],
-  whistle:['Shift whistle','<circle cx="9" cy="14" r="5"/><circle cx="9" cy="14" r="1.4"/><path d="M12 10h9v4h-5"/>'],
+  whistle:['Whistle','<circle cx="9" cy="14" r="5"/><circle cx="9" cy="14" r="1.4"/><path d="M12 10h9v4h-5"/>'],
   pail:['Lunch pail','<rect x="4" y="10" width="16" height="10" rx="2"/><path d="M4 13.5h16M8 10c0-5 8-5 8 0"/>'],
-  punch:['Punch card','<rect x="4.5" y="3" width="15" height="18" rx="2"/><path d="M8 3v3"/><circle cx="9" cy="10" r="1.2"/><circle cx="15" cy="10" r="1.2"/><circle cx="9" cy="15" r="1.2"/><circle cx="12" cy="15" r="1.2"/><circle cx="15" cy="15" r="1.2"/>'],
+  punch:['Streak','<rect x="4.5" y="3" width="15" height="18" rx="2"/><path d="M8 3v3"/><circle cx="9" cy="10" r="1.2"/><circle cx="15" cy="10" r="1.2"/><circle cx="9" cy="15" r="1.2"/><circle cx="12" cy="15" r="1.2"/><circle cx="15" cy="15" r="1.2"/>'],
   brick:['Brick','<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 9.7h18M3 14.3h18M9 5v4.7M15 5v4.7M6 9.7v4.6M12 9.7v4.6M18 9.7v4.6M9 14.3V19M15 14.3V19"/>'],
   cotton:['Lifting stone','<ellipse cx="12" cy="11" rx="7" ry="6"/><path d="M3 21h18M5 21v-3.5h14V21"/>'],
   cr_saltire:['Saltire','<defs><mask id="@@" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><g stroke="#000" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6.8 5.8 17.2 16.8M17.2 5.8 6.8 16.8"/></g></mask></defs><path d="M4 3h16v8.5c0 5-3.6 8.2-8 9.5-4.4-1.3-8-4.5-8-9.5z" fill="currentColor" stroke="none" mask="url(#@@)"/>'],
@@ -1741,7 +1746,7 @@ function setSec(icon, title, sub, build, open) {
   if (open) { d.open = true; built = true; const c = build(); if (c) body.append(c); }
   return d;
 }
-const PREF_PARTS = {avatar:['avatar'], look:['logo','accent','mode','easy'], training:['units','bar','restMain','restIso','restWarm','rpe','sound'], home:['motto','startTab','home','hv']};
+const PREF_PARTS = {avatar:['avatar'], look:['logo','accent','mode','easy'], training:['units','bar','restMain','restIso','restWarm','rpe','sound'], home:['motto','startTab','home','hv','motiv']};
 function prefSaveBtn(draft, part, after) {
   const msg = h('div', {class:'msg', role:'status'});
   return h('div', {style:'display:flex;flex-direction:column;gap:6px'}, h('button', {class:'btn-acc', style:'padding:13px', text:'Save', on:{click:async () => { try { const patch = {}; for (const k of PREF_PARTS[part]) patch[k] = draft[k]; await savePrefs(patch); toast('Saved', true); if (after) after(); } catch (err) { msg.className = 'msg err'; msg.textContent = err.message; } }}}), msg);
@@ -1779,6 +1784,7 @@ function homePrefsCard() {
   const motto = h('input', {class:'txt', value:draft.motto || '', maxlength:'80', placeholder:'e.g. Training for my first half marathon', on:{input:e => draft.motto = e.target.value}});
   card.append(h('div', {class:'field'}, h('span', {class:'flabel', text:'Your stone: what you’re lifting for (shows on Home)'}), motto),
     h('span', {class:'flabel', text:'Open the app to'}), segCtl([['home','Home'],['today','Today’s workout']], draft.startTab, k => draft.startTab = k),
+    h('span', {class:'flabel', text:'Grit card: quotes and stories on Home'}), segCtl([['0','Off'],['2','2 days'],['3','3 days'],['7','Weekly']], String(draft.motiv || '3'), k => draft.motiv = k),
     h('span', {class:'flabel', text:'Show on Home'}),
     ...[['fuel','Food and water buttons'],['coach','AI coach button'],['progress','Progress summary'],['friends','Friends activity'],['recap','Weekly recap reminder'],['body','Monthly check-in reminder'],['recovery','Recovery map (extra)'],['volume','Weekly volume chart (extra)'],['muscle','Muscle balance (extra)'],['badges','Badges (extra)']].map(([k, l]) => toggleRow(l, '', !!draft.hv[k], v => draft.hv[k] = v)),
     prefSaveBtn(draft, 'home'));
@@ -1898,11 +1904,10 @@ const STORY = [
     'An old Greek legend tells of Milo of Croton, a wrestler who lifted a newborn calf every day. The calf grew, and so did Milo. By the time it was a full-grown bull, he could still lift it.',
     'It is the oldest story about getting stronger the right way: a little more, every day.']},
   {k:'hardhat', eyebrow:'Chapter 4', title:'Where it started', body:[
-    'Grael started in Fort Mill, South Carolina, built by a new dad who wanted to get stronger, in body and mind, for the people counting on him. Our stone logo began as a millstone, a nod to the mill town where it all began.',
-    'Back in college he had a three-letter reminder: BTB, Be the Best. Not better than everyone else. Just your best, or don’t bother. Everything in this app is built around that idea.'],
-    pillars:[['punch','Show up','Your streak counts at just 2 workouts a week. Consistency beats intensity.'],['stone','Lift your stone','Pick something heavy for you and keep at it. Steady work adds up at any age.'],['hardhat','Put in the work','Clock in, do your shift, clock out. No shortcuts needed.'],['wheel','Stronger together','Bring your crew and cheer each other on.']]},
+    'Grael started in Fort Mill, South Carolina, built by a new dad who wanted to get stronger, in body and mind, for the people counting on him. Our stone logo began as a millstone, a nod to the mill town where it all began.'],
+    pillars:[['punch','Show up','Your streak counts at just 2 workouts a week. Consistency beats intensity.'],['stone','Lift your stone','Pick something heavy for you and keep at it. Steady work adds up at any age.'],['hardhat','Put in the work','Start, do the work, finish. No shortcuts needed.'],['wheel','Stronger together','Bring your crew and cheer each other on.']]},
   {k:'whistle', eyebrow:'Around the app', title:'Words you will see', glossary:[
-    ['Clock in / Clock out','Start and finish a workout.'],['Punch card','Your streak: a hole punched for every workout this week.'],['Shift','A training session or program block.'],['Crew','Your training group, with a shared weekly goal.'],['BTB','Be the Best. Your best, every rep.'],['Lift your stone','Our sign-off. Whatever your stone is, keep lifting it.']]}
+    ['Start / Finish','Begin and end a workout.'],['Streak','Weeks in a row you hit your workout goal.'],['Monthly Report','Your month in review: workouts, PRs, streak, fuel and badges.'],['Crew','Your training group, with a shared weekly goal.'],['Grit card','A short quote or story on Home every few days.'],['Lift your stone','Our sign-off. Whatever your stone is, keep lifting it.']]}
 ];
 function openStory() {
   try { localStorage.setItem('ms_story', '1'); } catch {} setTimeout(() => { try { checkBadges(); } catch {} }, 1500);
@@ -2008,7 +2013,7 @@ async function drawCard(kind, d, fmt) {
     tiles([[kfmt(d.vol), U() + ' lifted'], [d.prs || 0, 'PRs'], [d.streak, 'Week streak']]);
     rows('Highlights', [d.best ? ['Best set', d.best] : null, d.top ? ['Most trained', d.top] : null, d.cardio ? ['Cardio', d.cardio + ' min'] : null, d.chg > 0 ? ['Volume vs last week', '+' + d.chg + '%', true] : null].filter(Boolean));
   } else if (kind === 'month') {
-    eyebrow('Shift Report'); title(d.name); sub(d.days + ' days on the floor');
+    eyebrow('Monthly Report'); title(d.name); sub(d.days + ' days trained');
     tiles([[d.n, 'Workouts'], [d.hours, 'Hours'], [d.prs, 'PRs']]);
     rows('Highlights', [[kfmt(d.vol) + ' ' + U(), 'lifted'], d.cmin ? [d.cmin + ' min', 'cardio'] : null, d.badges ? [d.badges + ' badge' + (d.badges === 1 ? '' : 's'), 'earned', true] : null, [d.streak + '-week', 'streak'], d.top ? ['Most trained', d.top] : null].filter(Boolean));
   } else if (kind === 'badge') {
@@ -2288,7 +2293,7 @@ function crewsSection() {
   const box = h('div', {class:'view', style:'gap:8px'});
   const head = h('div', {class:'row between', style:'margin-top:6px'}, h('h3', {text:'Crews'}), h('div', {class:'row', style:'gap:6px'}, h('button', {class:'chipbtn', text:'Join', on:{click:openJoinCrew}}), h('button', {class:'chipbtn', text:'+ New', on:{click:() => openCrewEditor()}})));
   box.append(head);
-  if (!myCrews.length) box.append(h('div', {class:'card tight'}, h('div', {class:'row', style:'gap:12px'}, h('span', {class:'secic'}, millGlyph('hardhat')), h('div', {}, h('b', {text:'Start a crew'}), h('p', {class:'small', style:'margin:0', text:'A small team like your family, office or running group. Set a shared weekly goal and see who’s pulling their shift.'})))));
+  if (!myCrews.length) box.append(h('div', {class:'card tight'}, h('div', {class:'row', style:'gap:12px'}, h('span', {class:'secic'}, millGlyph('hardhat')), h('div', {}, h('b', {text:'Start a crew'}), h('p', {class:'small', style:'margin:0', text:'A small team like your family, office or running group. Set a shared weekly goal and see who’s pulling their weight.'})))));
   for (const c of myCrews) { const card = h('button', {class:'card crewcard', on:{click:() => openCrew(c.id)}}, h('div', {class:'row', style:'gap:12px'}, crewEmblem(c), h('div', {class:'grow crewt'}, h('b', {style:'font-size:18px', text:c.name}), h('span', {class:'small', text:(c.members || 1) + ' member' + ((c.members || 1) === 1 ? '' : 's') + ' · goal ' + c.weekly_goal + ' workouts / week'}))),
       h('div', {class:'gbar', style:'height:8px'}, h('i', {style:'width:0%'})), h('span', {class:'small crewprog', text:'Loading this week…'}));
     box.append(card);
@@ -2314,7 +2319,7 @@ async function openCrew(id, tab = 'week') {
   panel.replaceChildren(h('div', {class:'grab'}),
     h('div', {class:'row', style:'gap:14px'}, crewEmblem(c, 60), h('div', {class:'grow'}, h('div', {class:'eyebrow', text:'Crew'}), h('h1', {style:'font-size:30px;margin:0', text:c.name})), h('button', {class:'btn-ghost', 'aria-label':'Close', text:'✕', on:{click:() => closeSheet(true)}})),
     h('div', {class:'card tight'}, h('div', {class:'row between'}, h('div', {class:'eyebrow', text:'Team goal this week'}), h('b', {text:wk + ' / ' + c.weekly_goal})), h('div', {class:'gbar', style:'height:12px'}, h('i', {style:`width:${pct}%`})),
-      h('p', {class:'small', style:'margin:0', text:wk >= c.weekly_goal ? 'Goal hit! The whole crew pulled their shift. 🎉' : (c.weekly_goal - wk) + ' more workout' + (c.weekly_goal - wk === 1 ? '' : 's') + ' to hit the goal by Sunday.'})),
+      h('p', {class:'small', style:'margin:0', text:wk >= c.weekly_goal ? 'Goal hit! The whole crew pulled their weight. 🎉' : (c.weekly_goal - wk) + ' more workout' + (c.weekly_goal - wk === 1 ? '' : 's') + ' to hit the goal by Sunday.'})),
     segCtl([['week','This week'],['month','This month']], tab, k => openCrew(c.id, k)), board,
     h('p', {class:'small', text:'Crews see each other’s workout counts, minutes and pounds lifted, never workout details or nutrition.'}),
     h('div', {class:'card tight'}, h('div', {class:'eyebrow', text:'Invite to this crew'}), h('div', {class:'linkbox'}, h('span', {text:'Code: ' + c.code}), h('b', {text:''})),
@@ -2378,10 +2383,10 @@ function shiftCard() {
   const now = todayStr(); if (Number(now.slice(8, 10)) > 10) return null; const ym = prevMonth(now.slice(0, 7)), key = 'ms_shift_' + ym;
   try { if (localStorage.getItem(key)) return null; } catch {}
   const d = shiftData(ym); if (!d.n) return null;
-  return h('div', {class:'card shiftcard'}, h('div', {class:'row between'}, h('div', {class:'row', style:'gap:10px'}, h('span', {class:'secic'}, millGlyph('punch')), h('div', {}, h('div', {class:'eyebrow', text:'Your Shift Report is in'}), h('h3', {text:monthName(ym)}))),
+  return h('div', {class:'card shiftcard'}, h('div', {class:'row between'}, h('div', {class:'row', style:'gap:10px'}, h('span', {class:'secic'}, millGlyph('punch')), h('div', {}, h('div', {class:'eyebrow', text:'Your Monthly Report is in'}), h('h3', {text:monthName(ym)}))),
       h('button', {class:'btn-ghost', 'aria-label':'Dismiss', text:'✕', on:{click:e => { try { localStorage.setItem(key, '1'); } catch {} e.currentTarget.closest('.card').remove(); }}})),
     h('div', {class:'tiles'}, tile(d.n, 'Workouts'), tile(d.prs, 'PRs'), tile(d.badges.length, 'Badges')),
-    h('button', {class:'btn-acc', text:'Open my Shift Report', on:{click:() => openShiftReport(ym)}}));
+    h('button', {class:'btn-acc', text:'Open my Monthly Report', on:{click:() => openShiftReport(ym)}}));
 }
 function openShiftReport(ym) {
   ym = ym || prevMonth(todayStr().slice(0, 7)); const d = shiftData(ym), p = shiftData(prevMonth(ym)), si = streakInfo();
@@ -2394,15 +2399,15 @@ function openShiftReport(ym) {
   const months = Array.from({length:12}, (_, i) => { let m = todayStr().slice(0, 7); for (let k = 0; k <= i; k++) m = prevMonth(m); return m; });
   const pick = h('select', {class:'txt', on:{change:e => openShiftReport(e.target.value)}}, h('option', {value:todayStr().slice(0, 7), text:monthName(todayStr().slice(0, 7)) + ' (so far)'}), ...months.map(m => h('option', {value:m, text:monthName(m)}))); pick.value = ym;
   try { localStorage.setItem('ms_shift_' + ym, '1'); } catch {}
-  panel.replaceChildren(h('div', {class:'grab'}), h('div', {class:'row between'}, h('div', {}, h('div', {class:'eyebrow', text:'Shift Report'}), h('h1', {style:'font-size:32px;margin:0', text:monthName(ym)})), h('button', {class:'btn-ghost', 'aria-label':'Close', text:'✕', on:{click:() => closeSheet(true)}})),
+  panel.replaceChildren(h('div', {class:'grab'}), h('div', {class:'row between'}, h('div', {}, h('div', {class:'eyebrow', text:'Monthly Report'}), h('h1', {style:'font-size:32px;margin:0', text:monthName(ym)})), h('button', {class:'btn-ghost', 'aria-label':'Close', text:'✕', on:{click:() => closeSheet(true)}})),
     pick,
     h('div', {class:'tiles'}, t(d.n, 'Workouts', chg(d.n, p.n)), t(d.mins ? Math.round(d.mins / 60 * 10) / 10 : 0, 'Hours trained', chg(d.mins, p.mins)), t(d.prs, 'PRs', chg(d.prs, p.prs))),
     h('div', {class:'tiles'}, t(kfmt(d.vol), U() + ' lifted', chg(d.vol, p.vol)), t(d.cmin, 'Cardio min', d.dist ? d.dist + ' mi' : ''), t(si.streak, 'Week streak', 'best ' + si.best)),
-    h('div', {class:'card tight'}, h('div', {class:'eyebrow', text:'Punch card'}), cal, h('p', {class:'small', style:'margin:0', text:d.days.size + ' day' + (d.days.size === 1 ? '' : 's') + ' on the floor this month.'})),
+    h('div', {class:'card tight'}, h('div', {class:'eyebrow', text:'Streak'}), cal, h('p', {class:'small', style:'margin:0', text:d.days.size + ' day' + (d.days.size === 1 ? '' : 's') + ' trained this month.'})),
     d.best.length || d.top ? h('div', {class:'card tight'}, h('div', {class:'eyebrow', text:'Highlights'}), h('div', {class:'fex'}, d.top ? h('div', {}, h('b', {text:'Most trained'}), h('span', {text:d.top[0] + ' · ' + d.top[1] + ' sets'})) : null, ...d.best.map(([n, s]) => h('div', {}, h('b', {text:n}), h('span', {text:'best ' + s}))))) : null,
     d.nLogged ? h('div', {class:'card tight'}, h('div', {class:'eyebrow', text:'Fuel'}), h('div', {class:'fex'}, h('div', {}, h('b', {text:'Days logged'}), h('span', {text:String(d.nLogged)})), h('div', {}, h('b', {text:'Avg protein'}), h('span', {text:d.avgP + ' g'})), h('div', {}, h('b', {text:'Protein goal hit'}), h('span', {text:d.pHit + ' days'})), h('div', {}, h('b', {text:'Water goal hit'}), h('span', {text:d.wHit + ' days'})))) : null,
     d.badges.length ? h('div', {class:'card tight'}, h('div', {class:'eyebrow', text:'Badges earned · ' + d.badges.length}), h('div', {class:'row', style:'gap:8px;flex-wrap:wrap;font-size:30px'}, ...d.badges.map(b => h('span', {title:b.name, text:b.icon})))) : null,
-    h('p', {class:'small', style:'text-align:center', text:d.n ? (d.n >= p.n ? 'More shifts than last month. Keep lifting. 💪' : 'Every month is a new shift. Let’s get back on the floor.') : 'No workouts logged this month yet.'}),
+    h('p', {class:'small', style:'text-align:center', text:d.n ? (d.n >= p.n ? 'More workouts than last month. Keep lifting. 💪' : 'Every month is a fresh start. Let’s get back to it.') : 'No workouts logged this month yet.'}),
     d.n ? h('button', {class:'btn-acc', style:'padding:14px', text:'📸 Share my month', on:{click:() => openShareCard('month', {name:monthName(ym), n:d.n, hours:d.mins ? Math.round(d.mins / 60 * 10) / 10 : 0, prs:d.prs, vol:d.vol, cmin:d.cmin, days:d.days.size, badges:d.badges.length, streak:si.streak, top:d.top ? d.top[0] : ''}, `My ${monthName(ym)} on Grael: ${d.n} workouts, ${d.prs} PRs 💪`)}}) : null,
     h('button', {class:'btn-line', text:'Close', on:{click:() => closeSheet(true)}}));
 }
@@ -2420,7 +2425,7 @@ function openFeedback(kind = 'idea') {
       try { await store.sendFeedback(k, t, {view, version:APP_VERSION, ua:navigator.userAgent.slice(0, 160), standalone:!!(window.matchMedia && matchMedia('(display-mode: standalone)').matches), w:innerWidth}); closeSheet(true); toast('Thanks! Feedback sent 🙌', true); }
       catch (err) { msg.className = 'msg err'; msg.textContent = /relation|does not exist/i.test(err.message) ? 'Feedback isn’t set up yet. Please try again later.' : err.message; b.disabled = false; b.textContent = 'Send'; } }}}), msg);
 }
-const APP_VERSION = 'v34';
+const APP_VERSION = 'v36';
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 let _lastTouch = 0; document.addEventListener('touchend', e => { const n = Date.now(); if (n - _lastTouch < 300 && !e.target.closest('input,textarea,select')) e.preventDefault(); _lastTouch = n; }, {passive:false});
 const PRIVACY_SECTIONS = [
@@ -2445,12 +2450,12 @@ function openPrivacy(tab = 'privacy') {
 }
 const TOUR = [
   {g:'stone', t:'Welcome to Grael', b:['Strength is built like Milo lifting his calf: a little more at a time, every week.', 'Your streak counts when you hit your weekly goal (2 workouts by default).', 'Here’s a 1-minute tour of where everything lives.']},
-  {g:'dumbbell', t:'Workout: clock in', b:['Today’s planned session is waiting on the Workout tab. Tap Clock in to start.', 'Log each set’s weight and reps; the rest timer starts on its own.', 'Tap “How to do it” on any exercise for an animated demo and form tips. Clock out when you’re done.']},
+  {g:'dumbbell', t:'Workout: start', b:['Today’s planned session is waiting on the Workout tab. Tap Start to begin.', 'Log each set’s weight and reps; the rest timer starts on its own.', 'Tap “How to do it” on any exercise for an animated demo and form tips. Tap Finish when you’re done.']},
   {g:'mill', t:'Programs', b:['Pick a ready-made plan, from Walking Strong to Marathon: First Timer.', 'Or tap Build my own program and answer 7 quick pages.', 'Plan your year lets you line up programs back to back.']},
   {g:'pail', t:'Fuel', b:['Log meals and water from the Fuel card on Home.', 'Search common foods, packaged foods or barcodes, or use Quick add.', 'Set your protein, calorie and water targets anytime.']},
-  {g:'punch', t:'Progress & badges', b:['Progress shows your streak, lifts, body check-ins and monthly Shift Reports.', 'There are 136+ badges to earn, including a few secret ones.', 'Share a workout, week or badge as an image with 📸 Share card.']},
+  {g:'punch', t:'Progress & badges', b:['Progress shows your streak, lifts, body check-ins and Monthly Reports.', 'There are 136+ badges to earn, including a few secret ones.', 'Share a workout, week or badge as an image with 📸 Share card.']},
   {g:'hardhat', t:'Friends & crews', b:['Follow friends, cheer workouts with a 👊 and join challenges.', 'Start a crew with family or coworkers and chase a team goal together.', 'Share your invite link and you’ll follow each other automatically.']},
-  {g:'whistle', t:'Make it yours', b:['In the You tab: avatar, colors, logo, reminders and privacy.', 'Turn on reminders so the shift whistle nudges you on workout days.', 'Questions? You → Help & FAQ. Ideas or bugs? Send feedback anytime.']}
+  {g:'whistle', t:'Make it yours', b:['In the You tab: avatar, colors, logo, reminders and privacy.', 'Turn on reminders so a nudge reaches you on workout days.', 'Questions? You → Help & FAQ. Ideas or bugs? Send feedback anytime.']}
 ];
 function openTour(i = 0) {
   const panel = $('sheetIn'); $('sheet').hidden = false; $('sheet').classList.remove('tall');
@@ -2469,9 +2474,10 @@ const FAQ = [
     ['Is Grael free?', 'Yes. There are no ads and nothing to buy.'],
     ['Can I see the tour again?', 'Yes. Go to You → Help & feedback → Take the tour.']]],
   ['Workouts', [
-    ['How do I log a workout?', 'Open the Workout tab and tap Clock in. Enter weight and reps for each set and check it off. The rest timer starts automatically. Tap Clock out when you’re finished.'],
+    ['How do I log a workout?', 'Open the Workout tab and tap Start. Enter weight and reps for each set and check it off. The rest timer starts automatically. Tap Finish when you’re done.'],
     ['Can I change today’s exercises?', 'Yes. In a workout, use Swap on an exercise to pick a different one, or add exercises from the library. You can also move a workout to another day.'],
     ['How do I log cardio?', 'On a cardio day, pick what you did (run, walk, cycle, row and more), then enter minutes and, if you like, distance and heart rate. Grael shows your pace for runs and walks and your average speed for rides. You can also add a cardio block to any workout.'],
+    ['What is the Grit card?', 'Every few days, Home shows a short quote, proverb or true story about strength and showing up. Change how often (every 2 or 3 days, weekly, or off) under You → Home screen. Tap “Past ones” to reread recent ones.'],
     ['What is easy view?', 'A setting with bigger text and buttons and a simpler Home screen: today’s workout, quick buttons, your favorites and your week. Turn it on or off under You → Look & feel, or with the link at the bottom of Home.'],
     ['How do I save or repeat a workout?', 'Open any single workout and tap “☆ Add to favorites”. To repeat something you already did, open that day on the Workout tab and tap “↻ Do this again” or “☆ Save as favorite”. Favorites show on Home and at the top of Single workouts.'],
     ['How do I change which days I train?', 'Go to Programs and tap “Change my days” on your current program. Pick a workout for each day. Choosing one that’s already on another day swaps the two. You also get to pick your days when you start a new program.'],
@@ -2573,7 +2579,7 @@ async function renderMe() {
     sec('look', 'spool', 'Look & feel', 'Light or dark, colors, your logo', lookCard),
     sec('training', 'dumbbell', 'Training settings', 'Units, rest timers, plates, RPE', trainingCard),
     sec('nutrition', 'pail', 'Nutrition targets', 'Protein, calories and water goals', () => { const g = NT(); return h('div', {class:'card'}, h('div', {class:'fex'}, h('div', {}, h('b', {text:'Protein'}), h('span', {text:g.protein + ' g / day' + (g.proteinAuto ? ' (estimate)' : '')})), h('div', {}, h('b', {text:'Calories'}), h('span', {text:g.calories ? g.calories + ' / day' : 'Not set'})), h('div', {}, h('b', {text:'Water'}), h('span', {text:g.water + ' ' + WU() + ' / day'}))), h('div', {class:'g2'}, h('button', {class:'btn-acc', text:'Edit targets', on:{click:openTargets}}), h('button', {class:'btn-line', text:'Open Fuel', on:{click:() => openFuel()}}))); }),
-    sec('home', 'mill', 'Home screen', 'Your why and what shows on Home', homePrefsCard),
+    sec('home', 'mill', 'Home screen', 'Your stone, Grit card and what shows on Home', homePrefsCard),
     sec('health', 'pulse', 'Health & coach info', 'Private: only you and the AI coach', healthCard),
     sec('hr', 'pulse', 'Heart rate zones', 'Targets based on your age', hrCard),
     sec('reminders', 'whistle', 'Reminders', 'Daily workout notifications', remindersCard),
@@ -2842,7 +2848,7 @@ const LOGOS = {
   steel:{name:'Steel', shape:'stone', bg:['#12805a','#003a28'], mark:'db', bar:'#e4e8ec'},
   brick:{name:'Brick', shape:'stone', bg:['#96402c','#5c2218'], mark:'db', bar:'#f5c33b', bricks:true},
   iron:{name:'Iron', shape:'stone', bg:['#3a4046','#181b1f'], mark:'db', bar:'#2fb37c'},
-  night:{name:'Night shift', shape:'stone', bg:['#1c1c1c','#000000'], mark:'db', bar:'#f5c33b', dark:true},
+  night:{name:'Night', shape:'stone', bg:['#1c1c1c','#000000'], mark:'db', bar:'#f5c33b', dark:true},
   canvas:{name:'Canvas', shape:'stone', bg:['#f4eee2','#dfd5c2'], mark:'db', bar:'#006747', rim:'#b3a892'},
   theme:{name:'My color', shape:'stone', bg:['var(--acc)','var(--acc)'], mark:'db', bar:'#ffffff', themed:true},
   pulse:{name:'Heartbeat', shape:'stone', bg:['#12805a','#003a28'], mark:'beat', bar:'#f5c33b'},
@@ -2950,7 +2956,7 @@ const ACCENTS = {
 const MODES = [['auto','Auto'],['light','Light'],['dark','Dark'],['oled','True black']];
 const AV_EMOJI = ['🏋️','💪','🔥','⚡','🦍','🐻','🐺','🦅','🦁','🐉','🚀','🏃','🚴','🧗','🥊','⛰️','🌊','🎯','👑','🤘'];
 const AV_COLORS = ['#006747','#c6f135','#38bdf8','#ff7a3d','#ff5c8a','#a78bfa','#34d399','#fbbf24','#f43f5e','#64748b','#ffffff'];
-const PREF_DEFAULTS = {accent:'fairway', mode:'auto', units:'lb', restMain:180, restIso:120, restWarm:90, sound:true, bar:null, motto:'', startTab:'home', home:{volume:true, prs:true, last:true, muscle:true, friends:true, recovery:true, body:true, recap:true, badges:true, coach:true}, hv:{fuel:true, coach:true, progress:true, friends:true, recap:true, body:true, recovery:false, volume:false, muscle:false, badges:false}, easy:false, rpe:false, customEx:[], exNotes:{}, avatar:null};
+const PREF_DEFAULTS = {accent:'fairway', mode:'auto', units:'lb', restMain:180, restIso:120, restWarm:90, sound:true, bar:null, motto:'', startTab:'home', home:{volume:true, prs:true, last:true, muscle:true, friends:true, recovery:true, body:true, recap:true, badges:true, coach:true}, motiv:'3', hv:{fuel:true, coach:true, progress:true, friends:true, recap:true, body:true, recovery:false, volume:false, muscle:false, badges:false}, easy:false, rpe:false, customEx:[], exNotes:{}, avatar:null};
 let prefsReady = true;
 function localPrefs() { try { return JSON.parse(localStorage.getItem('ll_prefs_' + (user && user.id)) || 'null'); } catch { return null; } }
 function P() { const base = Object.assign({}, PREF_DEFAULTS, (profile && profile.prefs) || {}, prefsReady ? {} : localPrefs() || {}); base.home = Object.assign({}, PREF_DEFAULTS.home, base.home || {}); base.hv = Object.assign({}, PREF_DEFAULTS.hv, base.hv || {}); if (base.home.fuel === false && !(profile && profile.prefs && profile.prefs.hv)) base.hv.fuel = false; return base; }
@@ -3028,6 +3034,7 @@ function personalizeCard() {
   const motto = h('input', {class:'txt', value:draft.motto || '', maxlength:'80', placeholder:'e.g. Training for my first half marathon', on:{input:e => draft.motto = e.target.value}});
   card.append(h('div', {class:'field'}, h('span', {class:'flabel', text:'Your stone: what you’re lifting for (shows on Home)'}), motto),
     h('span', {class:'flabel', text:'Open the app to'}), segCtl([['home','Home'],['today','Today’s workout']], draft.startTab, k => draft.startTab = k),
+    h('span', {class:'flabel', text:'Grit card: quotes and stories on Home'}), segCtl([['0','Off'],['2','2 days'],['3','3 days'],['7','Weekly']], String(draft.motiv || '3'), k => draft.motiv = k),
     h('span', {class:'flabel', text:'Show on Home'}),
     ...[['fuel','Food and water buttons'],['coach','AI coach button'],['progress','Progress summary'],['friends','Friends activity'],['recap','Weekly recap reminder'],['body','Monthly check-in reminder'],['recovery','Recovery map (extra)'],['volume','Weekly volume chart (extra)'],['muscle','Muscle balance (extra)'],['badges','Badges (extra)']].map(([k, l]) => toggleRow(l, '', !!draft.hv[k], v => draft.hv[k] = v)));
   const msg = h('div', {class:'msg', role:'status'});
@@ -3324,13 +3331,14 @@ function renderHome() {
     v.append(h('section', {class:'hero k-' + t.kind},
       h('div', {class:'meta'}, h('span', {class:'pill ' + (t.kind === 'cardio' ? 'cardio' : 'acc'), text:isToday ? (nw.started ? 'In progress' : 'Today') : 'Up next · ' + relD(nw.date)}), mins ? h('span', {class:'pill', text:'~' + mins + ' min'}) : null, t.exercises && t.exercises.length ? h('span', {class:'pill', text:t.exercises.length + ' exercises'}) : null),
       h('h1', {text:t.label}), t.aim ? h('p', {text:t.aim}) : null, t.kind === 'lift' ? h('div', {style:'margin-top:12px'}, exl) : null,
-      h('button', {class:'btn-acc startbtn', style:'margin-top:16px', on:{click:() => { setView('today'); go(nw.date); if (t.kind === 'lift' && nw.date === todayStr()) openGym(); }}}, svgPlay(), h('span', {text:isToday ? (t.kind === 'lift' ? (nw.started ? 'Clock back in' : 'Clock in') : 'Log cardio') : 'Preview workout'}))));
+      h('button', {class:'btn-acc startbtn', style:'margin-top:16px', on:{click:() => { setView('today'); go(nw.date); if (t.kind === 'lift' && nw.date === todayStr()) openGym(); }}}, svgPlay(), h('span', {text:isToday ? (t.kind === 'lift' ? (nw.started ? 'Clock back in' : 'Start') : 'Log cardio') : 'Preview workout'}))));
   } else { const solo = !prog.days || prog.id === 'blank';
     v.append(h('section', {class:'hero'}, h('h1', {text:solo ? 'Ready when you are' : 'Rest up'}), h('p', {text:solo ? 'Pick a single workout for today, or start a program for a full plan.' : 'Nothing planned in the next week. Enjoy the rest, or pick a single workout.'}),
       h('button', {class:'btn-acc startbtn', style:'margin-top:16px', on:{click:() => { libTab = 'single'; setView('lib'); }}}, svgPlay(), h('span', {text:'Pick a workout'})))); }
   const HV = P().hv, easy = !!P().easy, ws = weekStart(todayStr()), t = todayStr();
   // 1. things that need you (one compact list)
   const td = todoCard(easy); if (td) v.append(td);
+  const gc = gritCard(); if (gc) v.append(gc);
   // 2. quick actions
   v.append(quickActions(easy, HV));
   // 3. favorites
@@ -3885,13 +3893,13 @@ function lifetime() {
   return c;
 }
 const kfmt = n => n >= 1e6 ? (n / 1e6).toFixed(n % 1e6 ? 1 : 0) + 'M' : n >= 1000 ? Math.round(n / 1000) + 'k' : String(Math.round(n));
-const BADGE_CATS = [['milestones','Milestones','punch'],['fuel','Fuel','pail'],['streaks','Streaks','stone'],['strength','Strength','anvil'],['volume','Volume','brick'],['cardio','Cardio','runner'],['shifts','Shifts & timing','whistle'],['programs','Programs','mill'],['body','Body check-ins','spool'],['social','Crew','hardhat'],['app','Make it yours','wrench'],['secret','Secret','bolt']];
+const BADGE_CATS = [['milestones','Milestones','punch'],['fuel','Fuel','pail'],['streaks','Streaks','stone'],['strength','Strength','anvil'],['volume','Volume','brick'],['cardio','Cardio','runner'],['shifts','Timing','whistle'],['programs','Programs','mill'],['body','Body check-ins','spool'],['social','Crew','hardhat'],['app','Make it yours','wrench'],['secret','Secret','bolt']];
 const W = n => P().units === 'kg' ? Math.round(n / 2.2046 / 2.5) * 2.5 + ' kg' : n + ' lb';
 const VOLW = n => P().units === 'kg' ? kfmt(Math.round(n / 2.2046)) + ' kg' : kfmt(n) + ' lb';
 const B = (id, icon, name, cat, tier, desc, how, f) => ({id, icon, name, cat, tier, desc, how, f});
 const BADGES = [
   // Milestones (workouts)
-  B('first','🎉','First workout','milestones','bronze','Log your first workout','Every journey starts with one. Clock in and finish any workout (strength or cardio).', c => [c.workouts, 1]),
+  B('first','🎉','First workout','milestones','bronze','Log your first workout','Every journey starts with one. Start and finish any workout (strength or cardio).', c => [c.workouts, 1]),
   B('w5','🖐️','High five','milestones','bronze','5 workouts logged','Log 5 workouts of any kind.', c => [c.workouts, 5]),
   B('w10','🔟','Ten down','milestones','bronze','10 workouts logged','Log 10 workouts in total. Lifting, cardio and classes all count.', c => [c.workouts, 10]),
   B('w25','💪','Regular','milestones','bronze','25 workouts logged','Log 25 workouts. At 2 a week, that’s about 3 months of showing up.', c => [c.workouts, 25]),
@@ -3914,7 +3922,7 @@ const BADGES = [
   B('s104','🏰','Two-year titan','streaks','legend','104-week streak','Two full years of hitting your weekly goal. Incredible.', c => [c.best, 104]),
   B('wk5','📆','Five-day week','streaks','silver','5 workouts in one week','Log 5 workouts in a single Monday-to-Sunday week.', c => [c.maxWeek, 5]),
   B('wk7','🗓️','Seven for seven','streaks','gold','7 workouts in one week','Log a workout every day of a single week. Remember to rest after!', c => [c.maxWeek, 7]),
-  B('mo12','📋','Full shift month','streaks','silver','12 workouts in a month','Log 12 workouts in one calendar month.', c => [c.maxMonth, 12]),
+  B('mo12','📋','Full month','streaks','silver','12 workouts in a month','Log 12 workouts in one calendar month.', c => [c.maxMonth, 12]),
   B('mo20','⏱️','Overtime','streaks','gold','20 workouts in a month','Log 20 workouts in one calendar month.', c => [c.maxMonth, 20]),
   B('m6','🌗','Six months active','streaks','silver','Active in 6 different months','Log at least one workout in 6 different calendar months.', c => [c.months, 6]),
   B('m12','🌕','Twelve months active','streaks','gold','Active in 12 different months','Log at least one workout in 12 different calendar months.', c => [c.months, 12]),
@@ -3943,8 +3951,8 @@ const BADGES = [
   B('v500k','🏢','Half a million','volume','gold','Lift ' + VOLW(500000) + ' total','Reach ' + VOLW(500000) + ' lifted in total.', c => [c.volLb, 500000]),
   B('v1m','🚀','Million club','volume','gold','Lift ' + VOLW(1000000) + ' total','Reach ' + VOLW(1000000) + ' lifted. Welcome to the club.', c => [c.volLb, 1000000]),
   B('v5m','🌋','Mountain mover','volume','legend','Lift ' + VOLW(5000000) + ' total','Reach ' + VOLW(5000000) + ' lifted in total.', c => [c.volLb, 5000000]),
-  B('sv10k','📦','Big shift','volume','silver','Lift ' + VOLW(10000) + ' in one workout','Move ' + VOLW(10000) + ' or more in a single workout.', c => [c.maxSessVol * (P().units === 'kg' ? 2.2046 : 1), 10000]),
-  B('sv25k','🏋️‍♂️','Double shift','volume','gold','Lift ' + VOLW(25000) + ' in one workout','Move ' + VOLW(25000) + ' or more in a single workout.', c => [c.maxSessVol * (P().units === 'kg' ? 2.2046 : 1), 25000]),
+  B('sv10k','📦','Big session','volume','silver','Lift ' + VOLW(10000) + ' in one workout','Move ' + VOLW(10000) + ' or more in a single workout.', c => [c.maxSessVol * (P().units === 'kg' ? 2.2046 : 1), 10000]),
+  B('sv25k','🏋️‍♂️','Double duty','volume','gold','Lift ' + VOLW(25000) + ' in one workout','Move ' + VOLW(25000) + ' or more in a single workout.', c => [c.maxSessVol * (P().units === 'kg' ? 2.2046 : 1), 25000]),
   B('sets500','🔁','Set builder','volume','silver','500 sets completed','Complete 500 working sets in total.', c => [c.sets, 500]),
   B('sets2500','♾️','Set for life','volume','gold','2,500 sets completed','Complete 2,500 sets in total.', c => [c.sets, 2500]),
   B('reps10k','🔢','10,000 reps','volume','silver','10,000 reps completed','Complete 10,000 reps across all your sets.', c => [c.reps, 10000]),
@@ -3972,11 +3980,11 @@ B('dt26','🗺️','Marathon, spread out','cardio','bronze','26.2 total miles','
   B('dt1000','🌎','Thousand-mile club','cardio','legend','1,000 total miles','Cover 1,000 miles across all your sessions.', c => [c.dist, 1000]),
   B('hybrid10','⚖️','Hybrid','cardio','silver','10 lift + cardio days','Do strength work and cardio in the same workout 10 times.', c => [c.combo, 10]),
   // Shifts & timing
-  B('early5','🌅','Early bird','shifts','bronze','5 workouts before 7 AM','Start 5 workouts before 7:00 AM. The early shift.', c => [c.early, 5]),
-  B('early25','☕','First shift','shifts','silver','25 workouts before 7 AM','Start 25 workouts before 7:00 AM.', c => [c.early, 25]),
+  B('early5','🌅','Early bird','shifts','bronze','5 workouts before 7 AM','Start 5 workouts before 7:00 AM.', c => [c.early, 5]),
+  B('early25','☕','Early riser','shifts','silver','25 workouts before 7 AM','Start 25 workouts before 7:00 AM.', c => [c.early, 25]),
   B('dawn','🌌','Dawn patrol','shifts','gold','Work out before 5 AM','Start a workout before 5:00 AM.', c => [c.dawn, 1]),
-  B('night5','🌙','Night shift','shifts','bronze','5 workouts after 8 PM','Start 5 workouts at 8:00 PM or later.', c => [c.night, 5]),
-  B('night25','🦉','Graveyard shift','shifts','silver','25 workouts after 8 PM','Start 25 workouts at 8:00 PM or later.', c => [c.night, 25]),
+  B('night5','🌙','Night owl','shifts','bronze','5 workouts after 8 PM','Start 5 workouts at 8:00 PM or later.', c => [c.night, 5]),
+  B('night25','🦉','Midnight oil','shifts','silver','25 workouts after 8 PM','Start 25 workouts at 8:00 PM or later.', c => [c.night, 25]),
   B('wknd10','🏖️','Weekend warrior','shifts','bronze','10 weekend workouts','Log 10 workouts on a Saturday or Sunday.', c => [c.weekend, 10]),
   B('wknd50','🎪','Weekend legend','shifts','gold','50 weekend workouts','Log 50 workouts on a Saturday or Sunday.', c => [c.weekend, 50]),
   B('mon10','📯','Never skip Monday','shifts','bronze','10 Monday workouts','Log 10 workouts on a Monday.', c => [c.monday, 10]),
@@ -4015,10 +4023,10 @@ B('dt26','🗺️','Marathon, spread out','cardio','bronze','26.2 total miles','
   B('f1','🤝','Crew member','social','bronze','Follow a friend','Follow someone from the Friends tab.', c => [c.following, 1]),
   B('f5','👥','Crew lead','social','silver','Follow 5 friends','Follow 5 people.', c => [c.following, 5]),
   B('inv1','📨','Recruiter','social','silver','1 friend joined from your link','Share your invite link from the Friends tab. When someone signs up from it, you earn this.', c => [c.invites, 1]),
-  B('inv3','📣','Shift lead','social','gold','3 friends joined from your link','Bring 3 friends to Grael with your invite link.', c => [c.invites, 3]),
+  B('inv3','📣','Crew builder','social','gold','3 friends joined from your link','Bring 3 friends to Grael with your invite link.', c => [c.invites, 3]),
   B('inv10','🏰','Chieftain','social','legend','10 friends joined from your link','Bring 10 people to Grael with your invite link. You built a crew!', c => [c.invites, 10]),
-  B('crew1','🦺','Clocked into a crew','social','bronze','Create or join a crew','Start a crew or join one with a code from the Friends tab.', c => [c.crews, 1]),
-  B('crewhit1','🏗️','Team shift','social','silver','Your crew hits its weekly goal','Hit your crew’s weekly team goal together.', c => [c.crewHits, 1]),
+  B('crew1','🦺','Joined a crew','social','bronze','Create or join a crew','Start a crew or join one with a code from the Friends tab.', c => [c.crews, 1]),
+  B('crewhit1','🏗️','Team effort','social','silver','Your crew hits its weekly goal','Hit your crew’s weekly team goal together.', c => [c.crewHits, 1]),
   B('crewhit4','🛡️','Well-run crew','social','gold','Crew goal hit 4 times','Hit a crew weekly goal 4 times.', c => [c.crewHits, 4]),
   B('crewhit12','🏆','Crew of the year','social','legend','Crew goal hit 12 times','Hit a crew weekly goal 12 times. Legendary teamwork.', c => [c.crewHits, 12]),
   B('champ','🥊','Champion','social','silver','Win a group challenge','Finish first in a group challenge on the Friends tab.', c => [c.wins, 1]),
@@ -4028,7 +4036,7 @@ B('dt26','🗺️','Marathon, spread out','cardio','bronze','26.2 total miles','
   B('crest','🛡️','Clan colors','app','bronze','Wear a crest','Pick a crest avatar in You → Avatar → Crests, or give your crew a crest emblem.', c => [c.crest || 0, 1]),
   B('logo','🪨','Make it yours','app','bronze','Pick your own logo','Choose a Grael logo other than Classic in You → Look & feel.', c => [c.logo, 1]),
   B('paint','🎨','Fresh paint','app','bronze','Change your color scheme','Choose a color scheme other than the default in You → Look & feel.', c => [c.themed, 1]),
-  B('remind','🔔','Shift whistle','app','bronze','Turn on reminders','Turn on workout reminders in You → Reminders.', c => [c.reminders, 1]),
+  B('remind','🔔','Wake-up call','app','bronze','Turn on reminders','Turn on workout reminders in You → Reminders.', c => [c.reminders, 1]),
   B('install','📲','Home Screen hero','app','bronze','Install Grael','Add Grael to your Home Screen and open it from there.', c => [c.installed, 1]),
   B('story','📖','History buff','app','bronze','Read the story behind the name','Read “The story behind the name” from the You tab or sign-in screen.', c => [c.story, 1]),
   // Secret
@@ -4062,7 +4070,7 @@ function celebrate(b, more) {
 }
 async function shareText(t) { try { if (navigator.share) { await navigator.share({text:t, url:location.origin + location.pathname}); return; } await navigator.clipboard.writeText(t + ' ' + location.origin + location.pathname); toast('Copied to clipboard', true); } catch {} }
 const BADGE_HOW = {
-  first:'Every journey starts with one. Clock in and finish any workout (strength or cardio) to earn it.',
+  first:'Every journey starts with one. Start and finish any workout (strength or cardio) to earn it.',
   w10:'Log 10 workouts in total. Any workout counts, whether it’s lifting, cardio or a class.',
   w25:'Log 25 workouts in total. At 2 a week, that’s about 3 months of showing up.',
   w50:'Log 50 workouts in total. Roughly 6 months of steady work at 2 a week.',
@@ -4079,7 +4087,7 @@ const BADGE_HOW = {
   v500k:'Lift a combined 500,000 across all your workouts.',
   v1m:'Lift a combined 1,000,000 across all your workouts. Welcome to the club.',
   cardio10:'Log 10 cardio sessions: runs, walks, rides, rowing, swims or classes.',
-  early5:'Start 5 workouts before 7:00 AM. The early shift.',
+  early5:'Start 5 workouts before 7:00 AM.',
   check1:'Log your first body check-in (weight, measurements or a progress photo) from the Progress tab.',
   check6:'Log 6 body check-ins. Monthly check-ins show the change that the mirror misses.',
   finisher:'Reach the final week of any program from start to finish.',
@@ -4538,7 +4546,7 @@ function todoItems(easy) {
   if (!easy && !P().easy && ['60–74', '75+'].includes(priv.age) && !dis('ms_hide_easy')) add('ms_hide_easy', '🔍', 'Try easy view', 'Bigger text and a simpler Home screen', () => setEasy(true));
   if (easy) return items;
   const now = todayStr();
-  if (Number(now.slice(8, 10)) <= 10) { const ym = prevMonth(now.slice(0, 7)), key = 'ms_shift_' + ym; if (!dis(key)) { const d = shiftData(ym); if (d.n) add(key, '📋', 'Your ' + new Date(ym + '-15T12:00').toLocaleDateString(undefined, {month:'long'}) + ' Shift Report is in', d.n + ' workouts · ' + d.prs + ' PRs · ' + d.badges.length + ' badges', () => { try { localStorage.setItem(key, '1'); } catch {} openShiftReport(ym); }); } }
+  if (Number(now.slice(8, 10)) <= 10) { const ym = prevMonth(now.slice(0, 7)), key = 'ms_shift_' + ym; if (!dis(key)) { const d = shiftData(ym); if (d.n) add(key, '📋', 'Your ' + new Date(ym + '-15T12:00').toLocaleDateString(undefined, {month:'long'}) + ' Monthly Report is in', d.n + ' workouts · ' + d.prs + ' PRs · ' + d.badges.length + ' badges', () => { try { localStorage.setItem(key, '1'); } catch {} openShiftReport(ym); }); } }
   { const lw = addDays(weekStart(now), -7), key = 'll_recap_' + lw; if (!dis(key) && P().hv.recap !== false) { const r = recapData(lw); if (r.n) add(key, '🗓️', 'Your week in review', r.n + ' workout' + (r.n > 1 ? 's' : '') + ' · ' + kfmt(r.vol) + ' ' + U() + ' lifted' + (r.prs ? ' · ' + r.prs + ' PRs' : ''), () => openRecap()); } }
   { const mk = 'ms_hide_body_' + now.slice(0, 7); if (P().hv.body !== false && bodyReady && !dis(mk) && !bodyLogs.some(b => b.date >= now.slice(0, 8) + '01')) add(mk, '⚖️', 'Monthly check-in', 'Log your weight for ' + new Date().toLocaleDateString(undefined, {month:'long'}), () => openBodyEntry()); }
   return items;
@@ -4596,6 +4604,70 @@ function loggedActions() {
   const s = singleFromLog(l);
   return h('div', {class:'dayacts'}, h('button', {class:'chipbtn', text:'↻ Do this again', on:{click:() => openSingle(s)}}),
     h('button', {class:'chipbtn', text:'☆ Save as favorite', on:{click:async ev => { const b = ev.currentTarget; if (await toggleFav(s)) b.textContent = '★ Saved'; else b.textContent = '☆ Save as favorite'; }}}));
+}
+
+/* ====== v35: Grit card (quotes, proverbs, stories) ====== */
+const GRIT = [
+  {t:'story', title:'Milo and the calf', text:'Milo of Croton lifted a newborn calf every day. The calf grew a little; so did Milo. Years later he could still lift it, now a full-grown bull. Nobody gets strong in a day. You get strong in a thousand ordinary ones.', by:'Greek legend'},
+  {t:'quote', text:'No great thing is created suddenly.', by:'Epictetus'},
+  {t:'proverb', text:'You’ll never plough a field by turning it over in your mind.', by:'Irish proverb'},
+  {t:'story', title:'The Dinnie Stones', text:'In 1860 a 23-year-old Scot named Donald Dinnie picked up two stones weighing 733 pounds together and carried them across the bridge at Potarch. Nobody matched it bare-handed for more than a hundred years. The stones still sit by the bridge, waiting for the next person willing to try.', by:'Aberdeenshire, Scotland'},
+  {t:'grael', text:'Your best. Not better than everyone else. Just your best, every time.', by:'Grael'},
+  {t:'quote', text:'While we are postponing, life speeds by.', by:'Seneca'},
+  {t:'proverb', text:'A good start is half the work.', by:'Irish proverb (Tús maith leath na hoibre)'},
+  {t:'story', title:'Robert the Bruce and the spider', text:'Beaten and hiding in a cave, the story goes, Robert the Bruce watched a spider try to swing its thread to the wall. It failed six times. On the seventh it made it. He went back out, kept fighting, and went on to win at Bannockburn.', by:'Scottish legend'},
+  {t:'quote', text:'In the morning when thou risest unwillingly, let this thought be present: I am rising to the work of a human being.', by:'Marcus Aurelius'},
+  {t:'grael', text:'The days you don’t feel like it are the days that count double.', by:'Grael'},
+  {t:'proverb', text:'Many a little makes a mickle.', by:'Scottish proverb'},
+  {t:'quote', text:'It is not because things are difficult that we do not dare; it is because we do not dare that they are difficult.', by:'Seneca'},
+  {t:'story', title:'The manhood stone', text:'Highland clans kept a heavy stone by the church or the road. A young man who could lift it to his waist was counted a man. Your stone might be a squat, a mile, or just showing up. Same idea: lift it a little higher than last time.', by:'Scottish tradition'},
+  {t:'quote', text:'The journey of a thousand miles begins with a single step.', by:'Lao Tzu'},
+  {t:'proverb', text:'There is no strength without unity.', by:'Irish proverb (Ní neart go cur le chéile)'},
+  {t:'grael', text:'You don’t need a perfect week. You need the next workout.', by:'Grael'},
+  {t:'quote', text:'We are what we repeatedly do. Excellence, then, is not an act, but a habit.', by:'Will Durant, summing up Aristotle'},
+  {t:'story', title:'Antaeus', text:'In Greek myth, the wrestler Antaeus grew stronger every time he was thrown to the ground. Every fall gave him something back. A missed week isn’t the end of the story. Get back up, and you start stronger than you think.', by:'Greek myth'},
+  {t:'quote', text:'Be like the promontory against which the waves continually break; it stands firm and tames the fury of the water around it.', by:'Marcus Aurelius'},
+  {t:'proverb', text:'Keep the heid.', by:'Scots saying: stay calm and carry on'},
+  {t:'grael', text:'Lift your stone. Whatever it is today, lift it.', by:'Grael'},
+  {t:'quote', text:'Before the gates of excellence the high gods have placed sweat.', by:'Hesiod, Works and Days'},
+  {t:'story', title:'The Giant’s Causeway', text:'Irish legend says the giant Fionn mac Cumhaill built a road of stones across the sea to Scotland, one column at a time. Forty thousand of them still stand on the Antrim coast. Big things get built one stone at a time.', by:'Irish legend'},
+  {t:'quote', text:'How long will you wait before you demand the best of yourself?', by:'After Epictetus'},
+  {t:'grael', text:'Show up. Do the work. Go home stronger. That’s the whole secret.', by:'Grael'},
+  {t:'proverb', text:'Little by little the bird builds its nest.', by:'French proverb'},
+  {t:'quote', text:'First say to yourself what you would be; and then do what you have to do.', by:'Epictetus'},
+  {t:'story', title:'The caber', text:'A Highland caber is a tree trunk around 19 feet long. The goal isn’t distance; it’s to flip it end over end and land it straight. Most first throws fall sideways. The athletes who win are the ones who kept throwing.', by:'Highland Games'},
+  {t:'grael', text:'Twenty minutes counts. Ten minutes counts. Zero is the only number that doesn’t.', by:'Grael'},
+  {t:'proverb', text:'It is in the shelter of each other that the people live.', by:'Irish proverb (Ar scáth a chéile a mhaireann na daoine)'},
+  {t:'quote', text:'No longer talk at all about the kind of man that a good man ought to be, but be such.', by:'Marcus Aurelius'},
+  {t:'grael', text:'Strong for yourself. Strong for the people counting on you.', by:'Grael'}
+];
+const GRIT_LABEL = {quote:'Quote', proverb:'Proverb', story:'Story', grael:'From Grael'};
+function gritSchedule() {
+  const n = Number(P().motiv); if (!n) return null;
+  const day = Math.floor(parseD(todayStr()).getTime() / 864e5), seed = [...String((user && user.id) || 'x')].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7);
+  const off = seed % n, slot = Math.floor((day + off) / n), showToday = (day + off) % n === 0;
+  return {n, slot, showToday, pick:s => GRIT[(((s + seed) % GRIT.length) + GRIT.length) % GRIT.length]};
+}
+function gritCard() {
+  const g = gritSchedule(); if (!g || !g.showToday) return null;
+  const key = 'ms_grit_hide_' + todayStr(); try { if (localStorage.getItem(key)) return null; } catch {}
+  const it = g.pick(g.slot);
+  const card = h('div', {class:'card tight gritcard g-' + it.t},
+    h('div', {class:'row between'}, h('div', {class:'eyebrow', text:'Grit · ' + GRIT_LABEL[it.t]}), h('button', {class:'qx', 'aria-label':'Hide until next time', text:'✕', on:{click:() => { try { localStorage.setItem(key, '1'); } catch {} card.remove(); }}})),
+    it.title ? h('h3', {text:it.title}) : null,
+    h(it.t === 'story' ? 'p' : 'blockquote', {class:it.t === 'story' ? 'gstory' : 'gquote', text:it.t === 'story' ? it.text : '“' + it.text + '”'}),
+    h('div', {class:'row between', style:'align-items:center'}, h('span', {class:'small gby', text:'— ' + it.by}),
+      h('div', {class:'row', style:'gap:12px'}, h('button', {class:'link', text:'Past ones', on:{click:() => openGritPast()}}), h('button', {class:'link', text:'Share', on:{click:() => shareText((it.title ? it.title + ': ' : '') + (it.t === 'story' ? it.text : '“' + it.text + '”') + ' — ' + it.by + '\n\nvia Grael')}}))));
+  return card;
+}
+function openGritPast() {
+  const g = gritSchedule() || {slot:Math.floor(Date.now() / 864e5 / 3), pick:s => GRIT[((s % GRIT.length) + GRIT.length) % GRIT.length]};
+  const items = []; for (let i = 0; i < Math.min(12, GRIT.length); i++) items.push(g.pick(g.slot - i));
+  const panel = $('sheetIn'); panel.replaceChildren(h('div', {class:'grab'}), h('div', {class:'eyebrow', text:'Grit'}), h('h2', {style:'margin:2px 0 10px', text:'Recent quotes and stories'}),
+    ...items.map(it => h('div', {class:'card tight gritcard g-' + it.t}, h('div', {class:'eyebrow', text:GRIT_LABEL[it.t]}), it.title ? h('h3', {text:it.title}) : null,
+      h('p', {class:it.t === 'story' ? 'gstory' : 'gquote', text:it.t === 'story' ? it.text : '“' + it.text + '”'}), h('span', {class:'small gby', text:'— ' + it.by}))),
+    h('button', {class:'btn-ghost', text:'Close', on:{click:closeSheet}}));
+  $('sheet').hidden = false; $('sheet').classList.add('tall'); panel.scrollTop = 0;
 }
 
 /* ====== Program picker ====== */
