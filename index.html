@@ -178,6 +178,49 @@ textarea{width:100%;min-height:76px;padding:10px 12px;border:1px solid var(--lin
 /* gym mode */
 .gym{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;padding:calc(env(safe-area-inset-top) + 10px) max(16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 24px) max(16px,env(safe-area-inset-left))}
 .gym .in{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.flowov{z-index:60}.flowin{min-height:100%}
+.flowbody{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding-top:6px}
+.flowname{font-size:30px;line-height:1.1;margin:0}
+.flowdemo{width:190px;height:190px;border-radius:24px;background:var(--s1);border:1px solid var(--line);display:grid;place-items:center}
+.flowdemo.nodemo svg{width:90px;height:90px;opacity:.7}
+.flowcue{max-width:380px;margin:0;color:var(--muted);line-height:1.5;font-size:16px}
+.flowclock{position:relative;width:132px;height:132px;display:grid;place-items:center}
+.flowclock .fring{position:absolute;inset:0;transform:rotate(-90deg)}
+.fring circle{fill:none;stroke-width:7}.fring .fbg{stroke:var(--s2)}.fring .fr{stroke:var(--acc);stroke-linecap:round;transition:stroke-dashoffset .2s linear}
+.flowbody.pre .fring .fr{stroke:var(--faint)}
+.flowclock b{font-size:44px;font-variant-numeric:tabular-nums;font-weight:800}
+.flowctl{display:flex;gap:12px;align-items:center;justify-content:center}
+.fbtn{width:54px;height:54px;border-radius:50%;border:1px solid var(--line2);background:var(--s1);color:var(--ink);font-size:17px;font-weight:700}
+.fbtn.big{width:72px;height:72px;background:var(--acc);color:var(--acc-ink);border:0;font-size:22px}
+.warmcard{border-left:4px solid var(--acc)}.mobplan{gap:8px}.mobdone{background:var(--s1)}
+.hero.k-mobility{background:radial-gradient(120% 140% at 100% 0%,rgba(132,169,140,.26) 0%,rgba(132,169,140,0) 55%),var(--s1)}
+.dn.k-mobility,.hrow.k-mobility .ic{background:rgba(132,169,140,.18);color:#5f8a69}
+.sd.logged.k-mobility i{background:#84a98c}
+.chiprow{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}.chiprow::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line2);background:var(--s1);color:var(--ink);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;white-space:nowrap}
+.chip.on{background:var(--acc);color:var(--acc-ink);border-color:transparent}
+.slist{display:flex;flex-direction:column;gap:6px}
+.srow{display:flex;align-items:center;gap:6px}
+.srow-main{flex:1;display:flex;align-items:center;gap:10px;text-align:left;background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:6px 10px;color:var(--ink);min-width:0}
+.srow-main .grow{display:flex;flex-direction:column;min-width:0}.srow-main b{font-size:15px}
+.sthumb{width:46px;height:46px;flex:none;display:grid;place-items:center}.sthumb svg{width:46px;height:46px}
+.sadd{width:40px;height:40px;flex:none;border-radius:50%;border:1px solid var(--line2);background:var(--s1);color:var(--ink);font-size:20px;font-weight:700}
+.sadd.on{background:var(--acc);color:var(--acc-ink);border-color:transparent}
+.buildbar{position:sticky;bottom:0;z-index:3;display:flex;gap:10px;align-items:center;background:var(--s2);border:1px solid var(--line2);border-radius:16px;padding:10px 12px;margin-top:6px}
+.buildbar .grow{display:flex;flex-direction:column}
+.brow{display:flex;align-items:center;gap:8px;background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.bnum{width:22px;color:var(--muted);font-weight:700}.txt.mini{width:auto;padding:6px 8px;font-size:13px}
+.fbtn.sm{width:34px;height:34px;font-size:14px}
+.stdetail{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+
+.libtabs.three{grid-template-columns:1fr 1fr 1fr}
+.libsearch{border-radius:14px}
+.libctl{display:flex;flex-direction:column;gap:8px}
+.filtbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:var(--s1);color:var(--ink);border-radius:999px;padding:8px 14px;font:700 13px/1 var(--body)}
+.filtbtn.on{border-color:var(--acc);color:var(--acc)}.filtbtn em{font-style:normal;background:var(--acc);color:var(--acc-ink);border-radius:999px;min-width:18px;height:18px;display:inline-grid;place-items:center;font-size:11px;padding:0 5px}
+.chipwrap{display:flex;flex-wrap:wrap;gap:6px}.fgrp{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.chip.x{padding-right:10px}.libbody{gap:10px}
+.tapx{cursor:pointer}.mobtools .qact{text-align:left}
 .gtop{display:flex;align-items:center;gap:10px}
 .gtop .clock{font-family:var(--display);font-size:20px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
 .gbar{height:5px;border-radius:5px;background:var(--s2);overflow:hidden}
@@ -791,7 +834,7 @@ button.crewcard{display:flex;flex-direction:column;gap:8px;text-align:left;font:
     <div class="in" role="tablist">
       <button role="tab" data-v="home" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19z"/></svg>Home</button>
       <button role="tab" data-v="today" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Workout</button>
-      <button role="tab" data-v="lib" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="17" rx="3"/><path d="M8 2.5v3M16 2.5v3M8 11h8M8 15h5"/></svg>Programs</button>
+      <button role="tab" data-v="lib" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Explore</button>
       <button role="tab" data-v="prog" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M5 16l4.5-5 3.5 3 6-7"/><path d="M15 7h4v4"/></svg>Progress</button>
       <button role="tab" data-v="feed" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.8-3.2 3.2-5 6-5s5.2 1.8 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 13.6c2.3.1 4 1.6 4.5 4.4"/></svg>Friends</button>
       <button role="tab" data-v="me" aria-selected="false" class="navme"><span class="navav" id="navAv"></span>You</button>
@@ -1137,7 +1180,7 @@ function fromTemplate(date, tt) {
   const t = tt || tplFor(date);
   if (!t) return {date, label:DOWN[DOW[parseD(date).getDay()]], kind:'rest', aim:'', exercises:[], cardio:blankCardio(), notes:''};
   const prog = t.single ? null : profile.program, wk = progWeek(prog, date), ph = phaseOf(prog, wk), dl = isDeload(prog, wk);
-  return {date, single:t.single || undefined, label:t.label || 'Workout', kind:t.kind || 'lift', aim:(dl ? 'Deload week: one fewer set, use ~70% of your normal weights and focus on form. ' : '') + (t.aim || ''),
+  return {date, single:t.single || undefined, routine:t.routine || undefined, label:t.label || 'Workout', kind:t.kind || 'lift', aim:(dl ? 'Deload week: one fewer set, use ~70% of your normal weights and focus on form. ' : '') + (t.aim || ''),
     exercises:(t.exercises || []).map(e0 => {
       const e = Object.assign({}, e0, ph && (e0.t === 'c' || e0.t === 'i') ? {aim:ph.reps[e0.t] + ' reps'} : {}, dl ? {sets:Math.max(1, (Number(e0.sets) || 2) - 1)} : {});
       const last = lastFor(e.name, date), auto = last && !dl ? autoNext(e, last) : null;
@@ -1189,14 +1232,14 @@ function onSetLogged(e, s, isWu, idx, opts) {
 
 /* ====== Today ====== */
 function kindOfDay(ds) { const t = tplFor(ds); return (t && t.kind) || 'rest'; }
-function loggedDay(l) { return l && ((l.exercises || []).some(e => (e.sets || []).some(hasR)) || nz((l.cardio || {}).minutes) || nz((l.cardio || {}).distance) || String(l.notes || '').trim()); }
+function loggedDay(l) { return l && ((l.exercises || []).some(e => (e.sets || []).some(hasR)) || nz((l.cardio || {}).minutes) || nz((l.cardio || {}).distance) || String(l.notes || '').trim() || nz((l.mobility || {}).secs) >= 600); }
 function renderMeta() {
   $('tEyebrow').textContent = relD(curDate) === shortD(curDate) ? DOWN[DOW[parseD(curDate).getDay()]] : relD(curDate);
   $('tDate').textContent = parseD(curDate).toLocaleDateString(undefined, {month:'short', day:'numeric'});
   const m = $('meta'); m.replaceChildren();
   const saved = logs.some(l => l.date === state.date);
   const pg = profile.program, pwk = progWeek(pg, state.date), pph = phaseOf(pg, pwk);
-  m.append(...[h('span', {class:'pill ' + (state.kind === 'cardio' ? 'cardio' : state.kind === 'rest' ? '' : 'acc'), text:state.kind === 'cardio' ? 'Cardio' : state.kind === 'rest' ? 'Rest day' : 'Lifting'}),
+  m.append(...[h('span', {class:'pill ' + (state.kind === 'cardio' ? 'cardio' : state.kind === 'rest' ? '' : 'acc'), text:state.kind === 'cardio' ? 'Cardio' : state.kind === 'mobility' ? 'Mobility' : state.kind === 'rest' ? 'Rest day' : 'Lifting'}),
     pg && pg.weeks && pwk > 0 && pwk <= pg.weeks ? h('span', {class:'pill', text:'Week ' + pwk + '/' + pg.weeks + (pph ? ' · ' + pph.label : '')}) : null,
     isDeload(pg, pwk) ? h('span', {class:'pill warn', text:'Deload'}) : null,
     h('span', {class:'pill ' + (dirty ? 'warn' : saved ? 'good' : ''), text:dirty ? 'Unsaved' : saved ? '✓ Logged' : 'Not logged'})].filter(Boolean));
@@ -1224,10 +1267,11 @@ function render() {
   const la = loggedActions(); if (la) main.append(la);
   if (state.kind === 'lift' && state.exercises.some(e => e.name.trim())) {
     const started = state.exercises.some(e => e.sets.some(hasR));
-    main.append(h('button', {class:'btn-acc startbtn', on:{click:openGym}}, svgPlay(), h('span', {text:started ? 'Clock back in' : 'Start'})));
+    main.append(h('button', {class:'btn-acc startbtn', on:{click:openGym}}, svgPlay(), h('span', {text:started ? 'Keep going' : 'Start'})));
   }
+  main.append(...mobilityCards());
   state.exercises.forEach((e, i) => main.append(exCard(e, i)));
-  if (state.kind === 'rest' && !state.exercises.length) main.append(h('div', {class:'card'}, h('p', {class:'empty', text:'Rest day. Recovery is where you grow. Log anything extra you did below.'})));
+  if (state.kind === 'rest' && !state.exercises.length && !state.routine) main.append(h('div', {class:'card'}, h('p', {class:'empty', text:'Rest day. Recovery is where you grow. Log anything extra you did below.'})));
   main.append(h('button', {class:'add', text:'+ Add exercise', on:{click:() => openExPicker({title:'Add exercise', blank:true, onPick:n => { closeSheet(true); addExercise(n); }})}}));
   if (state.kind === 'cardio' || state.showCardio || Object.values(state.cardio).some(v => v !== '')) main.append(cardioCard());
   else main.append(h('button', {class:'add', text:'+ Add cardio', on:{click:() => { state.showCardio = true; render(); }}}));
@@ -1305,7 +1349,7 @@ function computeStats(w) {
   const sets = (w.exercises || []).reduce((a, e) => a + (e.sets || []).filter(hasR).length, 0);
   const volume = (w.exercises || []).reduce((a, e) => a + (['time','assist'].includes(etypeOf(e)) ? 0 : (e.sets || []).filter(hasR).reduce((b, s) => b + nz(s.w) * nz(s.r), 0)), 0);
   const prs = [...new Set((w.exercises || []).filter(e => (e.sets || []).some(s => s.pr && hasR(s))).map(e => e.name))];
-  let minutes = nz(w.cardio && w.cardio.minutes) || 0;
+  let minutes = (nz(w.cardio && w.cardio.minutes) || 0) + Math.round(nz(w.mobility && w.mobility.secs) / 60);
   if (w.startedAt) { const m = Math.round((new Date(w.finishedAt || Date.now()) - new Date(w.startedAt)) / 60000); if (m > 0 && m < 300) minutes = Math.max(minutes, m); }
   return {sets, volume:Math.round(volume), prs, minutes};
 }
@@ -1443,6 +1487,7 @@ async function finishWorkout() {
       h('div', {class:'tiles', style:'width:100%'}, tile(st.minutes ? st.minutes + ' min' : '—', 'Duration'), tile(st.sets, 'Sets'), tile(st.volume ? fmtNum(st.volume) : '—', 'Volume ' + U())),
       st.prs.length ? h('div', {class:'pill gold', style:'font-size:14px;padding:8px 14px', text:'🏆 ' + st.prs.length + ' PR' + (st.prs.length > 1 ? 's' : '') + ': ' + st.prs.join(', ')}) : null,
       h('p', {class:'small', text:'Saved. Friends who follow you will see it in their feed.'}),
+      P().mobCool !== false && !(state.mobility && state.mobility.sessions.some(x => x.id === 'mob-cooldown')) ? h('button', {class:'btn-line', text:'🧘 Cool down · ~' + routineMin(ROUT['mob-cooldown']) + ' min stretch', on:{click:() => { const d = state.date; closeGym(); startFlow(ROUT['mob-cooldown'], {date:d}); }}}) : null,
       h('button', {class:'btn-acc', style:'padding:14px 22px', text:'📸 Share card', on:{click:() => shareWorkout(logs.find(x => x.date === state.date) || state)}}),
       h('button', {class:'btn-line', text:'☆ Save as favorite', on:{click:async ev => { const b = ev.currentTarget; b.textContent = (await toggleFav(singleFromLog(logs.find(x => x.date === state.date) || state))) ? '★ Saved to favorites' : '☆ Save as favorite'; }}})));
 }
@@ -1496,7 +1541,7 @@ function renderProgress() {
   if (!logs.length) hl.append(h('p', {class:'empty', text:'No workouts yet. Your history shows up here.'}));
   for (const l of logs.slice(0, 40)) {
     const st = l.stats || computeStats(l); const k = l.kind || 'lift'; const d = parseD(l.date);
-    const sub = k === 'cardio' ? [ctName(l.cardio), l.cardio && l.cardio.minutes ? l.cardio.minutes + ' min' : '', l.cardio && l.cardio.distance ? l.cardio.distance + ' mi' : '', l.cardio && l.cardio.avgHr ? l.cardio.avgHr + ' bpm' : ''].filter(Boolean).join(' · ')
+    const sub = mobSecs(l) && !st.sets && !nz(l.cardio && l.cardio.minutes) ? 'Mobility · ' + Math.max(1, Math.round(mobSecs(l) / 60)) + ' min' : k === 'cardio' ? [ctName(l.cardio), l.cardio && l.cardio.minutes ? l.cardio.minutes + ' min' : '', l.cardio && l.cardio.distance ? l.cardio.distance + ' mi' : '', l.cardio && l.cardio.avgHr ? l.cardio.avgHr + ' bpm' : ''].filter(Boolean).join(' · ')
       : [st.sets ? st.sets + ' sets' : '', st.volume ? fmtNum(st.volume) + ' ' + U() : '', st.prs && st.prs.length ? '🏆 ' + st.prs.length + ' PR' : ''].filter(Boolean).join(' · ');
     hl.append(h('button', {class:'hrow k-' + k, on:{click:() => { setView('today'); go(l.date); }}}, h('span', {class:'ic', text:d.toLocaleDateString(undefined, {month:'short'}).toUpperCase() + '\n' + d.getDate(), style:'white-space:pre'}),
       h('span', {class:'t'}, h('b', {text:l.label || 'Workout'}), h('span', {text:sub || l.notes || shortD(l.date)}))));
@@ -1746,7 +1791,7 @@ function setSec(icon, title, sub, build, open) {
   if (open) { d.open = true; built = true; const c = build(); if (c) body.append(c); }
   return d;
 }
-const PREF_PARTS = {avatar:['avatar'], look:['logo','accent','mode','easy'], training:['units','bar','restMain','restIso','restWarm','rpe','sound'], home:['motto','startTab','home','hv','motiv']};
+const PREF_PARTS = {avatar:['avatar'], look:['logo','accent','mode','easy'], training:['units','bar','restMain','restIso','restWarm','rpe','sound','mobWarm','mobCool','mobRest'], home:['motto','startTab','home','hv','motiv']};
 function prefSaveBtn(draft, part, after) {
   const msg = h('div', {class:'msg', role:'status'});
   return h('div', {style:'display:flex;flex-direction:column;gap:6px'}, h('button', {class:'btn-acc', style:'padding:13px', text:'Save', on:{click:async () => { try { const patch = {}; for (const k of PREF_PARTS[part]) patch[k] = draft[k]; await savePrefs(patch); toast('Saved', true); if (after) after(); } catch (err) { msg.className = 'msg err'; msg.textContent = err.message; } }}}), msg);
@@ -1775,7 +1820,11 @@ function trainingCard() {
       h('div', {class:'field'}, h('span', {class:'flabel', text:'Rest: warm-up'}), sel(restOpts.slice(0, 4), draft.restWarm, v => draft.restWarm = v))),
     h('div', {class:'field'}, h('span', {class:'flabel', text:'Barbell weight (plate calculator)'}), sel([['', 'Standard (45 lb / 20 kg)'], [35, '35 lb'], [45, '45 lb'], [15, '15 kg'], [20, '20 kg'], [33, '33 lb (15 kg)']], draft.bar || '', v => draft.bar = v || null)),
     toggleRow('Track RPE', 'Adds an RPE column (how hard each set was, 6–10).', !!draft.rpe, v => draft.rpe = v),
-    toggleRow('Rest timer sound', 'Beep and vibrate when rest is over.', draft.sound !== false, v => draft.sound = v),
+    toggleRow('Rest timer sound', 'Beep and vibrate when rest is over (also used for stretch timers).', draft.sound !== false, v => draft.sound = v),
+    h('span', {class:'flabel', text:'Mobility'}),
+    toggleRow('Warm-up before lifting', 'Offer a 3–4 minute follow-along warm-up on lift days.', draft.mobWarm !== false, v => draft.mobWarm = v),
+    toggleRow('Cooldown after lifting', 'Offer a short stretch when you finish a workout.', draft.mobCool !== false, v => draft.mobCool = v),
+    toggleRow('Rest-day stretching', 'Suggest a follow-along routine on rest days.', draft.mobRest !== false, v => draft.mobRest = v),
     prefSaveBtn(draft, 'training'));
   return card;
 }
@@ -2258,6 +2307,8 @@ function demoEl(key, size = 160, fixedT = null) {
   const svg = mk('svg', {viewBox:'0 0 120 120', width:size, height:size, class:'demo', role:'img', 'aria-label':D.name + ' demonstration'});
   svg.append(mk('line', {x1:4, y1:111, x2:116, y2:111, stroke:'var(--line2)', 'stroke-width':2}));
   if (D.eq === 'bench') svg.append(mk('rect', {x:18, y:84, width:56, height:6, rx:2, fill:'var(--s3)'}), mk('rect', {x:44, y:90, width:5, height:21, fill:'var(--s3)'}));
+  if (D.eq === 'chair') svg.append(mk('rect', {x:48, y:84, width:28, height:5, rx:2, fill:'var(--s3)'}), mk('rect', {x:49, y:89, width:4, height:21, fill:'var(--s3)'}), mk('rect', {x:71, y:89, width:4, height:21, fill:'var(--s3)'}), mk('rect', {x:48, y:56, width:4, height:30, fill:'var(--s3)'}));
+  const roller = D.A.R ? mk('circle', {r:6, fill:'var(--acc)', opacity:.85}) : null; if (roller) svg.append(roller);
   if (D.eq === 'pullbar') svg.append(mk('line', {x1:30, y1:9, x2:90, y2:9, stroke:'var(--faint)', 'stroke-width':3, 'stroke-linecap':'round'}));
   const ink = 'var(--ink)', limb = {stroke:ink, 'stroke-width':5, 'stroke-linecap':'round', 'stroke-linejoin':'round', fill:'none'};
   const leg2 = mk('polyline', {...limb, opacity:.35}), body = mk('polyline', limb), arm = mk('polyline', limb), foot = mk('line', limb), head = mk('circle', {r:8, fill:ink});
@@ -2265,7 +2316,7 @@ function demoEl(key, size = 160, fixedT = null) {
   const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
   const pose = t => { const o = {}; for (const k of ['A','K','H','S','E','W','K2','A2']) { const a = D.A[k] || (k === 'K2' ? D.A.K : k === 'A2' ? D.A.A : null), b = D.B[k] || (k === 'K2' ? D.B.K : k === 'A2' ? D.B.A : null); o[k] = lerp(a, b, t); } return o; };
   const P2 = p => p.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ');
-  const draw = t => { const p = pose(t), dx = p.S[0] - p.H[0], dy = p.S[1] - p.H[1], L = Math.hypot(dx, dy) || 1;
+  const draw = t => { if (roller) { const r = lerp(D.A.R, D.B.R || D.A.R, t); roller.setAttribute('cx', r[0]); roller.setAttribute('cy', r[1]); } const p = pose(t), dx = p.S[0] - p.H[0], dy = p.S[1] - p.H[1], L = Math.hypot(dx, dy) || 1;
     body.setAttribute('points', P2([p.A, p.K, p.H, p.S])); leg2.setAttribute('points', P2([p.H, p.K2, p.A2])); arm.setAttribute('points', P2([p.S, p.E, p.W]));
     const toeY = D.toes ? 110 : p.A[1]; foot.setAttribute('x1', p.A[0]); foot.setAttribute('y1', p.A[1]); foot.setAttribute('x2', p.A[0] + 9); foot.setAttribute('y2', toeY);
     head.setAttribute('cx', p.S[0] + dx / L * 11); head.setAttribute('cy', p.S[1] + dy / L * 11);
@@ -2425,7 +2476,7 @@ function openFeedback(kind = 'idea') {
       try { await store.sendFeedback(k, t, {view, version:APP_VERSION, ua:navigator.userAgent.slice(0, 160), standalone:!!(window.matchMedia && matchMedia('(display-mode: standalone)').matches), w:innerWidth}); closeSheet(true); toast('Thanks! Feedback sent 🙌', true); }
       catch (err) { msg.className = 'msg err'; msg.textContent = /relation|does not exist/i.test(err.message) ? 'Feedback isn’t set up yet. Please try again later.' : err.message; b.disabled = false; b.textContent = 'Send'; } }}}), msg);
 }
-const APP_VERSION = 'v37';
+const APP_VERSION = 'v40';
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 let _lastTouch = 0; document.addEventListener('touchend', e => { const n = Date.now(); if (n - _lastTouch < 300 && !e.target.closest('input,textarea,select')) e.preventDefault(); _lastTouch = n; }, {passive:false});
 const PRIVACY_SECTIONS = [
@@ -2451,7 +2502,7 @@ function openPrivacy(tab = 'privacy') {
 const TOUR = [
   {g:'stone', t:'Welcome to Grael', b:['Strength is built like Milo lifting his calf: a little more at a time, every week.', 'Your streak counts when you hit your weekly goal (2 workouts by default).', 'Here’s a 1-minute tour of where everything lives.']},
   {g:'dumbbell', t:'Workout: start', b:['Today’s planned session is waiting on the Workout tab. Tap Start to begin.', 'Log each set’s weight and reps; the rest timer starts on its own.', 'Tap “How to do it” on any exercise for an animated demo and form tips. Tap Finish when you’re done.']},
-  {g:'mill', t:'Programs', b:['Pick a ready-made plan, from Walking Strong to Marathon: First Timer.', 'Or tap Build my own program and answer 7 quick pages.', 'Plan your year lets you line up programs back to back.']},
+  {g:'mill', t:'Explore', b:['Programs, single workouts and stretching all live here. Search, or tap Filter & sort to narrow by time, equipment and level.', 'Or tap Build my own program and answer 7 quick pages.', 'Plan your year lets you line up programs back to back.']},
   {g:'pail', t:'Fuel', b:['Log meals and water from the Fuel card on Home.', 'Search common foods, packaged foods or barcodes, or use Quick add.', 'Set your protein, calorie and water targets anytime.']},
   {g:'punch', t:'Progress & badges', b:['Progress shows your streak, lifts, body check-ins and Monthly Reports.', 'There are 136+ badges to earn, including a few secret ones.', 'Share a workout, week or badge as an image with 📸 Share card.']},
   {g:'hardhat', t:'Friends & crews', b:['Follow friends, cheer workouts with a 👊 and join challenges.', 'Start a crew with family or coworkers and chase a team goal together.', 'Share your invite link and you’ll follow each other automatically.']},
@@ -2473,21 +2524,30 @@ const FAQ = [
     ['How do I put Grael on my Home Screen?', 'iPhone: open the app’s web address in Safari, tap Share, then Add to Home Screen. Android: open it in Chrome, tap ⋮, then Add to Home screen or Install app. It then opens full-screen like a regular app.'],
     ['Is Grael free?', 'Yes. There are no ads and nothing to buy.'],
     ['Can I see the tour again?', 'Yes. Go to You → Help & feedback → Take the tour.']]],
+  ['Mobility & stretching', [
+    ['How does follow-along stretching work?', 'Pick a routine and press Start. The app shows each stretch with a moving demo, counts down the time, beeps and buzzes when it’s time to switch sides or move on, and keeps your screen awake. Pause, skip, go back or add 15 seconds any time.'],
+    ['Does stretching count toward my streak?', 'Yes. 10 minutes or more of mobility in a day counts as a workout day. Shorter sessions (like a warm-up) are still saved and count toward your mobility badges.'],
+    ['Where do I find the routines?', 'Explore → Stretch. There are routines for full body, lower and upper body, neck, lower back, hips, golf, runners and riders, wrists, yoga, long-hold deep stretching, foam rolling, chair stretching, balance and more. You can also follow the 4-week Mobility Reset program.'],
+    ['Can I make my own stretch routine?', 'Yes. Open the Stretch library (by body area, equipment or search), tap + on the stretches you want, then Review to set hold times, reorder and name it. It shows up under Your stretch routines. You can also open any routine and tap Make my own version.'],
+    ['I don’t have a foam roller. Can I still use these?', 'Most stretches need no equipment. The library shows what each one needs, and you can filter to No equipment. A wall, a chair or a towel covers most of the rest.'],
+    ['What are the warm-up and cooldown cards?', 'On lift days a short warm-up card shows above your workout, matched to what you’re training. When you finish, you can start a short cooldown. Turn either off in You → Settings → Training.'],
+    ['Is stretching safe for me?', 'Stretch to mild tension, never pain, and breathe slowly. Hold a counter or wall for balance moves. If you have a joint injury, recent surgery or a condition that affects your balance, check with your doctor or physical therapist first.']]],
   ['Workouts', [
     ['How do I log a workout?', 'Open the Workout tab and tap Start. Enter weight and reps for each set and check it off. The rest timer starts automatically. Tap Finish when you’re done.'],
     ['Can I change today’s exercises?', 'Yes. In a workout, use Swap on an exercise to pick a different one, or add exercises from the library. You can also move a workout to another day.'],
     ['How do I log cardio?', 'On a cardio day, pick what you did (run, walk, cycle, row and more), then enter minutes and, if you like, distance and heart rate. Grael shows your pace for runs and walks and your average speed for rides. You can also add a cardio block to any workout.'],
     ['What is the Grit card?', 'Every few days, Home shows a short quote, proverb or true story about strength and showing up. Change how often (every 2 or 3 days, weekly, or off) under You → Home screen. Tap “Past ones” to reread recent ones.'],
     ['What is easy view?', 'A setting with bigger text and buttons and a simpler Home screen: today’s workout, quick buttons, your favorites and your week. Turn it on or off under You → Look & feel, or with the link at the bottom of Home.'],
-    ['How do I save or repeat a workout?', 'Open any single workout and tap “☆ Add to favorites”. To repeat something you already did, open that day on the Workout tab and tap “↻ Do this again” or “☆ Save as favorite”. Favorites show on Home and at the top of Single workouts.'],
-    ['How do I change which days I train?', 'Go to Programs and tap “Change my days” on your current program. Pick a workout for each day. Choosing one that’s already on another day swaps the two. You also get to pick your days when you start a new program.'],
-    ['Can I just do a workout without a program?', 'Yes. Go to Programs and tap “Single workouts”, or tap “＋ Pick a single workout” on the Workout tab. Choose today, tomorrow or any date. It won’t change your program, and “Back to my plan” undoes it.'],
+    ['How do I save or repeat a workout?', 'Open any single workout and tap “☆ Add to favorites”. To repeat something you already did, open that day on the Workout tab and tap “↻ Do this again” or “☆ Save as favorite”. Favorites show on Home and at the top of Explore → Workouts or Stretch.'],
+    ['How do I change which days I train?', 'Go to Explore → Programs and tap “Change my days” on your current program. Pick a workout for each day. Choosing one that’s already on another day swaps the two. You also get to pick your days when you start a new program.'],
+    ['Can I just do a workout without a program?', 'Yes. Go to Explore and tap “Workouts” (or “Stretch”), or tap “＋ Pick a single workout” on the Workout tab. Choose today, tomorrow or any date. It won’t change your program, and “Back to my plan” undoes it.'],
     ['How are my heart rate zones set?', 'From your age. Max heart rate is estimated as 208 − 0.7 × age, which fits adults of every age better than the old 220 − age. Zone 2 is 60–70% of that. Add your exact age (and your tested max, if you know it) under You → Heart rate zones.'],
     ['My reminders stopped arriving. What do I do?', 'Open You → Reminders. It shows whether notifications are allowed and whether this phone is registered. Tap “Re-register this phone” if anything has an ✕, then “Send a test”. On iPhone, reminders only work from the Home Screen app.'],
     ['What is RPE?', 'Rate of perceived exertion: how hard a set felt from 6 (easy) to 10 (nothing left). Turn it on in You → Training settings if you want to track it.'],
     ['What counts as a PR?', 'Lifting more weight on an exercise than ever before, or more reps at your best weight.']]],
-  ['Programs', [
-    ['How do I start or switch programs?', 'Go to Programs, tap a program and choose Start this program. Your history stays; only upcoming workouts change.'],
+  ['Explore: programs & workouts', [
+    ['How do I find the right workout fast?', 'In Explore, use the search bar (try “hips”, “dumbbells” or “5K”), tap a quick chip like Full body or Foam rolling, or tap Filter & sort to choose session length, equipment, level, days per week or focus area. Your filters are remembered.'],
+    ['How do I start or switch programs?', 'Go to Explore → Programs, tap a program and choose Start this program. Your history stays; only upcoming workouts change.'],
     ['What does Build my own program do?', 'You answer 7 short pages (goal, schedule, equipment and so on) and get a multi-week plan. You can also have the AI coach build it from your notes.'],
     ['What’s the year calendar?', 'Plan your year lets you line up programs back to back, add time off, and the app switches programs automatically on the right dates.'],
     ['Which running plan should I pick?', 'New to running: Walking Strong or Couch to 5K. Running 30 minutes: 5K to 10K or Faster 5K. Comfortable at 3+ miles: Half Marathon: First Timer. Comfortable at 6+ miles and running 3–4 times a week: Marathon: First Timer.']]],
@@ -2590,6 +2650,7 @@ async function renderMe() {
     (() => { const d = sec('story', 'stone', 'The story behind the name', 'Gaels, lifting stones and grit', () => null); d.querySelector('summary').addEventListener('click', e => { e.preventDefault(); openStory(); }); d.querySelector('.chev').style.transform = 'rotate(-45deg)'; return d; })()));
   store.isAdmin().then(ok => { if (!ok) return; const d = sec('owner', 'mill', 'Owner dashboard', 'Members, activity and AI cost (only you see this)', ownerCard); d.classList.add('owner'); const l = v.querySelector('.setlist'); if (l) l.prepend(d); }).catch(() => {});
   const msg = h('div', {class:'msg', role:'status'});
+  v.append(h('p', {class:'small', style:'text-align:center;margin:4px 0 0;color:var(--faint)', text:'Grael ' + APP_VERSION}));
   v.append(h('button', {class:'btn-line', text:'Sign out', on:{click:async () => { if (dirty) await save(true); await store.signOut(); location.reload(); }}}));
   v.append(h('button', {class:'link warn', text:'Delete my account', on:{click:async e => { const b = e.currentTarget; if (b.dataset.arm !== '1') { b.dataset.arm = '1'; b.textContent = 'Tap again to permanently delete your account, login and all data'; return; }
     if (!confirm('Delete your Grael account forever? Your login, workouts, program, photos and follows will be erased. This can’t be undone.')) { b.dataset.arm = ''; b.textContent = 'Delete my account'; return; }
@@ -2956,7 +3017,7 @@ const ACCENTS = {
 const MODES = [['auto','Auto'],['light','Light'],['dark','Dark'],['oled','True black']];
 const AV_EMOJI = ['🏋️','💪','🔥','⚡','🦍','🐻','🐺','🦅','🦁','🐉','🚀','🏃','🚴','🧗','🥊','⛰️','🌊','🎯','👑','🤘'];
 const AV_COLORS = ['#006747','#c6f135','#38bdf8','#ff7a3d','#ff5c8a','#a78bfa','#34d399','#fbbf24','#f43f5e','#64748b','#ffffff'];
-const PREF_DEFAULTS = {accent:'fairway', mode:'auto', units:'lb', restMain:180, restIso:120, restWarm:90, sound:true, bar:null, motto:'', startTab:'home', home:{volume:true, prs:true, last:true, muscle:true, friends:true, recovery:true, body:true, recap:true, badges:true, coach:true}, motiv:'3', hv:{fuel:true, coach:true, progress:true, friends:true, recap:true, body:true, recovery:false, volume:false, muscle:false, badges:false}, easy:false, rpe:false, customEx:[], exNotes:{}, avatar:null};
+const PREF_DEFAULTS = {accent:'fairway', mode:'auto', units:'lb', restMain:180, restIso:120, restWarm:90, sound:true, mobWarm:true, mobCool:true, mobRest:true, bar:null, motto:'', startTab:'home', home:{volume:true, prs:true, last:true, muscle:true, friends:true, recovery:true, body:true, recap:true, badges:true, coach:true}, motiv:'3', hv:{fuel:true, coach:true, progress:true, friends:true, recap:true, body:true, recovery:false, volume:false, muscle:false, badges:false}, easy:false, rpe:false, customEx:[], exNotes:{}, avatar:null};
 let prefsReady = true;
 function localPrefs() { try { return JSON.parse(localStorage.getItem('ll_prefs_' + (user && user.id)) || 'null'); } catch { return null; } }
 function P() { const base = Object.assign({}, PREF_DEFAULTS, (profile && profile.prefs) || {}, prefsReady ? {} : localPrefs() || {}); base.home = Object.assign({}, PREF_DEFAULTS.home, base.home || {}); base.hv = Object.assign({}, PREF_DEFAULTS.hv, base.hv || {}); if (base.home.fuel === false && !(profile && profile.prefs && profile.prefs.hv)) base.hv.fuel = false; return base; }
@@ -3223,7 +3284,507 @@ const Z2 = w => ['30 min','30 min','35 min','40 min','40 min','45 min','45 min',
 const Z2LONG = w => ['45 min','50 min','55 min','60 min','50 min (lighter week)','65 min','70 min','75 min'][w];
 const WALK = ['15 min easy walk.','20 min easy walk.','20 min walk, last 5 min a little brisker.','25 min walk at a steady pace.','25 min walk with 3 × 1 min brisk pickups.','30 min walk with 4 × 1 min brisk pickups or a gentle hill.','30–35 min brisk walk.','35–40 min brisk walk, or about 2 miles.'];
 const WALKLONG = ['20 min easy walk somewhere you enjoy.','25 min walk.','30 min walk.','35 min walk.','30 min walk (lighter week).','40 min walk.','45 min walk.','50 min walk or about 2.5 miles. Celebrate! 🎉'];
-const MOB = {label:'Mobility & stretch', kind:'rest', aim:'Optional 10 min: hip, hamstring, calf and chest stretches.', exercises:[]};
+const MOB = {label:'Mobility & stretch', kind:'rest', routine:'mob-runner', aim:'Optional follow-along stretching: calves, quads, hips and hamstrings. 10 minutes or more counts toward your streak.', exercises:[]};
+/* ====== v38: Mobility & flexibility ====== */
+Object.assign(DEMOS, {
+  catcow:{name:'Cat-cow', eq:'none', A:{A:[96,108], K:[76,108], H:[74,82], S:[40,78], E:[40,94], W:[40,108]}, B:{A:[96,108], K:[76,108], H:[74,88], S:[40,90], E:[40,99], W:[40,108]}, cues:['Hands under shoulders, knees under hips.','Round your back up toward the ceiling, then let it sag as you look forward.','Move slowly with your breath.']},
+  childpose:{name:'Child’s pose', eq:'none', A:{A:[96,108], K:[76,108], H:[74,84], S:[40,84], E:[40,96], W:[40,108]}, B:{A:[96,108], K:[74,108], H:[88,98], S:[56,102], E:[38,106], W:[24,108]}, cues:['Sit your hips back toward your heels.','Reach your arms long in front of you.','Let your chest sink and breathe into your back.']},
+  hipflexor:{name:'Kneeling hip flexor stretch', eq:'none', A:{A:[38,110], K:[40,90], H:[62,88], S:[62,58], E:[62,44], W:[62,30], K2:[74,108], A2:[96,108]}, B:{A:[38,110], K:[36,90], H:[56,90], S:[58,60], E:[58,46], W:[58,32], K2:[74,108], A2:[96,108]}, cues:['Back knee down, front foot flat.','Tuck your tailbone and squeeze the back glute.','Shift forward until you feel the front of the back hip open.']},
+  wgs:{name:'World’s greatest stretch', eq:'none', A:{A:[36,110], K:[38,88], H:[66,94], S:[44,92], E:[42,102], W:[40,110], K2:[84,102], A2:[106,108]}, B:{A:[36,110], K:[38,88], H:[66,94], S:[46,88], E:[46,68], W:[48,48], K2:[84,102], A2:[106,108]}, cues:['Step into a long lunge, back knee off the floor or down.','Put the same-side hand inside your front foot.','Rotate and reach your other arm to the sky, then switch.']},
+  fold:{name:'Forward fold', eq:'none', A:{...DST}, B:{A:[60,110], K:[62,90], H:[66,68], S:[46,92], E:[48,100], W:[50,108]}, cues:['Soft knees. Bend them as much as you need.','Hinge at the hips and let your arms and head hang.','Breathe out and let gravity do the work.']},
+  kneehug:{name:'Lying hip stretch', eq:'none', lying:true, A:{A:[100,108], K:[82,106], H:[62,106], S:[30,106], E:[42,100], W:[54,98]}, B:{A:[64,86], K:[50,82], H:[62,106], S:[30,106], E:[40,96], W:[50,86]}, cues:['Lie on your back.','Pull one knee toward your chest (or cross an ankle over the other knee for a figure-4).','Keep your shoulders relaxed on the floor.']},
+  twist:{name:'Torso twist', eq:'none', A:{...DST, E:[46,42], W:[30,44]}, B:{...DST, E:[74,42], W:[90,44]}, cues:['Stand tall, feet planted.','Rotate through your upper back, letting your arms swing.','Keep your hips mostly facing forward.']},
+  sidebend:{name:'Side bend', eq:'none', A:{...DST, E:[62,22], W:[62,8]}, B:{A:[60,110], K:[60,88], H:[62,66], S:[50,38], E:[44,24], W:[36,12]}, cues:['Reach one arm overhead.','Lean gently to the side, long through the ribs.','Breathe into the stretched side, then switch.']},
+  armcross:{name:'Cross-body shoulder stretch', eq:'none', A:{...DST, E:[72,42], W:[54,40]}, B:{...DST, E:[74,40], W:[50,38]}, cues:['Bring one arm across your chest.','Hold it above the elbow with the other hand.','Keep the shoulder down and relaxed.']},
+  armcircle:{name:'Arm circles', eq:'none', A:{...DST, E:[76,36], W:[92,38]}, B:{...DST, E:[72,26], W:[84,14]}, cues:['Arms out to the sides.','Small circles, then bigger.','Switch direction halfway through.']},
+  chest:{name:'Doorway chest stretch', eq:'none', A:{...DST, E:[72,36], W:[72,22]}, B:{A:[60,110], K:[58,88], H:[56,66], S:[52,36], E:[66,34], W:[68,20]}, cues:['Forearm on a door frame at shoulder height.','Step gently forward until the chest opens.','Keep your ribs down; don’t arch your back.']},
+  calfwall:{name:'Wall calf stretch', eq:'none', A:{A:[40,110], K:[42,92], H:[56,74], S:[44,46], E:[34,48], W:[24,46], K2:[70,92], A2:[84,110]}, B:{A:[40,110], K:[40,92], H:[52,74], S:[38,46], E:[30,48], W:[22,46], K2:[66,92], A2:[84,110]}, cues:['Hands on a wall, one foot back.','Back leg straight, heel pressed down.','Lean in until you feel the back calf stretch.']},
+  quad:{name:'Standing quad stretch', eq:'none', A:{...DST, K2:[62,90], A2:[72,74], E:[66,52], W:[72,72]}, B:{...DST, K2:[63,92], A2:[70,72], E:[66,52], W:[70,70]}, cues:['Hold a wall or chair for balance.','Bend one knee and hold your foot behind you.','Knees together, hips pushed slightly forward.']},
+  legswing:{name:'Leg swings', eq:'none', A:{...DST, E:[52,50], W:[44,60], K2:[74,86], A2:[86,104]}, B:{...DST, E:[52,50], W:[44,60], K2:[48,86], A2:[34,104]}, cues:['Hold a wall for balance.','Swing one leg forward and back, relaxed.','Let the range grow a little each swing.']},
+  hipcircle:{name:'Hip circles', eq:'none', A:{A:[60,110], K:[58,88], H:[54,66], S:[58,36], E:[50,52], W:[54,64]}, B:{A:[60,110], K:[62,88], H:[66,66], S:[62,36], E:[70,52], W:[66,64]}, cues:['Hands on hips, feet hip-width.','Draw big slow circles with your hips.','Switch direction halfway through.']},
+  downdog:{name:'Downward dog', eq:'none', A:{A:[92,110], K:[86,92], H:[76,68], S:[50,92], E:[42,102], W:[36,110]}, B:{A:[92,110], K:[84,90], H:[74,62], S:[48,90], E:[42,100], W:[36,110]}, cues:['Hands and feet on the floor, hips high.','Press the floor away and lengthen your back.','Bend your knees if your hamstrings are tight.']},
+  cobra:{name:'Cobra', eq:'none', lying:true, A:{A:[104,108], K:[88,108], H:[70,108], S:[44,104], E:[40,106], W:[38,110]}, B:{A:[104,108], K:[88,108], H:[70,106], S:[46,86], E:[40,98], W:[38,110]}, cues:['Lie face down, hands under your shoulders.','Gently press your chest up, hips stay down.','Only go as high as feels comfortable for your lower back.']},
+  seated:{name:'Butterfly stretch', eq:'none', A:{A:[46,108], K:[34,98], H:[64,106], S:[62,76], E:[56,90], W:[48,104]}, B:{A:[46,108], K:[34,104], H:[64,106], S:[56,78], E:[52,92], W:[48,104]}, cues:['Sit tall with the soles of your feet together.','Let your knees fall out to the sides.','Hinge forward slightly for more stretch.']},
+  balance:{name:'Single-leg balance', eq:'none', A:{...DST, E:[74,52], W:[86,54], K2:[70,84], A2:[68,100]}, B:{...DST, E:[74,50], W:[86,50], K2:[72,82], A2:[68,98]}, cues:['Stand near a counter or wall.','Lift one foot and find your balance.','Eyes on a spot ahead. Touch the counter if you need to.']},
+  birddog:{name:'Bird dog', eq:'none', A:{A:[96,108], K:[76,108], H:[74,84], S:[40,84], E:[40,96], W:[40,108], K2:[76,108], A2:[96,108]}, B:{A:[96,108], K:[76,108], H:[74,84], S:[40,84], E:[26,82], W:[12,80], K2:[94,84], A2:[114,84]}, cues:['On hands and knees, back flat.','Reach one arm forward and the opposite leg back.','Pause, then switch sides. Move slowly.']},
+  breathe:{name:'Deep breathing', eq:'none', lying:true, A:{A:[100,108], K:[86,96], H:[64,106], S:[32,106], E:[44,104], W:[56,100]}, B:{A:[100,108], K:[86,96], H:[64,104], S:[32,104], E:[44,102], W:[56,96]}, cues:['Lie down or sit comfortably.','Breathe in through your nose for 4, out slowly for 6.','Let your shoulders and jaw relax.']}
+});
+DEMO_MAP.unshift([/cat.?cow/, 'catcow'], [/child/, 'childpose'], [/hip flexor/, 'hipflexor'], [/bird dog/, 'birddog'], [/thoracic|open book|torso twist/, 'twist'], [/single.?leg stand|single.?leg balance/, 'balance']);
+const STRETCH = {
+  catcow:['Cat-cow', 40, 0, 'catcow', 'Round your back up, then let it sag as you look forward. Move with your breath.'],
+  childs:['Child’s pose', 40, 0, 'childpose', 'Sit your hips back toward your heels, arms long, and breathe into your back.'],
+  hipflexor:['Kneeling hip flexor stretch', 30, 1, 'hipflexor', 'Back knee down. Tuck your tailbone, squeeze the glute and shift forward.'],
+  wgs:['World’s greatest stretch', 30, 1, 'wgs', 'Long lunge, hand inside the front foot, then rotate and reach to the sky.'],
+  fold:['Forward fold', 30, 0, 'fold', 'Soft knees, hinge at the hips, let your arms and head hang.'],
+  figure4:['Figure-4 stretch', 30, 1, 'kneehug', 'On your back, cross an ankle over the other knee and pull the bottom leg in.'],
+  kneehug:['Knee to chest', 30, 1, 'kneehug', 'On your back, hug one knee to your chest. Keep the other leg relaxed.'],
+  bridge:['Glute bridge', 40, 0, 'bridge', 'Slow reps: squeeze your glutes to lift your hips, pause, lower.'],
+  birddog:['Bird dog', 40, 0, 'birddog', 'Reach opposite arm and leg long, pause, switch. Slow and steady.'],
+  deadbug:['Dead bug', 40, 0, 'core', 'Low back gently pressed down. Lower opposite arm and leg, then switch.'],
+  twist:['Standing torso twist', 30, 0, 'twist', 'Feet planted, rotate through your upper back and let your arms swing.'],
+  openbook:['Open book', 30, 1, 'twist', 'Lie on your side, knees bent. Open your top arm across to the other side and follow it with your eyes.'],
+  thread:['Thread the needle', 30, 1, 'catcow', 'On hands and knees, slide one arm under your body and rest your shoulder down.'],
+  sidebend:['Side bend', 30, 1, 'sidebend', 'Reach one arm overhead and lean gently to the side.'],
+  armcross:['Cross-body shoulder stretch', 30, 1, 'armcross', 'Pull one arm across your chest, holding above the elbow.'],
+  chest:['Doorway chest stretch', 30, 1, 'chest', 'Forearm on a door frame, step gently forward until your chest opens.'],
+  armcircles:['Arm circles', 30, 0, 'armcircle', 'Small circles getting bigger. Switch direction halfway.'],
+  neck:['Neck side stretch', 30, 1, null, 'Sit or stand tall. Tilt one ear toward your shoulder; keep the other shoulder down.'],
+  chin:['Chin tucks', 30, 0, null, 'Slide your chin straight back, like making a double chin. Hold 3 seconds, repeat.'],
+  shrugs:['Shoulder rolls', 30, 0, null, 'Roll your shoulders up, back and down. Slow and big.'],
+  wallslide:['Wall slides', 30, 0, 'press', 'Back against a wall, arms in a goalpost. Slide them up and down slowly.'],
+  calf:['Wall calf stretch', 30, 1, 'calfwall', 'Hands on a wall, back leg straight, heel down. Lean in.'],
+  quad:['Standing quad stretch', 30, 1, 'quad', 'Hold a chair, pull one foot toward your glute, knees together.'],
+  legswing:['Leg swings', 30, 1, 'legswing', 'Hold a wall and swing one leg forward and back, relaxed.'],
+  hipcircles:['Hip circles', 30, 0, 'hipcircle', 'Hands on hips, draw big slow circles. Switch direction halfway.'],
+  squathold:['Deep squat hold', 30, 0, 'squat', 'Sink into a comfortable squat. Hold a counter if you need to.'],
+  bwsquat:['Bodyweight squats', 40, 0, 'squat', 'Easy pace, full range. Wake up your hips and knees.'],
+  downdog:['Downward dog', 30, 0, 'downdog', 'Hips high, press the floor away. Bend your knees if you need.'],
+  cobra:['Cobra', 30, 0, 'cobra', 'Face down, gently press your chest up. Hips stay on the floor.'],
+  butterfly:['Butterfly stretch', 40, 0, 'seated', 'Soles of the feet together, knees out, sit tall.'],
+  balance:['Single-leg balance', 30, 1, 'balance', 'Near a counter. Lift one foot and hold steady.'],
+  heeltoe:['Heel-to-toe walk', 40, 0, 'carry', 'Walk in a straight line, heel touching toe. Use a wall if needed.'],
+  sitstand:['Sit-to-stand', 40, 0, 'squat', 'From a chair, stand up and sit down slowly without using your hands if you can.'],
+  calfraise:['Calf raises', 30, 0, 'calf', 'Hold a counter, rise onto your toes, lower slowly.'],
+  march:['Standing march', 40, 0, 'carry', 'March in place, knees up, arms swinging.'],
+  breathe:['Deep breathing', 60, 0, 'breathe', 'In through your nose for 4, out slowly for 6. Let everything relax.']
+};
+const stp = (k, secs) => ({k, secs});
+const ROUTINES = [
+  {id:'mob-morning', name:'Morning wake-up', desc:'A gentle full-body start to the day: spine, hips and shoulders.', steps:[stp('catcow'), stp('wgs'), stp('fold'), stp('sidebend'), stp('armcircles'), stp('hipcircles'), stp('squathold'), stp('breathe', 45)]},
+  {id:'mob-desk', name:'Desk reset', desc:'Undo hours of sitting: neck, shoulders, chest and hips.', steps:[stp('neck'), stp('chin'), stp('shrugs'), stp('armcross'), stp('chest'), stp('twist'), stp('hipflexor'), stp('fold')]},
+  {id:'mob-hips', name:'Hips & lower back', desc:'The big one for tight hips and a stiff lower back.', steps:[stp('catcow'), stp('childs'), stp('hipflexor', 40), stp('wgs'), stp('figure4', 40), stp('kneehug'), stp('bridge'), stp('butterfly'), stp('squathold'), stp('downdog'), stp('cobra'), stp('childs')]},
+  {id:'mob-shoulders', name:'Shoulders & upper back', desc:'Loosen up tight shoulders and a rounded upper back.', steps:[stp('armcircles'), stp('shrugs'), stp('armcross'), stp('chest'), stp('wallslide', 40), stp('catcow'), stp('thread', 40), stp('openbook', 40), stp('sidebend'), stp('downdog'), stp('childs')]},
+  {id:'mob-runner', name:'Runner’s recovery', desc:'Calves, quads, hips and hamstrings after a run or a long walk.', steps:[stp('calf', 40), stp('quad', 40), stp('hipflexor', 40), stp('fold'), stp('figure4', 40), stp('legswing'), stp('downdog'), stp('kneehug'), stp('hipcircles'), stp('butterfly')]},
+  {id:'mob-cooldown', name:'Post-lift cooldown', desc:'Bring your heart rate down and stretch what you just worked.', steps:[stp('childs'), stp('hipflexor'), stp('fold'), stp('chest'), stp('quad'), stp('breathe')]},
+  {id:'mob-bedtime', name:'Bedtime wind-down', desc:'Slow, floor-based stretches and breathing to help you relax.', steps:[stp('childs', 60), stp('catcow'), stp('kneehug', 40), stp('figure4', 40), stp('butterfly', 60), stp('openbook', 40), stp('thread'), stp('cobra'), stp('breathe', 120)]},
+  {id:'mob-balance', name:'Balance & steadiness', desc:'Balance, leg strength and steady walking. Great for staying sure-footed at any age.', steps:[stp('march'), stp('balance'), stp('heeltoe'), stp('sitstand'), stp('calfraise'), stp('legswing'), stp('hipcircles'), stp('balance', 40), stp('sitstand'), stp('calfraise'), stp('heeltoe'), stp('march'), stp('breathe', 45)]},
+  {id:'warm-lower', warm:true, name:'Lower-body warm-up', desc:'Hips, knees and ankles ready for squats, deadlifts and lunges.', steps:[stp('legswing', 20), stp('hipcircles', 20), stp('wgs', 20), stp('bwsquat', 30), stp('bridge', 30)]},
+  {id:'warm-upper', warm:true, name:'Upper-body warm-up', desc:'Shoulders and upper back ready for pressing and pulling.', steps:[stp('armcircles', 30), stp('shrugs', 20), stp('wallslide', 30), stp('twist', 30), stp('catcow', 30)]},
+  {id:'warm-full', warm:true, name:'Full-body warm-up', desc:'A quick head-to-toe warm-up for full-body days.', steps:[stp('march', 30), stp('armcircles', 20), stp('hipcircles', 20), stp('wgs', 20), stp('bwsquat', 30), stp('twist', 20)]}
+];
+const ROUT = Object.fromEntries(ROUTINES.map(r => [r.id, r]));
+const MOB_COUNT_SECS = 600;
+function flowPhases(r) {
+  const out = [];
+  r.steps.forEach((s, i) => { const S = STRETCH[s.k]; if (!S) return; const secs = s.secs || S[1];
+    if (S[2]) { out.push({i, k:s.k, secs, side:'Left side', pre:i === 0 ? 5 : 6}); out.push({i, k:s.k, secs, side:'Right side', pre:3}); }
+    else out.push({i, k:s.k, secs, side:'', pre:i === 0 ? 5 : 6}); });
+  return out;
+}
+const routineSecs = r => flowPhases(r).reduce((a, p) => a + p.secs + p.pre, 0);
+const routineMin = r => Math.max(1, Math.round(routineSecs(r) / 60));
+function warmFor(s) {
+  const names = (s.exercises || []).map(e => keyOf(e.name)).join(' ').replace(/calf raise|leg raise|hip thrust|push.?press/g, m => /calf|hip/.test(m) ? 'calf' : m);
+  const lo = /squat|deadlift|lunge|leg|rdl|hinge|split|step|calf|thrust|bridge|swing/.test(names), up = /bench|press|row|pull|curl|tricep|push|fly|raise|dip|chin/.test(names);
+  return ROUT[lo && up ? 'warm-full' : lo ? 'warm-lower' : up ? 'warm-upper' : 'warm-full'];
+}
+function restRoutine(date) { const ids = ['mob-hips', 'mob-shoulders', 'mob-bedtime', 'mob-runner', 'mob-morning']; return ROUT[ids[Math.floor(parseD(date).getTime() / 864e5) % ids.length]]; }
+function mobSecs(l) { return nz(l && l.mobility && l.mobility.secs); }
+
+/* -- saving a finished session -- */
+async function recordMobility(date, r, secs) {
+  if (secs < 30) return;
+  if (curDate !== date) { if (dirty) await save(true); load(date); }
+  const m = Object.assign({secs:0, sessions:[]}, state.mobility || {});
+  m.secs = Math.round(m.secs + secs); m.sessions = [...m.sessions, {id:r.id, name:r.name, secs:Math.round(secs)}];
+  state.mobility = m;
+  const empty = !state.exercises.some(e => e.name.trim() && e.sets.some(hasR)) && !nz(state.cardio.minutes) && !nz(state.cardio.distance);
+  if (empty && (state.kind === 'rest' || state.kind === 'mobility')) { state.kind = 'mobility'; state.label = r.warm ? state.label : r.name; }
+  dirty = true; await save(true); render();
+}
+
+/* -- follow-along player -- */
+let flow = null;
+function beep(freq = 880, ms = 120) { if (P().sound === false) return; try { const C = beep.ctx || (beep.ctx = new (window.AudioContext || window.webkitAudioContext)()); const o = C.createOscillator(), g = C.createGain(); o.frequency.value = freq; g.gain.value = .06; o.connect(g); g.connect(C.destination); o.start(); o.stop(C.currentTime + ms / 1000); } catch {} }
+function buzz(p) { try { navigator.vibrate && navigator.vibrate(p); } catch {} }
+function startFlow(r, opts = {}) {
+  const ph = flowPhases(r); if (!ph.length) return;
+  flow = {r, ph, idx:0, stage:'pre', left:ph[0].pre, paused:false, last:Date.now(), active:0, date:opts.date || todayStr(), onDone:opts.onDone, tick:null, wake:null, lastSec:null};
+  let el = $('flow'); if (!el) { el = h('div', {id:'flow', class:'gym flowov', role:'dialog', 'aria-label':'Follow-along stretching'}); document.body.append(el); }
+  el.hidden = false; document.body.style.overflow = 'hidden';
+  try { navigator.wakeLock && navigator.wakeLock.requestp('screen').then(w => { if (flow) flow.wake = w; }).catch(() => {}); } catch {}
+  beep(660, 60); drawFlow(); flow.tick = setInterval(flowTick, 200);
+}
+function flowTick() {
+  if (!flow || flow.stage === 'done') return;
+  const now = Date.now(), dt = (now - flow.last) / 1000; flow.last = now; if (flow.paused) return;
+  flow.left -= dt; flow.active += dt;
+  const sec = Math.ceil(flow.left); if (sec !== flow.lastSec) { flow.lastSec = sec; if (sec <= 3 && sec > 0) beep(flow.stage === 'pre' ? 520 : 740, 70); }
+  if (flow.left <= 0) flowAdvance(); else updateFlowClock();
+}
+function flowAdvance(skip) {
+  const f = flow; if (!f) return;
+  if (f.stage === 'pre') { f.stage = 'go'; f.left = f.ph[f.idx].secs; beep(990, 160); buzz(120); }
+  else { f.idx++; if (f.idx >= f.ph.length) return flowFinish(); f.stage = 'pre'; f.left = f.ph[f.idx].pre; beep(440, 120); buzz([80, 60, 80]); }
+  f.lastSec = null; drawFlow();
+}
+function flowBack() { const f = flow; if (!f) return; if (f.stage === 'go' && f.left < f.ph[f.idx].secs - 3) { f.left = f.ph[f.idx].secs; } else if (f.idx > 0) { f.idx--; f.stage = 'pre'; f.left = 3; } else { f.stage = 'pre'; f.left = f.ph[0].pre; } f.lastSec = null; drawFlow(); }
+function closeFlow() { if (!flow) return; clearInterval(flow.tick); try { flow.wake && flow.wake.release(); } catch {} flow = null; const el = $('flow'); if (el) { el.hidden = true; el.replaceChildren(); } document.body.style.overflow = ''; }
+async function flowEnd() {
+  const f = flow; if (!f) return; const secs = f.active;
+  if (secs >= 60) { f.stage = 'done'; await recordMobility(f.date, f.r, secs); toastp('Saved ' + Math.max(1, Math.round(secs / 60)) + ' min of stretching', true); }
+  closeFlow(); if (view !== 'today') setView('today');
+}
+async function flowFinish() {
+  const f = flow; f.stage = 'done'; clearInterval(f.tick); beep(880, 120); setTimeout(() => beep(1175, 200), 150); buzz([100, 80, 200]);
+  const secs = Math.max(f.active, 1), mins = Math.max(1, Math.round(secs / 60));
+  await recordMobility(f.date, f.r, secs);
+  const l = logs.find(x => x.date === f.date), total = mobSecs(l), counts = total >= MOB_COUNT_SECS || (l && (l.exercises || []).some(e => (e.sets || []).some(hasR))) || nz(l && l.cardio && l.cardio.minutes);
+  const box = $('flow'); box.replaceChildren(h('div', {class:'in flowin'},
+    h('div', {class:'gpanel summary', style:'text-align:center;align-items:center;padding:28px 18px;margin-top:40px'},
+      h('div', {class:'eyebrow', text:f.r.warm ? 'Warm-up complete' : 'Stretch complete'}), h('div', {class:'big', text:f.r.warm ? 'Ready to lift' : ['Loose and ready','Nice stretch','Stone lifted','Feeling better'][Math.floor(Math.random() * 4)]}), h('h3', {text:f.r.name}),
+      h('div', {class:'tiles', style:'width:100%'}, tile(mins + ' min', 'Time'), tile(f.r.steps.length, 'Stretches'), tile(Math.round(total / 60) + ' min', 'Today')),
+      h('p', {class:'small', text:f.r.warm ? 'Saved with today’s workout.' : counts ? 'Saved. This counts toward your weekly streak. ✓' : 'Saved. Stretch ' + Math.max(1, Math.ceil((MOB_COUNT_SECS - total) / 60)) + ' more min today to count it toward your streak.'}),
+      h('button', {class:'btn-acc', style:'padding:14px 26px', text:f.r.warm ? 'Start my workout' : 'Done', on:{click:() => { const cb = f.onDone; closeFlow(); if (view !== 'today') setView('today'); if (cb) cb(); }}}))));
+  try { f.wake && f.wake.release(); } catch {} checkBadges(false);
+}
+function updateFlowClock() {
+  const f = flow, el = $('flowClock'); if (!f || !el) return; const p = f.ph[f.idx], tot = f.stage === 'pre' ? p.pre : p.secs, left = Math.max(0, Math.ceil(f.left));
+  el.querySelector('b').textContent = String(left); const ring = el.querySelector('.fr'); if (ring) ring.style.strokeDashoffset = String(289 * (1 - Math.max(0, f.left) / tot));
+  const rem = $('flowRem'); if (rem) { let r = Math.max(0, f.left) + (f.stage === 'pre' ? p.secs : 0); for (let j = f.idx + 1; j < f.ph.length; j++) r += f.ph[j].pre + f.ph[j].secs; rem.textContent = Math.floor(r / 60) + ':' + String(Math.floor(r % 60)).padStart(2, '0') + ' left'; }
+}
+function drawFlow() {
+  const f = flow, box = $('flow'); if (!f || !box) return; const p = f.ph[f.idx], S = STRETCH[p.k], nxt = f.ph[f.idx + 1];
+  const svgNS = 'http://www.w3.org/2000/svg', ring = document.createElementNS(svgNS, 'svg'); ring.setAttribute('viewBox', '0 0 100 100'); ring.setAttribute('class', 'fring');
+  ring.innerHTML = '<circle cx="50" cy="50" r="46" class="fbg"/><circle cx="50" cy="50" r="46" class="fr" stroke-dasharray="289" stroke-dashoffset="0"/>';
+  const pre = f.stage === 'pre';
+  box.replaceChildren(h('div', {class:'in flowin'},
+    h('div', {class:'gtop'}, h('button', {class:'btn-line', text:'End', on:{click:flowEnd}}), h('div', {class:'grow', style:'text-align:center'}, h('div', {class:'eyebrow', text:f.r.name}), h('span', {class:'small', id:'flowRem'})), h('span', {class:'pill', text:(p.i + 1) + ' / ' + f.r.steps.length})),
+    h('div', {class:'flowbody' + (pre ? ' pre' : '')},
+      h('div', {class:'eyebrow', text:pre ? (p.side === 'Right side' ? 'Switch sides' : 'Get ready') : (p.side || 'Hold and breathe')}),
+      h('h1', {class:'flowname', text:S[0]}), p.side ? h('div', {class:'pill acc', text:p.side}) : null,
+      S[3] && DEMOS[S[3]] ? h('div', {class:'flowdemo'}, demoEl(S[3], 190)) : h('div', {class:'flowdemo nodemo'}, millGlyph('stone')),
+      h('p', {class:'flowcue', text:S[4]}),
+      h('div', {class:'flowclock', id:'flowClock'}, ring, h('b', {text:String(Math.ceil(f.left))})),
+      h('div', {class:'flowctl'}, h('button', {class:'fbtn', 'aria-label':'Back', text:'⏮', on:{click:flowBack}}),
+        h('button', {class:'fbtn big', 'aria-label':f.paused ? 'Resume' : 'Pause', text:f.paused ? '▶' : '❚❚', on:{click:() => { f.paused = !f.paused; f.last = Date.now(); drawFlow(); }}}),
+        h('button', {class:'fbtn', 'aria-label':'Skip', text:'⏭', on:{click:() => flowAdvance(true)}}),
+        h('button', {class:'fbtn', 'aria-label':'Add 15 seconds', text:'+15', on:{click:() => { f.left += 15; updateFlowClock(); }}})),
+      nxt ? h('p', {class:'small', style:'text-align:center;margin:4px 0 0', text:'Next: ' + STRETCH[nxt.k][0] + (nxt.side ? ' (' + nxt.side.toLowerCase() + ')' : '')}) : h('p', {class:'small', style:'text-align:center;margin:4px 0 0', text:'Last one!'}))));
+  updateFlowClock();
+}
+
+/* -- routine preview sheet -- */
+function openRoutine(r, opts = {}) {
+  const panel = $('sheetIn'); panel.replaceChildren(); $('sheet').hidden = false; $('sheet').classList.add('tall'); panel.scrollTop = 0;
+  const mins = routineMin(r), counts = routineSecs(r) >= MOB_COUNT_SECS;
+  panel.append(h('div', {class:'grab'}),
+    h('div', {class:'pd-hero g-healthy'}, h('span', {class:'pill', text:r.warm ? 'Warm-up' : 'Mobility'}), h('h1', {text:r.name}), h('p', {text:r.desc})),
+    h('div', {class:'tiles'}, tile('~' + mins, 'Minutes'), tile(r.steps.length, 'Stretches'), tile(counts ? '✓' : '—', 'Counts toward streak')),
+    routineEq(r).length ? h('div', {class:'row', style:'gap:6px;flex-wrap:wrap'}, ...routineEq(r).map(e => h('span', {class:'pill acc', text:'Needs: ' + MEQ[e]}))) : null,
+    h('p', {class:'small', text:'Follow along: the app times each stretch, tells you when to switch sides, and moves on by itself. Hands-free.'}),
+    h('div', {class:'card tight'}, h('div', {class:'fex'}, ...r.steps.filter(s => STRETCH[s.k]).map(s => { const S = STRETCH[s.k]; return h('div', {class:'tapx', on:{click:() => openStretch(s.k, {})}}, h('b', {text:S[0]}), h('span', {text:(s.secs || S[1]) + ' s' + (S[2] ? ' each side' : '')})); }))),
+    h('div', {class:'pd-actions'}, h('button', {class:'btn-acc', style:'padding:15px', text:'▶ Start follow-along', on:{click:() => { closeSheet(true); startFlow(r, {date:opts.date || singleDate || todayStr(), onDone:opts.onDone}); singleDate = null; }}}),
+      opts.single ? h('button', {class:'btn-line', text:'Schedule for another day', on:{click:() => openSingle(opts.single, true)}}) : null,
+      opts.single ? h('button', {class:'btn-line', text:isFav(opts.single) ? '★ In your favorites' : '☆ Add to favorites', on:{click:async ev => { const b = ev.currentTarget; b.textContent = (await toggleFav(opts.single)) ? '★ In your favorites' : '☆ Add to favorites'; if (view === 'lib') renderLib(); if (view === 'home') renderHome(); }}}) : null,
+      r.warm || r.id.startsWith('one-') ? null : h('button', {class:'btn-line', text:r.mine ? '✏️ Edit routine' : '🛠️ Make my own version', on:{click:() => startBuild(r)}}),
+      h('button', {class:'btn-ghost', text:'Close', on:{click:closeSheet}})));
+}
+
+/* -- Workout tab cards -- */
+function mobilityCards() {
+  myRoutines();
+  const out = [], s = state, today = s.date === todayStr(), logged = loggedDay(logs.find(l => l.date === s.date)), m = s.mobility;
+  if (m && m.sessions && m.sessions.length) out.push(h('div', {class:'card tight mobdone'}, h('div', {class:'row between'}, h('div', {class:'eyebrow', text:'Mobility today'}), h('b', {text:Math.round(m.secs / 60) + ' min'})),
+    ...m.sessions.map(x => h('div', {class:'small', text:'✓ ' + x.name + ' · ' + Math.max(1, Math.round(x.secs / 60)) + ' min'})),
+    s.kind === 'mobility' && m.secs < MOB_COUNT_SECS ? h('p', {class:'small', style:'margin:4px 0 0', text:'Stretch ' + Math.ceil((MOB_COUNT_SECS - m.secs) / 60) + ' more min to count today toward your streak.'}) : null));
+  if (s.kind === 'mobility' || s.routine) { const r = ROUT[s.routine] || restRoutine(s.date);
+    out.push(h('div', {class:'card mobplan'}, h('div', {class:'eyebrow', text:'Today’s mobility'}), h('h3', {text:r.name}), h('p', {class:'small', style:'margin:0', text:r.desc + ' About ' + routineMin(r) + ' minutes.'}),
+      h('button', {class:'btn-acc startbtn', on:{click:() => startFlow(r, {date:s.date})}}, svgPlay(), h('span', {text:'Start follow-along'})),
+      h('button', {class:'link', style:'align-self:flex-start', text:'Pick a different routine', on:{click:() => { singleDate = s.date; libTab = 'stretch'; setView('lib'); }}})));
+  } else if (s.kind === 'lift' && P().mobWarm !== false && !logged && !s.exercises.some(e => e.sets.some(hasR)) && !(m && m.sessions.some(x => ROUT[x.id] && ROUT[x.id].warm)) && s.exercises.some(e => e.name.trim())) {
+    const r = warmFor(s);
+    out.push(h('div', {class:'card tight warmcard'}, h('div', {class:'row between', style:'align-items:center'}, h('div', {}, h('div', {class:'eyebrow', text:'Warm up first · ~' + routineMin(r) + ' min'}), h('b', {text:r.name})),
+      h('button', {class:'btn-line', text:'▶ Warm up', on:{click:() => startFlow(r, {date:s.date, onDone:() => { if (s.date === todayStr()) openGym(); }})}}))));
+  } else if (s.kind === 'rest' && P().mobRest !== false && today && !(m && m.secs)) {
+    const r = restRoutine(s.date);
+    out.push(h('div', {class:'card tight warmcard'}, h('div', {class:'eyebrow', text:'Rest day idea'}), h('b', {text:r.name + ' · ~' + routineMin(r) + ' min'}), h('p', {class:'small', style:'margin:0', text:'Easy follow-along stretching. 10 minutes or more counts toward your streak.'}),
+      h('div', {class:'row', style:'gap:10px'}, h('button', {class:'btn-acc', text:'▶ Start', on:{click:() => startFlow(r, {date:s.date})}}), h('button', {class:'btn-line', text:'Other routines', on:{click:() => { singleDate = s.date; libTab = 'stretch'; setView('lib'); }}}))));
+  }
+  return out;
+}
+
+/* ====== v39: deeper stretch catalogue ====== */
+Object.assign(DEMOS, {
+  pigeon:{name:'Pigeon', eq:'none', A:{A:[66,106], K:[40,106], H:[60,96], S:[60,66], E:[54,88], W:[50,108], K2:[84,106], A2:[108,108]}, B:{A:[66,106], K:[40,106], H:[60,98], S:[38,92], E:[28,100], W:[16,108], K2:[84,106], A2:[108,108]}, cues:['Front shin across, back leg long.','Hips square and heavy.','Fold forward if it feels good.']},
+  lowlunge:{name:'Low lunge', eq:'none', A:{A:[38,110], K:[36,88], H:[62,92], S:[48,66], E:[42,86], W:[38,106], K2:[80,108], A2:[102,108]}, B:{A:[38,110], K:[32,88], H:[56,98], S:[42,72], E:[38,90], W:[36,108], K2:[78,108], A2:[102,108]}, cues:['Back knee down, front knee over ankle.','Let your hips sink forward.','Keep your chest lifted.']},
+  supinetwist:{name:'Lying twist', eq:'none', lying:true, A:{A:[90,106], K:[76,88], H:[64,106], S:[30,106], E:[30,94], W:[30,80]}, B:{A:[94,108], K:[82,100], H:[64,106], S:[30,106], E:[30,94], W:[30,80]}, cues:['Knees fall to one side.','Shoulders stay on the floor.','Breathe into your back.']},
+  happybaby:{name:'Happy baby', eq:'none', lying:true, A:{A:[70,72], K:[76,86], H:[66,106], S:[32,106], E:[50,92], W:[68,74]}, B:{A:[74,66], K:[80,84], H:[66,106], S:[32,106], E:[52,90], W:[72,68]}, cues:['Hold the outsides of your feet.','Let your knees drop wide.','Rock gently side to side.']},
+  seatfold:{name:'Seated forward fold', eq:'none', A:{A:[104,108], K:[84,108], H:[60,106], S:[58,76], E:[70,86], W:[82,96]}, B:{A:[104,108], K:[84,108], H:[60,106], S:[80,92], E:[90,100], W:[100,106]}, cues:['Legs long, sit tall.','Hinge from your hips.','Bend your knees if needed.']},
+  chairsit:{name:'Seated on a chair', eq:'chair', A:{A:[86,110], K:[84,82], H:[62,82], S:[60,52], E:[66,66], W:[76,78]}, B:{A:[86,110], K:[84,82], H:[62,82], S:[62,52], E:[64,36], W:[66,22]}, cues:['Sit tall near the front of the chair.','Feet flat on the floor.','Move slowly.']},
+  chairfold:{name:'Seated fold on a chair', eq:'chair', A:{A:[86,110], K:[84,82], H:[62,82], S:[60,52], E:[64,66], W:[72,78]}, B:{A:[86,110], K:[84,82], H:[62,82], S:[84,72], E:[84,88], W:[84,104]}, cues:['Feet wide and flat.','Fold forward from your hips.','Let your head and arms hang.']},
+  rollback:{name:'Foam roll: back', eq:'roller', lying:true, A:{A:[96,110], K:[84,88], H:[66,104], S:[36,96], E:[28,86], W:[26,98], R:[40,104]}, B:{A:[96,110], K:[86,90], H:[72,104], S:[44,96], E:[36,86], W:[34,98], R:[40,104]}, cues:['Roller under your shoulder blades.','Hips low, head supported.','Roll slowly; pause on tight spots.']},
+  rollquad:{name:'Foam roll: front of legs', eq:'roller', lying:true, A:{A:[104,100], K:[84,98], H:[66,96], S:[36,92], E:[38,104], W:[46,108], R:[78,104]}, B:{A:[96,100], K:[76,98], H:[58,96], S:[28,92], E:[30,104], W:[38,108], R:[78,104]}, cues:['On your forearms, roller under your thighs.','Brace your core.','Roll slowly from hip to knee.']},
+  rollcalf:{name:'Foam roll: back of legs', eq:'roller', A:{A:[96,96], K:[74,96], H:[50,100], S:[40,74], E:[36,90], W:[32,108], R:[86,103]}, B:{A:[88,96], K:[66,96], H:[42,100], S:[32,74], E:[28,90], W:[26,108], R:[86,103]}, cues:['Hands behind you, roller under your legs.','Lift your hips to add pressure.','Roll slowly.']},
+  wrist:{name:'Wrist stretch', eq:'none', A:{...DST, E:[76,38], W:[92,38]}, B:{...DST, E:[76,38], W:[92,30]}, cues:['Arm straight in front.','Use the other hand to gently pull your fingers.','Mild stretch, no pain.']}
+});
+DEMO_MAP.unshift([/pigeon/, 'pigeon'], [/happy baby/, 'happybaby']);
+const AREAS = [['neck','Neck'],['shoulders','Shoulders'],['chest','Chest'],['upper','Upper back'],['arms','Arms & wrists'],['lowback','Lower back'],['core','Core'],['hips','Hips'],['glutes','Glutes'],['hams','Hamstrings'],['quads','Quads'],['calves','Calves & ankles'],['feet','Feet'],['balance','Balance'],['full','Full body']];
+const MEQ = {wall:'Wall', chair:'Chair', roller:'Foam roller', band:'Band', strap:'Towel or strap', bar:'Pull-up bar', ball:'Ball'};
+const SMETA = {};
+[['catcow','upper,lowback'],['childs','lowback,upper,hips'],['hipflexor','hips,quads'],['wgs','hips,hams,upper,full'],['fold','hams,lowback'],['figure4','glutes,hips'],['kneehug','glutes,lowback'],['bridge','glutes,core'],['birddog','core,lowback,balance'],['deadbug','core'],['twist','upper'],['openbook','upper,chest'],['thread','upper,shoulders'],['sidebend','core,upper'],['armcross','shoulders'],['chest','chest,shoulders','wall'],['armcircles','shoulders'],['neck','neck'],['chin','neck'],['shrugs','neck,shoulders'],['wallslide','shoulders,upper','wall'],['calf','calves','wall'],['quad','quads'],['legswing','hips,hams'],['hipcircles','hips'],['squathold','hips,calves'],['bwsquat','quads,glutes,full'],['downdog','hams,calves,shoulders,full'],['cobra','lowback,core'],['butterfly','hips'],['balance','balance'],['heeltoe','balance'],['sitstand','quads,glutes,balance','chair'],['calfraise','calves,balance'],['march','full,balance'],['breathe','full']].forEach(([k, a, e]) => SMETA[k] = {areas:a.split(','), eq:e || ''});
+function X(k, name, secs, sides, demo, areas, eq, cue) { STRETCH[k] = [name, secs, sides, demo, cue]; SMETA[k] = {areas:areas.split(','), eq:eq || ''}; }
+// Neck
+X('neckrot','Neck rotations',30,0,null,'neck','','Turn your head slowly to look over one shoulder, then the other. Keep your shoulders still.');
+X('neckflex','Chin-to-chest stretch',30,0,null,'neck,upper','','Gently lower your chin toward your chest and let the back of your neck lengthen.');
+X('neckext','Look up and back',20,0,null,'neck','','Slowly look up toward the ceiling, then return. Move only as far as is comfortable.');
+X('levator','Levator stretch',30,1,null,'neck,shoulders','','Turn your nose toward one armpit and gently lower your head. Use your hand for light pressure.');
+X('scalene','Front of neck stretch',30,1,null,'neck','','Hold your collarbone down with one hand, then tilt your head back and away from it.');
+X('neckiso','Neck isometric holds',30,0,null,'neck','','Press your palm into your forehead and resist with your neck. Hold, then repeat to each side.');
+// Shoulders
+X('sleeper','Sleeper stretch',30,1,'kneehug','shoulders','','Lie on your side with your bottom elbow bent to 90°. Gently press that forearm toward the floor.');
+X('behindback','Hands behind back',30,0,'chest','shoulders,chest','','Clasp your hands behind you, straighten your arms and lift them gently.');
+X('overhead','Overhead reach',30,0,'press','shoulders,upper','','Reach both arms overhead, interlace your fingers and push your palms toward the ceiling.');
+X('tricep','Overhead triceps stretch',30,1,'triceps','arms,shoulders','','Reach one arm overhead, bend the elbow and gently push it back with the other hand.');
+X('eagle','Eagle arms',30,1,'armcross','shoulders,upper','','Cross one arm under the other, wrap your forearms and lift your elbows.');
+X('pendulum','Arm pendulum',30,1,'row','shoulders','','Lean on a table with one hand. Let the other arm hang and swing it in small, easy circles.');
+X('ytw','Y-T-W raises',40,0,'raise','shoulders,upper','','Lift your arms into a Y, then a T, then a W, squeezing your shoulder blades each time.');
+X('wallangel','Wall angels',40,0,'press','shoulders,upper','wall','Back, head and arms against a wall. Slide your arms up and down slowly.');
+X('puppy','Puppy pose',40,0,'childpose','shoulders,upper,chest','','From hands and knees, walk your hands forward and lower your chest, hips high.');
+X('passthru','Band pass-throughs',30,0,'press','shoulders,chest','band','Hold a band or towel wide. Lift it overhead and behind you, then back. Go wider if needed.');
+X('towelsh','Towel shoulder stretch',30,1,'triceps','shoulders,arms','strap','Hold a towel behind your back, one hand high, one low. Gently walk your hands closer.');
+X('scapsq','Shoulder blade squeezes',30,0,'row','upper,shoulders','','Pull your shoulder blades back and down, hold for 3 seconds, release. Repeat.');
+X('extrot','Band external rotation',30,1,'curl','shoulders','band','Elbow at your side, bent 90°. Rotate your forearm out against the band, slowly.');
+X('armswing','Arm swings',30,0,'armcircle','chest,shoulders','','Swing your arms open wide, then cross them in front. Easy and loose.');
+// Chest
+X('cornerchest','Corner chest stretch',30,0,'chest','chest,shoulders','wall','Forearms on the two walls of a corner. Lean in gently until your chest opens.');
+X('floorchest','Lying chest opener',30,1,'cobra','chest,shoulders','','Lie face down with one arm out to the side. Roll gently toward that arm to open the chest.');
+X('pecwall','Straight-arm wall stretch',30,1,'chest','chest,arms','wall','Palm on a wall behind you at shoulder height, arm straight. Turn your body away.');
+X('towelopen','Supported chest opener',60,0,'breathe','chest,upper','','Lie back over a rolled towel placed along your spine. Let your arms rest open.');
+X('cactus','Cactus arms',30,0,'press','chest,shoulders','','Arms in a goalpost shape. Squeeze them back gently and open your chest.');
+// Upper back
+X('sidechild','Side child’s pose',30,1,'childpose','upper,shoulders','','From child’s pose, walk both hands to one side to stretch along your ribs.');
+X('tspine','T-spine rotation on all fours',30,1,'catcow','upper','','On hands and knees with one hand behind your head. Rotate the elbow down, then up to the ceiling.');
+X('sphinx','Sphinx',40,0,'cobra','lowback,upper,core','','Lie face down, propped on your forearms. Relax your belly and breathe.');
+X('latwall','Lat stretch at a counter',30,1,'downdog','upper,shoulders','','Hands on a counter, step back and sink your hips back until your sides stretch.');
+X('seatedtwist','Seated twist',30,1,'seated','upper,lowback','','Sit tall, cross one leg over the other and rotate toward it, hand behind you.');
+X('selfhug','Self-hug stretch',30,0,'armcross','upper','','Wrap your arms around yourself and round your upper back. Breathe into your shoulder blades.');
+X('deadhang','Dead hang',20,0,'pull','shoulders,upper,arms','bar','Hang from a pull-up bar with relaxed shoulders. Keep your toes on a box if you need.');
+// Arms & wrists
+X('wristflex','Wrist flexor stretch',30,1,'wrist','arms','','Arm straight, palm up. Gently pull your fingers back with the other hand.');
+X('wristext','Wrist extensor stretch',30,1,'wrist','arms','','Arm straight, palm down. Gently press the back of your hand toward you.');
+X('wristcircles','Wrist circles',20,0,'wrist','arms','','Interlace your fingers and roll your wrists in circles, both directions.');
+X('prayer','Prayer stretch',30,0,'chest','arms','','Palms together in front of your chest. Lower your hands slowly until you feel a stretch.');
+X('bicepwall','Biceps wall stretch',30,1,'chest','arms,chest','wall','Palm on a wall behind you, thumb pointing down. Turn away gently.');
+X('fingers','Finger spreads',20,0,'wrist','arms','','Spread your fingers wide and hold, then make a soft fist. Repeat.');
+X('kneelwrist','Kneeling wrist stretch',30,0,'catcow','arms','','On hands and knees, turn your fingers back toward your knees and lean back gently.');
+// Lower back
+X('supinetwist','Lying twist',40,1,'supinetwist','lowback,hips,upper','','On your back, let both knees fall to one side. Keep your shoulders down.');
+X('doubleknee','Both knees to chest',40,0,'happybaby','lowback,glutes','','On your back, hug both knees in and rock gently side to side.');
+X('pelvictilt','Pelvic tilts',40,0,'bridge','lowback,core','','On your back with knees bent. Gently flatten, then arch, your lower back.');
+X('backbend','Standing back bend',20,0,'sidebend','lowback,core','','Hands on your lower back. Lean back gently and look up. Small range.');
+X('wipers','Windshield wipers',40,0,'supinetwist','lowback,hips','','On your back, knees bent and feet wide. Rock both knees side to side.');
+X('childwide','Wide-knee child’s pose',40,0,'childpose','lowback,hips,upper','','Knees wide, big toes together. Sink your hips back and reach forward.');
+X('pressup','Prone press-up',30,0,'cobra','lowback','','Face down, hands under your shoulders. Press up only as far as is comfortable; hips stay down.');
+// Core
+X('crescentside','Standing crescent',30,1,'sidebend','core,upper','','Arms overhead, palms together. Lean to one side in a long curve.');
+X('plank','Forearm plank',30,0,'pushup','core','','Elbows under shoulders, body in a straight line. Squeeze your glutes and breathe.');
+X('sideplank','Side plank',20,1,'pushup','core','','On one forearm, lift your hips into a straight line. Knees down is fine.');
+X('hollow','Hollow hold',20,0,'core','core','','On your back, press your lower back down and lift your shoulders and legs a little.');
+X('pallof','Band Pallof press',30,1,'press','core','band','Band to one side at chest height. Press it straight out and resist the twist.');
+X('bearhold','Bear hold',30,0,'catcow','core,shoulders','','On hands and toes, lift your knees an inch off the floor. Hold and breathe.');
+// Hips
+X('pigeon','Pigeon pose',45,1,'pigeon','hips,glutes','','Front shin across your body, back leg long. Settle your hips down and lean forward if it feels good.');
+X('lizard','Lizard lunge',40,1,'lowlunge','hips,quads','','Low lunge with both hands inside your front foot. Let your hips sink.');
+X('lowlunge','Low lunge',30,1,'lowlunge','hips,quads','','Back knee down, front knee over the ankle. Sink your hips forward and lift your chest.');
+X('frog','Frog stretch',40,0,'childpose','hips','','On forearms and knees, slide your knees wide. Rock your hips back slowly.');
+X('happybaby','Happy baby',40,0,'happybaby','hips,lowback','','On your back, hold the outsides of your feet and let your knees drop toward your armpits.');
+X('nineninety','90/90 hip switches',40,0,'seated','hips','','Sit with both knees bent to 90°, one in front and one to the side. Rotate your knees to switch sides.');
+X('standfig4','Standing figure-4',30,1,'balance','hips,glutes,balance','','Cross one ankle over the other knee and sit back like into a chair. Hold a wall for balance.');
+X('cossack','Cossack squat',40,0,'squat','hips,hams','','Wide stance. Shift side to side into one bent knee, the other leg straight.');
+X('sumosquat','Wide squat hold',30,0,'squat','hips,quads','','Feet wide, toes out. Sink down and gently press your knees out with your elbows.');
+X('hipcars','Hip circles on one leg',40,1,'balance','hips,balance','','Hold a wall. Lift one knee and draw the biggest slow circle you can with it.');
+X('couch','Couch stretch',40,1,'hipflexor','quads,hips','wall','Back knee near a wall, shin up the wall, front foot down. Squeeze your glute and lift your chest.');
+X('adductor','Kneeling adductor rock',40,1,'catcow','hips','','On hands and knees, straighten one leg out to the side. Rock your hips back.');
+X('sidelunge','Side lunge stretch',30,1,'squat','hips,hams','','Step wide and bend one knee, keeping the other leg straight. Feel the inner thigh.');
+X('hydrant','Fire hydrants',30,1,'catcow','hips,glutes','','On hands and knees, lift one bent knee out to the side, then lower. Slow and controlled.');
+X('clamshell','Clamshells',30,1,'kneehug','glutes,hips','','Lie on your side, knees bent. Lift your top knee while your feet stay together.');
+X('opengate','Open the gate',30,1,'balance','hips,balance','','Lift your knee in front, rotate it out to the side and lower. Reverse halfway.');
+X('spiderman','Spiderman lunge',30,1,'lowlunge','hips','','From a plank, step one foot outside your hand. Hold, then switch.');
+X('lateralswing','Side leg swings',30,1,'legswing','hips','','Face a wall and swing one leg side to side across your body.');
+// Glutes
+X('seatfig4','Seated figure-4',30,1,'chairsit','glutes,hips','chair','Sit tall, cross one ankle over the other knee and lean forward gently.');
+X('kneecross','Knee to opposite shoulder',30,1,'kneehug','glutes,hips','','On your back, pull one knee toward the opposite shoulder.');
+X('singlebridge','Single-leg bridge',30,1,'bridge','glutes,hams,core','','One foot down, the other leg up. Lift your hips, then lower slowly.');
+X('donkey','Donkey kicks',30,1,'birddog','glutes','','On hands and knees, press one bent leg up toward the ceiling, then lower.');
+// Hamstrings
+X('seatfold','Seated forward fold',40,0,'seatfold','hams,lowback','','Sit with your legs straight. Hinge from your hips and reach toward your feet.');
+X('singleham','Single-leg seated stretch',30,1,'seatfold','hams','','One leg straight, the other foot against your thigh. Fold toward the straight leg.');
+X('supineham','Lying hamstring stretch',30,1,'kneehug','hams','strap','On your back, loop a towel around one foot and raise the straight leg.');
+X('standham','Standing hamstring stretch',30,1,'fold','hams','','Heel on a low step, leg straight. Hinge forward with a flat back.');
+X('halfsplit','Half split',30,1,'lowlunge','hams,calves','','From a low lunge, shift your hips back and straighten the front leg, toes up.');
+X('widefold','Wide-leg forward fold',40,0,'fold','hams,hips','','Feet wide. Hinge forward and rest your hands on the floor or your shins.');
+X('pyramid','Pyramid stretch',30,1,'fold','hams,calves','','Short split stance, both legs straight. Hinge over the front leg with a long back.');
+X('inchworm','Inchworms',40,0,'downdog','hams,core,shoulders','','Fold forward, walk your hands out to a plank, then walk your feet up to them.');
+X('goodmorning','Good mornings',30,0,'hinge','hams,lowback','','Hands behind your head, soft knees. Hinge forward with a flat back, then stand tall.');
+// Quads
+X('sidequad','Side-lying quad stretch',30,1,'quad','quads,hips','','Lie on your side and pull your top foot toward your glute.');
+X('pronequad','Lying quad stretch',30,1,'cobra','quads','','Face down, bend one knee and hold your foot. Hips stay on the floor.');
+X('kneelquad','Kneeling quad stretch',30,1,'hipflexor','quads,hips','','In a kneeling lunge, reach back for your back foot and pull it gently in.');
+X('sitback','Kneeling sit-back',40,0,'childpose','quads,feet','','Kneel and sit back on your heels. Put a pillow behind your knees if they need it.');
+// Calves & ankles
+X('dogpedal','Downward dog pedal',30,0,'downdog','calves,hams','','In downward dog, bend one knee and press the other heel down. Switch slowly.');
+X('soleus','Bent-knee calf stretch',30,1,'calfwall','calves','wall','Like a calf stretch, but bend your back knee. You’ll feel it lower in the calf.');
+X('stepcalf','Step calf drop',30,1,'calf','calves','','Stand on a step on the balls of your feet. Lower one heel below the step.');
+X('anklecircles','Ankle circles',30,1,'balance','calves,feet','','Lift one foot and draw slow circles with your toes, both directions.');
+X('kneewall','Knee-to-wall ankle stretch',30,1,'calfwall','calves','wall','Foot a few inches from a wall. Drive your knee toward the wall, heel down.');
+X('shin','Shin stretch',30,1,'quad','calves,feet','','Point your toes behind you and press the top of your foot gently toward the floor.');
+X('toeraise','Toe raises',30,0,'calf','calves,feet,balance','','Rock back on your heels and lift your toes. Slow and controlled.');
+X('heelwalk','Heel walks',30,0,'carry','calves,balance','','Walk on your heels with your toes lifted.');
+// Feet
+X('toestretch','Kneeling toe stretch',30,0,'childpose','feet','','Kneel with your toes tucked under and sit back gently. Short holds.');
+X('footroll','Foot roll with a ball',30,1,'chairsit','feet','ball','Roll a tennis ball under your foot from heel to toes.');
+X('toelifts','Toe lifts',30,0,'chairsit','feet','','Lift your big toe while the others stay down, then switch.');
+X('archlift','Arch lifts',30,0,'chairsit','feet','','Without curling your toes, lift the arch of your foot. Hold and release.');
+// Balance
+X('tandem','Tandem stand',30,0,'carry','balance','','Stand heel to toe, one foot right in front of the other. Hold a counter if needed.');
+X('legreach','Single-leg reach',30,1,'hinge','balance,hams','','Stand on one leg and hinge forward, reaching the other leg back. Go only as far as you’re steady.');
+X('clock','Clock reaches',40,1,'balance','balance,hips','','Stand on one leg and tap the other foot forward, to the side, and behind you.');
+X('tree','Tree pose',30,1,'balance','balance,hips','','Stand on one leg and rest the other foot on your calf or thigh, not on the knee.');
+X('sidestep','Side steps',40,0,'carry','balance,hips','','Step sideways across the room and back, toes pointing forward.');
+X('weightshift','Weight shifts',30,0,'carry','balance','','Feet hip-width. Shift your weight slowly side to side, then front to back.');
+X('legraise','Standing leg lifts',30,1,'balance','balance,glutes','chair','Hold a chair. Lift one straight leg out to the side, then behind you.');
+// Chair
+X('chairtwist','Seated chair twist',30,1,'chairsit','upper,lowback','chair','Sit tall, turn toward one side and hold the back of the chair.');
+X('chaircat','Seated cat-cow',40,0,'chairsit','upper,lowback','chair','Hands on your knees. Round your back, then lift your chest. Move with your breath.');
+X('chairham','Seated hamstring stretch',30,1,'chairfold','hams','chair','Sit near the edge, one leg straight with the heel down. Lean forward with a flat back.');
+X('chairside','Seated side bend',30,1,'chairsit','core,upper','chair','Reach one arm overhead and lean to the side.');
+X('chairfold','Seated fold',40,0,'chairfold','lowback,upper','chair','Feet wide. Fold forward and let your arms hang toward the floor.');
+X('chairmarch','Seated march',40,0,'chairsit','hips,core','chair','Sit tall and lift your knees one at a time.');
+X('chairankle','Seated ankle pumps',30,0,'chairsit','calves,feet','chair','Point and flex your feet, one or both at a time.');
+X('chairreach','Seated overhead reach',30,0,'chairsit','shoulders,upper','chair','Sit tall and reach both arms up as you breathe in.');
+X('chairkick','Seated knee extensions',30,1,'chairsit','quads','chair','Straighten one knee, hold for a breath, then lower.');
+// Foam rolling
+X('rollupper','Foam roll: upper back',45,0,'rollback','upper','roller','Roller under your shoulder blades, hands behind your head. Roll slowly up and down.');
+X('rolllats','Foam roll: lats',30,1,'rollback','upper,shoulders','roller','Lie on your side with the roller under your armpit. Roll a few inches down your side.');
+X('rollquads','Foam roll: quads',45,0,'rollquad','quads','roller','Face down on your forearms, roller under your thighs. Roll from hip to just above the knee.');
+X('rollit','Foam roll: outer thigh',30,1,'rollquad','quads,hips','roller','Side-lying on the roller, top foot on the floor in front for support. Roll gently.');
+X('rollham','Foam roll: hamstrings',40,0,'rollcalf','hams','roller','Sit with the roller under your thighs, hands behind you. Roll from knee to glute.');
+X('rollcalf','Foam roll: calves',40,0,'rollcalf','calves','roller','Roller under your calves, lift your hips. Cross one leg over for more pressure.');
+X('rollglute','Foam roll: glutes',30,1,'rollcalf','glutes,hips','roller','Sit on the roller, cross one ankle over the other knee and lean into that side.');
+X('rolladd','Foam roll: inner thigh',30,1,'rollquad','hips','roller','Face down, one knee out to the side on the roller. Roll from knee toward hip.');
+X('rollchest','Foam roll: chest opener',60,0,'rollback','chest,upper','roller','Lie lengthwise on the roller, arms open wide, palms up. Breathe.');
+X('rollshin','Foam roll: shins',30,0,'rollquad','calves','roller','On hands and knees with the roller under your shins. Roll slowly.');
+// Yoga & flow
+X('sunreach','Sun salutation reach',30,0,'press','full,shoulders','','Reach up as you breathe in, fold forward as you breathe out. Flow with your breath.');
+X('plankdog','Plank to downward dog',40,0,'downdog','full,shoulders,hams','','Move slowly from plank back to downward dog and forward again.');
+X('crescent','Crescent lunge',30,1,'hipflexor','hips,quads,full','','Lunge with the back knee lifted and arms overhead. Sink your hips and stand tall.');
+X('warrior2','Warrior II',30,1,'squat','hips,quads,full','','Wide stance, front knee bent over the ankle, arms out long.');
+X('triangle','Triangle pose',30,1,'sidebend','hams,hips,core','','Wide stance, legs straight. Reach forward, then tip down toward your front shin.');
+X('lungetwist','Lunge with a twist',30,1,'wgs','hips,upper','','Low lunge, palms together at your chest. Twist toward your front knee.');
+X('garland','Yogi squat',40,0,'squat','hips,calves','','Feet wide, sink into a deep squat, palms together and elbows pressing your knees.');
+X('legswall','Legs up the wall',90,0,'happybaby','hams,lowback','wall','Lie near a wall and rest your legs up it. Close your eyes and breathe.');
+X('reclinebutterfly','Reclined butterfly',60,0,'happybaby','hips','','On your back, soles of the feet together, knees open. Let your arms relax out.');
+X('boxbreath','Box breathing',60,0,'breathe','full','','Breathe in for 4, hold for 4, out for 4, hold for 4.');
+X('bodyscan','Body scan',90,0,'breathe','full','','Lying down, relax one area at a time, from your toes up to your face.');
+// Dynamic & sport
+X('golfrot','Stick rotations',30,0,'twist','upper','','Hold a golf club or broomstick across your shoulders and rotate side to side.');
+X('lungereach','Reverse lunge with reach',40,0,'lunge','hips,quads,full','','Step back into a lunge and reach both arms overhead. Alternate sides.');
+X('kneehugwalk','Walking knee hugs',40,0,'balance','hips,glutes,balance','','Walk forward, hugging one knee to your chest with each step.');
+X('buttkick','Butt kicks',30,0,'carry','quads','','Jog or march in place, bringing your heels toward your glutes.');
+X('highknee','Easy high knees',30,0,'carry','hips,full','','March or jog in place, lifting your knees.');
+X('stepjacks','Step jacks',30,0,'press','full','','Step out side to side as you raise your arms. Jump if you want more.');
+
+const R2 = (id, name, desc, keys, cat) => ({id, name, desc, cat:cat || 'mobility', steps:keys.map(k => Array.isArray(k) ? stp(k[0], k[1]) : stp(k))});
+ROUTINES.push(
+  R2('mob-full15','Full body stretch','Head to toe: spine, hips, hamstrings, shoulders and neck. The classic.', ['catcow','downdog','wgs','lowlunge','halfsplit','pigeon','seatfold','butterfly','supinetwist','sphinx','childs','armcross','tricep','neck',['breathe',45]]),
+  R2('mob-lower','Lower body stretch','Hips, hamstrings, quads and calves. Great after leg day or a run.', ['lowlunge','halfsplit','pigeon','figure4','frog','supineham','sidequad','soleus','happybaby','childwide']),
+  R2('mob-upper','Upper body stretch','Neck, shoulders, chest, arms and upper back.', ['neck','levator','armcross','tricep','eagle','behindback','chest','puppy','thread','sphinx','latwall','wristflex']),
+  R2('mob-neck','Neck & shoulders','Five quick minutes for a stiff neck and tight shoulders.', ['neckrot','neck','levator','chin','shrugs','armcross','scapsq']),
+  R2('mob-lowback','Lower back care','Gentle floor moves for a stiff lower back. Slow and easy.', ['pelvictilt','doubleknee','wipers','supinetwist','kneehug','happybaby','catcow','childwide','sphinx','bridge','childs',['breathe',45]]),
+  R2('mob-postride','Post-ride stretch','Quick stretch after cycling or the bike: quads, hips, hamstrings and chest.', ['quad','hipflexor','standham','calf','chest','fold']),
+  R2('mob-golf','Golf mobility','Rotation, hips and wrists for a freer swing. Before a round or on the range.', ['armcircles','golfrot','openbook','tspine','hipcars','lungetwist','latwall','standfig4','wristflex','wristext','twist']),
+  R2('mob-wrists','Wrists & forearms','For lifters, desk days and grippy sports.', ['wristcircles','wristflex','wristext','prayer','kneelwrist','fingers']),
+  R2('mob-yoga','Yoga flow','A slow, breath-led flow through classic poses.', ['sunreach','plankdog','crescent','warrior2','triangle','lungetwist','garland','cobra','childs','reclinebutterfly',['breathe',45]]),
+  R2('mob-deep','Deep stretch: long holds','Fewer stretches, longer holds. Settle in and let go.', [['childwide',90],['pigeon',90],['seatfold',90],['frog',90],['supinetwist',75],['happybaby',90],['puppy',60],['legswall',120],['bodyscan',120]]),
+  R2('mob-squat','Squat mobility','Ankles, hips and adductors for deeper, easier squats.', ['kneewall','garland','cossack','nineninety','adductor','frog','sumosquat','couch','pigeon','lizard','squathold']),
+  R2('mob-overhead','Overhead mobility','Shoulders and upper back for pressing and reaching overhead.', ['wallangel','latwall','puppy','thread','tspine','behindback','overhead','ytw','passthru']),
+  R2('mob-core','Core & stretch','Gentle core work mixed with stretches for a happier back.', ['pelvictilt','deadbug','birddog','plank','sideplank','hollow','bearhold','singlebridge','donkey','supinetwist','sphinx','childs']),
+  R2('mob-chair','Chair stretch','Everything from a chair. Great at work or if getting on the floor is hard.', ['chairreach','chairside','chaircat','chairtwist','neck','shrugs','chairmarch','chairkick','chairham','chairankle','seatfig4',['breathe',45]], 'gentle'),
+  R2('mob-balance2','Balance builder','Steady, standing balance practice. Keep a counter or chair close.', ['weightshift','tandem','tree','clock','sidestep','legraise','heelwalk','toeraise','anklecircles','march',['breathe',45]], 'gentle'),
+  R2('mob-feet','Feet & ankles','Happy feet: toes, arches, ankles and calves.', ['anklecircles','toelifts','archlift','footroll','toestretch','shin','calf','soleus'], 'gentle'),
+  R2('roll-full','Foam rolling: full body','Roll out legs, hips and back. Pause on tight spots and breathe.', ['rollcalf','rollham','rollquads','rollit','rollglute','rolladd','rollshin','rollupper','rolllats','rollchest','childs'], 'roll'),
+  R2('roll-lower','Foam rolling: legs & hips','Calves, shins, hamstrings, quads and hips.', ['rollcalf','rollshin','rollham','rollquads','rollit','rolladd','rollglute'], 'roll'),
+  R2('roll-upper','Foam rolling: chest & back','Upper back, lats and a chest opener.', ['rollupper','rolllats','rollchest','thread','childs'], 'roll'),
+  Object.assign(R2('warm-run','Pre-run warm-up','Get loose before a run or walk: legs, hips and calves.', [['march',30],['legswing',20],['lateralswing',20],['kneehugwalk',30],['buttkick',20],['opengate',20],['calfraise',20]], 'warm'), {warm:true})
+);
+for (const r of ROUTINES) { if (r.warm) r.cat = 'warm'; else if (!r.cat) r.cat = ['mob-balance'].includes(r.id) ? 'gentle' : 'mobility'; ROUT[r.id] = r; }
+const routineEq = r => [...new Set(r.steps.map(s => (SMETA[s.k] || {}).eq).filter(Boolean))];
+function myRoutines() { const list = (priv && priv.myRoutines) || []; for (const r of list) { r.cat = 'mymob'; r.mine = true; ROUT[r.id] = r; } return list; }
+
+/* -- Stretch library -- */
+let libArea = 'all', libEq = 'any', libQ = '', draftRoutine = null;
+function stretchRow(k, onTap, extra) {
+  const S = STRETCH[k], m = SMETA[k] || {areas:[]};
+  return h('div', {class:'srow'}, h('button', {class:'srow-main', on:{click:() => onTap(k)}},
+      h('div', {class:'sthumb'}, S[3] && DEMOS[S[3]] ? demoEl(S[3], 46, 1) : millGlyph('stone')),
+      h('div', {class:'grow'}, h('b', {text:S[0]}), h('span', {class:'small', text:m.areas.map(a => (AREAS.find(x => x[0] === a) || [, a])[1]).join(' · ') + (m.eq ? ' · ' + MEQ[m.eq] : '')})),
+      h('span', {class:'small', text:S[1] + 's' + (S[2] ? ' ×2' : '')})), extra || null);
+}
+function openStretchLib(opts = {}) {
+  const panel = $('sheetIn'); panel.replaceChildren(); $('sheet').hidden = false; $('sheet').classList.add('tall');
+  const list = h('div', {class:'slist'}), count = h('span', {class:'small'});
+  const draw = () => {
+    const q = keyOf(libQ);
+    const ks = Object.keys(STRETCH).filter(k => { const m = SMETA[k] || {areas:[], eq:''};
+      return (libArea === 'all' || m.areas.includes(libArea)) && (libEq === 'any' || (libEq === 'none' ? !m.eq : m.eq === libEq)) && (!q || keyOf(STRETCH[k][0] + ' ' + STRETCH[k][4]).includes(q)); })
+      .sort((a, b) => STRETCH[a][0].localeCompare(STRETCH[b][0]));
+    count.textContent = ks.length + ' stretch' + (ks.length === 1 ? '' : 'es');
+    list.replaceChildren(...(ks.length ? ks.map(k => stretchRow(k, k2 => openStretch(k2, opts),
+      draftRoutine ? h('button', {class:'sadd' + (draftRoutine.steps.some(s => s.k === k) ? ' on' : ''), 'aria-label':'Add to routine', text:draftRoutine.steps.some(s => s.k === k) ? '✓' : '+', on:{click:ev => { const b = ev.currentTarget; const i = draftRoutine.steps.findIndex(s => s.k === k); if (i >= 0) draftRoutine.steps.splice(i, 1); else draftRoutine.steps.push({k, secs:STRETCH[k][1]}); b.textContent = i >= 0 ? '+' : '✓'; b.classList.toggle('on', i < 0); bar(); }}}) : null)) : [h('p', {class:'empty', text:'No stretches match. Try another area or clear the search.'})]));
+  };
+  const search = h('input', {class:'txt', type:'search', placeholder:'Search stretches', value:libQ, on:{input:e => { libQ = e.target.value; draw(); }}});
+  const chips = (items, cur, set) => h('div', {class:'chiprow'}, ...items.map(([k, l]) => h('button', {class:'chip' + (cur() === k ? ' on' : ''), text:l, on:{click:ev => { set(k); ev.currentTarget.parentNode.querySelectorAll('.chip').forEach(c => c.classList.remove('on')); ev.currentTarget.classList.add('on'); draw(); }}})));
+  const barEl = h('div', {class:'buildbar'});
+  const bar = () => { if (!draftRoutine) { barEl.hidden = true; return; } barEl.hidden = false; const secs = routineSecs({steps:draftRoutine.steps});
+    barEl.replaceChildren(h('div', {class:'grow'}, h('b', {text:draftRoutine.steps.length + ' stretches · ~' + Math.max(0, Math.round(secs / 60)) + ' min'}), h('span', {class:'small', text:secs >= MOB_COUNT_SECS ? 'Counts toward your streak' : 'Add up to 10+ min to count toward your streak'})),
+      h('button', {class:'btn-acc', text:'Review', disabled:!draftRoutine.steps.length, on:{click:openRoutineBuilder}})); };
+  panel.append(h('div', {class:'grab'}), h('div', {class:'row between'}, h('div', {}, h('div', {class:'eyebrow', text:draftRoutine ? 'Build a routine · tap + to add' : 'Stretch library'}), h('h1', {style:'font-size:28px;margin:0', text:draftRoutine ? (draftRoutine.name || 'My routine') : 'Every stretch'})), h('button', {class:'btn-ghost', text:'✕', on:{click:() => { draftRoutine = null; closeSheet(true); }}})),
+    search, chips([['all','All'], ...AREAS], () => libArea, k => libArea = k),
+    chips([['any','Any equipment'], ['none','No equipment'], ...Object.entries(MEQ)], () => libEq, k => libEq = k),
+    count, list, barEl);
+  draw(); bar();
+}
+function openStretch(k, opts = {}) {
+  const S = STRETCH[k], m = SMETA[k] || {areas:[], eq:''}, back = () => openStretchLib(opts);
+  const panel = $('sheetIn'); panel.replaceChildren(); panel.scrollTop = 0;
+  const one = {id:'one-' + k, name:S[0], desc:'', steps:[stp(k)], cat:'mobility'};
+  panel.append(h('div', {class:'grab'}), h('button', {class:'link', style:'align-self:flex-start', text:'‹ All stretches', on:{click:back}}),
+    h('div', {class:'stdetail'}, S[3] && DEMOS[S[3]] ? demoEl(S[3], 200) : h('div', {class:'flowdemo nodemo'}, millGlyph('stone')),
+      h('h1', {style:'font-size:28px;margin:6px 0 0', text:S[0]}),
+      h('div', {class:'row', style:'gap:6px;flex-wrap:wrap;justify-content:center'}, ...m.areas.map(a => h('span', {class:'pill', text:(AREAS.find(x => x[0] === a) || [, a])[1]})), m.eq ? h('span', {class:'pill acc', text:'Needs: ' + MEQ[m.eq]}) : null),
+      h('p', {class:'flowcue', text:S[4]}),
+      h('p', {class:'small', text:'Hold ' + S[1] + ' seconds' + (S[2] ? ' on each side' : '') + '. Stretch to mild tension, never pain, and keep breathing.'})),
+    h('div', {class:'pd-actions'}, h('button', {class:'btn-acc', style:'padding:14px', text:'▶ Try it now', on:{click:() => { closeSheet(true); startFlow(one, {date:todayStr()}); }}}),
+      draftRoutine ? h('button', {class:'btn-line', text:draftRoutine.steps.some(s => s.k === k) ? '✓ In your routine' : '+ Add to my routine', on:{click:() => { if (!draftRoutine.steps.some(s => s.k === k)) draftRoutine.steps.push({k, secs:S[1]}); back(); }}})
+        : h('button', {class:'btn-line', text:'+ Start a routine with this', on:{click:() => { draftRoutine = {id:null, name:'', steps:[{k, secs:S[1]}]}; back(); }}}),
+      h('button', {class:'btn-ghost', text:'Back', on:{click:back}})));
+}
+function openRoutineBuilder() {
+  const d = draftRoutine; if (!d) return; const panel = $('sheetIn'); panel.replaceChildren(); panel.scrollTop = 0;
+  const nm = h('input', {class:'txt', maxlength:'40', placeholder:'Name it, e.g. My morning stretch', value:d.name || '', on:{input:e => d.name = e.target.value}});
+  const list = h('div', {class:'slist'}), tot = h('p', {class:'small'});
+  const draw = () => { const secs = routineSecs({steps:d.steps}); tot.textContent = d.steps.length + ' stretches · about ' + Math.max(1, Math.round(secs / 60)) + ' min' + (secs >= MOB_COUNT_SECS ? ' · counts toward your streak ✓' : '');
+    list.replaceChildren(...d.steps.map((s, i) => { const S = STRETCH[s.k];
+      const sel = h('select', {class:'txt mini', on:{change:e => { s.secs = Number(e.target.value); draw(); }}}, ...[20,30,40,45,60,90,120].map(v => h('option', {value:String(v), text:v + 's' + (S[2] ? ' each' : '')}))); sel.value = String(s.secs || S[1]);
+      return h('div', {class:'brow'}, h('span', {class:'bnum', text:String(i + 1)}), h('b', {class:'grow', text:S[0]}), sel,
+        h('button', {class:'fbtn sm', 'aria-label':'Move up', text:'↑', disabled:i === 0, on:{click:() => { d.steps.splice(i - 1, 0, d.steps.splice(i, 1)[0]); draw(); }}}),
+        h('button', {class:'fbtn sm', 'aria-label':'Remove', text:'✕', on:{click:() => { d.steps.splice(i, 1); draw(); }}})); })); };
+  panel.append(h('div', {class:'grab'}), h('div', {class:'eyebrow', text:d.id ? 'Edit your routine' : 'Your new routine'}), nm, tot, list,
+    h('button', {class:'add', text:'+ Add more stretches', on:{click:() => openStretchLib()}}),
+    h('div', {class:'pd-actions'},
+      h('button', {class:'btn-acc', style:'padding:14px', text:'Save routine', on:{click:async () => { if (!d.steps.length) return toast('Add at least one stretch');
+        const r = {id:d.id || 'my-' + Date.now().toString(36), name:(d.name || '').trim() || 'My stretch routine', desc:'Your own routine.', steps:d.steps.map(s => ({k:s.k, secs:s.secs}))};
+        const list2 = [...((priv.myRoutines) || []).filter(x => x.id !== r.id), r]; await savePrivate({myRoutines:list2}); syncSoon(); SINGLES_CACHE = null; myRoutines(); draftRoutine = null;
+        toast('Saved ' + r.name, true); if (view === 'lib') renderLib(); openRoutine(ROUT[r.id], {single:singles().find(x => x.id === r.id)}); checkBadges(false); }}}),
+      d.id ? h('button', {class:'link warn', text:'Delete this routine', on:{click:async ev => { const b = ev.currentTarget; if (b.dataset.arm !== '1') { b.dataset.arm = '1'; b.textContent = 'Tap again to delete'; return; }
+        await savePrivate({myRoutines:(priv.myRoutines || []).filter(x => x.id !== d.id)}); syncSoon(); delete ROUT[d.id]; SINGLES_CACHE = null; draftRoutine = null; closeSheet(true); if (view === 'lib') renderLib(); toast('Deleted', true); }}}) : null,
+      h('button', {class:'btn-ghost', text:'Cancel', on:{click:() => { draftRoutine = null; closeSheet(true); }}})));
+  draw();
+}
+function startBuild(r) { draftRoutine = r ? {id:r.mine ? r.id : null, name:r.mine ? r.name : r.name + ' (my version)', steps:r.steps.map(s => ({k:s.k, secs:s.secs || STRETCH[s.k][1]}))} : {id:null, name:'', steps:[]}; if (r) openRoutineBuilder(); else openStretchLib(); }
+
+const MD = (label, routine, byR) => ({label, kind:'mobility', routine, aim:'Follow-along stretching, about 10–12 minutes.', byWeek:byR ? byR.map(r => ({routine:r, label:ROUT[r].name, aim:ROUT[r].name + ': ' + ROUT[r].desc})) : undefined, exercises:[]});
 const CARDIO_PROGRAMS = [
   {id:'c25k', name:'Couch to 5K', cardioOnly:true, goal:'endurance', level:'beg', weeks:9, perWeek:0, minutes:30, equip:[], tags:['9 weeks','3 runs / wk','Beginner'], desc:'Go from walking to running 30 minutes (about a 5K) in 9 weeks with three short run-walk sessions a week. Slow is perfect.',
     notes:['Run at a pace where you could still talk in short sentences.','Repeat a week if it felt too hard. There’s no rush.','Good shoes matter more than speed. Rest days help your legs adapt.'],
@@ -3240,7 +3801,10 @@ const CARDIO_PROGRAMS = [
     notes:['Keep easy runs truly easy. Most of your running should feel relaxed.','The long run builds endurance; slow it down.','Week 4 and week 7 are lighter.'],
     days:{mon:{label:'Rest day', kind:'rest', aim:'', exercises:[]}, tue:{label:'Easy run', kind:'cardio', aim:'25 min easy.', byWeek:['25','30','30','25','35','35','30','30'].map(m => ({aim:m + ' min easy run.'})), exercises:[]}, wed:MOB,
       thu:{label:'Workout', kind:'cardio', aim:'', byWeek:['Warm-up, 6 × 1 min faster / 2 min easy, cool down.','Warm-up, 5 × 2 min faster / 2 min easy.','Warm-up, 15 min steady (comfortably hard), cool down.','Warm-up, 6 × 1 min faster / 2 min easy.','Warm-up, 4 × 4 min faster / 2 min easy.','Warm-up, 20 min steady, cool down.','Warm-up, 5 × 1 min faster / 2 min easy.','Easy 20 min with 4 short strides. Rest up for the long run!'].map(a => ({aim:a})), exercises:[]},
-      fri:{label:'Rest day', kind:'rest', aim:'', exercises:[]}, sat:{label:'Long run', kind:'cardio', aim:'', byWeek:['3.5 mi','4 mi','4.5 mi','3.5 mi','5 mi','5.5 mi','4 mi','6.2 mi: your 10K! 🏁'].map(a => ({aim:'Long run: ' + a + ' easy.'})), exercises:[]}, sun:{label:'Optional walk', kind:'rest', aim:'Optional 20–30 min walk.', exercises:[]}}}
+      fri:{label:'Rest day', kind:'rest', aim:'', exercises:[]}, sat:{label:'Long run', kind:'cardio', aim:'', byWeek:['3.5 mi','4 mi','4.5 mi','3.5 mi','5 mi','5.5 mi','4 mi','6.2 mi: your 10K! 🏁'].map(a => ({aim:'Long run: ' + a + ' easy.'})), exercises:[]}, sun:{label:'Optional walk', kind:'rest', aim:'Optional 20–30 min walk.', exercises:[]}}},
+  {id:'mobreset', name:'Mobility Reset', cardioOnly:true, mobOnly:true, goal:'healthy', level:'beg', weeks:4, perWeek:0, minutes:11, equip:[], tags:['4 weeks','5 sessions / wk','Follow-along'], desc:'Four weeks of short, guided stretching to loosen tight hips, back and shoulders and move better every day. Pairs well with any lifting or running plan.',
+    notes:['Every session is follow-along: press Start and the app times each stretch for you.','Stretch to mild tension, never pain. Breathe slowly.','Sessions of 10 minutes or more count toward your streak.','Have a joint injury or recent surgery? Check with your doctor or physical therapist first.'],
+    days:{mon:MD('Hips & lower back', 'mob-hips'), tue:MD('Shoulders & upper back', 'mob-shoulders'), wed:{label:'Rest day', kind:'rest', aim:'', exercises:[]}, thu:MD('Balance & steadiness', 'mob-balance'), fri:MD('Hips & lower back', 'mob-hips', ['mob-runner','mob-hips','mob-bedtime','mob-hips']), sat:MD('Bedtime wind-down', 'mob-bedtime'), sun:{label:'Rest day', kind:'rest', aim:'', exercises:[]}}}
 ];
 /* ---- Longer running programs (5K to marathon) ---- */
 const RD = (label, aims) => ({label, kind:'cardio', aim:aims[0], byWeek:aims.map(a => ({aim:a})), exercises:[]});
@@ -3296,7 +3860,7 @@ CARDIO_PROGRAMS.push(...RUN_PROGRAMS);
 { const ord = ['walk8','c25k','zone2','5kfast','run10k','10mile','half1','half2','mar1','mar2']; CARDIO_PROGRAMS.sort((a, b) => ord.indexOf(a.id) - ord.indexOf(b.id)); }
 const LIB = [...PROGRAMS.filter(p => p.id !== 'blank'), ...PRESETS, ...CARDIO_PROGRAMS];
 const ROWS = [
-  ['Cardio & running', p => !!p.cardioOnly], ['Build muscle', p => p.goal === 'muscle' && !p.cardioOnly], ['Get stronger', p => p.goal === 'strength' || p.id === 'hybrid'], ['Lean & conditioning', p => p.goal === 'lean' || p.goal === 'endurance'],
+  ['Mobility & stretching', p => !!p.mobOnly], ['Cardio & running', p => !!p.cardioOnly && !p.mobOnly], ['Build muscle', p => p.goal === 'muscle' && !p.cardioOnly], ['Get stronger', p => p.goal === 'strength' || p.id === 'hybrid'], ['Lean & conditioning', p => p.goal === 'lean' || p.goal === 'endurance'],
   ['Train at home', p => p.equip && p.equip.length && !p.equip.some(x => ['bb','cable','machine'].includes(x)) || (p.equip || []).join() === 'bw'], ['Beginner friendly', p => p.level === 'beg'], ['All programs', () => true]
 ];
 function progWeek(prog, date = todayStr()) { if (!prog || !prog.start) return null; return Math.floor((parseD(weekStart(date)) - parseD(weekStart(prog.start))) / 864e5 / 7) + 1; }
@@ -3304,7 +3868,7 @@ function phaseOf(prog, wk) { return prog && prog.phases && wk ? prog.phases.find
 function isDeload(prog, wk) { return !!(prog && prog.deloads && prog.deloads.includes(wk)); }
 function estMinutes(t) { if (!t || t.kind !== 'lift') return null; const s = (t.exercises || []).reduce((a, e) => a + (Number(e.sets) || 2) * 2.6 + (e.warmups || []).length * 1.3, 0); return Math.max(10, Math.round((s + 5) / 5) * 5); }
 function dayTpl(prog, d, k = 0) { const x = prog.days[d]; if (!x) return null; return x.alternate ? x.alternate[k % x.alternate.length] : x; }
-function equipChips(eq) { return (eq || []).map(x => h('span', {class:'pill', text:x === 'bw' ? 'Bodyweight' : EQ_NAME[x] || x})); }
+function equipChips(eq) { return (eq || []).map(x => h('span', {class:'pill', text:x === 'bw' ? 'Bodyweight' : EQ_NAME[x] || (typeof MEQ !== 'undefined' && MEQ[x]) || x})); }
 function progLen(p) { return p.weeks ? p.weeks + ' weeks' : 'Ongoing'; }
 
 /* ====== Home ====== */
@@ -3331,7 +3895,7 @@ function renderHome() {
     v.append(h('section', {class:'hero k-' + t.kind},
       h('div', {class:'meta'}, h('span', {class:'pill ' + (t.kind === 'cardio' ? 'cardio' : 'acc'), text:isToday ? (nw.started ? 'In progress' : 'Today') : 'Up next · ' + relD(nw.date)}), mins ? h('span', {class:'pill', text:'~' + mins + ' min'}) : null, t.exercises && t.exercises.length ? h('span', {class:'pill', text:t.exercises.length + ' exercises'}) : null),
       h('h1', {text:t.label}), t.aim ? h('p', {text:t.aim}) : null, t.kind === 'lift' ? h('div', {style:'margin-top:12px'}, exl) : null,
-      h('button', {class:'btn-acc startbtn', style:'margin-top:16px', on:{click:() => { setView('today'); go(nw.date); if (t.kind === 'lift' && nw.date === todayStr()) openGym(); }}}, svgPlay(), h('span', {text:isToday ? (t.kind === 'lift' ? (nw.started ? 'Clock back in' : 'Start') : 'Log cardio') : 'Preview workout'}))));
+      h('button', {class:'btn-acc startbtn', style:'margin-top:16px', on:{click:() => { setView('today'); go(nw.date); if (t.kind === 'lift' && nw.date === todayStr()) openGym(); if (t.kind === 'mobility' && nw.date === todayStr()) startFlow(ROUT[t.routine] || restRoutine(nw.date), {date:nw.date}); }}}, svgPlay(), h('span', {text:isToday ? (t.kind === 'lift' ? (nw.started ? 'Keep going' : 'Start') : t.kind === 'mobility' ? 'Start stretching' : 'Log cardio') : 'Preview workout'}))));
   } else { const solo = !prog.days || prog.id === 'blank';
     v.append(h('section', {class:'hero'}, h('h1', {text:solo ? 'Ready when you are' : 'Rest up'}), h('p', {text:solo ? 'Pick a single workout for today, or start a program for a full plan.' : 'Nothing planned in the next week. Enjoy the rest, or pick a single workout.'}),
       h('button', {class:'btn-acc startbtn', style:'margin-top:16px', on:{click:() => { libTab = 'single'; setView('lib'); }}}, svgPlay(), h('span', {text:'Pick a workout'})))); }
@@ -3357,7 +3921,7 @@ function renderHome() {
     const pct = prog.weeks && wk ? Math.min(100, Math.round(wk / prog.weeks * 100)) : null, done = prog.weeks && wk > prog.weeks;
     v.append(h('div', {class:'card tight'}, h('div', {class:'row between'}, h('div', {}, h('div', {class:'eyebrow', text:'Your program'}), h('h3', {text:prog.name || 'My program'})), h('span', {class:'pill acc', text:done ? 'Complete ✓' : prog.weeks ? 'Week ' + wk + ' of ' + prog.weeks : 'Week ' + (wk || 1)})),
       pct != null ? h('div', {class:'gbar', style:'height:8px'}, h('i', {style:`width:${pct}%`})) : null,
-      h('p', {class:'small', style:'margin:0', text:done ? 'You finished this program. Pick your next one in Programs.' : [ph ? ph.label + ' phase' : '', isDeload(prog, wk) ? 'Deload week' : '', pct != null ? Math.max(0, prog.weeks - wk) + ' week' + (prog.weeks - wk === 1 ? '' : 's') + ' to go' : ''].filter(Boolean).join(' · ')}),
+      h('p', {class:'small', style:'margin:0', text:done ? 'You finished this program. Pick your next one in Explore.' : [ph ? ph.label + ' phase' : '', isDeload(prog, wk) ? 'Deload week' : '', pct != null ? Math.max(0, prog.weeks - wk) + ' week' + (prog.weeks - wk === 1 ? '' : 's') + ' to go' : ''].filter(Boolean).join(' · ')}),
       h('div', {class:'row', style:'gap:16px;flex-wrap:wrap'}, h('button', {class:'link', text:'📅 Change my days', on:{click:() => changeMyDays()}}), h('button', {class:'link', text:'View schedule', on:{click:() => programDetail(prog, {current:true})}}))));
   }
   // 6. progress summary
@@ -3404,26 +3968,8 @@ function progCard(p, wide) {
   return h('button', {class:'pcard' + (wide ? ' wide' : '') + ' g-' + (p.goal || 'general'), on:{click:() => programDetail(p)}},
     h('div', {class:'pc-top'}, h('span', {class:'pill', text:(GOALS[p.goal] || ['Custom'])[0]}), cur ? h('span', {class:'pill acc', text:'Current'}) : null),
     h('b', {text:p.name}),
-    h('div', {class:'pc-stats'}, h('span', {}, h('em', {text:p.weeks ? String(p.weeks) : '∞'}), ' wks'), h('span', {}, h('em', {text:String(p.cardioOnly ? Object.values(p.days).filter(d => d.kind === 'cardio').length : (p.perWeek || '—'))}), p.cardioOnly ? (/walk|zone/i.test(p.id) ? ' sessions/wk' : ' runs/wk') : ' days/wk'), p.minutes ? h('span', {}, h('em', {text:String(p.minutes)}), ' min') : null),
+    h('div', {class:'pc-stats'}, h('span', {}, h('em', {text:p.weeks ? String(p.weeks) : '∞'}), ' wks'), h('span', {}, h('em', {text:String(p.mobOnly ? Object.values(p.days).filter(d => d.kind === 'mobility').length : p.cardioOnly ? Object.values(p.days).filter(d => d.kind === 'cardio').length : (p.perWeek || '—'))}), p.mobOnly ? ' sessions/wk' : p.cardioOnly ? (/walk|zone/i.test(p.id) ? ' sessions/wk' : ' runs/wk') : ' days/wk'), p.minutes ? h('span', {}, h('em', {text:String(p.minutes)}), ' min') : null),
     h('span', {class:'pc-sub', text:LEVELS[p.level] || 'Any level'}));
-}
-function renderLib() {
-  const v = $('v-lib'); const prog = profile.program || {}, wk = progWeek(prog);
-  const tabBtn = (k, l) => h('button', {role:'tab', 'aria-selected':String(libTab === k), text:l, on:{click:() => { libTab = k; renderLib(); window.scrollTo({top:0}); }}});
-  v.replaceChildren(h('div', {class:'vtop'}, h('div', {}, h('div', {class:'eyebrow', text:libTab === 'single' ? 'Pick and go' : 'Train with a plan'}), h('h1', {text:libTab === 'single' ? 'Single workouts' : 'Programs'}))),
-    h('div', {class:'libtabs', role:'tablist'}, tabBtn('programs', 'Programs'), tabBtn('single', 'Single workouts')));
-  if (libTab === 'single') { v.append(...singlesView()); return; }
-  if (prog.days) v.append(h('div', {class:'card'}, h('div', {class:'eyebrow', text:'Your current program'}), h('h3', {style:'font-size:24px', text:prog.name || 'My program'}),
-    h('div', {class:'row', style:'gap:6px;flex-wrap:wrap'}, h('span', {class:'pill acc', text:prog.weeks ? 'Week ' + Math.min(wk, prog.weeks) + ' of ' + prog.weeks : 'Week ' + (wk || 1)}), ...equipChips(prog.equip).slice(0, 3)),
-    prog.weeks ? h('div', {class:'gbar', style:'height:8px'}, h('i', {style:`width:${Math.min(100, Math.round(wk / prog.weeks * 100))}%`})) : null,
-    h('button', {class:'btn-acc', text:'📅 Change my days', on:{click:() => changeMyDays()}}), h('div', {class:'g2'}, h('button', {class:'btn-line', text:'View schedule', on:{click:() => programDetail(prog, {current:true})}}), h('button', {class:'btn-line', text:'Edit program', on:{click:() => setView('plan')}}))));
-  v.append(h('button', {class:'buildcta', on:{click:() => openBuilder()}}, h('span', {class:'eyebrow', text:'Personalized'}), h('b', {text:'Build my own program'}), h('span', {text:'Answer a few questions about your goal, schedule and equipment. Get a multi-week plan with phases and deload weeks.'}), h('span', {class:'cta', text:'Start ›'})));
-  { const nb = nextBlock(), bl = blocks(); v.append(h('button', {class:'card libcta', on:{click:() => openYear()}}, h('div', {class:'grow'}, h('div', {class:'eyebrow', text:'Calendar'}), h('b', {text:'Plan your year'}), h('p', {class:'small', style:'margin:0', text:bl.length ? bl.length + ' block' + (bl.length > 1 ? 's' : '') + ' scheduled' + (nb ? ' · next: ' + nb.label + ' on ' + shortD(nb.start) : '') : 'Line up programs back to back for the whole year. The app switches automatically.'})), h('span', {style:'font-size:24px;color:var(--faint)', text:'›'}))); }
-  v.append(h('button', {class:'card libcta', on:{click:() => openExPicker({})}}, h('div', {class:'grow'}, h('div', {class:'eyebrow', text:'Library'}), h('b', {text:'Exercise library'}), h('p', {class:'small', style:'margin:0', text:allExercises().length + ' exercises with form tips, demo videos, your bests and custom exercises.'})), h('span', {style:'font-size:24px;color:var(--faint)', text:'›'})));
-  for (const [title, fn] of ROWS) { const items = LIB.filter(fn); if (!items.length) continue;
-    if (title === 'All programs') { v.append(h('h3', {style:'margin-top:6px', text:title})); const g = h('div', {class:'pgrid'}, ...items.map(p => progCard(p, true))); v.append(g); continue; }
-    v.append(h('div', {class:'row between', style:'margin-top:6px'}, h('h3', {text:title}), h('span', {class:'small', text:items.length + ' programs'})), h('div', {class:'carousel'}, ...items.map(p => progCard(p))));
-  }
 }
 function programDetail(p, opts = {}) {
   const panel = $('sheetIn'); panel.replaceChildren(); $('sheet').hidden = false; $('sheet').classList.add('tall'); panel.scrollTop = 0;
@@ -3431,7 +3977,7 @@ function programDetail(p, opts = {}) {
   const wk = cur ? progWeek(p) : null;
   panel.append(h('div', {class:'grab'}),
     h('div', {class:'pd-hero g-' + (p.goal || 'general')}, h('div', {class:'row', style:'gap:6px;flex-wrap:wrap'}, h('span', {class:'pill', text:(GOALS[p.goal] || ['Custom'])[0]}), h('span', {class:'pill', text:LEVELS[p.level] || 'Any level'}), p.custom ? h('span', {class:'pill acc', text:'Built for you'}) : null), h('h1', {text:p.name}), p.desc ? h('p', {text:p.desc}) : null),
-    h('div', {class:'tiles'}, tile(p.weeks || '∞', 'Weeks'), (p.cardioOnly ? tile(Object.values(p.days).filter(d => d.kind === 'cardio').length, 'Cardio days / wk') : tile(p.perWeek || '—', 'Lift days / wk')), tile(p.minutes ? p.minutes : '—', 'Min / session')));
+    h('div', {class:'tiles'}, tile(p.weeks || '∞', 'Weeks'), (p.mobOnly ? tile(Object.values(p.days).filter(d => d.kind === 'mobility').length, 'Sessions / wk') : p.cardioOnly ? tile(Object.values(p.days).filter(d => d.kind === 'cardio').length, 'Cardio days / wk') : tile(p.perWeek || '—', 'Lift days / wk')), tile(p.minutes ? p.minutes : '—', 'Min / session')));
   if (p.notes && p.notes.length) panel.append(h('div', {class:'card tight'}, h('div', {class:'eyebrow', text:p.ai ? 'Coach\u2019s notes' : 'Notes'}), h('ul', {class:'pnotes'}, ...p.notes.map(n => h('li', {text:n})))));
   if (p.gentle) panel.append(h('p', {class:'small', text:'🐢 Gentle progression: weights go up only after you hit your reps two sessions in a row.'}));
   if (p.equip && p.equip.length) panel.append(h('div', {}, h('div', {class:'eyebrow', style:'margin-bottom:6px', text:'Equipment'}), h('div', {class:'row', style:'gap:6px;flex-wrap:wrap'}, ...equipChips(p.equip))));
@@ -3764,7 +4310,7 @@ function addBlockPicker() {
   const panel = $('sheetIn'); $('sheet').hidden = false; $('sheet').classList.add('tall');
   const saved = (priv.savedPlans || []);
   const card = (p, extra) => h('button', {class:'pcard wide g-' + (p.goal || 'general'), on:{click:() => blockForm(Object.assign({program:snapshot(p), weeks:p.weeks || 12, label:p.name}, extra || {}))}},
-    h('b', {text:p.name}), h('div', {class:'pc-stats'}, h('span', {}, h('em', {text:p.weeks ? String(p.weeks) : '12'}), ' wks'), h('span', {}, h('em', {text:String(p.cardioOnly ? Object.values(p.days).filter(d => d.kind === 'cardio').length : (p.perWeek || '—'))}), p.cardioOnly ? (/walk|zone/i.test(p.id) ? ' sessions/wk' : ' runs/wk') : ' days/wk')));
+    h('b', {text:p.name}), h('div', {class:'pc-stats'}, h('span', {}, h('em', {text:p.weeks ? String(p.weeks) : '12'}), ' wks'), h('span', {}, h('em', {text:String(p.mobOnly ? Object.values(p.days).filter(d => d.kind === 'mobility').length : p.cardioOnly ? Object.values(p.days).filter(d => d.kind === 'cardio').length : (p.perWeek || '—'))}), p.mobOnly ? ' sessions/wk' : p.cardioOnly ? (/walk|zone/i.test(p.id) ? ' sessions/wk' : ' runs/wk') : ' days/wk')));
   panel.replaceChildren(h('div', {class:'grab'}), h('div', {class:'row between'}, h('h1', {style:'font-size:30px', text:'Add a block'}), h('button', {class:'btn-ghost', text:'✕', on:{click:() => closeSheet(true)}})),
     profile.program && profile.program.days ? h('div', {}, h('div', {class:'eyebrow', style:'margin-bottom:6px', text:'Your current program'}), card(profile.program)) : null,
     saved.length ? h('div', {class:'view', style:'gap:8px'}, h('div', {class:'eyebrow', text:'My saved plans'}), h('div', {class:'pgrid'}, ...saved.map(p => card(p)))) : null,
@@ -3887,13 +4433,16 @@ function lifetime() {
   c.finished = fin; try { c.c25k = blocks().some(b => b.program && b.program.id === 'c25k' && blockEnd(b) < t) || (profile.program && profile.program.id === 'c25k' && progWeek(profile.program) > 9) ? 1 : 0; } catch { c.c25k = 0; } c.started = profile.program ? 1 : 0; c.custom = profile.program && (profile.program.custom || profile.program.ai) ? 1 : 0;
   try { c.planned = blocks().filter(b => !(b.program && b.program.off)).length; } catch { c.planned = 0; }
   const pp = P(); c.avatar = pp.avatar ? 1 : 0; c.crest = (pp.avatar && isCrest(pp.avatar.mill)) || (typeof myCrews !== 'undefined' && myCrews.some(x => x.emblem && isCrest(x.emblem.icon))) ? 1 : 0; c.logo = pp.logo && pp.logo !== 'classic' ? 1 : 0; c.themed = pp.accent && pp.accent !== 'fairway' ? 1 : 0;
+  { const ms = logs.filter(l => l.mobility && (l.mobility.sessions || []).length).map(l => l.date).sort(); const kinds = new Set(); myRoutines(); c.mob = 0; c.roll = 0; c.myr = ((priv && priv.myRoutines) || []).length; c.mobMin = 0; c.warm = 0; c.cool = 0; c.mobRun = 0; let run = 0, pv = null;
+    for (const l of logs) for (const x of ((l.mobility || {}).sessions || [])) { if (x.secs < 60) continue; const r = ROUT[x.id]; if (r && r.warm) c.warm++; else { c.mob++; kinds.add(x.id); } if (r && r.cat === 'roll') c.roll++; if (x.id === 'mob-cooldown') c.cool++; c.mobMin += x.secs / 60; }
+    for (const d of ms) { run = pv && addDays(pv, 1) === d ? run + 1 : 1; c.mobRun = Math.max(c.mobRun, run); pv = d; } c.mobMin = Math.round(c.mobMin); c.mobKinds = kinds.size; }
   c.reminders = typeof priv !== 'undefined' && priv && priv.reminders && priv.reminders.enabled ? 1 : 0;
   c.installed = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone ? 1 : 0;
   try { c.story = localStorage.getItem('ms_story') ? 1 : 0; c.coach = Number(localStorage.getItem('ms_coach_n') || 0); } catch { c.story = 0; c.coach = 0; }
   return c;
 }
 const kfmt = n => n >= 1e6 ? (n / 1e6).toFixed(n % 1e6 ? 1 : 0) + 'M' : n >= 1000 ? Math.round(n / 1000) + 'k' : String(Math.round(n));
-const BADGE_CATS = [['milestones','Milestones','punch'],['fuel','Fuel','pail'],['streaks','Streaks','stone'],['strength','Strength','anvil'],['volume','Volume','brick'],['cardio','Cardio','runner'],['shifts','Timing','whistle'],['programs','Programs','mill'],['body','Body check-ins','spool'],['social','Crew','hardhat'],['app','Make it yours','wrench'],['secret','Secret','bolt']];
+const BADGE_CATS = [['milestones','Milestones','punch'],['fuel','Fuel','pail'],['streaks','Streaks','stone'],['strength','Strength','anvil'],['volume','Volume','brick'],['cardio','Cardio','runner'],['mobility','Mobility','cr_knot'],['shifts','Timing','whistle'],['programs','Programs','mill'],['body','Body check-ins','spool'],['social','Crew','hardhat'],['app','Make it yours','wrench'],['secret','Secret','bolt']];
 const W = n => P().units === 'kg' ? Math.round(n / 2.2046 / 2.5) * 2.5 + ' kg' : n + ' lb';
 const VOLW = n => P().units === 'kg' ? kfmt(Math.round(n / 2.2046)) + ' kg' : kfmt(n) + ' lb';
 const B = (id, icon, name, cat, tier, desc, how, f) => ({id, icon, name, cat, tier, desc, how, f});
@@ -3958,6 +4507,18 @@ const BADGES = [
   B('reps10k','🔢','10,000 reps','volume','silver','10,000 reps completed','Complete 10,000 reps across all your sets.', c => [c.reps, 10000]),
   B('reps50k','🧮','50,000 reps','volume','legend','50,000 reps completed','Complete 50,000 reps across all your sets.', c => [c.reps, 50000]),
   // Cardio
+  B('mob1','🧘','Loosened up','mobility','bronze','First stretch session','Finish any follow-along mobility routine.', c => [c.mob, 1]),
+  B('mob10','🌿','Limber','mobility','bronze','10 stretch sessions','Finish 10 follow-along mobility routines.', c => [c.mob, 10]),
+  B('mob30','🦵','Loose hips','mobility','silver','30 stretch sessions','Finish 30 follow-along mobility routines.', c => [c.mob, 30]),
+  B('mob100','🏔️','Like water','mobility','gold','100 stretch sessions','Finish 100 follow-along mobility routines.', c => [c.mob, 100]),
+  B('mobmin','⏱️','Five hours supple','mobility','silver','300 minutes of mobility','Stretch for a total of 300 minutes.', c => [c.mobMin, 300]),
+  B('mobrun7','🔁','Daily stretch','mobility','silver','Stretch 7 days in a row','Do at least one mobility routine every day for a week.', c => [c.mobRun, 7]),
+  B('mobrun30','🏵️','Bendy month','mobility','gold','Stretch 30 days in a row','Do at least one mobility routine every day for 30 days.', c => [c.mobRun, 30]),
+  B('warm10','🔥','Warmed up','mobility','bronze','10 warm-ups','Do the follow-along warm-up before 10 lifting sessions.', c => [c.warm, 10]),
+  B('cool10','❄️','Cooled down','mobility','bronze','10 cooldowns','Do the follow-along cooldown after 10 workouts.', c => [c.cool, 10]),
+  B('roll10','🪵','Rolled out','mobility','bronze','10 foam rolling sessions','Finish 10 follow-along foam rolling routines.', c => [c.roll, 10]),
+  B('mybuild','🛠️','Your own flow','mobility','bronze','Build a stretch routine','Make your own routine from the stretch library.', c => [c.myr, 1]),
+  B('mobmix','🧭','Full range','mobility','silver','Try 6 different routines','Finish six different mobility routines.', c => [c.mobKinds, 6]),
   B('c1','👟','Lace up','cardio','bronze','First cardio session','Log your first run, walk, ride, row, swim or cardio class.', c => [c.cardio, 1]),
   B('cardio10','🏃','Engine builder','cardio','bronze','10 cardio sessions','Log 10 cardio sessions.', c => [c.cardio, 10]),
   B('c25','🚴','Cardio regular','cardio','silver','25 cardio sessions','Log 25 cardio sessions.', c => [c.cardio, 25]),
@@ -3990,7 +4551,7 @@ B('dt26','🗺️','Marathon, spread out','cardio','bronze','26.2 total miles','
   B('mon10','📯','Never skip Monday','shifts','bronze','10 Monday workouts','Log 10 workouts on a Monday.', c => [c.monday, 10]),
   B('mon52','🎺','Monday motivator','shifts','gold','52 Monday workouts','Log 52 Monday workouts. A year of strong starts.', c => [c.monday, 52]),
   // Programs
-  B('prog1','📜','Signed on','programs','bronze','Start a program','Choose a program in the Programs tab or build your own.', c => [c.started, 1]),
+  B('prog1','📜','Signed on','programs','bronze','Start a program','Choose a program in Explore or build your own.', c => [c.started, 1]),
   B('custom1','✏️','Blueprint','programs','bronze','Build your own program','Create a custom program with the program builder or the AI coach.', c => [c.custom, 1]),
   B('plan2','🗓️','Planner','programs','silver','Plan 2+ programs on your calendar','Use the year calendar to line up 2 or more program blocks.', c => [c.planned, 2]),
   B('finisher','🎓','Program finisher','programs','silver','Complete a full program','Reach the end of a program, training most of the planned weeks.', c => [c.finished, 1]),
@@ -4386,7 +4947,7 @@ function changeMyDays() {
 let libTab = 'programs', singleDate = null;
 const sx = (name, sets, aim) => ({name, sets, aim, warmups:[], weight:'', t:'i'});
 function libDay(id, d, k = 0) { const p = LIB.find(x => x.id === id), x = p && p.days[d]; if (!x) return null; return clone(x.alternate ? x.alternate[k % x.alternate.length] : x); }
-const SINGLE_CATS = [['full','Full body'],['upper','Upper body'],['lower','Lower body'],['steady','Strong & steady'],['core','Core & mobility'],['cardio','Cardio']];
+const SINGLE_CATS = [['full','Full body'],['upper','Upper body'],['lower','Lower body'],['steady','Strong & steady'],['mymob','Your stretch routines'],['mobility','Stretch & mobility'],['gentle','Gentle, seated & balance'],['roll','Foam rolling'],['warm','Warm-ups'],['core','Core'],['cardio','Cardio']];
 let SINGLES_CACHE = null;
 function singles() {
   if (SINGLES_CACHE) return SINGLES_CACHE;
@@ -4412,7 +4973,7 @@ function singles() {
       C:['Steady C · Everyday strength', 'Chair sit-to-stands, chest press, rows and lunges. Moves you use every day.']};
     ['A','B','C'].forEach((L, i) => ls[i] && S('steady-' + L, 'steady', ST[L][0], ST[L][1], ['db','band'], clone(ls[i]))); } catch {}
   S('core15','core','Core 15','Fifteen minutes for a stronger middle and a happier back.',['bw'], {kind:'lift', aim:'Move slowly and keep your back flat. Rest 30–45 s between sets.', exercises:[sx('Dead bug',3,'8 each side'), sx('Bird dog',3,'8 each side'), sx('Glute bridge',3,'12–15 reps'), sx('Side plank',2,'20–30 sec each side'), sx('Plank',2,'30–45 sec')]}, 15);
-  S('mobility','core','Mobility & balance','Loosen up your hips, back and shoulders, then practice balance. Good on rest days.',['bw'], {kind:'lift', aim:'Easy and controlled. Hold onto a counter for balance work if you need to.', exercises:[sx('Cat-cow',2,'8 slow reps'), sx('Thoracic rotation',2,'8 each side'), sx('Hip flexor stretch',2,'30 sec each side'), sx('Glute bridge',2,'10 reps'), sx('Single-leg stand',2,'20–30 sec each side'), sx('Heel-to-toe walk',2,'30 sec')]}, 20);
+  for (const r of [...ROUTINES, ...myRoutines()]) S(r.id === 'mob-balance' ? 'mobility' : r.id, r.cat, r.name, r.desc + (r.mine ? '' : ' Follow-along.'), routineEq(r).map(e => e === 'roller' ? 'roller' : e), {kind:'mobility', routine:r.id, aim:'Follow-along stretching, about ' + routineMin(r) + ' minutes.', exercises:[]}, routineMin(r));
   S('z2','cardio','Zone 2 · 30–45 min','Easy, steady effort: you can talk in full sentences. Walk, bike, row or jog.',[], card('Zone 2', '30–45 min at an easy, conversational pace (Zone 2).'), 40);
   S('walk','cardio','Brisk walk','A 30-minute walk at a pace that warms you up but still lets you chat.',[], card('Brisk walk', '30 min brisk walk. Easy to moderate effort.'), 30);
   S('easyrun','cardio','Easy run','Relaxed running you could keep going for a while.',[], card('Easy run', '25–35 min easy run at a conversational pace.'), 30);
@@ -4426,30 +4987,181 @@ function singleCard(s) {
   return h('button', {class:'pcard wide g-' + (s.cat === 'cardio' ? 'endurance' : s.cat === 'steady' ? 'healthy' : 'general'), on:{click:() => openSingle(s)}},
     h('div', {class:'pc-top'}, h('span', {class:'pill' + (s.cat === 'cardio' ? ' cardio' : ''), text:(SINGLE_CATS.find(c => c[0] === s.cat) || [, s.fromLog ? relD(s.id.slice(4)) : 'Yours'])[1]}), isFav(s) ? h('span', {class:'favstar', text:'★'}) : null),
     h('b', {text:s.name}),
-    h('div', {class:'pc-stats'}, s.tpl.kind === 'lift' ? h('span', {}, h('em', {text:String(s.tpl.exercises.length)}), ' exercises') : null, h('span', {}, h('em', {text:'~' + s.mins}), ' min')),
+    h('div', {class:'pc-stats'}, s.tpl.kind === 'lift' ? h('span', {}, h('em', {text:String(s.tpl.exercises.length)}), ' exercises') : s.tpl.kind === 'mobility' && ROUT[s.tpl.routine] ? h('span', {}, h('em', {text:String(ROUT[s.tpl.routine].steps.length)}), ' stretches') : null, h('span', {}, h('em', {text:'~' + s.mins}), ' min')),
     h('span', {class:'pc-sub', text:s.desc}));
 }
 function singlesView() {
   const out = [h('p', {class:'small', style:'margin:0', text:'One-off workouts. Pick one for today or any day. No program needed, and it won’t change your program.'})];
   const fv = favList(); if (fv.length) out.push(h('h3', {style:'margin-top:8px', text:'⭐ Your favorites'}), h('div', {class:'pgrid'}, ...fv.map(singleCard)));
   const rc = recentForRepeat(); if (rc.length) out.push(h('h3', {style:'margin-top:8px', text:'↻ Do one again'}), h('div', {class:'pgrid'}, ...rc.map(singleCard)));
-  for (const [k, title] of SINGLE_CATS) { const items = singles().filter(s => s.cat === k); if (!items.length) continue;
+  for (const [k, title] of SINGLE_CATS) { const items = singles().filter(s => s.cat === k); if (!items.length && !(k === 'mobility' && false)) continue;
+    if (k === 'mymob' || (k === 'mobility' && !myRoutines().length)) out.push(h('h3', {class:'mobh', style:'margin-top:8px', text:'🧘 Mobility & stretching'}), h('p', {class:'small', style:'margin:-4px 0 4px', text:Object.keys(STRETCH).length + ' stretches and ' + ROUTINES.filter(r => r.cat !== 'warm').length + ' follow-along routines. The app times each stretch and tells you when to switch sides. 10 minutes or more counts toward your streak.'}),
+      h('div', {class:'qgrid mobtools'}, h('button', {class:'qact', on:{click:() => { draftRoutine = null; openStretchLib(); }}}, h('span', {class:'qic', text:'📚'}), h('b', {text:'Stretch library'}), h('span', {class:'small', text:'Browse by body area'})),
+        h('button', {class:'qact', on:{click:() => startBuild(null)}}, h('span', {class:'qic', text:'🛠️'}), h('b', {text:'Build a routine'}), h('span', {class:'small', text:'Pick your own stretches'}))));
     out.push(h('h3', {style:'margin-top:8px', text:title}), h('div', {class:'pgrid'}, ...items.map(singleCard))); }
   return out;
 }
-function openSingle(s) {
+/* ====== v40: Explore tab (search, filter, sort) ====== */
+const LIBF0 = () => ({type:'all', time:'any', level:'any', days:'any', eq:'any', focus:'any', fav:false, sort:'rec'});
+let libF = {programs:LIBF0(), single:LIBF0(), stretch:LIBF0()}, libSearch = '';
+try { const s = JSON.parse(localStorage.getItem('ll_libf') || 'null'); if (s && s.programs) libF = {programs:Object.assign(LIBF0(), s.programs), single:Object.assign(LIBF0(), s.single), stretch:Object.assign(LIBF0(), s.stretch)}; } catch {}
+const saveLibF = () => { try { localStorage.setItem('ll_libf', JSON.stringify(libF)); } catch {} };
+const PROG_TYPES = [['all','All'], ['strength','Get stronger'], ['muscle','Build muscle'], ['lean','Lean & conditioning'], ['cardio','Cardio & running'], ['mobility','Mobility'], ['healthy','Healthy & steady']];
+const SINGLE_TYPES = [['all','All'], ['full','Full body'], ['upper','Upper body'], ['lower','Lower body'], ['steady','Strong & steady'], ['core','Core'], ['cardio','Cardio']];
+const STRETCH_TYPES = [['all','All'], ['mymob','Mine'], ['mobility','Stretch & mobility'], ['gentle','Gentle & seated'], ['roll','Foam rolling'], ['warm','Warm-ups']];
+const FOCUS = [['any','Any area'], ['neck','Neck'], ['shoulders','Shoulders'], ['back','Back'], ['hips','Hips'], ['legs','Legs'], ['feet','Feet & ankles'], ['balance','Balance'], ['full','Full body']];
+const FOCUS_AREAS = {neck:['neck'], shoulders:['shoulders','chest','arms'], back:['upper','lowback'], hips:['hips','glutes'], legs:['hams','quads','calves'], feet:['feet','calves'], balance:['balance'], full:['full']};
+const TIMES = [['any','Any length'], ['15','15 min or less'], ['30','30 min or less'], ['45','45 min or less'], ['long','Longer than 45']];
+const EQS = [['any','Any equipment'], ['none','No equipment'], ['home','Home gear'], ['gym','Full gym']];
+const SORTS = [['rec','Recommended'], ['short','Shortest first'], ['long','Longest first'], ['az','A–Z']];
+const progType = p => p.mobOnly ? 'mobility' : p.cardioOnly ? 'cardio' : p.goal === 'strength' || p.id === 'hybrid' ? 'strength' : p.goal === 'muscle' ? 'muscle' : p.goal === 'lean' || p.goal === 'endurance' ? 'lean' : 'healthy';
+const progDays = p => p.mobOnly ? Object.values(p.days).filter(d => d.kind === 'mobility').length : p.cardioOnly ? Object.values(p.days).filter(d => d.kind === 'cardio').length : (p.perWeek || DAYORDER.filter(d => p.days[d] && p.days[d].kind === 'lift').length);
+const GYM_ONLY = ['bb','cable','machine','treadmill','rower','bike'], ROUGH_EQ = ['roller','band','strap','bar','ball'];
+function eqLevel(eq) { eq = (eq || []).filter(x => x !== 'bw' && x !== 'wall' && x !== 'chair'); if (!eq.length) return 'none'; return eq.some(x => GYM_ONLY.includes(x)) ? 'gym' : 'home'; }
+function routineAreas(r) { const a = new Set(); for (const s of r.steps) for (const x of ((SMETA[s.k] || {}).areas || [])) a.add(x); return a; }
+function libItems(tab) {
+  if (tab === 'programs') return LIB.map(p => ({kind:'program', id:p.id, name:p.name, text:p.name + ' ' + (p.desc || '') + ' ' + (p.tags || []).join(' '), type:progType(p), mins:p.minutes || 0, level:p.level || 'any', days:progDays(p), eq:eqLevel(p.equip), card:w => progCard(p, w), p}));
+  const all = singles();
+  if (tab === 'single') return all.filter(s => !ROUT[s.tpl.routine] && s.tpl.kind !== 'mobility').map(s => ({kind:'single', id:s.id, name:s.name, text:s.name + ' ' + s.desc + ' ' + (s.tpl.exercises || []).map(e => e.name).join(' '), type:s.cat, mins:s.mins, eq:eqLevel(s.equip), fav:isFav(s), card:() => singleCard(s), s}));
+  myRoutines();
+  return all.filter(s => s.tpl.kind === 'mobility' && ROUT[s.tpl.routine]).map(s => { const r = ROUT[s.tpl.routine];
+    return {kind:'single', id:s.id, name:s.name, text:s.name + ' ' + s.desc + ' ' + r.steps.map(x => (STRETCH[x.k] || [''])[0]).join(' '), type:s.cat, mins:s.mins, eq:eqLevel(routineEq(r)), areas:routineAreas(r), fav:isFav(s), card:() => singleCard(s), s}; });
+}
+function libMatch(it, f, tab) {
+  if (f.type !== 'all' && it.type !== f.type) return false;
+  if (f.time !== 'any') { const m = it.mins || 0; if (f.time === 'long' ? m <= 45 : !m || m > Number(f.time)) return false; }
+  if (f.eq !== 'any') { const rank = {none:0, home:1, gym:2}; if (rank[it.eq] > rank[f.eq]) return false; }
+  if (tab === 'programs') { if (f.level !== 'any' && it.level !== f.level) return false; if (f.days !== 'any' && (f.days === '5' ? it.days < 5 : it.days !== Number(f.days))) return false; }
+  if (tab === 'stretch' && f.focus !== 'any' && !FOCUS_AREAS[f.focus].some(a => it.areas.has(a))) return false;
+  if (f.fav && !it.fav) return false;
+  return true;
+}
+function libSort(list, sort) {
+  const by = {short:(a, b) => (a.mins || 999) - (b.mins || 999), long:(a, b) => (b.mins || 0) - (a.mins || 0), az:(a, b) => a.name.localeCompare(b.name)}[sort];
+  return by ? [...list].sort(by) : list;
+}
+const libActive = (f, tab) => [f.type !== 'all', f.time !== 'any', f.eq !== 'any', tab === 'programs' && f.level !== 'any', tab === 'programs' && f.days !== 'any', tab === 'stretch' && f.focus !== 'any', f.fav].filter(Boolean).length;
+function filterChips(tab) {
+  const f = libF[tab], out = [], set = patch => { Object.assign(f, patch); saveLibF(); renderLib(); };
+  const lbl = (arr, v) => (arr.find(x => x[0] === v) || [, v])[1];
+  if (f.time !== 'any') out.push(['⏱ ' + lbl(TIMES, f.time), {time:'any'}]);
+  if (f.eq !== 'any') out.push(['🏋️ ' + lbl(EQS, f.eq), {eq:'any'}]);
+  if (tab === 'programs' && f.level !== 'any') out.push([LEVELS[f.level], {level:'any'}]);
+  if (tab === 'programs' && f.days !== 'any') out.push([(f.days === '5' ? '5+' : f.days) + ' days/wk', {days:'any'}]);
+  if (tab === 'stretch' && f.focus !== 'any') out.push(['🎯 ' + lbl(FOCUS, f.focus), {focus:'any'}]);
+  if (f.fav) out.push(['★ Favorites', {fav:false}]);
+  if (f.sort !== 'rec') out.push(['↕ ' + lbl(SORTS, f.sort), {sort:'rec'}]);
+  if (!out.length) return null;
+  return h('div', {class:'chiprow'}, ...out.map(([t, p]) => h('button', {class:'chip on x', text:t + '  ✕', 'aria-label':'Remove ' + t, on:{click:() => set(p)}})),
+    out.length > 1 ? h('button', {class:'chip', text:'Clear all', on:{click:() => set(Object.assign(LIBF0(), {type:f.type}))}}) : null);
+}
+function openLibFilters(tab) {
+  const f = Object.assign({}, libF[tab]); const panel = $('sheetIn'); panel.replaceChildren(); $('sheet').hidden = false; $('sheet').classList.remove('tall'); panel.scrollTop = 0;
+  const grp = (title, key, opts) => h('div', {class:'fgrp'}, h('span', {class:'flabel', text:title}), h('div', {class:'chipwrap'}, ...opts.map(([k, l]) => h('button', {class:'chip' + (String(f[key]) === k ? ' on' : ''), text:l, on:{click:ev => { f[key] = k; ev.currentTarget.parentNode.querySelectorAll('.chip').forEach(c => c.classList.remove('on')); ev.currentTarget.classList.add('on'); upd(); }}}))));
+  const go = h('button', {class:'btn-acc', style:'padding:15px'});
+  const upd = () => { const n = libItems(tab).filter(it => libMatch(it, f, tab)).length; go.textContent = 'Show ' + n + ' result' + (n === 1 ? '' : 's'); go.disabled = !n; };
+  go.addEventListener('click', () => { libF[tab] = f; saveLibF(); closeSheet(true); renderLib(); window.scrollTo({top:0}); });
+  panel.append(h('div', {class:'grab'}), h('div', {class:'row between'}, h('h2', {style:'margin:0', text:'Filter & sort'}), h('button', {class:'link', text:'Reset', on:{click:() => { Object.assign(f, LIBF0(), {type:f.type}); openLibFiltersReset(tab, f); }}})),
+    grp('Sort by', 'sort', SORTS),
+    tab === 'stretch' ? grp('Focus area', 'focus', FOCUS) : null,
+    grp('Session length', 'time', TIMES),
+    grp('Equipment I have', 'eq', EQS),
+    tab === 'programs' ? grp('Experience', 'level', [['any','Any level'], ['beg','Beginner'], ['int','Intermediate'], ['adv','Advanced']]) : null,
+    tab === 'programs' ? grp('Days per week', 'days', [['any','Any'], ['2','2'], ['3','3'], ['4','4'], ['5','5+']]) : null,
+    tab !== 'programs' ? h('div', {class:'fgrp'}, toggleRow('Only my favorites', 'Show only workouts you starred.', f.fav, v => { f.fav = v; upd(); })) : null,
+    h('p', {class:'small', text:'“Home gear” means dumbbells, kettlebells, bands, a bench or a foam roller. “No equipment” still allows a wall or chair.'}),
+    h('div', {class:'pd-actions'}, go, h('button', {class:'btn-ghost', text:'Cancel', on:{click:closeSheet}})));
+  upd();
+}
+function openLibFiltersReset(tab, f) { libF[tab] = f; saveLibF(); openLibFilters(tab); }
+function searchResults(q) {
+  const k = keyOf(q), out = [], hit = it => keyOf(it.text).includes(k);
+  const sec = (title, items) => { if (!items.length) return; out.push(h('div', {class:'row between', style:'margin-top:8px'}, h('h3', {text:title}), h('span', {class:'small', text:String(items.length)})), h('div', {class:'pgrid'}, ...items.slice(0, 24).map(it => it.card(true)))); };
+  sec('Programs', libItems('programs').filter(hit)); sec('Workouts', libItems('single').filter(hit)); sec('Stretch routines', libItems('stretch').filter(hit));
+  const st = Object.keys(STRETCH).filter(x => keyOf(STRETCH[x][0] + ' ' + STRETCH[x][4] + ' ' + ((SMETA[x] || {}).areas || []).join(' ')).includes(k)).sort((a, b) => STRETCH[a][0].localeCompare(STRETCH[b][0]));
+  if (st.length) out.push(h('div', {class:'row between', style:'margin-top:8px'}, h('h3', {text:'Stretches'}), h('span', {class:'small', text:String(st.length)})), h('div', {class:'slist'}, ...st.slice(0, 30).map(x => stretchRow(x, y => openStretch(y, {})))));
+  return out.length ? out : [h('div', {class:'empty', style:'padding:30px 10px;text-align:center'}, h('b', {text:'Nothing found for “' + q + '”'}), h('p', {class:'small', text:'Try a body part (hips, back), a goal (strength, 5K) or equipment (dumbbells).'}))];
+}
+function renderLib() {
+  if (libTab === 'programs' || !libF[libTab]) libTab = libF[libTab] ? libTab : 'programs';
+  const v = $('v-lib'), tab = libTab, f = libF[tab];
+  const tabBtn = (k, l) => h('button', {role:'tab', 'aria-selected':String(tab === k), text:l, on:{click:() => { libTab = k; renderLib(); window.scrollTo({top:0}); }}});
+  const search = h('input', {class:'txt libsearch', type:'search', placeholder:'Search programs, workouts, stretches', value:libSearch, 'aria-label':'Search'});
+  const body = h('div', {class:'view libbody'});
+  let tmr; search.addEventListener('input', e => { libSearch = e.target.value; clearTimeout(tmr); tmr = setTimeout(() => drawBody(), 150); });
+  const n = libActive(f, tab);
+  const types = tab === 'programs' ? PROG_TYPES : tab === 'single' ? SINGLE_TYPES : STRETCH_TYPES;
+  const controls = h('div', {class:'libctl'},
+    h('div', {class:'chiprow'}, ...types.filter(([k]) => k !== 'mymob' || myRoutines().length).map(([k, l]) => h('button', {class:'chip' + (f.type === k ? ' on' : ''), text:l, on:{click:() => { f.type = k; saveLibF(); renderLib(); }}}))),
+    h('div', {class:'row between', style:'align-items:center'}, h('span', {class:'small', id:'libCount'}), h('button', {class:'filtbtn' + (n - (f.type !== 'all' ? 1 : 0) + (f.sort !== 'rec' ? 1 : 0) ? ' on' : ''), on:{click:() => openLibFilters(tab)}}, h('span', {text:'⚙︎ Filter & sort'}), (n - (f.type !== 'all' ? 1 : 0) + (f.sort !== 'rec' ? 1 : 0)) ? h('em', {text:String(n - (f.type !== 'all' ? 1 : 0) + (f.sort !== 'rec' ? 1 : 0))}) : null)),
+    filterChips(tab));
+  v.replaceChildren(h('div', {class:'vtop'}, h('div', {}, h('div', {class:'eyebrow', text:'Programs · workouts · stretching'}), h('h1', {text:'Explore'}))),
+    search, h('div', {class:'libtabs three', role:'tablist'}, tabBtn('programs', 'Programs'), tabBtn('single', 'Workouts'), tabBtn('stretch', 'Stretch')), controls, body);
+  const drawBody = () => {
+    const q = libSearch.trim(); controls.hidden = !!q; v.querySelector('.libtabs').hidden = !!q;
+    if (q) { body.replaceChildren(...searchResults(q)); return; }
+    const items = libItems(tab).filter(it => libMatch(it, f, tab)), cnt = $('libCount');
+    if (cnt) cnt.textContent = items.length + ' ' + (tab === 'programs' ? 'program' : tab === 'single' ? 'workout' : 'routine') + (items.length === 1 ? '' : 's');
+    const curated = !libActive(f, tab) && f.sort === 'rec';
+    body.replaceChildren(...(curated ? curatedView(tab) : items.length ? [h('div', {class:'pgrid'}, ...libSort(items, f.sort).map(it => it.card(true)))] : [h('div', {class:'empty', style:'padding:30px 10px;text-align:center'}, h('b', {text:'No matches'}), h('p', {class:'small', text:'Loosen a filter or clear them all.'}), h('button', {class:'btn-line', text:'Clear filters', on:{click:() => { libF[tab] = LIBF0(); saveLibF(); renderLib(); }}}))]));
+  };
+  drawBody();
+}
+const narrowCard = s => { const c = singleCard(s); c.classList.remove('wide'); return c; };
+function curatedView(tab) {
+  const out = [];
+  if (tab === 'programs') {
+    const prog = profile.program || {}, wk = progWeek(prog);
+    if (prog.days) out.push(h('div', {class:'card'}, h('div', {class:'eyebrow', text:'Your current program'}), h('h3', {style:'font-size:24px', text:prog.name || 'My program'}),
+      h('div', {class:'row', style:'gap:6px;flex-wrap:wrap'}, h('span', {class:'pill acc', text:prog.weeks ? 'Week ' + Math.min(wk, prog.weeks) + ' of ' + prog.weeks : 'Week ' + (wk || 1)}), ...equipChips(prog.equip).slice(0, 3)),
+      prog.weeks ? h('div', {class:'gbar', style:'height:8px'}, h('i', {style:`width:${Math.min(100, Math.round(wk / prog.weeks * 100))}%`})) : null,
+      h('button', {class:'btn-acc', text:'📅 Change my days', on:{click:() => changeMyDays()}}), h('div', {class:'g2'}, h('button', {class:'btn-line', text:'View schedule', on:{click:() => programDetail(prog, {current:true})}}), h('button', {class:'btn-line', text:'Edit program', on:{click:() => setView('plan')}}))));
+    out.push(h('button', {class:'buildcta', on:{click:() => openBuilder()}}, h('span', {class:'eyebrow', text:'Personalized'}), h('b', {text:'Build my own program'}), h('span', {text:'Answer a few questions about your goal, schedule and equipment. Get a multi-week plan with phases and deload weeks.'}), h('span', {class:'cta', text:'Start ›'})));
+    const nb = nextBlock(), bl = blocks();
+    out.push(h('div', {class:'qgrid'}, h('button', {class:'qact', on:{click:() => openYear()}}, h('span', {class:'qic', text:'🗓️'}), h('b', {text:'Plan your year'}), h('span', {class:'small', text:bl.length ? bl.length + ' block' + (bl.length > 1 ? 's' : '') + (nb ? ' · next ' + shortD(nb.start) : '') : 'Line up programs back to back'})),
+      h('button', {class:'qact', on:{click:() => openExPicker({})}}, h('span', {class:'qic', text:'📖'}), h('b', {text:'Exercise library'}), h('span', {class:'small', text:allExercises().length + ' exercises with tips'}))));
+    for (const [title, fn] of ROWS) { if (title === 'All programs') continue; const items = LIB.filter(fn); if (!items.length) continue;
+      const tkey = {'Mobility & stretching':'mobility', 'Cardio & running':'cardio', 'Build muscle':'muscle', 'Get stronger':'strength', 'Lean & conditioning':'lean'}[title];
+      out.push(h('div', {class:'row between', style:'margin-top:6px'}, h('h3', {text:title}), tkey ? h('button', {class:'link', text:'See all ' + items.length + ' ›', on:{click:() => { libF.programs.type = tkey; saveLibF(); renderLib(); window.scrollTo({top:0}); }}}) : h('span', {class:'small', text:items.length + ' programs'})), h('div', {class:'carousel'}, ...items.map(p => progCard(p)))); }
+    out.push(h('button', {class:'btn-line', style:'margin-top:6px', text:'See all ' + LIB.length + ' programs', on:{click:() => { libF.programs.sort = 'az'; saveLibF(); renderLib(); window.scrollTo({top:0}); }}}));
+    return out;
+  }
+  if (tab === 'single') {
+    out.push(h('p', {class:'small', style:'margin:0', text:'One-off workouts. Pick one for today or any day. It won’t change your program.'}));
+    const fv = favList().filter(s => s.tpl.kind !== 'mobility'); if (fv.length) out.push(h('h3', {style:'margin-top:8px', text:'⭐ Your favorites'}), h('div', {class:'carousel'}, ...fv.map(narrowCard)));
+    const rc = recentForRepeat().filter(s => s.tpl.kind !== 'mobility'); if (rc.length) out.push(h('h3', {style:'margin-top:8px', text:'↻ Do one again'}), h('div', {class:'carousel'}, ...rc.map(narrowCard)));
+    for (const [k, title] of SINGLE_TYPES) { if (k === 'all') continue; const items = libItems('single').filter(it => it.type === k); if (!items.length) continue;
+      out.push(h('div', {class:'row between', style:'margin-top:8px'}, h('h3', {text:title}), h('button', {class:'link', text:'See all ' + items.length + ' ›', on:{click:() => { libF.single.type = k; saveLibF(); renderLib(); window.scrollTo({top:0}); }}})), h('div', {class:'carousel'}, ...items.map(it => narrowCard(it.s)))); }
+    return out;
+  }
+  out.push(h('p', {class:'small', style:'margin:0', text:Object.keys(STRETCH).length + ' stretches and ' + ROUTINES.filter(r => r.cat !== 'warm').length + ' follow-along routines. The app times each stretch and tells you when to switch sides. 10+ minutes in a day counts toward your streak.'}),
+    h('div', {class:'qgrid'}, h('button', {class:'qact', on:{click:() => { draftRoutine = null; openStretchLib(); }}}, h('span', {class:'qic', text:'📚'}), h('b', {text:'Stretch library'}), h('span', {class:'small', text:'Browse by body area'})),
+      h('button', {class:'qact', on:{click:() => startBuild(null)}}, h('span', {class:'qic', text:'🛠️'}), h('b', {text:'Build a routine'}), h('span', {class:'small', text:'Pick your own stretches'}))),
+    h('div', {class:'row between', style:'margin-top:8px'}, h('h3', {text:'🎯 By body area'})),
+    h('div', {class:'chipwrap'}, ...FOCUS.filter(([k]) => k !== 'any').map(([k, l]) => h('button', {class:'chip', text:l, on:{click:() => { libF.stretch.focus = k; saveLibF(); renderLib(); window.scrollTo({top:0}); }}}))));
+  const fv = favList().filter(s => s.tpl.kind === 'mobility'); if (fv.length) out.push(h('h3', {style:'margin-top:8px', text:'⭐ Your favorites'}), h('div', {class:'carousel'}, ...fv.map(narrowCard)));
+  const mr = (() => { const p = programById('mobreset'); return p ? progCard(p, true) : null; })();
+  for (const [k, title] of STRETCH_TYPES) { if (k === 'all') continue; const items = libItems('stretch').filter(it => it.type === k); if (!items.length) continue;
+    out.push(h('div', {class:'row between', style:'margin-top:8px'}, h('h3', {text:k === 'mymob' ? 'Your routines' : title}), h('button', {class:'link', text:'See all ' + items.length + ' ›', on:{click:() => { libF.stretch.type = k; saveLibF(); renderLib(); window.scrollTo({top:0}); }}})), h('div', {class:'carousel'}, ...items.map(it => narrowCard(it.s))));
+    if (k === 'mobility' && mr) out.push(h('h3', {style:'margin-top:8px', text:'📅 4-week program'}), mr); }
+  return out;
+}
+const programById = id => LIB.find(p => p.id === id);
+
+function openSingle(s, sched) {
+  if (s.tpl.kind === 'mobility' && !sched && ROUT[s.tpl.routine]) return openRoutine(ROUT[s.tpl.routine], {single:s});
   const panel = $('sheetIn'); panel.replaceChildren(); $('sheet').hidden = false; $('sheet').classList.add('tall'); panel.scrollTop = 0;
   const t = s.tpl, today = todayStr(); let date = singleDate && singleDate >= today ? singleDate : today;
   const di = h('input', {class:'txt', type:'date', min:today, value:date, on:{change:e => { if (e.target.value) { date = e.target.value; seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.k === date))); } }}});
   const seg = segCtl([[today, 'Today'], [addDays(today, 1), 'Tomorrow']], date, k => { date = k; di.value = k; });
   panel.append(h('div', {class:'grab'}),
     h('div', {class:'pd-hero g-' + (s.cat === 'cardio' ? 'endurance' : 'general')}, h('span', {class:'pill', text:s.fromLog ? 'Do it again' : 'Single workout'}), h('h1', {text:s.name}), h('p', {text:s.desc})),
-    h('div', {class:'tiles'}, t.kind === 'lift' ? tile(t.exercises.length, 'Exercises') : tile('Cardio', 'Type'), tile('~' + s.mins, 'Minutes'), tile(s.equip.length ? s.equip.length : '0', 'Equipment')),
+    h('div', {class:'tiles'}, t.kind === 'lift' ? tile(t.exercises.length, 'Exercises') : tile(t.kind === 'mobility' ? 'Stretch' : 'Cardio', 'Type'), tile('~' + s.mins, 'Minutes'), tile(s.equip.length ? s.equip.length : '0', 'Equipment')),
     s.equip.length ? h('div', {class:'row', style:'gap:6px;flex-wrap:wrap'}, ...equipChips(s.equip)) : null,
     t.aim ? h('p', {class:'small', text:t.aim}) : null,
     t.exercises.length ? h('div', {class:'card tight'}, h('div', {class:'fex'}, ...t.exercises.map(e => h('div', {}, h('b', {text:e.name}), h('span', {text:(e.sets || 2) + ' × ' + String(e.aim || '').replace(/ reps.*$/, '')}))))) : null,
     h('span', {class:'flabel', text:'When?'}), seg, di,
-    h('div', {class:'pd-actions'}, h('button', {class:'btn-acc', style:'padding:15px', text:'Do this workout', on:{click:() => pickSingle(s, date)}}),
+    h('div', {class:'pd-actions'}, h('button', {class:'btn-acc', style:'padding:15px', text:t.kind === 'mobility' ? 'Schedule it' : 'Do this workout', on:{click:() => pickSingle(s, date)}}),
       h('button', {class:'btn-line', text:isFav(s) ? '★ In your favorites' : '☆ Add to favorites', on:{click:async ev => { const b = ev.currentTarget; b.textContent = (await toggleFav(s)) ? '★ In your favorites' : '☆ Add to favorites'; if (view === 'lib') renderLib(); if (view === 'home') renderHome(); }}}),
       h('button', {class:'btn-ghost', text:'Close', on:{click:closeSheet}})));
 }
@@ -4461,6 +5173,7 @@ async function pickSingle(s, date) {
     if (date !== curDate) load(date);
     for (const e of fromTemplate(date, t).exercises) if (!state.exercises.some(x => keyOf(x.name) === keyOf(e.name))) state.exercises.push(e);
     if (t.kind === 'cardio') { state.showCardio = true; if (!state.cardio.type) state.cardio.type = t.ctype || guessCType(t); }
+    if (t.kind === 'mobility') state.routine = t.routine;
     setView('today'); touch(); render(); toast('Added ' + s.name + ' to ' + relD(date).toLowerCase(), true); return;
   }
   const sg = Object.assign({}, priv.singles || {}); for (const k of Object.keys(sg)) if (k < addDays(todayStr(), -14)) delete sg[k]; sg[date] = t;
@@ -4573,6 +5286,8 @@ function quickActions(easy, HV) {
 
 /* ====== v28: favorites and repeat ====== */
 function tplFromLog(l) {
+  if (!(l.exercises || []).some(e => e.name && e.name.trim()) && !nz(l.cardio && l.cardio.minutes) && l.mobility && l.mobility.sessions && l.mobility.sessions.length) { const x = l.mobility.sessions[l.mobility.sessions.length - 1];
+    return {label:x.name, kind:'mobility', routine:x.id, aim:'Follow-along stretching.', exercises:[]}; }
   if (l.kind === 'cardio' || !(l.exercises || []).some(e => e.name && e.name.trim())) { const c = l.cardio || {};
     return {label:l.label || 'Cardio', kind:'cardio', aim:l.aim || [ctName(c), c.minutes ? c.minutes + ' min' : '', c.distance ? c.distance + ' mi' : ''].filter(Boolean).join(' · '), exercises:[], ctype:c.type || ''}; }
   return {label:l.label || 'Workout', kind:'lift', aim:l.aim || '', exercises:l.exercises.filter(e => e.name && e.name.trim()).map(e => { const done = (e.sets || []).filter(hasR), reps = done.map(s => nz(s.r)).filter(Boolean);
@@ -4580,7 +5295,7 @@ function tplFromLog(l) {
 }
 function singleFromLog(l) {
   const tpl = tplFromLog(l), st = l.stats || computeStats(l);
-  return {id:'log-' + l.date, fromLog:true, cat:tpl.kind === 'cardio' ? 'cardio' : 'mine', name:l.label || 'Workout', desc:'Repeat of your workout from ' + shortD(l.date) + '.', equip:[], mins:st.minutes || (tpl.kind === 'cardio' ? nz(l.cardio && l.cardio.minutes) || 30 : estMinutes(tpl) || 40), tpl};
+  return {id:'log-' + l.date, fromLog:true, cat:tpl.kind === 'cardio' ? 'cardio' : tpl.kind === 'mobility' ? 'mobility' : 'mine', name:tpl.kind === 'mobility' ? tpl.label : l.label || 'Workout', desc:'Repeat of your workout from ' + shortD(l.date) + '.', equip:[], mins:st.minutes || (tpl.kind === 'cardio' ? nz(l.cardio && l.cardio.minutes) || 30 : estMinutes(tpl) || 40), tpl};
 }
 function favList() {
   return (priv.favs || []).map(f => f.tpl ? Object.assign({equip:[], cat:'mine', desc:'Your saved workout.'}, f) : singles().find(s => s.id === f.id)).filter(Boolean);
