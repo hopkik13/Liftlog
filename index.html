@@ -219,7 +219,9 @@ textarea{width:100%;min-height:76px;padding:10px 12px;border:1px solid var(--lin
 .filtbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:var(--s1);color:var(--ink);border-radius:999px;padding:8px 14px;font:700 13px/1 var(--body)}
 .filtbtn.on{border-color:var(--acc);color:var(--acc)}.filtbtn em{font-style:normal;background:var(--acc);color:var(--acc-ink);border-radius:999px;min-width:18px;height:18px;display:inline-grid;place-items:center;font-size:11px;padding:0 5px}
 .chipwrap{display:flex;flex-wrap:wrap;gap:6px}.fgrp{display:flex;flex-direction:column;gap:6px;margin-top:6px}
-.chip.x{padding-right:10px}.libbody{gap:10px}
+.chip.x{padding-right:10px}
+.stytag{font-size:12px;font-weight:700;color:var(--acc);letter-spacing:.01em}
+.donechk{width:22px;height:22px;border-radius:50%;background:var(--acc);color:var(--acc-ink);display:inline-grid;place-items:center;font-size:12px;font-weight:800}.libbody{gap:10px}
 .tapx{cursor:pointer}.mobtools .qact{text-align:left}
 .gtop{display:flex;align-items:center;gap:10px}
 .gtop .clock{font-family:var(--display);font-size:20px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -2476,7 +2478,7 @@ function openFeedback(kind = 'idea') {
       try { await store.sendFeedback(k, t, {view, version:APP_VERSION, ua:navigator.userAgent.slice(0, 160), standalone:!!(window.matchMedia && matchMedia('(display-mode: standalone)').matches), w:innerWidth}); closeSheet(true); toast('Thanks! Feedback sent 🙌', true); }
       catch (err) { msg.className = 'msg err'; msg.textContent = /relation|does not exist/i.test(err.message) ? 'Feedback isn’t set up yet. Please try again later.' : err.message; b.disabled = false; b.textContent = 'Send'; } }}}), msg);
 }
-const APP_VERSION = 'v40';
+const APP_VERSION = 'v41';
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 let _lastTouch = 0; document.addEventListener('touchend', e => { const n = Date.now(); if (n - _lastTouch < 300 && !e.target.closest('input,textarea,select')) e.preventDefault(); _lastTouch = n; }, {passive:false});
 const PRIVACY_SECTIONS = [
@@ -3860,8 +3862,8 @@ CARDIO_PROGRAMS.push(...RUN_PROGRAMS);
 { const ord = ['walk8','c25k','zone2','5kfast','run10k','10mile','half1','half2','mar1','mar2']; CARDIO_PROGRAMS.sort((a, b) => ord.indexOf(a.id) - ord.indexOf(b.id)); }
 const LIB = [...PROGRAMS.filter(p => p.id !== 'blank'), ...PRESETS, ...CARDIO_PROGRAMS];
 const ROWS = [
-  ['Mobility & stretching', p => !!p.mobOnly], ['Cardio & running', p => !!p.cardioOnly && !p.mobOnly], ['Build muscle', p => p.goal === 'muscle' && !p.cardioOnly], ['Get stronger', p => p.goal === 'strength' || p.id === 'hybrid'], ['Lean & conditioning', p => p.goal === 'lean' || p.goal === 'endurance'],
-  ['Train at home', p => p.equip && p.equip.length && !p.equip.some(x => ['bb','cable','machine'].includes(x)) || (p.equip || []).join() === 'bw'], ['Beginner friendly', p => p.level === 'beg'], ['All programs', () => true]
+  ['Good for beginners', p => p.level === 'beg' && !p.mobOnly], ['Strength', p => progType(p) === 'strength'], ['Strength + cardio', p => progType(p) === 'hybrid'], ['Cardio & running', p => progType(p) === 'cardio'], ['Mobility', p => progType(p) === 'mobility'],
+  ['Train at home', p => p.equip && p.equip.length && !p.equip.some(x => ['bb','cable','machine'].includes(x)) || (p.equip || []).join() === 'bw'], ['All programs', () => true]
 ];
 function progWeek(prog, date = todayStr()) { if (!prog || !prog.start) return null; return Math.floor((parseD(weekStart(date)) - parseD(weekStart(prog.start))) / 864e5 / 7) + 1; }
 function phaseOf(prog, wk) { return prog && prog.phases && wk ? prog.phases.find(p => wk >= p.from && wk <= p.to) || null : null; }
@@ -3966,17 +3968,18 @@ function barChart(rows) {
 function progCard(p, wide) {
   const cur = profile && profile.program && profile.program.id === p.id;
   return h('button', {class:'pcard' + (wide ? ' wide' : '') + ' g-' + (p.goal || 'general'), on:{click:() => programDetail(p)}},
-    h('div', {class:'pc-top'}, h('span', {class:'pill', text:(GOALS[p.goal] || ['Custom'])[0]}), cur ? h('span', {class:'pill acc', text:'Current'}) : null),
+    h('div', {class:'pc-top'}, h('span', {class:'pill', text:p.mobOnly ? 'Mobility' : p.cardioOnly ? 'Cardio' : progType(p) === 'hybrid' ? 'Strength + cardio' : 'Strength'}), cur ? h('span', {class:'pill acc', text:'Current'}) : null),
     h('b', {text:p.name}),
+    progStyle(p) ? h('span', {class:'stytag', text:STYLES[progStyle(p)][0] + ' · ' + STYLES[progStyle(p)][1]}) : null,
     h('div', {class:'pc-stats'}, h('span', {}, h('em', {text:p.weeks ? String(p.weeks) : '∞'}), ' wks'), h('span', {}, h('em', {text:String(p.mobOnly ? Object.values(p.days).filter(d => d.kind === 'mobility').length : p.cardioOnly ? Object.values(p.days).filter(d => d.kind === 'cardio').length : (p.perWeek || '—'))}), p.mobOnly ? ' sessions/wk' : p.cardioOnly ? (/walk|zone/i.test(p.id) ? ' sessions/wk' : ' runs/wk') : ' days/wk'), p.minutes ? h('span', {}, h('em', {text:String(p.minutes)}), ' min') : null),
-    h('span', {class:'pc-sub', text:LEVELS[p.level] || 'Any level'}));
+    h('span', {class:'pc-sub', text:(LEVELS[p.level] || 'Any level') + ' · ' + {easy:'Easy', moderate:'Moderate', hard:'Hard'}[progIntensity(p)]}));
 }
 function programDetail(p, opts = {}) {
   const panel = $('sheetIn'); panel.replaceChildren(); $('sheet').hidden = false; $('sheet').classList.add('tall'); panel.scrollTop = 0;
   const cur = opts.current || (profile && profile.program && profile.program.id === p.id && !opts.preview);
   const wk = cur ? progWeek(p) : null;
   panel.append(h('div', {class:'grab'}),
-    h('div', {class:'pd-hero g-' + (p.goal || 'general')}, h('div', {class:'row', style:'gap:6px;flex-wrap:wrap'}, h('span', {class:'pill', text:(GOALS[p.goal] || ['Custom'])[0]}), h('span', {class:'pill', text:LEVELS[p.level] || 'Any level'}), p.custom ? h('span', {class:'pill acc', text:'Built for you'}) : null), h('h1', {text:p.name}), p.desc ? h('p', {text:p.desc}) : null),
+    h('div', {class:'pd-hero g-' + (p.goal || 'general')}, h('div', {class:'row', style:'gap:6px;flex-wrap:wrap'}, h('span', {class:'pill', text:progStyle(p) ? STYLES[progStyle(p)][0] + ' · ' + STYLES[progStyle(p)][1] : (GOALS[p.goal] || ['Custom'])[0]}), h('span', {class:'pill', text:LEVELS[p.level] || 'Any level'}), p.custom ? h('span', {class:'pill acc', text:'Built for you'}) : null), h('h1', {text:p.name}), p.desc ? h('p', {text:p.desc}) : null),
     h('div', {class:'tiles'}, tile(p.weeks || '∞', 'Weeks'), (p.mobOnly ? tile(Object.values(p.days).filter(d => d.kind === 'mobility').length, 'Sessions / wk') : p.cardioOnly ? tile(Object.values(p.days).filter(d => d.kind === 'cardio').length, 'Cardio days / wk') : tile(p.perWeek || '—', 'Lift days / wk')), tile(p.minutes ? p.minutes : '—', 'Min / session')));
   if (p.notes && p.notes.length) panel.append(h('div', {class:'card tight'}, h('div', {class:'eyebrow', text:p.ai ? 'Coach\u2019s notes' : 'Notes'}), h('ul', {class:'pnotes'}, ...p.notes.map(n => h('li', {text:n})))));
   if (p.gentle) panel.append(h('p', {class:'small', text:'🐢 Gentle progression: weights go up only after you hit your reps two sessions in a row.'}));
@@ -4985,7 +4988,7 @@ function singles() {
 }
 function singleCard(s) {
   return h('button', {class:'pcard wide g-' + (s.cat === 'cardio' ? 'endurance' : s.cat === 'steady' ? 'healthy' : 'general'), on:{click:() => openSingle(s)}},
-    h('div', {class:'pc-top'}, h('span', {class:'pill' + (s.cat === 'cardio' ? ' cardio' : ''), text:(SINGLE_CATS.find(c => c[0] === s.cat) || [, s.fromLog ? relD(s.id.slice(4)) : 'Yours'])[1]}), isFav(s) ? h('span', {class:'favstar', text:'★'}) : null),
+    h('div', {class:'pc-top'}, h('span', {class:'pill' + (s.cat === 'cardio' ? ' cardio' : ''), text:(SINGLE_CATS.find(c => c[0] === s.cat) || [, s.fromLog ? relD(s.id.slice(4)) : 'Yours'])[1]}), h('span', {class:'row', style:'gap:6px'}, doneSet().has(s.id) ? h('span', {class:'donechk', title:'Done before', text:'✓'}) : null, isFav(s) ? h('span', {class:'favstar', text:'★'}) : null)),
     h('b', {text:s.name}),
     h('div', {class:'pc-stats'}, s.tpl.kind === 'lift' ? h('span', {}, h('em', {text:String(s.tpl.exercises.length)}), ' exercises') : s.tpl.kind === 'mobility' && ROUT[s.tpl.routine] ? h('span', {}, h('em', {text:String(ROUT[s.tpl.routine].steps.length)}), ' stretches') : null, h('span', {}, h('em', {text:'~' + s.mins}), ' min')),
     h('span', {class:'pc-sub', text:s.desc}));
@@ -5002,30 +5005,41 @@ function singlesView() {
   return out;
 }
 /* ====== v40: Explore tab (search, filter, sort) ====== */
-const LIBF0 = () => ({type:'all', time:'any', level:'any', days:'any', eq:'any', focus:'any', fav:false, sort:'rec'});
+const LIBF0 = () => ({type:'all', time:'any', level:'any', days:'any', eq:'any', focus:'any', style:'any', intensity:'any', done:'any', fav:false, sort:'rec'});
 let libF = {programs:LIBF0(), single:LIBF0(), stretch:LIBF0()}, libSearch = '';
 try { const s = JSON.parse(localStorage.getItem('ll_libf') || 'null'); if (s && s.programs) libF = {programs:Object.assign(LIBF0(), s.programs), single:Object.assign(LIBF0(), s.single), stretch:Object.assign(LIBF0(), s.stretch)}; } catch {}
 const saveLibF = () => { try { localStorage.setItem('ll_libf', JSON.stringify(libF)); } catch {} };
-const PROG_TYPES = [['all','All'], ['strength','Get stronger'], ['muscle','Build muscle'], ['lean','Lean & conditioning'], ['cardio','Cardio & running'], ['mobility','Mobility'], ['healthy','Healthy & steady']];
+const PROG_TYPES = [['all','All'], ['strength','Strength'], ['hybrid','Strength + cardio'], ['cardio','Cardio & running'], ['mobility','Mobility']];
 const SINGLE_TYPES = [['all','All'], ['full','Full body'], ['upper','Upper body'], ['lower','Lower body'], ['steady','Strong & steady'], ['core','Core'], ['cardio','Cardio']];
 const STRETCH_TYPES = [['all','All'], ['mymob','Mine'], ['mobility','Stretch & mobility'], ['gentle','Gentle & seated'], ['roll','Foam rolling'], ['warm','Warm-ups']];
 const FOCUS = [['any','Any area'], ['neck','Neck'], ['shoulders','Shoulders'], ['back','Back'], ['hips','Hips'], ['legs','Legs'], ['feet','Feet & ankles'], ['balance','Balance'], ['full','Full body']];
 const FOCUS_AREAS = {neck:['neck'], shoulders:['shoulders','chest','arms'], back:['upper','lowback'], hips:['hips','glutes'], legs:['hams','quads','calves'], feet:['feet','calves'], balance:['balance'], full:['full']};
 const TIMES = [['any','Any length'], ['15','15 min or less'], ['30','30 min or less'], ['45','45 min or less'], ['long','Longer than 45']];
 const EQS = [['any','Any equipment'], ['none','No equipment'], ['home','Home gear'], ['gym','Full gym']];
-const SORTS = [['rec','Recommended'], ['short','Shortest first'], ['long','Longest first'], ['az','A–Z']];
-const progType = p => p.mobOnly ? 'mobility' : p.cardioOnly ? 'cardio' : p.goal === 'strength' || p.id === 'hybrid' ? 'strength' : p.goal === 'muscle' ? 'muscle' : p.goal === 'lean' || p.goal === 'endurance' ? 'lean' : 'healthy';
+const SORTS = [['rec','Recommended'], ['easy','Easiest'], ['hard','Hardest'], ['short','Shortest'], ['long','Longest'], ['az','A–Z']];
+const DONE_OPTS = [['any','All'], ['new','New to me'], ['done','Done before']];
+const progType = p => p.mobOnly ? 'mobility' : p.cardioOnly ? 'cardio' : p.id === 'hybrid' || p.goal === 'lean' || p.goal === 'endurance' || (p.cardio || 0) >= 2 ? 'hybrid' : 'strength';
+const STYLES = {heavy:['Heavy','3–6 reps · long rests'], size:['Size','8–12 reps · more exercises'], balanced:['Balanced','6–12 reps · all-round'], cond:['Conditioning','short rests · keeps you moving']};
+const STYLE_OPTS = [['any','Any style'], ['heavy','Heavy (lift more)'], ['size','Size (build muscle)'], ['balanced','Balanced'], ['cond','Conditioning']];
+const progStyle = p => p.mobOnly || p.cardioOnly ? null : p.id === 'runner' ? 'balanced' : p.goal === 'strength' ? 'heavy' : p.goal === 'muscle' && p.id !== 'hybrid' ? 'size' : p.goal === 'lean' || p.goal === 'endurance' ? 'cond' : 'balanced';
+const INTENS = [['any','Any intensity'], ['easy','Easy'], ['moderate','Moderate'], ['hard','Hard']], IRANK = {easy:0, moderate:1, hard:2};
+function progIntensity(p) { if (p.mobOnly || p.id === 'walk8' || p.gentle) return 'easy'; if (p.level === 'adv') return 'hard'; if (p.level === 'int') return progStyle(p) === 'heavy' || /hyper|mar|half2|strength-12/.test(p.id) ? 'hard' : 'moderate'; return p.cardioOnly && p.id !== 'zone2' ? 'moderate' : progStyle(p) === 'heavy' || progStyle(p) === 'cond' ? 'moderate' : 'easy'; }
+function singleIntensity(s) { const id = s.id; if (s.tpl.kind === 'mobility') return /core|yoga|overhead|squat|golf/.test(id) ? 'moderate' : 'easy';
+  if (s.cat === 'steady') return 'easy'; if (s.cat === 'cardio') return /walk|z2/.test(id) ? 'easy' : /easyrun/.test(id) ? 'moderate' : 'hard';
+  return (s.equip || []).some(x => ['bb','machine','cable','pullup'].includes(x)) || /legs|5x5/.test(id) ? 'hard' : 'moderate'; }
+let _ds = null, _dsT = 0;
+function doneSet() { if (_ds && Date.now() - _dsT < 800) return _ds; const d = new Set(); _ds = d; _dsT = Date.now(); for (const l of logs) { if (!loggedDay(l) && !mobSecs(l)) continue; if (l.single) d.add(l.single); for (const x of ((l.mobility || {}).sessions || [])) d.add(x.id === 'mob-balance' ? 'mobility' : x.id); } return d; }
 const progDays = p => p.mobOnly ? Object.values(p.days).filter(d => d.kind === 'mobility').length : p.cardioOnly ? Object.values(p.days).filter(d => d.kind === 'cardio').length : (p.perWeek || DAYORDER.filter(d => p.days[d] && p.days[d].kind === 'lift').length);
 const GYM_ONLY = ['bb','cable','machine','treadmill','rower','bike'], ROUGH_EQ = ['roller','band','strap','bar','ball'];
 function eqLevel(eq) { eq = (eq || []).filter(x => x !== 'bw' && x !== 'wall' && x !== 'chair'); if (!eq.length) return 'none'; return eq.some(x => GYM_ONLY.includes(x)) ? 'gym' : 'home'; }
 function routineAreas(r) { const a = new Set(); for (const s of r.steps) for (const x of ((SMETA[s.k] || {}).areas || [])) a.add(x); return a; }
 function libItems(tab) {
-  if (tab === 'programs') return LIB.map(p => ({kind:'program', id:p.id, name:p.name, text:p.name + ' ' + (p.desc || '') + ' ' + (p.tags || []).join(' '), type:progType(p), mins:p.minutes || 0, level:p.level || 'any', days:progDays(p), eq:eqLevel(p.equip), card:w => progCard(p, w), p}));
-  const all = singles();
-  if (tab === 'single') return all.filter(s => !ROUT[s.tpl.routine] && s.tpl.kind !== 'mobility').map(s => ({kind:'single', id:s.id, name:s.name, text:s.name + ' ' + s.desc + ' ' + (s.tpl.exercises || []).map(e => e.name).join(' '), type:s.cat, mins:s.mins, eq:eqLevel(s.equip), fav:isFav(s), card:() => singleCard(s), s}));
+  if (tab === 'programs') return LIB.map(p => ({kind:'program', id:p.id, name:p.name, text:p.name + ' ' + (p.desc || '') + ' ' + (p.tags || []).join(' ') + ' ' + (STYLES[progStyle(p)] || []).join(' '), type:progType(p), style:progStyle(p), intensity:progIntensity(p), mins:p.minutes || 0, level:p.level || 'any', days:progDays(p), eq:eqLevel(p.equip), done:false, card:w => progCard(p, w), p}));
+  const all = singles(), dn = doneSet();
+  if (tab === 'single') return all.filter(s => !ROUT[s.tpl.routine] && s.tpl.kind !== 'mobility').map(s => ({kind:'single', id:s.id, name:s.name, text:s.name + ' ' + s.desc + ' ' + (s.tpl.exercises || []).map(e => e.name).join(' '), type:s.cat, mins:s.mins, eq:eqLevel(s.equip), intensity:singleIntensity(s), done:dn.has(s.id), fav:isFav(s), card:() => singleCard(s), s}));
   myRoutines();
   return all.filter(s => s.tpl.kind === 'mobility' && ROUT[s.tpl.routine]).map(s => { const r = ROUT[s.tpl.routine];
-    return {kind:'single', id:s.id, name:s.name, text:s.name + ' ' + s.desc + ' ' + r.steps.map(x => (STRETCH[x.k] || [''])[0]).join(' '), type:s.cat, mins:s.mins, eq:eqLevel(routineEq(r)), areas:routineAreas(r), fav:isFav(s), card:() => singleCard(s), s}; });
+    return {kind:'single', id:s.id, name:s.name, text:s.name + ' ' + s.desc + ' ' + r.steps.map(x => (STRETCH[x.k] || [''])[0]).join(' '), type:s.cat, mins:s.mins, eq:eqLevel(routineEq(r)), areas:routineAreas(r), intensity:singleIntensity(s), done:dn.has(s.id), fav:isFav(s), card:() => singleCard(s), s}; });
 }
 function libMatch(it, f, tab) {
   if (f.type !== 'all' && it.type !== f.type) return false;
@@ -5033,14 +5047,17 @@ function libMatch(it, f, tab) {
   if (f.eq !== 'any') { const rank = {none:0, home:1, gym:2}; if (rank[it.eq] > rank[f.eq]) return false; }
   if (tab === 'programs') { if (f.level !== 'any' && it.level !== f.level) return false; if (f.days !== 'any' && (f.days === '5' ? it.days < 5 : it.days !== Number(f.days))) return false; }
   if (tab === 'stretch' && f.focus !== 'any' && !FOCUS_AREAS[f.focus].some(a => it.areas.has(a))) return false;
+  if (f.intensity !== 'any' && it.intensity !== f.intensity) return false;
+  if (tab === 'programs' && f.style !== 'any' && it.style !== f.style) return false;
+  if (tab !== 'programs' && f.done !== 'any' && (f.done === 'done') !== !!it.done) return false;
   if (f.fav && !it.fav) return false;
   return true;
 }
 function libSort(list, sort) {
-  const by = {short:(a, b) => (a.mins || 999) - (b.mins || 999), long:(a, b) => (b.mins || 0) - (a.mins || 0), az:(a, b) => a.name.localeCompare(b.name)}[sort];
+  const lv = it => IRANK[it.intensity] * 10 + ({beg:0, int:1, adv:2}[it.level] || 0), by = {easy:(a, b) => lv(a) - lv(b) || (a.mins || 0) - (b.mins || 0), hard:(a, b) => lv(b) - lv(a) || (b.mins || 0) - (a.mins || 0), short:(a, b) => (a.mins || 999) - (b.mins || 999), long:(a, b) => (b.mins || 0) - (a.mins || 0), az:(a, b) => a.name.localeCompare(b.name)}[sort];
   return by ? [...list].sort(by) : list;
 }
-const libActive = (f, tab) => [f.type !== 'all', f.time !== 'any', f.eq !== 'any', tab === 'programs' && f.level !== 'any', tab === 'programs' && f.days !== 'any', tab === 'stretch' && f.focus !== 'any', f.fav].filter(Boolean).length;
+const libActive = (f, tab) => [f.type !== 'all', f.time !== 'any', f.eq !== 'any', tab === 'programs' && f.level !== 'any', tab === 'programs' && f.days !== 'any', tab === 'stretch' && f.focus !== 'any', f.intensity !== 'any', tab === 'programs' && f.style !== 'any', tab !== 'programs' && f.done !== 'any', f.fav].filter(Boolean).length;
 function filterChips(tab) {
   const f = libF[tab], out = [], set = patch => { Object.assign(f, patch); saveLibF(); renderLib(); };
   const lbl = (arr, v) => (arr.find(x => x[0] === v) || [, v])[1];
@@ -5049,6 +5066,9 @@ function filterChips(tab) {
   if (tab === 'programs' && f.level !== 'any') out.push([LEVELS[f.level], {level:'any'}]);
   if (tab === 'programs' && f.days !== 'any') out.push([(f.days === '5' ? '5+' : f.days) + ' days/wk', {days:'any'}]);
   if (tab === 'stretch' && f.focus !== 'any') out.push(['🎯 ' + lbl(FOCUS, f.focus), {focus:'any'}]);
+  if (f.intensity !== 'any') out.push(['🔥 ' + lbl(INTENS, f.intensity), {intensity:'any'}]);
+  if (tab === 'programs' && f.style !== 'any') out.push([lbl(STYLE_OPTS, f.style), {style:'any'}]);
+  if (tab !== 'programs' && f.done !== 'any') out.push([lbl(DONE_OPTS, f.done), {done:'any'}]);
   if (f.fav) out.push(['★ Favorites', {fav:false}]);
   if (f.sort !== 'rec') out.push(['↕ ' + lbl(SORTS, f.sort), {sort:'rec'}]);
   if (!out.length) return null;
@@ -5064,12 +5084,15 @@ function openLibFilters(tab) {
   panel.append(h('div', {class:'grab'}), h('div', {class:'row between'}, h('h2', {style:'margin:0', text:'Filter & sort'}), h('button', {class:'link', text:'Reset', on:{click:() => { Object.assign(f, LIBF0(), {type:f.type}); openLibFiltersReset(tab, f); }}})),
     grp('Sort by', 'sort', SORTS),
     tab === 'stretch' ? grp('Focus area', 'focus', FOCUS) : null,
+    grp('Intensity', 'intensity', INTENS),
+    tab === 'programs' ? grp('Training style', 'style', STYLE_OPTS) : null,
     grp('Session length', 'time', TIMES),
     grp('Equipment I have', 'eq', EQS),
     tab === 'programs' ? grp('Experience', 'level', [['any','Any level'], ['beg','Beginner'], ['int','Intermediate'], ['adv','Advanced']]) : null,
     tab === 'programs' ? grp('Days per week', 'days', [['any','Any'], ['2','2'], ['3','3'], ['4','4'], ['5','5+']]) : null,
+    tab !== 'programs' ? grp('History', 'done', DONE_OPTS) : null,
     tab !== 'programs' ? h('div', {class:'fgrp'}, toggleRow('Only my favorites', 'Show only workouts you starred.', f.fav, v => { f.fav = v; upd(); })) : null,
-    h('p', {class:'small', text:'“Home gear” means dumbbells, kettlebells, bands, a bench or a foam roller. “No equipment” still allows a wall or chair.'}),
+    h('p', {class:'small', text:'“Home gear” means dumbbells, kettlebells, bands, a bench or a foam roller. “No equipment” still allows a wall or chair.' + (tab === 'programs' ? ' Training style: Heavy = fewer reps with heavier weights to lift more; Size = more reps and exercises to build muscle; Balanced = a bit of both; Conditioning = short rests for stamina.' : '')}),
     h('div', {class:'pd-actions'}, go, h('button', {class:'btn-ghost', text:'Cancel', on:{click:closeSheet}})));
   upd();
 }
@@ -5121,8 +5144,8 @@ function curatedView(tab) {
     out.push(h('div', {class:'qgrid'}, h('button', {class:'qact', on:{click:() => openYear()}}, h('span', {class:'qic', text:'🗓️'}), h('b', {text:'Plan your year'}), h('span', {class:'small', text:bl.length ? bl.length + ' block' + (bl.length > 1 ? 's' : '') + (nb ? ' · next ' + shortD(nb.start) : '') : 'Line up programs back to back'})),
       h('button', {class:'qact', on:{click:() => openExPicker({})}}, h('span', {class:'qic', text:'📖'}), h('b', {text:'Exercise library'}), h('span', {class:'small', text:allExercises().length + ' exercises with tips'}))));
     for (const [title, fn] of ROWS) { if (title === 'All programs') continue; const items = LIB.filter(fn); if (!items.length) continue;
-      const tkey = {'Mobility & stretching':'mobility', 'Cardio & running':'cardio', 'Build muscle':'muscle', 'Get stronger':'strength', 'Lean & conditioning':'lean'}[title];
-      out.push(h('div', {class:'row between', style:'margin-top:6px'}, h('h3', {text:title}), tkey ? h('button', {class:'link', text:'See all ' + items.length + ' ›', on:{click:() => { libF.programs.type = tkey; saveLibF(); renderLib(); window.scrollTo({top:0}); }}}) : h('span', {class:'small', text:items.length + ' programs'})), h('div', {class:'carousel'}, ...items.map(p => progCard(p)))); }
+      const tkey = {'Mobility':'mobility', 'Cardio & running':'cardio', 'Strength':'strength', 'Strength + cardio':'hybrid'}[title];
+      out.push(h('div', {class:'row between', style:'margin-top:6px'}, h('h3', {text:title}), tkey ? h('button', {class:'link', text:'See all ' + items.length + ' ›', on:{click:() => { libF.programs.type = tkey; saveLibF(); renderLib(); window.scrollTo({top:0}); }}}) : title === 'Good for beginners' ? h('button', {class:'link', text:'See all ' + items.length + ' ›', on:{click:() => { libF.programs.level = 'beg'; saveLibF(); renderLib(); window.scrollTo({top:0}); }}}) : title === 'Train at home' ? h('button', {class:'link', text:'See all ' + items.length + ' ›', on:{click:() => { libF.programs.eq = 'home'; saveLibF(); renderLib(); window.scrollTo({top:0}); }}}) : h('span', {class:'small', text:items.length + ' programs'})), h('div', {class:'carousel'}, ...items.map(p => progCard(p)))); }
     out.push(h('button', {class:'btn-line', style:'margin-top:6px', text:'See all ' + LIB.length + ' programs', on:{click:() => { libF.programs.sort = 'az'; saveLibF(); renderLib(); window.scrollTo({top:0}); }}}));
     return out;
   }
@@ -5130,6 +5153,7 @@ function curatedView(tab) {
     out.push(h('p', {class:'small', style:'margin:0', text:'One-off workouts. Pick one for today or any day. It won’t change your program.'}));
     const fv = favList().filter(s => s.tpl.kind !== 'mobility'); if (fv.length) out.push(h('h3', {style:'margin-top:8px', text:'⭐ Your favorites'}), h('div', {class:'carousel'}, ...fv.map(narrowCard)));
     const rc = recentForRepeat().filter(s => s.tpl.kind !== 'mobility'); if (rc.length) out.push(h('h3', {style:'margin-top:8px', text:'↻ Do one again'}), h('div', {class:'carousel'}, ...rc.map(narrowCard)));
+    { const easy = libItems('single').filter(it => it.intensity === 'easy' || (it.intensity === 'moderate' && (it.eq === 'none' || it.mins <= 20))); if (easy.length) out.push(h('div', {class:'row between', style:'margin-top:8px'}, h('h3', {text:'Good for beginners'}), h('button', {class:'link', text:'See easy ones ›', on:{click:() => { libF.single.intensity = 'easy'; saveLibF(); renderLib(); window.scrollTo({top:0}); }}})), h('div', {class:'carousel'}, ...easy.map(it => narrowCard(it.s)))); }
     for (const [k, title] of SINGLE_TYPES) { if (k === 'all') continue; const items = libItems('single').filter(it => it.type === k); if (!items.length) continue;
       out.push(h('div', {class:'row between', style:'margin-top:8px'}, h('h3', {text:title}), h('button', {class:'link', text:'See all ' + items.length + ' ›', on:{click:() => { libF.single.type = k; saveLibF(); renderLib(); window.scrollTo({top:0}); }}})), h('div', {class:'carousel'}, ...items.map(it => narrowCard(it.s)))); }
     return out;
