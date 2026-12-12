@@ -7,14 +7,16 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Grael">
-<meta name="theme-color" content="#11100e">
+<meta name="theme-color" content="#0E1512">
 <title>Grael</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
+<link rel="icon" type="image/svg+xml" href="brand/grael-app-icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Big+Shoulders+Stencil+Display:wght@800;900&family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{
@@ -748,6 +750,98 @@ button.crewcard{display:flex;flex-direction:column;gap:8px;text-align:left;font:
 .auth{--acc:#1F5A43;--acc-ink:#fff;--acc-rgb:31,90,67;--acc-text:#74C39A}
 [data-mode=light] .auth{--acc-text:#1F5A43}
 .gmark{flex:none}
+
+/* ===================== Grael brand layer (v43) — design tokens ===================== */
+:root{
+  --pine:#1F5A43;--bone:#F2ECE1;--ember:#E0873A;--deep-pine:#183F32;--ember-ink:#102A22;
+  --serif:Georgia,"Times New Roman",serif;
+  --display:"Inter",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;--stencil:var(--serif);
+  --r-sm:10px;--r:16px;--r-lg:22px;--shadow:0 1px 2px rgba(16,42,34,.10);
+  --bg:#0E1512;--s1:#16201B;--s2:#1D2A24;--s3:#26352E;--line:#24312A;--line2:#34453B;
+  --ink:#F2ECE1;--muted:#A9B3AC;--faint:#7C8881;--bg-rgb:14,21,18;--panel-rgb:22,32,27;
+  --gold:#E0873A;--gold-soft:rgba(224,135,58,.16);
+}
+[data-mode=oled]{--bg:#000;--s1:#0B100E;--s2:#141B18;--s3:#1D2622;--line:#18201C;--line2:#26302B;--bg-rgb:0,0,0;--panel-rgb:11,16,14}
+[data-mode=light]{--bg:#F2ECE1;--s1:#FBF8F2;--s2:#EAE3D6;--s3:#DED5C5;--line:#E0D8CA;--line2:#CBC1AE;--ink:#1B1F1C;--muted:#56625B;--faint:#86908A;--bg-rgb:242,236,225;--panel-rgb:251,248,242;--gold:#9A5A1E;--gold-soft:rgba(224,135,58,.16)}
+body{background-image:none!important}
+/* type: sans for UI, serif for wordmark + editorial headings */
+h1,h2,h3{font-family:var(--display);font-weight:800;text-transform:none;letter-spacing:-.015em;line-height:1.12}
+.badge-hero h2,
+.badge2 b,
+.buildcta b,
+.chtitle,
+.coachcard b,
+.datebar b,
+.dn,
+.exname,
+.ftitle,
+.glog,
+.libcta b,
+.logo,
+.mcard b,
+.pcard b,
+.phasebar .ph b,
+.pillar b,
+.pp .ppw,
+.prog b,
+.startbtn,
+.stepn,
+.tophead .dt b,
+.tour h2,
+.vlabel,
+h1,h2,h3{text-transform:none!important;letter-spacing:-.01em!important}
+.vtop h1,#title,.hero h1,.pd-hero h1,h1.brand,.flowname,.badge-hero h2,.tour h2,.story-hero h1{font-family:var(--serif)!important;font-weight:700;letter-spacing:-.005em!important}
+.vtop h1{font-size:34px}
+h1.brand{font-size:clamp(24px,7vw,32px)!important;line-height:1.02;color:var(--ink)}
+h3{font-size:17px}
+.eyebrow{letter-spacing:.12em}
+.summary .big{font-family:var(--serif)!important;font-weight:700;font-size:44px;color:var(--ink)}
+/* primary action = Ember (dark pine text for contrast) */
+.btn-acc,.startbtn,.glog,.fbtn.big{background:var(--ember)!important;color:var(--ember-ink)!important;border-color:transparent!important;font-family:var(--display)!important;font-weight:800;letter-spacing:0!important;text-transform:none!important}
+.btn-acc:active,.startbtn:active,.glog:active{filter:brightness(.94)}
+.btn-acc[disabled]{opacity:.45}
+.btn-line{border-color:var(--line2);color:var(--ink)}
+/* selected states = Pine */
+.chip.on,.seg button[aria-selected=true],.segs button[aria-checked=true],.libtabs button[aria-selected=true],.acc-sw[aria-pressed=true]{background:var(--pine)!important;color:var(--bone)!important;border-color:transparent!important;box-shadow:none!important}
+.switch[aria-checked=true]{background:var(--pine)}
+.switch[aria-checked=true]::after{background:var(--bone)}
+.sadd.on{background:var(--pine);color:var(--bone)}
+.filtbtn.on{border-color:var(--pine);color:var(--acc-text)}.filtbtn em{background:var(--ember);color:var(--ember-ink)}
+/* progress = Ember */
+.gbar i,.fring .fr{background:var(--ember);stroke:var(--ember)}
+.chart .ln{stroke:var(--ember)}.chart .dt{stroke:var(--ember)}
+.streak{color:var(--ember)}
+.donechk{background:var(--pine);color:var(--bone)}
+/* navigation = Pine field */
+.nav{background:var(--pine)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-top:0!important}
+.nav button{color:rgba(242,236,225,.66);position:relative}
+.nav button[aria-selected=true]{color:var(--bone)}
+.nav button[aria-selected=true]::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--ember)}
+.navme[aria-selected=true] .navav{box-shadow:0 0 0 2px var(--ember)}
+.nav button.dotb::after{box-shadow:0 0 0 2px var(--pine)}
+/* surfaces: flat, no gradients, no textures */
+.hero,body[data-kind=cardio] .hero,.hero.k-cardio,.hero.k-mobility{background:var(--s1)!important;border:1px solid var(--line)}
+.pcard::before,.pd-hero::before{display:none!important}
+.pd-hero{background:var(--s1)!important;border:1px solid var(--line)}
+.buildcta{background:var(--pine)!important;color:var(--bone)!important}
+.buildcta .cta{color:var(--ember)}
+.badge2.on{background:var(--s2)!important}
+.invitebanner,.shiftcard{background:var(--s1)!important}
+.pd-actions,:root[data-mode=light] .pd-actions{background:var(--s1)!important}
+.auth{background:none!important}
+.punch i.on{background:var(--pine)!important;border-color:var(--pine)!important}
+/* brand fields (logo always on Pine) */
+.brandfield{background:var(--pine);border-radius:var(--r-lg);padding:22px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.brandfield .brandsvg{max-width:100%;height:auto}
+.story-hero.brandfield .est{color:rgba(242,236,225,.75)}.story-hero.brandfield .est::before,.story-hero.brandfield .est::after{background:rgba(242,236,225,.3)}
+.millhead .brandsvg{border-radius:10px;flex:none}
+.brandsvg{display:block}
+.gym h1,.gym h2,.gym .exname{font-family:var(--display)!important;font-weight:800;letter-spacing:-.015em!important}
+/* accessibility: visible focus */
+:focus-visible{outline:3px solid var(--ember)!important;outline-offset:2px}
+button,[role=button]{min-height:40px}
+.nav button{min-height:0}
+
 </style>
 </head>
 <body>
@@ -755,10 +849,9 @@ button.crewcard{display:flex;flex-direction:column;gap:8px;text-align:left;font:
 
 <!-- Sign in / sign up -->
 <div id="authView" class="auth" hidden>
-  <div class="lockup"><span id="authMark"></span><div class="logo">Grael</div></div>
-  <div class="est">The grit of the Gael</div>
-  <div class="authlinks"><button type="button" class="link storylink">Why “Grael”? Read the story</button><button type="button" class="link privlink">Privacy & terms</button></div>
-  <p class="small" style="font-size:15px">Lift your stone. Follow a program, log every workout, train with friends.</p>
+  <div class="brandfield"><span id="authMark"></span></div>
+  <div class="authlinks"><button type="button" class="link storylink">Why “Grael”? The grit of the Gael</button><button type="button" class="link privlink">Privacy & terms</button></div>
+  <p class="small" style="font-size:15px">Follow a program, log every set and train with friends. Strength, heritage and grit.</p>
   <div class="seg" role="tablist">
     <button id="tabIn" role="tab" aria-selected="true">Sign in</button>
     <button id="tabUp" role="tab" aria-selected="false">Create account</button>
@@ -774,9 +867,8 @@ button.crewcard{display:flex;flex-direction:column;gap:8px;text-align:left;font:
 </div>
 
 <div id="resetView" class="auth" hidden>
-  <div class="lockup"><span id="authMark"></span><div class="logo">Grael</div></div>
-  <div class="est">The grit of the Gael</div>
-  <div class="authlinks"><button type="button" class="link storylink">Why “Grael”? Read the story</button><button type="button" class="link privlink">Privacy & terms</button></div>
+  <div class="brandfield"><span id="authMark"></span></div>
+  <div class="authlinks"><button type="button" class="link storylink">Why “Grael”? The grit of the Gael</button><button type="button" class="link privlink">Privacy & terms</button></div>
   <form id="resetForm" class="card">
     <div class="field"><label for="rPw">New password</label><input class="txt" id="rPw" type="password" autocomplete="new-password" minlength="6" required></div>
     <button class="btn-acc" type="submit" style="padding:14px">Save new password</button>
@@ -1510,7 +1602,7 @@ function streakInfoOld() {
   for (let w = oldest; w <= cur; w = addDays(w, 7)) { if (daysInWeek(w) >= goal) { run++; best = Math.max(best, run); } else if (w !== cur) run = 0; }
   return {goal, thisN, streak:s, best:Math.max(best, s), planned:plannedThisWeek()};
 }
-function ringSvg(frac, size = 96, sw = 9) { const R = (size - sw) / 2, C = 2 * Math.PI * R; const s = svgEl('svg', {width:size, height:size, viewBox:`0 0 ${size} ${size}`}); s.append(svgEl('circle', {cx:size/2, cy:size/2, r:R, fill:'none', stroke:'var(--s3)', 'stroke-width':sw}), svgEl('circle', {cx:size/2, cy:size/2, r:R, fill:'none', stroke:'var(--acc)', 'stroke-width':sw, 'stroke-linecap':'round', 'stroke-dasharray':C, 'stroke-dashoffset':C * (1 - Math.min(1, frac))})); return s; }
+function ringSvg(frac, size = 96, sw = 9) { const R = (size - sw) / 2, C = 2 * Math.PI * R; const s = svgEl('svg', {width:size, height:size, viewBox:`0 0 ${size} ${size}`}); s.append(svgEl('circle', {cx:size/2, cy:size/2, r:R, fill:'none', stroke:'var(--s3)', 'stroke-width':sw}), svgEl('circle', {cx:size/2, cy:size/2, r:R, fill:'none', stroke:'var(--ember)', 'stroke-width':sw, 'stroke-linecap':'round', 'stroke-dasharray':C, 'stroke-dashoffset':C * (1 - Math.min(1, frac))})); return s; }
 function renderProgress() {
   const v = $('v-prog'); v.replaceChildren(h('div', {class:'vtop'}, h('div', {}, h('div', {class:'eyebrow', text:'Your training'}), h('h1', {text:'Progress'}))));
   v.append(h('button', {class:'card libcta', on:{click:() => openShiftReport(Number(todayStr().slice(8, 10)) <= 10 ? null : todayStr().slice(0, 7))}}, h('div', {class:'grow'}, h('div', {class:'eyebrow', text:'Monthly'}), h('b', {text:'Monthly Reports'}), h('p', {class:'small', style:'margin:0', text:'Your month in review: workouts, PRs, streak, fuel and badges.'})), h('span', {class:'chev', style:'transform:rotate(-45deg)'})));
@@ -1809,7 +1901,6 @@ function lookCard() {
   const acc = h('div', {class:'accents'}, ...Object.entries(ACCENTS).map(([k, [n, c]]) => h('button', {class:'acc-sw', 'aria-pressed':String(draft.accent === k), 'aria-label':n, on:{click:e => { draft.accent = k; acc.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); applyTheme(draft); }}}, h('i', {style:`background:${c}`}), h('span', {text:n}))));
   card.append(toggleRow('Easy view', 'Bigger text and buttons, and a simpler Home screen.', !!draft.easy, v => { draft.easy = v; applyTheme(draft); }),
     h('span', {class:'flabel', text:'Appearance'}), segCtl(MODES, draft.mode, k => { draft.mode = k; applyTheme(draft); }),
-    h('span', {class:'flabel', text:'Color scheme'}), acc,
     prefSaveBtn(draft, 'look', () => renderMe()));
   return card;
 }
@@ -1957,22 +2048,22 @@ const STORY = [
     'An old Greek legend tells of Milo of Croton, a wrestler who lifted a newborn calf every day. The calf grew, and so did Milo. By the time it was a full-grown bull, he could still lift it.',
     'It is the oldest story about getting stronger the right way: a little more, every day.']},
   {k:'hardhat', eyebrow:'Chapter 4', title:'Where it started', body:[
-    'Grael started in Fort Mill, South Carolina, built by a new dad who wanted to get stronger, in body and mind, for the people counting on him. Our stone logo began as a millstone, a nod to the mill town where it all began.'],
+    'Grael started in Fort Mill, South Carolina, built by a new dad who wanted to get stronger, in body and mind, for the people counting on him. Our mark is a G shaped like a lifting stone, set on an ember bar: the platform every lift starts from.'],
     pillars:[['punch','Show up','Your streak counts at just 2 workouts a week. Consistency beats intensity.'],['stone','Lift your stone','Pick something heavy for you and keep at it. Steady work adds up at any age.'],['hardhat','Put in the work','Start, do the work, finish. No shortcuts needed.'],['wheel','Stronger together','Bring your crew and cheer each other on.']]},
   {k:'whistle', eyebrow:'Around the app', title:'Words you will see', glossary:[
-    ['Start / Finish','Begin and end a workout.'],['Streak','Weeks in a row you hit your workout goal.'],['Monthly Report','Your month in review: workouts, PRs, streak, fuel and badges.'],['Crew','Your training group, with a shared weekly goal.'],['Grit card','A short quote or story on Home every few days.'],['Lift your stone','Our sign-off. Whatever your stone is, keep lifting it.']]}
+    ['Start / Finish','Begin and end a workout.'],['Streak','Weeks in a row you hit your workout goal.'],['Monthly Report','Your month in review: workouts, PRs, streak, fuel and badges.'],['Crew','Your training group, with a shared weekly goal.'],['Grit card','A short quote or story on Home every few days.'],['Lift your stone','A nod to the old lifting-stone tests: pick something heavy for you and keep at it. Our tagline is “Lift stronger.”']]}
 ];
 function openStory() {
   try { localStorage.setItem('ms_story', '1'); } catch {} setTimeout(() => { try { checkBadges(); } catch {} }, 1500);
   const panel = $('sheetIn'); $('sheet').classList.add('tall');
-  const hero = h('div', {class:'story-hero'}, graelMark(92), h('div', {class:'logo', style:'font-size:56px'}, 'Grael'), h('div', {class:'est', style:'width:100%', text:'The grit of the Gael'}));
+  const hero = h('div', {class:'story-hero brandfield'}, brandLockup(300, true), h('div', {class:'est', style:'width:100%', text:'The grit of the Gael'}));
   const chapters = STORY.map(c => { const card = h('div', {class:'card story'}, h('div', {class:'row', style:'gap:12px'}, h('span', {class:'secic'}, millGlyph(c.k)), h('div', {}, h('div', {class:'eyebrow', text:c.eyebrow}), h('h3', {text:c.title}))));
     (c.body || []).forEach(p => card.append(h('p', {text:p})));
     if (c.pillars) card.append(h('div', {class:'pillars'}, ...c.pillars.map(([g, t, d]) => h('div', {class:'pillar'}, h('span', {class:'secic'}, millGlyph(g)), h('b', {text:t}), h('span', {class:'small', text:d})))));
     if (c.glossary) card.append(h('div', {class:'gloss'}, ...c.glossary.map(([t, d]) => h('div', {}, h('b', {text:t}), h('span', {class:'small', text:d})))));
     return card; });
   panel.replaceChildren(h('div', {class:'grab'}), hero, ...chapters,
-    h('div', {class:'card story', style:'text-align:center;align-items:center'}, h('p', {style:'font-family:var(--display);font-size:24px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin:0', text:'Lift your stone.'}), h('p', {class:'small', text:'Made with pride in Fort Mill, South Carolina.'})),
+    h('div', {class:'card story', style:'text-align:center;align-items:center'}, h('p', {style:'font-family:var(--display);font-size:24px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin:0', text:'Lift stronger.'}), h('p', {class:'small', text:'Made with pride in Fort Mill, South Carolina.'})),
     h('p', {class:'small', style:'text-align:center', text:'Background: Scottish and Irish stone-lifting traditions, the Highland Games, and the Greek legend of Milo of Croton.'}),
     h('button', {class:'btn-line', text:'Close', on:{click:() => closeSheet(true)}}));
   $('sheet').hidden = false; panel.scrollTop = 0;
@@ -2021,28 +2112,27 @@ function inviteCard() {
 /* ====== Phase 2: shareable cards ====== */
 function cssVar(n, fb) { const v = getComputedStyle(document.documentElement).getPropertyValue(n).trim(); return v || fb; }
 async function svgToImage(svg, size) {
-  const acc = cssVar('--acc', '#1F5A43'); let s = new XMLSerializer().serializeToString(svg).replace(/var\(--acc(-text)?(,[^)]*)?\)/g, acc).replace(/var\(--bg\)/g, '#11100e');
+  const acc = cssVar('--acc', '#1F5A43'); let s = new XMLSerializer().serializeToString(svg).replace(/var\(--acc(-text)?(,[^)]*)?\)/g, acc).replace(/var\(--bg\)/g, '#0E1512');
   if (!/xmlns=/.test(s)) s = s.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
-  s = s.replace(/width="\d+"/, `width="${size}"`).replace(/height="\d+"/, `height="${size}"`);
+  { const vb = (svg.getAttribute('viewBox') || '0 0 1 1').split(/\s+/).map(Number), hh = Math.round(size * vb[3] / vb[2]); s = s.replace(/width="\d+"/, `width="${size}"`).replace(/height="\d+"/, `height="${hh}"`); }
   const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s); await img.decode().catch(() => {}); return img;
 }
-async function cardFonts() { if (!document.fonts) return; try { await Promise.race([Promise.all(['900 80px "Big Shoulders Stencil Display"', '800 80px "Big Shoulders Display"', '700 40px "Inter"', '500 30px "Inter"'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 1500))]); } catch {} }
+async function cardFonts() { if (!document.fonts) return; try { await Promise.race([Promise.all(['800 80px "Inter"', '700 40px "Inter"', '500 30px "Inter"'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 1500))]); } catch {} }
 async function drawCard(kind, d, fmt) {
   await cardFonts();
   const W = 1080, H = fmt === 'post' ? 1350 : 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H; let x = cv.getContext('2d');
-  const acc = BRAND.pine, gold = BRAND.ember, cream = BRAND.bone, muted = '#a8a196', ST = '"Big Shoulders Stencil Display","Big Shoulders Display","Barlow Condensed",Impact,sans-serif', DS = '"Big Shoulders Display","Barlow Condensed",Impact,sans-serif', SN = 'Inter,system-ui,sans-serif';
-  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#23211e'); g.addColorStop(1, '#0d0c0b'); x.fillStyle = g; x.fillRect(0, 0, W, H);
-  x.strokeStyle = 'rgba(255,240,220,.025)'; x.lineWidth = 1; for (let i = 0; i < W; i += 6) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, H); x.stroke(); } for (let i = 0; i < H; i += 6) { x.beginPath(); x.moveTo(0, i); x.lineTo(W, i); x.stroke(); }
-  const glow = x.createRadialGradient(W * .85, H * .1, 10, W * .85, H * .1, W * .9); glow.addColorStop(0, BRAND.pine + 'aa'); glow.addColorStop(1, 'transparent'); x.fillStyle = glow; x.fillRect(0, 0, W, H);
+  const acc = BRAND.pine, gold = BRAND.ember, cream = BRAND.bone, muted = '#AFC2B7', ST = 'Georgia,"Times New Roman",serif', DS = '"Inter",Arial,sans-serif', DSX = '"Big Shoulders Display","Barlow Condensed",Impact,sans-serif', SN = 'Inter,system-ui,sans-serif';
+  x.fillStyle = BRAND.deepPine; x.fillRect(0, 0, W, H);
+  // flat field: no texture
+  // no glow (brand: no gradients)
   // mountains
   const ry = H - 230, mtn = (pts, col) => { x.fillStyle = col; x.beginPath(); x.moveTo(0, H); pts.forEach(([px, py]) => x.lineTo(px / 400 * W, ry + py * 1.6 - 40)); x.lineTo(W, H); x.closePath(); x.fill(); };
   mtn([[0, 50], [40, 30], [70, 44], [130, 10], [170, 36], [230, 22], [280, 46], [330, 16], [370, 34], [400, 24]], 'rgba(255,240,220,.035)');
   mtn([[0, 64], [30, 50], [48, 56], [84, 26], [108, 42], [122, 36], [160, 62], [192, 40], [218, 52], [258, 14], [290, 40], [310, 32], [342, 56], [370, 38], [400, 52]], 'rgba(255,240,220,.06)');
   // header
   const pad = 80, top = fmt === 'post' ? 70 : 120;
-  const logo = await svgToImage(graelMark(120), 120); try { x.drawImage(logo, pad, top, 120, 120); } catch {}
-  x.fillStyle = cream; x.font = `900 92px ${ST}`; x.textBaseline = 'top'; x.fillText('GRAEL', pad + 145, top + 16);
-  x.fillStyle = muted; x.font = `600 22px ${SN}`; x.textAlign = 'right'; x.fillText('THE GRIT OF THE GAEL', W - pad, top + 50); x.textAlign = 'left';
+  { const lw = 460, lh = Math.round(lw / 1.8), lg = await svgToImage(brandLockup(lw, true), lw); try { x.drawImage(lg, pad - 6, top - 10, lw, lh); } catch {} }
+  x.textBaseline = 'top'; x.fillStyle = muted; x.font = `600 22px ${SN}`; x.textAlign = 'right'; x.fillText('THE GRIT OF THE GAEL', W - pad, top + 50); x.textAlign = 'left';
   const cStart = top + (fmt === 'post' ? 190 : 230), cEnd = H - (fmt === 'post' ? 190 : 300);
   const real = x; let y = cStart;
   const body = () => {
@@ -2079,7 +2169,7 @@ async function drawCard(kind, d, fmt) {
   { const scratch = document.createElement('canvas'); scratch.width = W; scratch.height = H; x = scratch.getContext('2d'); x.textBaseline = 'top'; y = cStart; body(); const used = y - cStart; x = real; y = cStart + Math.max(0, (cEnd - cStart - used) / 2) * (fmt === 'post' ? .6 : .8); body(); }
   // footer
   const fy = H - (fmt === 'post' ? 150 : 190); x.fillStyle = cream; x.font = `700 36px ${SN}`; x.fillText(d.who || '', pad, fy); x.fillStyle = muted; x.font = `500 30px ${SN}`; x.fillText(d.handle || '', pad, fy + 50);
-  x.textAlign = 'right'; x.fillStyle = cream; x.font = `900 44px ${ST}`; x.fillText('LIFT YOUR STONE', W - pad, fy - 4); x.fillStyle = muted; x.font = `600 30px ${SN}`; x.fillText(location.host || 'grael', W - pad, fy + 50); x.textAlign = 'left';
+  x.textAlign = 'right'; x.fillStyle = BRAND.ember; x.font = `800 34px ${DS}`; x.fillText('LIFT STRONGER', W - pad, fy - 4); x.fillStyle = muted; x.font = `600 30px ${SN}`; x.fillText(location.host || 'grael', W - pad, fy + 50); x.textAlign = 'left';
   return cv;
 }
 function roundRect(x, a, b, w, hgt, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + hgt, r); x.arcTo(a + w, b + hgt, a, b + hgt, r); x.arcTo(a, b + hgt, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
@@ -2159,7 +2249,7 @@ function ring(val, goal, label, unit, color) {
 function fuelHomeCard() {
   const t = nutriTotals(todayStr()), g = NT();
   return h('div', {class:'card fuelcard'}, h('div', {class:'row between'}, h('div', {}, h('div', {class:'eyebrow', text:'Today’s fuel'}), h('h3', {text:t.p >= g.protein ? 'Protein goal hit 💪' : (g.protein - t.p) + ' g protein to go'})), h('button', {class:'chipbtn', text:'Open ›', on:{click:() => openFuel()}})),
-    h('div', {class:'rings'}, ring(t.p, g.protein, 'Protein', 'g', 'var(--acc)'), ring(t.cal, g.calories, 'Calories', '', '#d4a017'), ring(t.water, g.water, 'Water', ' ' + WU(), '#3d8fd6')),
+    h('div', {class:'rings'}, ring(t.p, g.protein, 'Protein', 'g', 'var(--ember)'), ring(t.cal, g.calories, 'Calories', '', 'var(--acc-text)'), ring(t.water, g.water, 'Water', ' ' + WU(), '#3d8fd6')),
     h('div', {class:'g2'}, h('button', {class:'btn-acc', text:'+ Log food', on:{click:() => { fuelDate = todayStr(); openAddFood(mealNow()); }}}), h('button', {class:'btn-line', text:'💧 +' + (WU() === 'ml' ? '250 ml' : '8 oz'), on:{click:async () => { addWater(todayStr(), WU() === 'ml' ? 250 : 8); renderHome(); }}})));
 }
 function mealNow() { const hr = new Date().getHours(); return hr < 10 ? 'breakfast' : hr < 15 ? 'lunch' : hr < 21 ? 'dinner' : 'snack'; }
@@ -2169,7 +2259,7 @@ function renderFuel() {
   const v = $('v-fuel'), date = fuelDate || todayStr(), t = nutriTotals(date), g = NT(), d = dayNutri(date);
   v.replaceChildren(h('div', {class:'vtop'}, h('div', {}, h('div', {class:'eyebrow', text:'Nutrition'}), h('h1', {text:'Fuel'})), h('button', {class:'chipbtn', text:'Targets', on:{click:openTargets}})),
     h('div', {class:'datebar'}, h('button', {class:'btn-ghost', 'aria-label':'Previous day', text:'‹', on:{click:() => { fuelDate = addDays(date, -1); renderFuel(); }}}), h('b', {text:relD(date)}), h('button', {class:'btn-ghost', 'aria-label':'Next day', text:'›', disabled:date >= todayStr(), on:{click:() => { fuelDate = addDays(date, 1); renderFuel(); }}})),
-    h('div', {class:'card'}, h('div', {class:'rings'}, ring(t.p, g.protein, 'Protein', 'g', 'var(--acc)'), ring(t.cal, g.calories, 'Calories', '', '#d4a017'), ring(t.water, g.water, 'Water', ' ' + WU(), '#3d8fd6')),
+    h('div', {class:'card'}, h('div', {class:'rings'}, ring(t.p, g.protein, 'Protein', 'g', 'var(--ember)'), ring(t.cal, g.calories, 'Calories', '', 'var(--acc-text)'), ring(t.water, g.water, 'Water', ' ' + WU(), '#3d8fd6')),
       g.macros ? h('div', {class:'fex'}, h('div', {}, h('b', {text:'Carbs'}), h('span', {text:t.c + ' g' + (g.carbs ? ' / ' + g.carbs + ' g' : '')})), h('div', {}, h('b', {text:'Fat'}), h('span', {text:t.f + ' g' + (g.fat ? ' / ' + g.fat + ' g' : '')}))) : null,
       g.proteinAuto ? h('p', {class:'small', style:'margin:0', text:'Protein target is a starting estimate from your body weight. Set your own in Targets.'}) : null));
   // water
@@ -2480,7 +2570,7 @@ function openFeedback(kind = 'idea') {
       try { await store.sendFeedback(k, t, {view, version:APP_VERSION, ua:navigator.userAgent.slice(0, 160), standalone:!!(window.matchMedia && matchMedia('(display-mode: standalone)').matches), w:innerWidth}); closeSheet(true); toast('Thanks. Feedback sent.', true); }
       catch (err) { msg.className = 'msg err'; msg.textContent = /relation|does not exist/i.test(err.message) ? 'Feedback isn’t set up yet. Please try again later.' : err.message; b.disabled = false; b.textContent = 'Send'; } }}}), msg);
 }
-const APP_VERSION = 'v42';
+const APP_VERSION = 'v43';
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 let _lastTouch = 0; document.addEventListener('touchend', e => { const n = Date.now(); if (n - _lastTouch < 300 && !e.target.closest('input,textarea,select')) e.preventDefault(); _lastTouch = n; }, {passive:false});
 const PRIVACY_SECTIONS = [
@@ -2924,22 +3014,18 @@ const LOGOS = {
   spool:{name:'Cairn', shape:'spool', bg:['#3d5a80','#1c2b3f'], bar:'#f5c33b'},
   mill:{name:'Highlands', shape:'mill', bg:['#12805a','#003a28'], bar:'#f5c33b'}
 };
-/* ====== v42: Grael brand ====== */
-const BRAND = {pine:'#1F5A43', pineDeep:'#143D2D', pineLight:'#74C39A', ember:'#E0873A', bone:'#F2ECE1', granite:'#1B1D1B', stone:'#E4DCCC', stoneShade:'#BFB49F'};
-let gmSeq = 0;
-function graelMark(size = 44, opts = {}) {
-  const ns = 'http://www.w3.org/2000/svg', el = (t, a) => { const n = document.createElementNS(ns, t); for (const k in a) n.setAttribute(k, a[k]); return n; }, id = 'gm' + (++gmSeq);
-  const svg = el('svg', {viewBox:'0 0 100 100', width:size, height:size, class:'millmark gmark', role:'img', 'aria-label':'Grael'});
-  const stone = 'M22 55 C20 41 31 28 47 27 C55 26.5 60 29 66 29.5 C75 31 81 40 79 51 C78 60 72 66 61 67 C50 68 36 68 29 65.5 C24.5 63.5 22.4 59.5 22 55 Z';
-  const clip = el('clipPath', {id}); clip.append(el('path', {d:stone})); const defs = el('defs', {}); defs.append(clip); svg.append(defs);
-  if (opts.tile !== false) svg.append(el('rect', {x:0, y:0, width:100, height:100, rx:opts.square ? 0 : 23, fill:BRAND.pine}));
-  svg.append(el('ellipse', {cx:50, cy:78.5, rx:20, ry:2.6, fill:'rgba(0,0,0,.22)'}));
-  svg.append(el('path', {d:stone, fill:opts.tile === false ? (opts.stone || BRAND.stone) : BRAND.stone}));
-  const g = el('g', {'clip-path':`url(#${id})`});
-  g.append(el('path', {d:'M30 70 C58 66 76 56 80 36 L90 40 L90 80 L20 80 Z', fill:BRAND.stoneShade, opacity:.75}), el('path', {d:'M30 42 C34 35 40 31.5 47 31', stroke:'#ffffff', 'stroke-width':3.2, 'stroke-linecap':'round', fill:'none', opacity:.55}), el('circle', {cx:58, cy:44, r:1.6, fill:'#9C917D', opacity:.55}), el('circle', {cx:44, cy:55, r:1.3, fill:'#9C917D', opacity:.5}), el('circle', {cx:66, cy:54, r:1.1, fill:'#9C917D', opacity:.5}));
-  svg.append(g, el('rect', {x:24, y:76, width:52, height:5.5, rx:2.75, fill:BRAND.ember}));
-  return svg;
+/* ====== v43: official Grael brand (assets from grael_brand_handoff; files also in /brand) ====== */
+const BRAND = {pine:'#1F5A43', bone:'#F2ECE1', ember:'#E0873A', deepPine:'#183F32', emberInk:'#102A22'};
+const BRAND_SVG = {"app-icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"512\" height=\"512\" viewBox=\"0 0 100 100\" role=\"img\">\n<rect width=\"100\" height=\"100\" rx=\"20\" fill=\"#1F5A43\"/><g transform=\"translate(0 0) scale(1)\"><path d=\"M 78,20 C 61,9 38,13 25,28 C 10,45 12,70 27,84 C 40,97 61,99 78,88 L 88,78 L 88,57 L 58,57 L 58,68 L 74,68 C 68,78 54,83 42,77 C 29,71 25,56 31,44 C 37,31 52,26 65,32 L 73,37 L 88,32 L 78,20 Z\" fill=\"#F2ECE1\" fill-rule=\"evenodd\"/><path d=\"M 29,35 L 38,26 L 34,40 Z\" fill=\"#1F5A43\"/><path d=\"M 22,66 L 33,77 L 28,64 Z\" fill=\"#1F5A43\"/><path d=\"M 69,87 L 82,77 L 76,89 Z\" fill=\"#1F5A43\"/><rect x=\"24\" y=\"91\" width=\"52\" height=\"5.5\" rx=\"2.75\" fill=\"#E0873A\"/></g>\n</svg>", "horizontal-lockup": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1200\" height=\"300\" viewBox=\"0 0 180 100\" role=\"img\">\n\n<g transform=\"translate(0 0) scale(.72)\"><g transform=\"translate(0 0) scale(1)\"><path d=\"M 78,20 C 61,9 38,13 25,28 C 10,45 12,70 27,84 C 40,97 61,99 78,88 L 88,78 L 88,57 L 58,57 L 58,68 L 74,68 C 68,78 54,83 42,77 C 29,71 25,56 31,44 C 37,31 52,26 65,32 L 73,37 L 88,32 L 78,20 Z\" fill=\"#1F5A43\" fill-rule=\"evenodd\"/><path d=\"M 29,35 L 38,26 L 34,40 Z\" fill=\"#F2ECE1\"/><path d=\"M 22,66 L 33,77 L 28,64 Z\" fill=\"#F2ECE1\"/><path d=\"M 69,87 L 82,77 L 76,89 Z\" fill=\"#F2ECE1\"/><rect x=\"24\" y=\"91\" width=\"52\" height=\"5.5\" rx=\"2.75\" fill=\"#E0873A\"/></g></g>\n<text x=\"82\" y=\"56\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"25\" font-weight=\"700\" letter-spacing=\"1.2\" fill=\"#1F5A43\">GRAEL</text>\n<text x=\"83\" y=\"72\" font-family=\"Arial, sans-serif\" font-size=\"6.2\" font-weight=\"700\" letter-spacing=\"2.1\" fill=\"#1F5A43\">LIFT STRONGER</text>\n\n</svg>", "horizontal-lockup-bone": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1200\" height=\"300\" viewBox=\"0 0 180 100\" role=\"img\">\n\n<g transform=\"translate(0 0) scale(.72)\"><g transform=\"translate(0 0) scale(1)\"><path d=\"M 78,20 C 61,9 38,13 25,28 C 10,45 12,70 27,84 C 40,97 61,99 78,88 L 88,78 L 88,57 L 58,57 L 58,68 L 74,68 C 68,78 54,83 42,77 C 29,71 25,56 31,44 C 37,31 52,26 65,32 L 73,37 L 88,32 L 78,20 Z\" fill=\"#F2ECE1\" fill-rule=\"evenodd\"/><path d=\"M 29,35 L 38,26 L 34,40 Z\" fill=\"#1F5A43\"/><path d=\"M 22,66 L 33,77 L 28,64 Z\" fill=\"#1F5A43\"/><path d=\"M 69,87 L 82,77 L 76,89 Z\" fill=\"#1F5A43\"/><rect x=\"24\" y=\"91\" width=\"52\" height=\"5.5\" rx=\"2.75\" fill=\"#E0873A\"/></g></g>\n<text x=\"82\" y=\"56\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"25\" font-weight=\"700\" letter-spacing=\"1.2\" fill=\"#F2ECE1\">GRAEL</text>\n<text x=\"83\" y=\"72\" font-family=\"Arial, sans-serif\" font-size=\"6.2\" font-weight=\"700\" letter-spacing=\"2.1\" fill=\"#F2ECE1\">LIFT STRONGER</text>\n\n</svg>", "stacked-lockup": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"512\" height=\"512\" viewBox=\"0 0 100 100\" role=\"img\">\n\n<g transform=\"translate(0 0) scale(.72)\"><g transform=\"translate(0 0) scale(1)\"><path d=\"M 78,20 C 61,9 38,13 25,28 C 10,45 12,70 27,84 C 40,97 61,99 78,88 L 88,78 L 88,57 L 58,57 L 58,68 L 74,68 C 68,78 54,83 42,77 C 29,71 25,56 31,44 C 37,31 52,26 65,32 L 73,37 L 88,32 L 78,20 Z\" fill=\"#1F5A43\" fill-rule=\"evenodd\"/><path d=\"M 29,35 L 38,26 L 34,40 Z\" fill=\"#F2ECE1\"/><path d=\"M 22,66 L 33,77 L 28,64 Z\" fill=\"#F2ECE1\"/><path d=\"M 69,87 L 82,77 L 76,89 Z\" fill=\"#F2ECE1\"/><rect x=\"24\" y=\"91\" width=\"52\" height=\"5.5\" rx=\"2.75\" fill=\"#E0873A\"/></g></g>\n<text x=\"50\" y=\"88\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13\" font-weight=\"700\" letter-spacing=\"1\" fill=\"#1F5A43\">GRAEL</text>\n<text x=\"50\" y=\"96\" text-anchor=\"middle\" font-family=\"Arial, sans-serif\" font-size=\"3.8\" font-weight=\"700\" letter-spacing=\"1.5\" fill=\"#1F5A43\">LIFT STRONGER</text>\n\n</svg>", "mark-pine": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"512\" height=\"512\" viewBox=\"0 0 100 100\" role=\"img\">\n<g transform=\"translate(0 0) scale(1)\"><path d=\"M 78,20 C 61,9 38,13 25,28 C 10,45 12,70 27,84 C 40,97 61,99 78,88 L 88,78 L 88,57 L 58,57 L 58,68 L 74,68 C 68,78 54,83 42,77 C 29,71 25,56 31,44 C 37,31 52,26 65,32 L 73,37 L 88,32 L 78,20 Z\" fill=\"#1F5A43\" fill-rule=\"evenodd\"/><path d=\"M 29,35 L 38,26 L 34,40 Z\" fill=\"#F2ECE1\"/><path d=\"M 22,66 L 33,77 L 28,64 Z\" fill=\"#F2ECE1\"/><path d=\"M 69,87 L 82,77 L 76,89 Z\" fill=\"#F2ECE1\"/></g>\n</svg>", "mark-bone": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"512\" height=\"512\" viewBox=\"0 0 100 100\" role=\"img\">\n<g transform=\"translate(0 0) scale(1)\"><path d=\"M 78,20 C 61,9 38,13 25,28 C 10,45 12,70 27,84 C 40,97 61,99 78,88 L 88,78 L 88,57 L 58,57 L 58,68 L 74,68 C 68,78 54,83 42,77 C 29,71 25,56 31,44 C 37,31 52,26 65,32 L 73,37 L 88,32 L 78,20 Z\" fill=\"#F2ECE1\" fill-rule=\"evenodd\"/><path d=\"M 29,35 L 38,26 L 34,40 Z\" fill=\"#1F5A43\"/><path d=\"M 22,66 L 33,77 L 28,64 Z\" fill=\"#1F5A43\"/><path d=\"M 69,87 L 82,77 L 76,89 Z\" fill=\"#1F5A43\"/></g>\n</svg>", "circular-badge": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"512\" height=\"512\" viewBox=\"0 0 100 100\" role=\"img\">\n\n<circle cx=\"50\" cy=\"50\" r=\"47\" fill=\"none\" stroke=\"#1F5A43\" stroke-width=\"2.5\"/>\n<circle cx=\"50\" cy=\"50\" r=\"42.5\" fill=\"none\" stroke=\"#1F5A43\" stroke-width=\"1\"/>\n<g transform=\"translate(12 7) scale(.76)\"><g transform=\"translate(0 0) scale(1)\"><path d=\"M 78,20 C 61,9 38,13 25,28 C 10,45 12,70 27,84 C 40,97 61,99 78,88 L 88,78 L 88,57 L 58,57 L 58,68 L 74,68 C 68,78 54,83 42,77 C 29,71 25,56 31,44 C 37,31 52,26 65,32 L 73,37 L 88,32 L 78,20 Z\" fill=\"#1F5A43\" fill-rule=\"evenodd\"/><path d=\"M 29,35 L 38,26 L 34,40 Z\" fill=\"#F2ECE1\"/><path d=\"M 22,66 L 33,77 L 28,64 Z\" fill=\"#F2ECE1\"/><path d=\"M 69,87 L 82,77 L 76,89 Z\" fill=\"#F2ECE1\"/><rect x=\"24\" y=\"91\" width=\"52\" height=\"5.5\" rx=\"2.75\" fill=\"#E0873A\"/></g></g>\n\n</svg>", "monochrome-icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"512\" height=\"512\" viewBox=\"0 0 100 100\" role=\"img\">\n<rect width=\"100\" height=\"100\" rx=\"20\" fill=\"#183F32\"/><g transform=\"translate(0 0) scale(1)\"><path d=\"M 78,20 C 61,9 38,13 25,28 C 10,45 12,70 27,84 C 40,97 61,99 78,88 L 88,78 L 88,57 L 58,57 L 58,68 L 74,68 C 68,78 54,83 42,77 C 29,71 25,56 31,44 C 37,31 52,26 65,32 L 73,37 L 88,32 L 78,20 Z\" fill=\"#FFFFFF\" fill-rule=\"evenodd\"/><path d=\"M 29,35 L 38,26 L 34,40 Z\" fill=\"#F2ECE1\"/><path d=\"M 22,66 L 33,77 L 28,64 Z\" fill=\"#F2ECE1\"/><path d=\"M 69,87 L 82,77 L 76,89 Z\" fill=\"#F2ECE1\"/></g>\n</svg>"};
+let brandSeq = 0;
+function brandSvg(name, width, height) {
+  const tpl = document.createElement('template'); tpl.innerHTML = BRAND_SVG[name]; const svg = tpl.content.firstElementChild;
+  const vb = (svg.getAttribute('viewBox') || '0 0 100 100').split(/\s+/).map(Number), ratio = vb[2] / vb[3];
+  const w = width || 44, hh = height || Math.round(w / ratio); svg.setAttribute('width', w); svg.setAttribute('height', hh); svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+  svg.classList.add('brandsvg', 'b-' + name); if (!svg.getAttribute('aria-label')) svg.setAttribute('aria-label', 'Grael'); return svg;
 }
+function graelMark(size = 44) { return brandSvg('app-icon', size, size); }
+function brandLockup(width = 240, onPine = true) { return brandSvg(onPine ? 'horizontal-lockup-bone' : 'horizontal-lockup', width); }
 
 const LOGO_ORDER = Object.keys(LOGOS);
 let logoSeq = 0;
@@ -3000,7 +3086,7 @@ function currentLogoOld() { let fromP = null; try { if (typeof profile !== 'unde
 function applyLogoIcon(id = currentLogo()) {
   try { localStorage.setItem('ms_logo', id); } catch {}
   document.querySelectorAll('link[rel=apple-touch-icon]').forEach(l => l.href = 'apple-touch-icon.png');
-  document.querySelectorAll('#authMark, .authmark').forEach(m => { const n = graelMark(78); n.classList.add('authmark'); m.replaceWith(n); });
+  document.querySelectorAll('#authMark, .authmark').forEach(m => { const n = brandLockup(280, true); n.classList.add('authmark'); m.replaceWith(n); });
 }
 
 /* ---- Grael millstone mark ---- */
@@ -3046,12 +3132,12 @@ function U() { return P().units === 'kg' ? 'kg' : 'lb'; }
 const lightMQ = window.matchMedia ? matchMedia('(prefers-color-scheme: light)') : null;
 function resolvedMode(pr = P()) { return (pr.mode || 'auto') === 'auto' ? (lightMQ && lightMQ.matches ? 'light' : 'dark') : pr.mode; }
 function applyTheme(pr = P()) {
-  const a = ACCENTS[pr.accent] || ACCENTS.fairway, r = document.documentElement, mode = resolvedMode(pr);
+  const a = ACCENTS.fairway, r = document.documentElement, mode = resolvedMode(pr); // brand colors are fixed (v43)
   r.style.setProperty('--acc', a[1]); r.style.setProperty('--acc-ink', a[2]); r.style.setProperty('--acc-rgb', a[3]);
-  r.style.setProperty('--acc-soft', `rgba(${a[3]},${a[4] ? (mode === 'light' ? .12 : .22) : (mode === 'light' ? .16 : .12)})`);
+  r.style.setProperty('--acc-soft', mode === 'light' ? 'rgba(31,90,67,.10)' : 'rgba(116,195,154,.14)');
   if (a[4]) r.style.setProperty('--acc-text', mode === 'light' ? a[1] : a[4]); else r.style.removeProperty('--acc-text');
   r.dataset.mode = mode; document.body && document.body.classList.toggle('easy', !!pr.easy);
-  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = mode === 'light' ? '#f1ebe0' : mode === 'oled' ? '#000000' : '#11100e';
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = mode === 'light' ? '#F2ECE1' : mode === 'oled' ? '#000000' : '#0E1512';
 }
 if (lightMQ) lightMQ.addEventListener('change', () => { if ((P().mode || 'auto') === 'auto') applyTheme(); });
 async function savePrefs(patch) {
@@ -3100,7 +3186,7 @@ function personalizeCard() {
   // logo is fixed (brand)
   // colors
   const acc = h('div', {class:'accents'}, ...Object.entries(ACCENTS).map(([k, [n, c]]) => h('button', {class:'acc-sw', 'aria-pressed':String(draft.accent === k), 'aria-label':n, on:{click:e => { draft.accent = k; acc.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); applyTheme(draft); }}}, h('i', {style:`background:${c}`}), h('span', {text:n}))));
-  card.append(h('span', {class:'flabel', text:'Color scheme'}), acc, h('span', {class:'flabel', text:'Appearance'}), segCtl(MODES, draft.mode, k => { draft.mode = k; applyTheme(draft); }));
+  card.append(h('span', {class:'flabel', text:'Appearance'}), segCtl(MODES, draft.mode, k => { draft.mode = k; applyTheme(draft); }));
   // training prefs
   const restOpts = [[60,'1:00'],[90,'1:30'],[120,'2:00'],[150,'2:30'],[180,'3:00'],[240,'4:00'],[300,'5:00']];
   const sel = (opts, val, set) => { const s = h('select', {class:'txt', on:{change:e => set(Number(e.target.value) || e.target.value)}}, ...opts.map(([k, l]) => h('option', {value:String(k), text:l}))); s.value = String(val); return s; };
@@ -3904,7 +3990,7 @@ function greeting() { const hr = new Date().getHours(); return hr < 12 ? 'Good m
 function renderHome() {
   const v = $('v-home'); const fn = firstName();
   document.title = brandName();
-  v.replaceChildren(h('div', {class:'vtop'}, h('div', {}, h('div', {class:'eyebrow', text:greeting() + (fn ? ', ' + fn : '')}), h('div', {class:'millhead'}, graelMark(42), h('h1', {class:'brand', text:''}, h('span', {class:'acc-text', text:possessive(fn)}), h('br'), 'Grael')), P().motto ? h('p', {class:'motto', text:'“' + P().motto + '”'}) : null),
+  v.replaceChildren(h('div', {class:'vtop'}, h('div', {}, h('div', {class:'eyebrow', text:greeting() + (fn ? ', ' + fn : '')}), h('div', {class:'millhead'}, graelMark(44), h('h1', {class:'brand', text:''}, h('span', {class:'acc-text', text:possessive(fn)}), h('br'), 'Grael')), P().motto ? h('p', {class:'motto', text:'“' + P().motto + '”'}) : null),
     h('div', {class:'row', style:'gap:8px'}, modeToggle())));
   drawNavAv();
   // next workout hero
@@ -3918,7 +4004,7 @@ function renderHome() {
       h('h1', {text:t.label}), t.aim ? h('p', {text:t.aim}) : null, t.kind === 'lift' ? h('div', {style:'margin-top:12px'}, exl) : null,
       h('button', {class:'btn-acc startbtn', style:'margin-top:16px', on:{click:() => { setView('today'); go(nw.date); if (t.kind === 'lift' && nw.date === todayStr()) openGym(); if (t.kind === 'mobility' && nw.date === todayStr()) startFlow(ROUT[t.routine] || restRoutine(nw.date), {date:nw.date}); }}}, svgPlay(), h('span', {text:isToday ? (t.kind === 'lift' ? (nw.started ? 'Keep going' : 'Start') : t.kind === 'mobility' ? 'Start stretching' : 'Log cardio') : 'Preview workout'}))));
   } else { const solo = !prog.days || prog.id === 'blank';
-    v.append(h('section', {class:'hero'}, h('h1', {text:solo ? 'Ready when you are' : 'Rest up'}), h('p', {text:solo ? 'Pick a single workout for today, or start a program for a full plan.' : 'Nothing planned in the next week. Enjoy the rest, or pick a single workout.'}),
+    v.append(h('section', {class:'hero'}, h('h1', {text:solo ? 'Today’s training' : 'Rest up'}), h('p', {text:solo ? 'Pick a single workout for today, or start a program for a full plan.' : 'Nothing planned in the next week. Enjoy the rest, or pick a single workout.'}),
       h('button', {class:'btn-acc startbtn', style:'margin-top:16px', on:{click:() => { libTab = 'single'; setView('lib'); }}}, svgPlay(), h('span', {text:'Pick a workout'})))); }
   const HV = P().hv, easy = !!P().easy, ws = weekStart(todayStr()), t = todayStr();
   // 1. things that need you (one compact list)
@@ -4454,7 +4540,7 @@ function lifetime() {
   c.halfDone = doneProg(['half1','half2']); c.marDone = doneProg(['mar1','mar2']);
   c.finished = fin; try { c.c25k = blocks().some(b => b.program && b.program.id === 'c25k' && blockEnd(b) < t) || (profile.program && profile.program.id === 'c25k' && progWeek(profile.program) > 9) ? 1 : 0; } catch { c.c25k = 0; } c.started = profile.program ? 1 : 0; c.custom = profile.program && (profile.program.custom || profile.program.ai) ? 1 : 0;
   try { c.planned = blocks().filter(b => !(b.program && b.program.off)).length; } catch { c.planned = 0; }
-  const pp = P(); c.avatar = pp.avatar ? 1 : 0; c.crest = (pp.avatar && isCrest(pp.avatar.mill)) || (typeof myCrews !== 'undefined' && myCrews.some(x => x.emblem && isCrest(x.emblem.icon))) ? 1 : 0; c.logo = (pp.logo && pp.logo !== 'classic') || (pp.mode && pp.mode !== 'auto') ? 1 : 0; c.themed = pp.accent && pp.accent !== 'fairway' ? 1 : 0;
+  const pp = P(); c.avatar = pp.avatar ? 1 : 0; c.crest = (pp.avatar && isCrest(pp.avatar.mill)) || (typeof myCrews !== 'undefined' && myCrews.some(x => x.emblem && isCrest(x.emblem.icon))) ? 1 : 0; c.logo = (pp.logo && pp.logo !== 'classic') || (pp.mode && pp.mode !== 'auto') ? 1 : 0; c.themed = (pp.easy || (pp.accent && pp.accent !== 'fairway')) ? 1 : 0;
   { const ms = logs.filter(l => l.mobility && (l.mobility.sessions || []).length).map(l => l.date).sort(); const kinds = new Set(); myRoutines(); c.mob = 0; c.roll = 0; c.myr = ((priv && priv.myRoutines) || []).length; c.mobMin = 0; c.warm = 0; c.cool = 0; c.mobRun = 0; let run = 0, pv = null;
     for (const l of logs) for (const x of ((l.mobility || {}).sessions || [])) { if (x.secs < 60) continue; const r = ROUT[x.id]; if (r && r.warm) c.warm++; else { c.mob++; kinds.add(x.id); } if (r && r.cat === 'roll') c.roll++; if (x.id === 'mob-cooldown') c.cool++; c.mobMin += x.secs / 60; }
     for (const d of ms) { run = pv && addDays(pv, 1) === d ? run + 1 : 1; c.mobRun = Math.max(c.mobRun, run); pv = d; } c.mobMin = Math.round(c.mobMin); c.mobKinds = kinds.size; }
@@ -4618,7 +4704,7 @@ B('dt26','🗺️','Marathon, spread out','cardio','bronze','26.2 total miles','
   B('avatar','🎭','Face of the crew','app','bronze','Choose an avatar','Pick an avatar in You → Avatar.', c => [c.avatar, 1]),
   B('crest','🛡️','Clan colors','app','bronze','Wear a crest','Pick a crest avatar in You → Avatar → Crests, or give your crew a crest emblem.', c => [c.crest || 0, 1]),
   B('logo','🌗','Make it yours','app','bronze','Pick light or dark','Choose Light, Dark or True black instead of Auto in You → Look & feel.', c => [c.logo, 1]),
-  B('paint','🎨','Fresh paint','app','bronze','Change your color scheme','Choose a color scheme other than the default in You → Look & feel.', c => [c.themed, 1]),
+  B('paint','🔎','Fresh eyes','app','bronze','Try Easy view','Turn on Easy view (bigger text and buttons) in You → Look & feel.', c => [c.themed, 1]),
   B('remind','🔔','Wake-up call','app','bronze','Turn on reminders','Turn on workout reminders in You → Reminders.', c => [c.reminders, 1]),
   B('install','📲','Home Screen hero','app','bronze','Install Grael','Add Grael to your Home Screen and open it from there.', c => [c.installed, 1]),
   B('story','📖','History buff','app','bronze','Read the story behind the name','Read “The story behind the name” from the You tab or sign-in screen.', c => [c.story, 1]),
