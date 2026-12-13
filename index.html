@@ -2396,34 +2396,76 @@ const DEMO_MAP = [[/calf/, 'calf'], [/hip thrust|glute bridge|bridge/, 'bridge']
   [/push.?up|dip/, 'pushup'], [/bench|chest press|floor press|incline|decline|pullover|fly|flye|pec deck/, 'bench'], [/overhead|shoulder press|military|arnold|push press|landmine press/, 'press'], [/pull.?up|chin.?up|pulldown|pull.?down/, 'pull'], [/row/, 'row'],
   [/curl/, 'curl'], [/tricep|skull|extension|pushdown|kickback/, 'triceps'], [/raise|reverse fly|face pull|pull.?apart/, 'raise'], [/crunch|sit.?up|plank|dead bug|leg raise|hollow|ab |abs|core|twist|bird dog|pallof/, 'core'], [/carry|farmer|march|walk/, 'carry']];
 function demoFor(name) { const n = keyOf(name) + ' '; for (const [re, k] of DEMO_MAP) if (re.test(n)) return k; return null; }
+/* ====== v44: realistic figure renderer (filled, tapered body on a jointed rig) ====== */
+const DEMO_MUS = {squat:['quad','glute'], hinge:['ham','glute'], lunge:['quad','glute'], bench:['chest','tri'], pushup:['chest','tri'], press:['shoulder','tri'], row:['back','bi'], pull:['back','bi'], curl:['bi'], triceps:['tri'], raise:['shoulder'], core:['core'], bridge:['glute','ham'], calf:['calf'], carry:['grip','core'],
+  catcow:['core','back'], childpose:['back'], hipflexor:['hipflex'], wgs:['hipflex','ham'], fold:['ham'], kneehug:['glute'], twist:['core'], sidebend:['core'], armcross:['shoulder'], armcircle:['shoulder'], chest:['chest'], calfwall:['calf'], quad:['quad'], legswing:['hipflex','ham'], hipcircle:['glute'], downdog:['ham','calf'], cobra:['core'], seated:['hipflex'], balance:['calf','glute'], birddog:['back','glute'], breathe:['core'],
+  pigeon:['glute'], lowlunge:['hipflex'], supinetwist:['back'], happybaby:['hipflex'], seatfold:['ham'], chairsit:['shoulder'], chairfold:['back'], rollback:['back'], rollquad:['quad'], rollcalf:['calf'], wrist:['grip']};
 function demoEl(key, size = 160, fixedT = null) {
   const D = DEMOS[key]; if (!D) return null; const ns = 'http://www.w3.org/2000/svg', mk = (t, a) => { const e = document.createElementNS(ns, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
-  const svg = mk('svg', {viewBox:'0 0 120 120', width:size, height:size, class:'demo', role:'img', 'aria-label':D.name + ' demonstration'});
-  svg.append(mk('line', {x1:4, y1:111, x2:116, y2:111, stroke:'var(--line2)', 'stroke-width':2}));
-  if (D.eq === 'bench') svg.append(mk('rect', {x:18, y:84, width:56, height:6, rx:2, fill:'var(--s3)'}), mk('rect', {x:44, y:90, width:5, height:21, fill:'var(--s3)'}));
-  if (D.eq === 'chair') svg.append(mk('rect', {x:48, y:84, width:28, height:5, rx:2, fill:'var(--s3)'}), mk('rect', {x:49, y:89, width:4, height:21, fill:'var(--s3)'}), mk('rect', {x:71, y:89, width:4, height:21, fill:'var(--s3)'}), mk('rect', {x:48, y:56, width:4, height:30, fill:'var(--s3)'}));
-  const roller = D.A.R ? mk('circle', {r:6, fill:'var(--acc)', opacity:.85}) : null; if (roller) svg.append(roller);
-  if (D.eq === 'pullbar') svg.append(mk('line', {x1:30, y1:9, x2:90, y2:9, stroke:'var(--faint)', 'stroke-width':3, 'stroke-linecap':'round'}));
-  const ink = 'var(--ink)', limb = {stroke:ink, 'stroke-width':5, 'stroke-linecap':'round', 'stroke-linejoin':'round', fill:'none'};
-  const leg2 = mk('polyline', {...limb, opacity:.35}), body = mk('polyline', limb), arm = mk('polyline', limb), foot = mk('line', limb), head = mk('circle', {r:8, fill:ink});
-  const gear = mk('g', {fill:'var(--acc)'}); svg.append(leg2, body, arm, foot, head, gear);
+  const PINE = '#1F5A43', DEEP = '#183F32', EMBER = '#E0873A';
+  const svg = mk('svg', {viewBox:'0 0 120 120', width:size, height:size, class:'demo demo2', role:'img', 'aria-label':D.name + ' demonstration'});
+  svg.append(mk('rect', {x:0, y:0, width:120, height:120, rx:12, fill:'#F2ECE1'}), mk('ellipse', {cx:60, cy:111, rx:34, ry:2.6, fill:DEEP, opacity:.13}), mk('line', {x1:8, y1:111, x2:112, y2:111, stroke:DEEP, 'stroke-width':.8, opacity:.35}));
+  if (D.eq === 'bench') svg.append(mk('rect', {x:16, y:83, width:60, height:6, rx:2.5, fill:DEEP}), mk('rect', {x:24, y:89, width:4, height:22, rx:1, fill:DEEP}), mk('rect', {x:64, y:89, width:4, height:22, rx:1, fill:DEEP}));
+  if (D.eq === 'chair') svg.append(mk('rect', {x:48, y:83, width:29, height:5, rx:2, fill:DEEP}), mk('rect', {x:49, y:88, width:3.5, height:22, rx:1, fill:DEEP}), mk('rect', {x:72, y:88, width:3.5, height:22, rx:1, fill:DEEP}), mk('rect', {x:47.5, y:54, width:4, height:31, rx:1.5, fill:DEEP}));
+  if (D.eq === 'pullbar') svg.append(mk('rect', {x:26, y:7, width:68, height:3.5, rx:1.75, fill:DEEP}));
+  const roller = D.A.R ? mk('g', {}) : null; if (roller) svg.append(roller);
+  const back = mk('g', {}), far = mk('g', {opacity:.55}), near = mk('g', {}), hi = mk('g', {opacity:.92}), gear = mk('g', {}); svg.append(back, far, near, hi, gear);
   const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-  const pose = t => { const o = {}; for (const k of ['A','K','H','S','E','W','K2','A2']) { const a = D.A[k] || (k === 'K2' ? D.A.K : k === 'A2' ? D.A.A : null), b = D.B[k] || (k === 'K2' ? D.B.K : k === 'A2' ? D.B.A : null); o[k] = lerp(a, b, t); } return o; };
-  const P2 = p => p.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ');
-  const draw = t => { if (roller) { const r = lerp(D.A.R, D.B.R || D.A.R, t); roller.setAttribute('cx', r[0]); roller.setAttribute('cy', r[1]); } const p = pose(t), dx = p.S[0] - p.H[0], dy = p.S[1] - p.H[1], L = Math.hypot(dx, dy) || 1;
-    body.setAttribute('points', P2([p.A, p.K, p.H, p.S])); leg2.setAttribute('points', P2([p.H, p.K2, p.A2])); arm.setAttribute('points', P2([p.S, p.E, p.W]));
-    const toeY = D.toes ? 110 : p.A[1]; foot.setAttribute('x1', p.A[0]); foot.setAttribute('y1', p.A[1]); foot.setAttribute('x2', p.A[0] + 9); foot.setAttribute('y2', toeY);
-    head.setAttribute('cx', p.S[0] + dx / L * 11); head.setAttribute('cy', p.S[1] + dy / L * 11);
-    gear.replaceChildren();
-    const at = D.eq === 'barback' ? [p.S[0] + 2, p.S[1] - 2] : p.W;
-    if (D.eq === 'bar' || D.eq === 'barback' || D.eq === 'bench') gear.append(mk('circle', {cx:at[0], cy:at[1], r:D.eq === 'bench' ? 9 : 11, fill:'none', stroke:'var(--acc)', 'stroke-width':4}), mk('circle', {cx:at[0], cy:at[1], r:2.5}));
-    if (D.eq === 'db') gear.append(mk('rect', {x:p.W[0] - 7, y:p.W[1] - 3, width:14, height:6, rx:2}));
+  const pose = t => { const o = {}; for (const k of ['A','K','H','S','E','W','K2','A2','E2','W2']) { const dflt = {K2:'K', A2:'A', E2:'E', W2:'W'}[k]; const a = D.A[k] || D.A[dflt], b = D.B[k] || D.B[dflt]; if (a && b) o[k] = lerp(a, b, t); } o.bend = (D.A.bend || 0) + ((D.B.bend || 0) - (D.A.bend || 0)) * t; return o; };
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1]], len = v => Math.hypot(v[0], v[1]) || 1, nrm = v => { const l = len(v); return [v[0] / l, v[1] / l]; };
+  // tube: filled outline along points with radius per point
+  const tube = (pts, rads) => { const L = [], R = [];
+    for (let i = 0; i < pts.length; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], d = nrm(sub(b, a)), n = [-d[1], d[0]], r = rads[i]; L.push([pts[i][0] + n[0] * r, pts[i][1] + n[1] * r]); R.push([pts[i][0] - n[0] * r, pts[i][1] - n[1] * r]); }
+    const f = q => q[0].toFixed(2) + ' ' + q[1].toFixed(2), c = (q, r) => `M${(q[0] - r).toFixed(2)} ${q[1].toFixed(2)} a${r.toFixed(2)} ${r.toFixed(2)} 0 1 0 ${(2 * r).toFixed(2)} 0 a${r.toFixed(2)} ${r.toFixed(2)} 0 1 0 ${(-2 * r).toFixed(2)} 0Z`;
+    return 'M' + L.map(f).join(' L') + ' L' + R.slice().reverse().map(f).join(' L') + 'Z ' + c(pts[0], rads[0]) + ' ' + c(pts[pts.length - 1], rads[rads.length - 1]); };
+  const seg = (a, b, r1, r2, n = 6) => { const p = [], r = []; for (let i = 0; i <= n; i++) { const t = i / n; p.push(lerp(a, b, t)); r.push(r1 + (r2 - r1) * t); } return tube(p, r); };
+  const curve = (a, c, b, rf, n = 10) => { const p = [], r = []; for (let i = 0; i <= n; i++) { const t = i / n, u = 1 - t; p.push([u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1]]); r.push(rf(t)); } return {d:tube(p, r), pts:p}; };
+  const path = (g, d, fill) => g.append(mk('path', {d, fill, 'fill-rule':'nonzero'}));
+  const faceOf = p => { const sx = p.S[0] - p.H[0]; if (D.face) return D.face; if (Math.abs(sx) > 12) return Math.sign(sx); const kx = (D.B.K || D.A.K)[0] - (D.B.H || D.A.H)[0]; if (Math.abs(kx) > 2) return Math.sign(kx); const wx = p.W[0] - p.S[0]; return Math.sign(wx) || 1; };
+  const draw = t => {
+    const p = pose(t); back.replaceChildren(); far.replaceChildren(); near.replaceChildren(); hi.replaceChildren(); gear.replaceChildren();
+    const face = faceOf(p), up = nrm(sub(p.S, p.H)), front = face > 0 ? [-up[1], up[0]] : [up[1], -up[0]];
+    const frontOf = (a, b) => { const d = nrm(sub(b, a)); let n = [-d[1], d[0]]; if (n[0] * front[0] + n[1] * front[1] < 0) n = [-n[0], -n[1]]; return n; };
+    const footPath = (K, A) => { const sh = nrm(sub(A, K)); let fd = [-sh[1], sh[0]]; if (fd[0] * face < 0) fd = [-fd[0], -fd[1]]; if (Math.abs(fd[0] * face) < .3) fd = sh; const heel = [A[0] - fd[0] * 1.6, A[1] - fd[1] * 1.6], toe = [A[0] + fd[0] * 7.5, A[1] + fd[1] * 7.5];
+      if (D.toes) toe[1] = Math.max(toe[1], 110); if (!D.lying && !D.toes && A[1] > 106) { toe[1] = Math.min(110, Math.max(toe[1], A[1])); } return seg(heel, toe, 2.3, 1.7, 4); };
+    // limbs
+    const leg = (g, H, K, A) => { path(g, seg(H, K, 5.4, 3.7), PINE); path(g, seg(K, A, 3.7, 2.3), PINE); path(g, footPath(K, A), PINE); };
+    const arm = (g, S, E, W) => { path(g, seg(S, E, 3.3, 2.6), PINE); path(g, seg(E, W, 2.6, 1.9), PINE); g.append(mk('circle', {cx:W[0], cy:W[1], r:2.3, fill:PINE})); };
+    const off = [front[0] * -1.2 + 0, -1]; const sh = q => [q[0] + off[0], q[1] + off[1]];
+    leg(far, sh(p.H), sh(p.K2), sh(p.A2)); arm(far, sh(p.S), sh(p.E2), sh(p.W2));
+    // torso with optional spine bend (+ sag toward front/belly, - round)
+    const mid = lerp(p.H, p.S, .5), ctrl = [mid[0] + front[0] * p.bend, mid[1] + front[1] * p.bend];
+    const neckBase = lerp(p.H, p.S, 1.04);
+    const tor = curve(p.H, ctrl, neckBase, s => s < .55 ? 6.2 + s * 1.2 : 6.9 - (s - .55) * 4.4);
+    leg(near, p.H, p.K, p.A); path(near, tor.d, PINE);
+    const hd = nrm(sub(neckBase, tor.pts[tor.pts.length - 3])), headC = [neckBase[0] + hd[0] * 8.2 + front[0] * .8, neckBase[1] + hd[1] * 8.2 + front[1] * .8];
+    path(near, seg(neckBase, headC, 2.6, 2.4, 3), PINE); near.append(mk('circle', {cx:headC[0], cy:headC[1], r:6.1, fill:PINE}));
+    arm(near, p.S, p.E, p.W);
+    // muscle highlights
+    const band = (a, b, t0, t1, side, r) => { const n = frontOf(a, b), s = side * r * .55, A0 = lerp(a, b, t0), A1 = lerp(a, b, t1); path(hi, seg([A0[0] + n[0] * s, A0[1] + n[1] * s], [A1[0] + n[0] * s, A1[1] + n[1] * s], r * .3, r * .24, 4), EMBER); };
+    const torBand = (t0, t1, side) => { const a = tor.pts[Math.round(t0 * 10)], b = tor.pts[Math.round(t1 * 10)]; band(a, b, 0, 1, side, 6.4); };
+    for (const m of DEMO_MUS[key] || []) {
+      if (m === 'quad') band(p.H, p.K, .2, .78, 1, 5); if (m === 'ham') band(p.H, p.K, .2, .78, -1, 5); if (m === 'hipflex') band(p.H, p.K, .05, .4, 1, 5);
+      if (m === 'glute') band(p.H, p.K, -.08, .18, -1, 5.6); if (m === 'calf') band(p.K, p.A, .12, .55, -1, 3.6);
+      if (m === 'chest') torBand(.62, .86, 1); if (m === 'back') torBand(.45, .85, -1); if (m === 'core') torBand(.18, .52, 1);
+      if (m === 'shoulder') band(p.S, p.E, 0, .3, 0, 3.4); if (m === 'bi') band(p.S, p.E, .3, .85, 1, 3.1); if (m === 'tri') band(p.S, p.E, .3, .85, -1, 3.1); if (m === 'grip') band(p.E, p.W, .2, .8, 0, 2.6);
+    }
+    // equipment
+    if (roller) { const r = lerp(D.A.R, D.B.R || D.A.R, t); roller.replaceChildren(mk('circle', {cx:r[0], cy:r[1], r:6, fill:DEEP}), mk('circle', {cx:r[0], cy:r[1], r:2.2, fill:'#F2ECE1', opacity:.35})); }
+    const plate = (c, r, g = gear) => g.append(mk('circle', {cx:c[0], cy:c[1], r, fill:DEEP}), mk('circle', {cx:c[0], cy:c[1], r:r * .42, fill:'#F2ECE1', opacity:.25}), mk('circle', {cx:c[0], cy:c[1], r:1.6, fill:'#F2ECE1', opacity:.8}));
+    if (D.eq === 'barback') plate([p.S[0] - front[0] * 3.5, p.S[1] - 2], 11, back);
+    if (D.eq === 'bar') plate(p.W, 11);
+    if (D.eq === 'bench') plate(p.W, 9);
+    if (D.eq === 'db') { const w = p.W; gear.append(mk('rect', {x:w[0] - 6.5, y:w[1] - 1.3, width:13, height:2.6, rx:1.2, fill:DEEP}), mk('rect', {x:w[0] - 8, y:w[1] - 4, width:4, height:8, rx:1.4, fill:DEEP}), mk('rect', {x:w[0] + 4, y:w[1] - 4, width:4, height:8, rx:1.4, fill:DEEP})); }
   };
-  let start = null; const loop = ts => { if (!svg.isConnected && start !== null) return; if (start === null) start = ts; const ph = ((ts - start) / 2400) % 1, t = ph < .5 ? ease(ph * 2) : ease(2 - ph * 2); draw(t); requestAnimationFrame(loop); };
-  const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+  // tempo: hold, slow lowering, pause, steadier return, pause
+  const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const phaseT = ph => ph < .08 ? 0 : ph < .55 ? ease((ph - .08) / .47) : ph < .63 ? 1 : ph < .92 ? 1 - ease((ph - .63) / .29) : 0;
   if (fixedT != null || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) { draw(fixedT != null ? fixedT : 1); return svg; }
+  let start = null; const loop = ts => { if (!svg.isConnected && start !== null) return; if (start === null) start = ts; draw(phaseT(((ts - start) / 3200) % 1)); requestAnimationFrame(loop); };
   draw(0); requestAnimationFrame(loop); return svg;
 }
+
 function demoCard(name) { const k = demoFor(name); if (!k) return null; const D = DEMOS[k];
   return h('div', {class:'democard'}, demoEl(k, 180), h('div', {class:'grow'}, h('div', {class:'eyebrow', text:'Movement: ' + D.name}), h('ul', {class:'pnotes', style:'margin:4px 0 0'}, ...D.cues.map(c => h('li', {text:c}))))); }
 
@@ -2570,7 +2612,7 @@ function openFeedback(kind = 'idea') {
       try { await store.sendFeedback(k, t, {view, version:APP_VERSION, ua:navigator.userAgent.slice(0, 160), standalone:!!(window.matchMedia && matchMedia('(display-mode: standalone)').matches), w:innerWidth}); closeSheet(true); toast('Thanks. Feedback sent.', true); }
       catch (err) { msg.className = 'msg err'; msg.textContent = /relation|does not exist/i.test(err.message) ? 'Feedback isn’t set up yet. Please try again later.' : err.message; b.disabled = false; b.textContent = 'Send'; } }}}), msg);
 }
-const APP_VERSION = 'v43';
+const APP_VERSION = 'v44';
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 let _lastTouch = 0; document.addEventListener('touchend', e => { const n = Date.now(); if (n - _lastTouch < 300 && !e.target.closest('input,textarea,select')) e.preventDefault(); _lastTouch = n; }, {passive:false});
 const PRIVACY_SECTIONS = [
@@ -3394,7 +3436,7 @@ const WALKLONG = ['20 min easy walk somewhere you enjoy.','25 min walk.','30 min
 const MOB = {label:'Mobility & stretch', kind:'rest', routine:'mob-runner', aim:'Optional follow-along stretching: calves, quads, hips and hamstrings. 10 minutes or more counts toward your streak.', exercises:[]};
 /* ====== v38: Mobility & flexibility ====== */
 Object.assign(DEMOS, {
-  catcow:{name:'Cat-cow', eq:'none', A:{A:[96,108], K:[76,108], H:[74,82], S:[40,78], E:[40,94], W:[40,108]}, B:{A:[96,108], K:[76,108], H:[74,88], S:[40,90], E:[40,99], W:[40,108]}, cues:['Hands under shoulders, knees under hips.','Round your back up toward the ceiling, then let it sag as you look forward.','Move slowly with your breath.']},
+  catcow:{name:'Cat-cow', eq:'none', A:{A:[96,108], K:[76,108], H:[74,82], S:[40,80], E:[40,94], W:[40,108], bend:-6}, B:{A:[96,108], K:[76,108], H:[74,86], S:[40,86], E:[40,97], W:[40,108], bend:5}, cues:['Hands under shoulders, knees under hips.','Round your back up toward the ceiling, then let it sag as you look forward.','Move slowly with your breath.']},
   childpose:{name:'Child’s pose', eq:'none', A:{A:[96,108], K:[76,108], H:[74,84], S:[40,84], E:[40,96], W:[40,108]}, B:{A:[96,108], K:[74,108], H:[88,98], S:[56,102], E:[38,106], W:[24,108]}, cues:['Sit your hips back toward your heels.','Reach your arms long in front of you.','Let your chest sink and breathe into your back.']},
   hipflexor:{name:'Kneeling hip flexor stretch', eq:'none', A:{A:[38,110], K:[40,90], H:[62,88], S:[62,58], E:[62,44], W:[62,30], K2:[74,108], A2:[96,108]}, B:{A:[38,110], K:[36,90], H:[56,90], S:[58,60], E:[58,46], W:[58,32], K2:[74,108], A2:[96,108]}, cues:['Back knee down, front foot flat.','Tuck your tailbone and squeeze the back glute.','Shift forward until you feel the front of the back hip open.']},
   wgs:{name:'World’s greatest stretch', eq:'none', A:{A:[36,110], K:[38,88], H:[66,94], S:[44,92], E:[42,102], W:[40,110], K2:[84,102], A2:[106,108]}, B:{A:[36,110], K:[38,88], H:[66,94], S:[46,88], E:[46,68], W:[48,48], K2:[84,102], A2:[106,108]}, cues:['Step into a long lunge, back knee off the floor or down.','Put the same-side hand inside your front foot.','Rotate and reach your other arm to the sky, then switch.']},
