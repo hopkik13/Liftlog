@@ -32,7 +32,7 @@
       "purpose": "maskable"
     },
     {
-      "src": "brand/grael-app-icon.svg",
+      "src": "grael-app-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
