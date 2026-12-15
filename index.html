@@ -974,6 +974,7 @@ button,[role=button]{min-height:40px}
     <div id="v-me" class="view" hidden></div>
     <div id="v-fuel" class="view" hidden></div>
     <div id="v-mind" class="view" hidden></div>
+    <div id="v-learn" class="view" hidden></div>
   </div>
 
   <div class="abar" id="abar">
@@ -994,6 +995,7 @@ button,[role=button]{min-height:40px}
       <button role="tab" data-v="move" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Move</button>
       <button role="tab" data-v="fuel" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7.5c-1.2-2-3.3-2.8-5.3-1.8-3 1.6-3.3 6.2-1.3 10 1.4 2.7 3.3 4 4.6 3.5.8-.3 1.2-.5 2-.5s1.2.2 2 .5c1.3.5 3.2-.8 4.6-3.5 2-3.8 1.7-8.4-1.3-10-2-1-4.1-.2-5.3 1.8z"/><path d="M12 7.5c0-2 .9-3.6 2.8-4.5"/></svg>Fuel</button>
       <button role="tab" data-v="mind" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20c-3.5-1.6-7-4.6-7-9.2C5 7.5 7.5 5 10.4 5c.6 0 1.1.1 1.6.3.5-.2 1-.3 1.6-.3C16.5 5 19 7.5 19 10.8c0 4.6-3.5 7.6-7 9.2z"/><path d="M12 5.3V20"/><path d="M8.5 10.5c1 .4 2 .4 3.5 0M12 13.5c1.5.4 2.5.4 3.5 0"/></svg>Mind</button>
+      <button role="tab" data-v="learn" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5c-.8 0-1.5.5-1.5 1.2z"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v15h5.5c.8 0 1.5.5 1.5 1.2z"/></svg>Learn</button>
       <button role="tab" data-v="me" aria-selected="false" class="navme"><span class="navav" id="navAv"></span>You</button>
     </div>
   </nav>
@@ -2672,7 +2674,7 @@ function openFeedback(kind = 'idea') {
       try { await store.sendFeedback(k, t, {view, version:APP_VERSION, ua:navigator.userAgent.slice(0, 160), standalone:!!(window.matchMedia && matchMedia('(display-mode: standalone)').matches), w:innerWidth}); closeSheet(true); toast('Thanks. Feedback sent.', true); }
       catch (err) { msg.className = 'msg err'; msg.textContent = /relation|does not exist/i.test(err.message) ? 'Feedback isn’t set up yet. Please try again later.' : err.message; b.disabled = false; b.textContent = 'Send'; } }}}), msg);
 }
-const APP_VERSION = 'v46';
+const APP_VERSION = 'v47';
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 let _lastTouch = 0; document.addEventListener('touchend', e => { const n = Date.now(); if (n - _lastTouch < 300 && !e.target.closest('input,textarea,select')) e.preventDefault(); _lastTouch = n; }, {passive:false});
 const PRIVACY_SECTIONS = [
@@ -2699,7 +2701,7 @@ const TOUR = [
   {g:'stone', t:'Welcome to Grael', b:['Strength is built like Milo lifting his calf: a little more at a time, every week.', 'Your streak counts when you hit your weekly goal (2 workouts by default).', 'Here’s a 1-minute tour of where everything lives.']},
   {g:'dumbbell', t:'Move: start', b:['Today’s planned session is waiting in Move → Workout. Tap Start to begin.', 'Log each set’s weight and reps; the rest timer starts on its own.', 'Tap “How to do it” on any exercise for an animated demo and form tips. Tap Finish when you’re done.']},
   {g:'mill', t:'Explore', b:['Move → Explore has programs, single workouts and stretching. Search, or tap Filter & sort to narrow by time, equipment and level.', 'Or tap Build my own program and answer 7 quick pages.', 'Plan your year lets you line up programs back to back.']},
-  {g:'pail', t:'Fuel', b:['The Fuel tab logs meals and water and has an AI meal planner.', 'Search foods or barcodes, or let the coach suggest what to eat next.', 'Learn has trusted guides and the latest health headlines.']},
+  {g:'pail', t:'Fuel', b:['The Fuel tab logs meals and water and has an AI meal planner.', 'Search foods or barcodes, or let the coach suggest what to eat next.', 'The Learn tab has trusted guides and the latest health headlines.']},
   {g:'stone', t:'Mind', b:['A 30-second daily check-in, guided breathing, a private journal and sleep logging.', 'Over time you’ll see how training, sleep and mood connect.', 'Need support? The 988 Lifeline is always one tap away in Mind.']},
   {g:'punch', t:'Progress & badges', b:['Move → Progress shows your streak, lifts, body check-ins and Monthly Reports.', 'There are 136+ badges to earn, including a few secret ones.', 'Share a workout, week or badge as an image with 📸 Share card.']},
   {g:'hardhat', t:'Friends & crews', b:['Tap 👥 at the top of Home. Follow friends, cheer workouts with a 👊 and join challenges.', 'Start a crew with family or coworkers and chase a team goal together.', 'Share your invite link and you’ll follow each other automatically.']},
@@ -2748,7 +2750,7 @@ const FAQ = [
     ['Is this therapy?', 'No. Grael supports everyday wellbeing habits like breathing, reflection and sleep. If you’re struggling, please talk with a doctor or mental health professional. In the US, call or text 988 any time for the Suicide & Crisis Lifeline.'],
     ['How does mood connect to training?', 'After a few weeks of check-ins, Mind → Today compares your average mood on days you train vs days you don’t, and shows your average sleep.']]],
   ['Fuel: nutrition & meal ideas', [
-    ['What’s in the Fuel tab?', 'Log is your daily food and water tracker. Meals is the AI meal planner: it builds meals, a meal prep plan and a shopping list around your targets. Learn has trusted guides and recent health and nutrition headlines.'],
+    ['What’s in the Fuel tab?', 'Log is your daily food and water tracker. Meals is the AI meal planner: it builds meals, a meal prep plan and a shopping list around your targets. The Learn tab (next to You) has trusted guides and recent health and nutrition headlines.'],
     ['How does the AI pick meals?', 'It uses your protein and calorie targets (set them in Targets), what you’ve eaten today, and your food preferences: eating style, foods to avoid, cooking time, prep style, budget and how many people you cook for. Foods you list to avoid are always left out.'],
     ['Can I log a suggested meal?', 'Yes. Tap “+ Log” on any suggestion or plan meal and it’s added to today with its estimated calories and macros. You can adjust the amount afterward.'],
     ['Are the nutrition numbers exact?', 'No. They’re estimates. Check food labels for allergens, and talk with your doctor or a registered dietitian for medical diets, pregnancy or weight-loss guidance.'],
@@ -4288,7 +4290,7 @@ function demoMeals(task) {
     shopping:[{section:'Protein', item:'Chicken breast', qty:'2 lb'}, {section:'Dairy & eggs', item:'Eggs', qty:'1 dozen'}, {section:'Dairy & eggs', item:'Plain Greek yogurt', qty:'32 oz'}, {section:'Produce', item:'Broccoli', qty:'2 heads'}, {section:'Produce', item:'Berries', qty:'1 pint'}, {section:'Grains & bread', item:'Rice', qty:'2 lb bag'}, {section:'Pantry', item:'Black beans', qty:'2 cans'}]};
 }
 store.news = DEMO ? async () => ({items:[{title:'(Demo) Example headline about protein and muscle in older adults', link:'https://www.sciencedaily.com/news/health_medicine/nutrition/', source:'ScienceDaily', date:new Date(Date.now() - 5 * 36e5).toISOString(), cat:'nutrition'}, {title:'(Demo) Example headline about walking and heart health', link:'https://www.sciencedaily.com/news/health_medicine/fitness/', source:'ScienceDaily', date:new Date(Date.now() - 30 * 36e5).toISOString(), cat:'exercise'}, {title:'(Demo) Example headline about sleep and recovery', link:'https://newsnetwork.mayoclinic.org/', source:'Mayo Clinic', date:new Date(Date.now() - 60 * 36e5).toISOString(), cat:'wellbeing'}]})
-  : async () => { const {data, error} = await sb.functions.invoke('news', {body:{}}); if (error) { let msg = error.message; try { const j = await error.context.json(); if (j && j.error) msg = j.error; } catch {} if (/not found|404|Failed to send/i.test(msg)) msg = 'not set up'; throw new Error(msg); } return data || {}; };
+  : async () => { const {data, error} = await sb.functions.invoke('news', {body:{}}); if (error) { let msg = error.message, st = 0; try { st = error.context.status || 0; const j = await error.context.json(); if (j) msg = j.error || j.message || j.msg || msg; } catch {} if (st === 404 || /not found|Failed to send/i.test(msg)) msg = 'not set up'; else if (st) msg = '(' + st + ') ' + msg; throw new Error(msg); } return data || {}; };
 async function loadPrivate() { try { priv = await store.getPrivate(); privateReady = true; } catch (err) { if (/private_settings|relation|schema|not exist/i.test(err.message)) privateReady = false; try { priv = JSON.parse(localStorage.getItem('ll_priv_' + user.id) || '{}'); } catch { priv = {}; } } }
 async function savePrivate(patch) { priv = Object.assign({}, priv, patch); if (privateReady) { try { await store.savePrivate(priv); return; } catch (err) { if (!isNetErr(err)) privateReady = false; } } try { localStorage.setItem('ll_priv_' + user.id, JSON.stringify(priv)); } catch {} }
 
@@ -5135,8 +5137,8 @@ function setView(v) {
   view = v; const navV = ['today','lib','prog','plan','year'].includes(v) ? 'move' : v === 'feed' ? 'home' : v;
   document.querySelectorAll('[data-mv]').forEach(t => t.setAttribute('aria-selected', String(t.dataset.mv === v)));
   document.querySelectorAll('.nav [role=tab]').forEach(t => t.setAttribute('aria-selected', String(t.dataset.v === navV)));
-  for (const k of ['home','lib','year','today','feed','prog','plan','me','fuel','mind']) $('v-' + k).hidden = k !== v;
-  if (v === 'fuel') renderFuel(); if (v === 'mind') renderMind();
+  for (const k of ['home','lib','year','today','feed','prog','plan','me','fuel','mind','learn']) $('v-' + k).hidden = k !== v;
+  if (v === 'fuel') renderFuel(); if (v === 'mind') renderMind(); if (v === 'learn') renderLearnView();
   if (v === 'year') renderYear();
   $('abar').hidden = v !== 'today';
   if (v === 'home') renderHome(); if (v === 'lib') renderLib();
@@ -6231,12 +6233,12 @@ function gritPreview() {
 let fuelTab = 'log';
 function fuelHeader() {
   return [h('div', {class:'vtop'}, h('div', {}, h('div', {class:'eyebrow', text:'Nutrition'}), h('h1', {text:'Fuel'})), h('button', {class:'chipbtn', text:'Targets', on:{click:openTargets}})),
-    h('div', {class:'libtabs three fueltabs', role:'tablist'}, ...[['log','Log'],['meals','Meals'],['learn','Learn']].map(([k, l]) => h('button', {role:'tab', 'aria-selected':String(fuelTab === k), text:l, on:{click:() => { fuelTab = k; renderFuel(); window.scrollTo({top:0}); }}})))];
+    h('div', {class:'libtabs fueltabs', role:'tablist'}, ...[['log','Log'],['meals','Meals']].map(([k, l]) => h('button', {role:'tab', 'aria-selected':String(fuelTab === k), text:l, on:{click:() => { fuelTab = k; renderFuel(); window.scrollTo({top:0}); }}})))];
 }
 function renderFuel() {
   const v = $('v-fuel');
   if (fuelTab === 'meals') { v.replaceChildren(...fuelHeader()); renderMeals(v); return; }
-  if (fuelTab === 'learn') { v.replaceChildren(...fuelHeader()); renderLearn(v); return; }
+  if (fuelTab === 'learn') { fuelTab = 'log'; setView('learn'); return; }
   renderFuelLog();
   const hd = fuelHeader(); v.firstChild.replaceWith(hd[0]); hd[0].after(hd[1]);
   const rings = v.querySelector('.rings'); const card = rings && rings.closest('.card'); if (card) card.after(nextMealCard(fuelDate || todayStr()));
@@ -6370,8 +6372,15 @@ const mealsNote = () => h('p', {class:'small', style:'text-align:center;margin:4
 const LEARN_GUIDES = [
   ['Physical activity guidelines for adults', 'CDC', 'https://www.cdc.gov/physical-activity-basics/guidelines/adults.html', 'How much activity adults need each week, including strength training.'],
   ['Dietary Guidelines for Americans', 'USDA & HHS', 'https://www.dietaryguidelines.gov/', 'The official, science-based advice on what to eat and drink.'],
-  ['Exercise and physical activity as you age', 'National Institute on Aging', 'https://www.nia.nih.gov/health/exercise-and-physical-activity', 'Strength, balance, flexibility and endurance for older adults.']
+  ['Exercise and physical activity as you age', 'National Institute on Aging', 'https://www.nia.nih.gov/health/exercise-and-physical-activity', 'Strength, balance, flexibility and endurance for older adults.'],
+  ['About sleep', 'CDC', 'https://www.cdc.gov/sleep/about/index.html', 'How much sleep you need and simple habits for better rest.'],
+  ['Caring for your mental health', 'National Institute of Mental Health', 'https://www.nimh.nih.gov/health/topics/caring-for-your-mental-health', 'Everyday self-care, and when to reach out for help.']
 ];
+function renderLearnView() {
+  const v = $('v-learn');
+  v.replaceChildren(h('div', {class:'vtop'}, h('div', {}, h('div', {class:'eyebrow', text:'Health library'}), h('h1', {text:'Learn'}))));
+  renderLearn(v);
+}
 const LEARN_CATS = [['all','All'],['nutrition','Nutrition'],['exercise','Exercise'],['aging','Healthy aging'],['wellbeing','Wellbeing']];
 let learnCat = 'all', newsCache = null;
 async function getNews(force) {
@@ -6385,9 +6394,9 @@ function renderLearn(v) {
   v.append(h('p', {class:'small', style:'margin:0', text:'Recent research and health news on nutrition, exercise and wellbeing. Headlines open the original article from the publisher.'}));
   v.append(h('div', {class:'card'}, h('div', {class:'eyebrow', text:'Start here'}), h('h3', {text:'Trusted guides'}),
     ...LEARN_GUIDES.map(([t, src, url, d]) => h('a', {class:'newsrow', href:url, target:'_blank', rel:'noopener'}, h('b', {text:t}), h('span', {class:'small', text:src + ' · ' + d})))));
-  const chips = h('div', {class:'chiprow'}, ...LEARN_CATS.map(([k, l]) => h('button', {class:'chip' + (learnCat === k ? ' on' : ''), text:l, on:{click:() => { learnCat = k; renderFuel(); }}})));
+  const chips = h('div', {class:'chiprow'}, ...LEARN_CATS.map(([k, l]) => h('button', {class:'chip' + (learnCat === k ? ' on' : ''), text:l, on:{click:() => { learnCat = k; renderLearnView(); }}})));
   const list = h('div', {class:'card newscard'}, h('p', {class:'small', text:'Loading headlines…'}));
-  v.append(h('div', {class:'row between', style:'align-items:flex-end'}, h('h3', {style:'margin:6px 0 0', text:'Latest headlines'}), h('button', {class:'link', text:'Refresh', on:{click:async () => { list.replaceChildren(h('p', {class:'small', text:'Refreshing…'})); try { await getNews(true); } catch {} renderFuel(); }}})), chips, list);
+  v.append(h('div', {class:'row between', style:'align-items:flex-end'}, h('h3', {style:'margin:6px 0 0', text:'Latest headlines'}), h('button', {class:'link', text:'Refresh', on:{click:async () => { list.replaceChildren(h('p', {class:'small', text:'Refreshing…'})); try { await getNews(true); } catch {} renderLearnView(); }}})), chips, list);
   v.append(h('p', {class:'small', style:'text-align:center;margin:4px 8px', text:'Headlines come from ScienceDaily, Mayo Clinic News Network and NPR. Research news is not medical advice; talk with your doctor about changes to your health routine.'}));
   getNews().then(c => { const items = c.items.filter(x => learnCat === 'all' || x.cat === learnCat).slice(0, 40);
     list.replaceChildren(...(items.length ? items.map(x => h('a', {class:'newsrow', href:x.link, target:'_blank', rel:'noopener'}, h('span', {class:'newscat c-' + x.cat, text:(LEARN_CATS.find(z => z[0] === x.cat) || [, 'Health'])[1]}), h('b', {text:x.title}), h('span', {class:'small', text:x.source + ' · ' + agoText(x.date)}))) : [h('p', {class:'small', text:'No headlines in this topic right now. Try All.'})]),
@@ -6635,7 +6644,7 @@ async function startApp() {
   logs.sort((a, b) => a.date < b.date ? 1 : -1);
   load(curDate);
   const goP = new URLSearchParams(location.search).get('go'); if (goP) { try { history.replaceState(null, '', location.pathname); } catch {} }
-  setView(['today','feed','prog','lib','fuel','mind'].includes(goP) ? goP : goP === 'grit' ? 'home' : (P().startTab === 'today' ? 'today' : 'home'));
+  setView(['today','feed','prog','lib','fuel','mind','learn'].includes(goP) ? goP : goP === 'grit' ? 'home' : (P().startTab === 'today' ? 'today' : 'home'));
   setTimeout(async () => { await processInvite(); await processCrewLink();
     if (!P().toured && logs.filter(loggedDay).length < 3 && $('sheet').hidden) setTimeout(() => { if ($('sheet').hidden && !P().toured) openTour(0); }, 900); try { inviteCountCache = await store.inviteCount(); } catch {} await checkBadges(true); await ensurePushSub(); if (pushNeedsFix && view === 'home') renderHome(); syncUpcoming(); syncChallengeScores(); checkUnread(); }, 300);
 }
