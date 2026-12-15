@@ -2674,7 +2674,7 @@ function openFeedback(kind = 'idea') {
       try { await store.sendFeedback(k, t, {view, version:APP_VERSION, ua:navigator.userAgent.slice(0, 160), standalone:!!(window.matchMedia && matchMedia('(display-mode: standalone)').matches), w:innerWidth}); closeSheet(true); toast('Thanks. Feedback sent.', true); }
       catch (err) { msg.className = 'msg err'; msg.textContent = /relation|does not exist/i.test(err.message) ? 'Feedback isn’t set up yet. Please try again later.' : err.message; b.disabled = false; b.textContent = 'Send'; } }}}), msg);
 }
-const APP_VERSION = 'v47';
+const APP_VERSION = 'v47.1';
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 let _lastTouch = 0; document.addEventListener('touchend', e => { const n = Date.now(); if (n - _lastTouch < 300 && !e.target.closest('input,textarea,select')) e.preventDefault(); _lastTouch = n; }, {passive:false});
 const PRIVACY_SECTIONS = [
@@ -6263,7 +6263,23 @@ function mealContext(extra) {
   if (profile && profile.age) lines.push('Age band: ' + profile.age + '.');
   return lines.join('\n') + (extra ? '\n' + extra : '');
 }
-function parseAiJson(text) { const m = String(text || '').match(/```json\s*([\s\S]*?)```/) || String(text || '').match(/(\{[\s\S]*\})/); if (!m) throw new Error('The coach didn’t send back meal ideas. Try again.'); return JSON.parse(m[1]); }
+function repairJson(s) {
+  const st = [], safe = []; let inStr = false, esc = false;
+  for (let i = 0; i < s.length; i++) { const c = s[i];
+    if (inStr) { if (esc) esc = false; else if (c === '\\') esc = true; else if (c === '"') inStr = false; continue; }
+    if (c === '"') inStr = true; else if (c === '{' || c === '[') st.push(c);
+    else if (c === '}' || c === ']') { st.pop(); safe.push([i + 1, st.slice()]); } else if (c === ',') safe.push([i, st.slice()]); }
+  for (let k = safe.length - 1, n = 0; k >= 0 && n < 400; k--, n++) { const [pos, stk] = safe[k];
+    try { return JSON.parse(s.slice(0, pos) + stk.reverse().map(c => c === '{' ? '}' : ']').join('')); } catch {} }
+  return null;
+}
+function parseAiJson(text) {
+  let t = String(text || ''); const f = t.indexOf('```'); if (f >= 0) t = t.slice(f).replace(/^```(?:json)?\s*/i, '').replace(/```[\s\S]*$/, '');
+  const a = t.indexOf('{'); if (a < 0) throw new Error('The coach didn’t send back meal ideas. Try again.'); t = t.slice(a);
+  const b = t.lastIndexOf('}'); try { return JSON.parse(t.slice(0, b + 1)); } catch {}
+  const r = repairJson(t); if (r && typeof r === 'object') { r._partial = true; return r; }
+  throw new Error('The coach’s answer got cut off. Try again, or choose fewer days or meals in your food preferences.');
+}
 const macroLine = m => [Math.round(nz(m.kcal)) + ' cal', Math.round(nz(m.protein)) + ' g protein', nz(m.carbs) ? Math.round(m.carbs) + ' g carbs' : '', nz(m.fat) ? Math.round(m.fat) + ' g fat' : ''].filter(Boolean).join(' · ');
 async function logAiMeal(m, meal) { await addEntry(fuelDate || todayStr(), meal || m.meal || mealNow(), {name:m.name, serving:'1 serving', cal:nz(m.kcal), p:nz(m.protein), c:nz(m.carbs), f:nz(m.fat)}, 1); if (view === 'fuel') renderFuel(); }
 
@@ -6281,7 +6297,7 @@ function nextMealCard(date) {
     o.desc ? h('p', {class:'small', style:'margin:4px 0 0', text:o.desc}) : null,
     (o.ingredients || []).length ? h('details', {}, h('summary', {class:'small', text:'Ingredients'}), h('ul', {class:'small ingl'}, ...o.ingredients.map(x => h('li', {text:x})))) : null))); go.textContent = 'New ideas'; };
   go.addEventListener('click', async () => { go.disabled = true; go.textContent = 'Thinking…'; out.replaceChildren(h('p', {class:'small', text:'Looking at today’s food and your targets…'}));
-    try { const r = await store.coach({mode:'meals', task:'next', context:mealContext(), messages:[{role:'user', content:'What should I eat next to hit my targets today?'}]}); nextIdeas = parseAiJson(r.text); draw(); }
+    try { const r = await store.coach({mode:'meals', task:'next', context:mealContext(), messages:[{role:'user', content:'What should I eat next to hit my targets today?'}]}); nextIdeas = parseAiJson(r.text); nextIdeas.options = (nextIdeas.options || []).filter(o => o && o.name); if (!nextIdeas.options.length) throw new Error('The coach didn’t send back meal ideas. Try again.'); draw(); }
     catch (err) { out.replaceChildren(h('p', {class:'msg err', text:err.message})); go.textContent = 'Try again'; }
     go.disabled = false; });
   box.append(head, h('p', {class:'small', style:'margin:0', text:'Ideas built around what you’ve eaten today, your targets and your food preferences (Meals tab).'}), go, out); draw();
@@ -6311,7 +6327,7 @@ async function buildMealPlan(v) {
   if (mealsBusy) return; mealsBusy = true; const g = NT();
   v.replaceChildren(...fuelHeader(), h('div', {class:'card aicard', style:'align-items:center;text-align:center;padding:28px 18px'}, h('div', {class:'spinner'}), h('h3', {text:'Building your meal plan…'}), h('p', {class:'small', text:'Matching your targets (' + g.protein + ' g protein' + (g.calories ? ', ' + g.calories + ' cal' : '') + '), preferences and prep style. This takes about 30–60 seconds.'})));
   try { const r = await store.coach({mode:'meals', task:'plan', context:mealContext(), messages:[{role:'user', content:'Please build my meal plan with a meal prep plan and shopping list.'}]});
-    const plan = parseAiJson(r.text); if (!plan.days || !plan.days.length) throw new Error('The plan came back empty. Try again.');
+    const plan = parseAiJson(r.text); plan.days = (plan.days || []).map(d => Object.assign({}, d, {meals:(d.meals || []).filter(m => m && m.name)})).filter(d => d.meals.length); if (!plan.days.length) throw new Error('The plan came back empty. Try again, or choose fewer days in your food preferences.'); if (!plan.shopping) plan.shopping = []; if (!plan.prep) plan.prep = {steps:[], storage:[]}; if (plan._partial && !plan.note) plan.note = 'The coach ran long, so this plan may be shorter than you asked for. Build again for a full version.'; delete plan._partial;
     plan.made = todayStr(); plan.checked = {}; mealDay = 0; await savePrivate({mealPlan:plan}); }
   catch (err) { toast(err.message, true); mealsBusy = false; renderFuel(); const m = $('v-fuel'); m.append(h('p', {class:'msg err', text:'Couldn’t build the plan: ' + err.message})); return; }
   mealsBusy = false; renderFuel();
