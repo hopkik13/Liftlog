@@ -866,6 +866,12 @@ h3{font-size:17px}
 .fueltabs{margin-top:2px}
 .aiopt .chipbtn,.mealcard .chipbtn{white-space:nowrap;flex:none}
 .libtabs.four{grid-template-columns:repeat(4,1fr)}
+.libtabs.five{grid-template-columns:repeat(5,auto)}.libtabs.five button{font-size:13px;padding:10px 2px}
+.gritposter{display:block;width:100%;aspect-ratio:4/5;border-radius:var(--r-lg)}
+.gritprev{display:block;height:min(46vh,430px);width:auto;max-width:100%;margin:0 auto;border-radius:20px;border:1px solid var(--line2)}
+.gritrow{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.gritrow:last-child{border-bottom:0}
+.gritrow .gopen{flex:1;min-width:0;text-align:left;background:none;border:0;padding:0;color:var(--ink);display:flex;flex-direction:column;gap:3px;font:inherit}
+.gritrow .gopen b{font-size:15px;line-height:1.35;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .movetabs{margin-top:calc(env(safe-area-inset-top) + 10px)}
 .movetabs + .vtop,.movetabs + .tophead{padding-top:8px}
 .moodrow{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
@@ -2674,7 +2680,7 @@ function openFeedback(kind = 'idea') {
       try { await store.sendFeedback(k, t, {view, version:APP_VERSION, ua:navigator.userAgent.slice(0, 160), standalone:!!(window.matchMedia && matchMedia('(display-mode: standalone)').matches), w:innerWidth}); closeSheet(true); toast('Thanks. Feedback sent.', true); }
       catch (err) { msg.className = 'msg err'; msg.textContent = /relation|does not exist/i.test(err.message) ? 'Feedback isn’t set up yet. Please try again later.' : err.message; b.disabled = false; b.textContent = 'Send'; } }}}), msg);
 }
-const APP_VERSION = 'v47.1';
+const APP_VERSION = 'v48';
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 let _lastTouch = 0; document.addEventListener('touchend', e => { const n = Date.now(); if (n - _lastTouch < 300 && !e.target.closest('input,textarea,select')) e.preventDefault(); _lastTouch = n; }, {passive:false});
 const PRIVACY_SECTIONS = [
@@ -2735,7 +2741,8 @@ const FAQ = [
     ['How do I log a workout?', 'Open the Workout tab and tap Start. Enter weight and reps for each set and check it off. The rest timer starts automatically. Tap Finish when you’re done.'],
     ['Can I change today’s exercises?', 'Yes. In a workout, use Swap on an exercise to pick a different one, or add exercises from the library. You can also move a workout to another day.'],
     ['How do I log cardio?', 'On a cardio day, pick what you did (run, walk, cycle, row and more), then enter minutes and, if you like, distance and heart rate. Grael shows your pace for runs and walks and your average speed for rides. You can also add a cardio block to any workout.'],
-    ['What is the Grit card?', 'Every few days, Home shows a short quote, proverb or true story about strength and showing up. Change how often (every day up to once a week, or off) and get it as a notification under You → Home screen.'],
+    ['What is the Grit card?', 'Every few days, Home shows a short quote, proverb or true story about strength and showing up. Change how often (every day up to once a week, or off) and get it as a notification under You → Home screen. For a fresh one every day, open Mind → Grit.'],
+    ['How do I put a quote on my lock screen?', 'Open Mind → Grit and tap Lock screen. Pick a color, tap Save image, and save it to your photos. Then set that photo as your lock screen wallpaper in your phone’s settings. Tap ☆ Save to keep a quote for later.'],
     ['What is easy view?', 'A setting with bigger text and buttons and a simpler Home screen: today’s workout, quick buttons, your favorites and your week. Turn it on or off under You → Look & feel, or with the link at the bottom of Home.'],
     ['How do I save or repeat a workout?', 'Open any single workout and tap “☆ Add to favorites”. To repeat something you already did, open that day on the Workout tab and tap “↻ Do this again” or “☆ Save as favorite”. Favorites show on Home and at the top of Explore → Workouts or Stretch.'],
     ['How do I change which days I train?', 'Go to Explore → Programs and tap “Change my days” on your current program. Pick a workout for each day. Choosing one that’s already on another day swaps the two. You also get to pick your days when you start a new program.'],
@@ -6183,6 +6190,7 @@ function gritCard() {
     it.title ? h('h3', {text:it.title}) : null,
     h(it.t === 'story' ? 'p' : 'blockquote', {class:it.t === 'story' ? 'gstory' : 'gquote', text:it.t === 'story' ? it.text : '“' + it.text + '”'}),
     h('div', {class:'row between', style:'align-items:center'}, h('span', {class:'small gby', text:'— ' + it.by}),
+      h('button', {class:'link', text:'More ›', on:{click:() => openGrit()}}),
       h('button', {class:'link', text:'Share', on:{click:() => shareText((it.title ? it.title + ': ' : '') + (it.t === 'story' ? it.text : '“' + it.text + '”') + ' — ' + it.by + '\n\nvia Grael')}})));
   return card;
 }
@@ -6227,6 +6235,95 @@ function gritPreview() {
     const text = it.t === 'story' ? (it.title ? it.title + ': ' : '') + it.text : '“' + it.text + '”';
     out[d] = {t:'Grit · ' + GRIT_LABEL[it.t], b:text.slice(0, 170) + (text.length > 170 ? '…' : '') + ' — ' + it.by}; }
   return out;
+}
+
+/* ====== v48: Grit tab (Mind → Grit): daily card, saved quotes, lock screen images ====== */
+const GRIT_LOOKS = {
+  pine:{name:'Pine', bg:BRAND.pine, ink:BRAND.bone, sub:'#BFD0C6', sun:BRAND.ember, hills:['#2B6A51','#1A4D39','#123528']},
+  bone:{name:'Bone', bg:BRAND.bone, ink:BRAND.deepPine, sub:'#55685E', sun:BRAND.ember, hills:['#C9D0BF','#6F9180','#1F5A43']},
+  ember:{name:'Ember', bg:BRAND.ember, ink:BRAND.emberInk, sub:'#3B2A14', sun:BRAND.bone, hills:['#B96A29','#2A5A45','#183F32']}
+};
+let gritPick = null;
+const gritDayNum = d => Math.floor(parseD(d).getTime() / 864e5);
+// Same card as Home when Home shows one that day; otherwise a stable daily pick.
+function gritDaily(date) {
+  const home = gritFor(date); if (home) return home;
+  const seed = [...String((user && user.id) || 'x')].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7);
+  return GRIT[(gritDayNum(date) * 211 + seed) % GRIT.length];
+}
+const gritLook = date => Object.keys(GRIT_LOOKS)[gritDayNum(date) % 3];
+const gritBody = it => it.t === 'story' ? it.text : '“' + it.text + '”';
+const gritShareText = it => (it.title ? it.title + ': ' : '') + gritBody(it) + ' — ' + it.by + '\n\nvia Grael';
+const gritFavs = () => priv.gritFavs || [];
+async function gritToggleFav(it) {
+  const f = gritFavs(), on = f.includes(it.text);
+  await savePrivate({gritFavs:on ? f.filter(t => t !== it.text) : [it.text, ...f].slice(0, 200)});
+  toast(on ? 'Removed from saved' : 'Saved', true); return !on;
+}
+function openGrit(it) { gritPick = it || null; mindTab = 'grit'; setView('mind'); }
+function gritLines(x, text, mw) {
+  const out = []; let line = '';
+  for (const w of text.split(' ')) { const t = line ? line + ' ' + w : w; if (line && x.measureText(t).width > mw) { out.push(line); line = w; } else line = t; }
+  if (line) out.push(line); return out;
+}
+/* lock = leave the top clear for the phone's clock and the bottom clear for its buttons */
+function drawGrit(it, W, H, look, lock) {
+  const k = GRIT_LOOKS[look], cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d'), F = 'Inter,system-ui,sans-serif';
+  x.fillStyle = k.bg; x.fillRect(0, 0, W, H);
+  const hz = H * (lock ? .80 : .82);
+  x.fillStyle = k.sun; x.beginPath(); x.arc(W * .5, hz - W * .015, W * .115, 0, 7); x.fill();
+  const hill = (pts, y, col) => { x.fillStyle = col; x.beginPath(); x.moveTo(0, H); pts.forEach((p, i) => x.lineTo(W * i / (pts.length - 1), y + p * W)); x.lineTo(W, H); x.closePath(); x.fill(); };
+  hill([-.10, -.06, -.075, -.01, .015, .03, .0, -.03, -.085, -.06, -.12], hz, k.hills[0]);
+  hill([-.03, -.05, .0, .03, .075, .09, .06, .05, .0, -.03, -.01], hz + W * .03, k.hills[1]);
+  hill([.06, .05, .08, .11, .13, .15, .145, .12, .09, .07, .04], hz + W * .06, k.hills[2]);
+  const top = H * (lock ? .34 : .09), bot = hz - W * .17, mw = W * .82, by = it.by && it.by !== 'Anonymous' ? it.by : '', txt = gritBody(it);
+  let fs = W * .115, lines, lh, ts, bs, tl, bl, tot;
+  do { fs *= .96; lh = fs * 1.16; ts = Math.max(W * .032, fs * .42); bs = W * .034;
+    x.font = `700 ${ts}px ${F}`; tl = it.title ? gritLines(x, it.title.toUpperCase(), mw) : [];
+    x.font = `500 ${bs}px ${F}`; bl = by ? gritLines(x, by, mw) : [];
+    x.font = `800 ${fs}px ${F}`; lines = gritLines(x, txt, mw);
+    tot = lines.length * lh + (tl.length ? tl.length * ts * 1.25 + ts * .8 : 0) + (bl.length ? bs * 1.4 + bl.length * bs * 1.3 : 0);
+  } while (fs > W * .03 && (tot > bot - top || lines.some(l => x.measureText(l).width > mw)));
+  let y = top + (bot - top - tot) / 2; x.textAlign = 'center'; x.textBaseline = 'top';
+  if (tl.length) { x.fillStyle = k.sub; x.font = `700 ${ts}px ${F}`; for (const l of tl) { x.fillText(l, W / 2, y); y += ts * 1.25; } y += ts * .8; }
+  x.fillStyle = k.ink; x.font = `800 ${fs}px ${F}`; for (const l of lines) { x.fillText(l, W / 2, y); y += lh; }
+  if (bl.length) { y += bs * 1.4; x.fillStyle = k.sub; x.font = `500 ${bs}px ${F}`; for (const l of bl) { x.fillText(l, W / 2, y); y += bs * 1.3; } }
+  if (!lock) { x.fillStyle = look === 'bone' ? BRAND.bone : '#D9E2DB'; x.font = `800 ${W * .034}px ${F}`; x.textBaseline = 'alphabetic'; x.fillText('GRAEL', W / 2, H - W * .045); }
+  return cv;
+}
+function gritPhoneSize() {
+  const d = window.devicePixelRatio || 1, a = Math.min(screen.width, screen.height) * d, b = Math.max(screen.width, screen.height) * d;
+  return b / a > 1.6 && a >= 600 ? [Math.round(a), Math.round(b)] : [1320, 2868];
+}
+async function openGritLock(it, look) {
+  const panel = $('sheetIn'); $('sheet').classList.add('tall'); $('sheet').hidden = false;
+  let blob = null, url = '', turn = 0; const img = h('img', {class:'gritprev', alt:'Lock screen preview: ' + it.text}), [W, H] = gritPhoneSize();
+  const draw = async () => { const n = ++turn; blob = null; const b = await new Promise(r => drawGrit(it, W, H, look, true).toBlob(r, 'image/png')); if (n !== turn) return; blob = b; if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(b); img.src = url; };
+  panel.replaceChildren(h('div', {class:'grab'}), h('div', {class:'row between'}, h('h2', {style:'margin:0', text:'Lock screen'}), h('button', {class:'btn-ghost', 'aria-label':'Close', text:'✕', on:{click:() => closeSheet(true)}})),
+    segCtl(Object.entries(GRIT_LOOKS).map(([k, l]) => [k, l.name]), look, k => { look = k; draw(); }), img,
+    h('button', {class:'btn-acc', style:'padding:15px', text:'Save image', on:{click:async () => { if (!blob) return; const file = new File([blob], 'Grael lock screen.png', {type:'image/png'});
+      try { if (navigator.canShare && navigator.canShare({files:[file]})) { await navigator.share({files:[file]}); return; } } catch (err) { if (err && err.name === 'AbortError') return; }
+      const a = h('a', {href:url, download:file.name}); document.body.append(a); a.click(); a.remove(); toast('Image saved. Look in your Downloads or Photos.', true); }}}),
+    h('p', {class:'small', style:'text-align:center;margin:0', text:'Save it to your photos, then set it as your lock screen wallpaper. The top is left clear for your clock.'}));
+  await cardFonts(); await draw();
+}
+function gritRow(it, sub) {
+  return h('div', {class:'gritrow'}, h('button', {class:'gopen', on:{click:() => { gritPick = it; renderMind(); window.scrollTo({top:0}); }}}, h('b', {text:it.title || gritBody(it)}), h('span', {class:'small', text:sub})), h('span', {class:'qchev', 'aria-hidden':'true', text:'›'}));
+}
+function renderGrit(v) {
+  const t = todayStr(), daily = gritDaily(t), it = gritPick || daily, isDaily = it === daily, look = isDaily ? gritLook(t) : Object.keys(GRIT_LOOKS)[GRIT.indexOf(it) % 3];
+  const pic = h('canvas', {class:'gritposter', width:'1080', height:'1350', role:'img', 'aria-label':(it.title ? it.title + '. ' : '') + it.text + ' By ' + it.by});
+  const paint = () => pic.getContext('2d').drawImage(drawGrit(it, 1080, 1350, look, false), 0, 0);
+  paint(); cardFonts().then(paint);
+  const on = gritFavs().includes(it.text);
+  v.append(h('div', {class:'row between'}, h('div', {class:'eyebrow', text:(isDaily ? 'Today' : 'Grit') + ' · ' + GRIT_LABEL[it.t]}), isDaily ? null : h('button', {class:'link', text:'Back to today', on:{click:() => { gritPick = null; renderMind(); }}})), pic,
+    h('button', {class:'btn-acc', style:'padding:14px', text:'Lock screen', on:{click:() => openGritLock(it, look)}}),
+    h('div', {class:'g2'}, h('button', {class:'btn-line', 'aria-pressed':String(on), text:on ? '★ Saved' : '☆ Save', on:{click:async () => { await gritToggleFav(it); if (view === 'mind' && mindTab === 'grit') renderMind(); }}}),
+      h('button', {class:'btn-line', text:'Share', on:{click:() => shareText(gritShareText(it))}})),
+    h('button', {class:'btn-ghost', text:'Show me another', on:{click:() => { let n; do n = GRIT[Math.floor(Math.random() * GRIT.length)]; while (n === it); gritPick = n; renderMind(); }}}));
+  const favs = gritFavs().map(x => GRIT.find(g => g.text === x)).filter(Boolean);
+  v.append(h('div', {class:'card'}, h('h3', {text:'Saved'}), ...(favs.length ? favs.map(g => gritRow(g, GRIT_LABEL[g.t] + (g.by === 'Anonymous' ? '' : ' · ' + g.by))) : [h('p', {class:'small', style:'margin:0', text:'Tap ☆ Save on one you like and it’ll be here when you need it.'})])));
+  v.append(h('div', {class:'card'}, h('h3', {text:'Past week'}), ...Array.from({length:6}, (_, i) => addDays(t, -i - 1)).map(d => gritRow(gritDaily(d), relD(d)))));
 }
 
 /* ---- Fuel tab ---- */
@@ -6436,11 +6533,11 @@ async function saveMind(m) { await savePrivate({mind:m}); setTimeout(() => check
 let mindTab = 'today';
 function mindHeader() {
   return [h('div', {class:'vtop'}, h('div', {}, h('div', {class:'eyebrow', text:'Mind & rest'}), h('h1', {text:'Mind'}))),
-    h('div', {class:'libtabs four mindtabs', role:'tablist'}, ...[['today','Today'],['breathe','Breathe'],['journal','Journal'],['rest','Rest']].map(([k, l]) => h('button', {role:'tab', 'aria-selected':String(mindTab === k), text:l, on:{click:() => { mindTab = k; renderMind(); window.scrollTo({top:0}); }}})))];
+    h('div', {class:'libtabs five mindtabs', role:'tablist'}, ...[['today','Today'],['grit','Grit'],['breathe','Breathe'],['journal','Journal'],['rest','Rest']].map(([k, l]) => h('button', {role:'tab', 'aria-selected':String(mindTab === k), text:l, on:{click:() => { mindTab = k; gritPick = null; renderMind(); window.scrollTo({top:0}); }}})))];
 }
 function renderMind() {
   const v = $('v-mind'); v.replaceChildren(...mindHeader());
-  if (mindTab === 'breathe') renderBreathe(v); else if (mindTab === 'journal') renderJournal(v); else if (mindTab === 'rest') renderRest(v); else renderMindToday(v);
+  if (mindTab === 'grit') renderGrit(v); else if (mindTab === 'breathe') renderBreathe(v); else if (mindTab === 'journal') renderJournal(v); else if (mindTab === 'rest') renderRest(v); else renderMindToday(v);
   v.append(supportCard());
 }
 function supportCard() {
@@ -6660,7 +6757,7 @@ async function startApp() {
   logs.sort((a, b) => a.date < b.date ? 1 : -1);
   load(curDate);
   const goP = new URLSearchParams(location.search).get('go'); if (goP) { try { history.replaceState(null, '', location.pathname); } catch {} }
-  setView(['today','feed','prog','lib','fuel','mind','learn'].includes(goP) ? goP : goP === 'grit' ? 'home' : (P().startTab === 'today' ? 'today' : 'home'));
+  setView(['today','feed','prog','lib','fuel','mind','learn'].includes(goP) ? goP : goP === 'grit' ? (mindTab = 'grit', 'mind') : (P().startTab === 'today' ? 'today' : 'home'));
   setTimeout(async () => { await processInvite(); await processCrewLink();
     if (!P().toured && logs.filter(loggedDay).length < 3 && $('sheet').hidden) setTimeout(() => { if ($('sheet').hidden && !P().toured) openTour(0); }, 900); try { inviteCountCache = await store.inviteCount(); } catch {} await checkBadges(true); await ensurePushSub(); if (pushNeedsFix && view === 'home') renderHome(); syncUpcoming(); syncChallengeScores(); checkUnread(); }, 300);
 }
