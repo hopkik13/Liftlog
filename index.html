@@ -63,11 +63,31 @@ input,select,textarea{font:inherit;color:var(--ink)}
 .eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);font-weight:700}
 .card{background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
 .card.tight{gap:8px}
-.lvls{display:flex;flex-direction:column;gap:14px}
+.lvls{display:flex;flex-direction:column;gap:0}
+.lvls .lvlrow{padding:14px 0;border-top:1px solid var(--line);border-radius:0}
 .lvlrow{display:flex;flex-direction:column;gap:6px;width:100%;background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit}
 .lvlbar{height:8px;border-radius:6px;background:var(--s3);overflow:hidden}
 .lvlbar i{display:block;height:100%;border-radius:6px;background:var(--ember)}
 .lvlbar i.hit{background:var(--good)}
+.lvltrack{position:relative;margin-top:6px}
+.lvltick{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--faint)}
+.lvltick.on{background:var(--ink)}
+.lvlyou{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--ember);border:3px solid var(--s1);box-shadow:0 0 0 1.5px var(--ember)}
+.lvlyou.hit{background:var(--good);box-shadow:0 0 0 1.5px var(--good)}
+.lvllabs{position:relative;height:32px;margin-top:4px}
+.lvllabs span{position:absolute;transform:translateX(-50%);text-align:center;white-space:nowrap;color:var(--muted);font-size:11px;line-height:1.35}
+.lvllabs em{display:block;font-style:normal}
+.lvllabs b{display:block;font-size:12.5px;font-variant-numeric:tabular-nums}
+.lvllabs .next{color:var(--ink)}
+.lvlsum{font-size:13px;gap:10px}
+.lvlsum>*{white-space:nowrap}
+.wfix{display:grid;grid-template-columns:24px auto 1fr;gap:10px;align-items:center;width:100%;min-height:44px;padding:8px 10px;border-radius:12px;background:var(--s2);border:1px solid var(--line);color:inherit;text-align:left}
+.wfix .small{text-align:right}
+.wfix[aria-pressed=true]{border-color:var(--acc);background:var(--acc-soft)}
+.wfixck{width:22px;height:22px;border-radius:6px;border:1.5px solid var(--line2);display:grid;place-items:center;font-size:13px;font-weight:800}
+.wfix[aria-pressed=true] .wfixck{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.wfixbar{position:sticky;bottom:0;padding:10px 0;background:var(--s1)}
+.wfixbar button{width:100%}
 .card h3{font-size:20px}
 .row{display:flex;align-items:center;gap:10px}
 .row.between{justify-content:space-between}
@@ -1388,7 +1408,6 @@ const bodyWt = () => nz((bodyLogs.find(b => nz(b.weight)) || {}).weight);
 function stdAge() { return nz(priv.hr && priv.hr.age) || AGE_MID[priv.age] || 0; }
 /* Masters age factors (McCulloch), turned around so standards ease down after 40. */
 function ageFactor(a) { const T = [[40, 1], [45, .948], [50, .885], [55, .816], [60, .746], [65, .676], [70, .608], [75, .543], [80, .488]]; if (a <= 40) return 1; if (a >= 80) return .488; const i = T.findIndex(t => t[0] > a), [x0, y0] = T[i - 1], [x1, y1] = T[i]; return y0 + (y1 - y0) * (a - x0) / (x1 - x0); }
-const lvlGoal = () => [1, 2, 3].includes(priv.lvlGoal) ? priv.lvlGoal : 2;
 function setMax(std, s, bw) { const r = nz(s.r); if (!r) return 0; return std.load === 'bw' ? (bw ? (bw + nz(s.w)) * (1 + Math.min(r, 30) / 30) : 0) : e1rm(s.w, r); }
 function bestRecent(name, std, before, bw) { // best set of the last 6 months
   const from = addDays(before === '9999' ? todayStr() : before, -182); let b = null;
@@ -1398,10 +1417,13 @@ function bestRecent(name, std, before, bw) { // best set of the last 6 months
 function levelOf(name) {
   const std = stdFor(name), bw = bodyWt(), t = std && std[priv.stdSex]; if (!t || !bw) return null;
   const b = bestRecent(name, std, '9999', bw); if (!b) return null;
-  const k = ageFactor(stdAge()) * bw, marks = t.map(x => x * k), lvl = marks.filter(m => b.v >= m).length, g = lvlGoal(), goal = marks[g - 1];
-  let txt; if (std.load === 'bw') { const r = Math.max(1, Math.ceil(30 * (goal / bw - 1))); txt = r + ' reps at body weight'; }
-  else { const inc = U() === 'kg' ? 2.5 : 5; txt = Math.ceil(goal / (1 + 8 / 30) / inc - .02) * inc + ' ' + U() + ' × 8' + (std.load === 'db' && !/goblet|overhead/i.test(name) ? ' per hand' : ''); }
-  return {name, lvl, best:b, marks, goal, goalLvl:g, pct:Math.min(1, b.v / goal), hit:lvl >= g, txt, load:std.load};
+  const k = ageFactor(stdAge()) * bw, marks = t.map(x => x * k), lvl = marks.filter(m => b.v >= m).length;
+  const inc = U() === 'kg' ? 2.5 : 5, isBw = std.load === 'bw', reps = x => 30 * (x / bw - 1), at8 = x => x / (1 + 8 / 30);
+  const goals = marks.map(m => isBw ? Math.max(1, Math.ceil(reps(m))) : Math.ceil(at8(m) / inc - .02) * inc);
+  const now = isBw ? Math.max(0, Math.floor(reps(b.v))) : Math.round(at8(b.v));
+  /* Each level gets an equal stretch of the bar: Novice at 30%, Intermediate 60%, Advanced 90%. */
+  const lo = lvl ? marks[lvl - 1] : 0, hi = lvl < 3 ? marks[lvl] : marks[2] * 1.15, part = Math.min(1, (b.v - lo) / (hi - lo));
+  return {name, lvl, best:b, marks, goals, now, isBw, part, pos:lvl < 3 ? (lvl + part) * 30 : 90 + part * 7, left:lvl < 3 ? Math.max(1, goals[lvl] - now) : 0};
 }
 function allLevels() { const seen = new Map(); for (const l of logs) for (const e of l.exercises || []) { const k = keyOf(e.name); if (k && !seen.has(k)) seen.set(k, levelOf(e.name.trim())); } return [...seen.values()].filter(Boolean); }
 function aimReps(aim) { const s = String(aim || ''), m = s.match(/(\d+)\s*[–-]\s*(\d+)/); if (m) return Math.round((Number(m[1]) + Number(m[2])) / 2); const x = s.match(/×\s*(\d+)/) || s.match(/^(\d+)/); return x ? Math.min(20, Math.max(1, Number(x[1]))) : 10; }
@@ -1439,13 +1461,67 @@ function applyPick(e, date) {
 }
 /* Bring the guidance back after an auto-save or reload, while the exercise is still untouched. */
 function restoreGuide(e, date) { if (e.auto || !String(e.name || '').trim() || e.sets.some(hasR)) return; const g = pickGuide(e, date); if (g && g.why === 'start' && e.sets.every(s => nz(s.w) === g.w)) e.auto = g; }
-function levelPill(L) { return h('span', {class:'pill ' + (L.hit ? 'good' : 'acc'), text:(L.hit ? '✓ ' : '') + LVL_NAMES[L.lvl]}); }
+function levelPill(L) { return h('span', {class:'pill ' + (L.lvl >= 2 ? 'good' : 'acc'), text:LVL_NAMES[L.lvl]}); }
 function levelRow(L, tap) {
+  const each = perHand(L.name) ? ' each' : '', unit = n => L.isBw ? n + (n === 1 ? ' rep' : ' reps') : n + ' ' + U();
+  const you = L.isBw ? 'About ' + unit(L.now) : 'About ' + unit(L.now) + ' × 8' + each;
+  const next = L.lvl < 3 ? unit(L.left) + ' to ' + LVL_NAMES[L.lvl + 1] : 'Top level reached';
   return h(tap ? 'button' : 'div', Object.assign({class:'lvlrow'}, tap ? {on:{click:() => exDetail(L.name, {closeOnly:true})}} : {}),
     h('div', {class:'row between'}, h('b', {text:L.name}), levelPill(L)),
-    h('div', {class:'lvlbar', role:'img', 'aria-label':Math.round(L.pct * 100) + '% of the way to ' + LVL_NAMES[L.goalLvl]}, h('i', {class:L.hit ? 'hit' : '', style:`width:${Math.round(L.pct * 100)}%`})),
-    h('span', {class:'small', text:L.hit ? LVL_NAMES[L.goalLvl] + ' reached (' + L.txt + ')' : Math.round(L.pct * 100) + '% · ' + LVL_NAMES[L.goalLvl] + ' = ' + L.txt}));
+    h('div', {class:'lvltrack', role:'img', 'aria-label':`${LVL_NAMES[L.lvl]}. ${you}. ${next}.`},
+      h('div', {class:'lvlbar'}, h('i', {class:L.lvl >= 2 ? 'hit' : '', style:`width:${L.pos.toFixed(1)}%`})),
+      ...[30, 60, 90].map((x, i) => h('span', {class:'lvltick' + (L.lvl > i ? ' on' : ''), style:`left:${x}%`})), h('span', {class:'lvlyou' + (L.lvl >= 2 ? ' hit' : ''), style:`left:${L.pos.toFixed(1)}%`})),
+    h('div', {class:'lvllabs'}, ...[30, 60, 90].map((x, i) => h('span', {class:(L.lvl > i ? 'on' : L.lvl === i ? 'next' : ''), style:`left:${x}%`}, h('em', {text:LVL_NAMES[i + 1]}), h('b', {text:L.isBw ? unit(L.goals[i]) : L.goals[i] + ' × 8'})))),
+    h('div', {class:'row between lvlsum'}, h('span', {class:'small', text:you}), h('b', {text:next})));
 }
+/* Two-dumbbell lifts are always logged per hand (one dumbbell). */
+function perHand(name) {
+  const n = String(name || ''); if (defaultEtype(n) !== 'weight' || /goblet|pullover|crunch|carry|barbell|kettlebell/i.test(n)) return false;
+  if (/overhead triceps|one-arm|single-arm|heel-elevated|hip thrust/i.test(n)) return false;
+  const std = stdFor(n); if (std) return std.load === 'db';
+  return /^(db|dumbbell)\b|\b(db|dumbbell)\b|^arnold press$|^rear delt fly$/i.test(n);
+}
+/* Fix past entries where both dumbbells were added together. */
+let wfixBackup = null;
+function openWeightFix(only) {
+  const panel = $('sheetIn'); $('sheet').hidden = false; $('sheet').classList.add('tall');
+  const lifts = new Map(), bw = bodyWt();
+  for (const l of logs) for (const e of l.exercises || []) { if (!perHand(e.name) || (only && keyOf(e.name) !== keyOf(only))) continue;
+    const k = keyOf(e.name); if (!lifts.has(k)) lifts.set(k, {name:e.name.trim(), ws:new Map(), pick:new Set()}); const L = lifts.get(k);
+    const add = (s, wu) => { const w = nz(s.w); if (!w || !hasR(s)) return; const x = L.ws.get(w) || {w, n:0, wu:0, from:l.date, to:l.date, top:0}; if (wu) x.wu++; else { x.n++; x.top = Math.max(x.top, e1rm(w, s.r)); } if (l.date < x.from) x.from = l.date; if (l.date > x.to) x.to = l.date; L.ws.set(w, x); };
+    (e.sets || []).forEach(s => add(s)); (e.warmups || []).forEach(s => add(s, true)); }
+  const list = [...lifts.values()].filter(L => L.ws.size).sort((a, b) => a.name.localeCompare(b.name));
+  for (const L of list) { const t = (stdFor(L.name) || {})[priv.stdSex]; if (t && bw) for (const x of L.ws.values()) if (x.top >= t[2] * bw * ageFactor(stdAge())) L.pick.add(x.w); }
+  const box = h('div', {class:'view', style:'gap:16px'}), msg = h('div', {class:'msg', role:'status'}), half = w => Math.round(w / 2 * 100) / 100;
+  const go = h('button', {class:'btn-acc', style:'padding:14px'});
+  const count = () => list.reduce((a, L) => a + [...L.pick].reduce((b, w) => b + L.ws.get(w).n + L.ws.get(w).wu, 0), 0);
+  const label = () => { const n = count(); go.disabled = !n; go.textContent = n ? `Change ${n} set${n === 1 ? '' : 's'} to per hand` : 'Pick the weights to change'; };
+  const draw = () => { box.replaceChildren(...list.map(L => { const all = L.pick.size === L.ws.size;
+      return h('div', {class:'card tight'}, h('div', {class:'row between'}, h('b', {text:L.name}), h('button', {class:'chipbtn', text:all ? 'Clear' : 'Select all', on:{click:() => { L.pick = new Set(all ? [] : L.ws.keys()); draw(); }}})),
+        ...[...L.ws.values()].sort((a, b) => b.w - a.w).map(x => { const on = L.pick.has(x.w);
+          return h('button', {class:'wfix', 'aria-pressed':String(on), on:{click:() => { on ? L.pick.delete(x.w) : L.pick.add(x.w); draw(); }}},
+            h('span', {class:'wfixck', text:on ? '✓' : ''}), h('b', {text:on ? `${x.w} → ${half(x.w)} ${U()} each` : `${x.w} ${U()}`}),
+            h('span', {class:'small', text:(x.n ? x.n + ' set' + (x.n === 1 ? '' : 's') : x.wu + ' warm-up') + ' · ' + (x.from === x.to ? shortMD(x.from) : shortMD(x.from) + ' – ' + shortMD(x.to))})); })); })); label(); };
+  const write = async (arr, done) => { await store.saveWorkouts(arr); const m = new Map(arr.map(x => [x.date, x])); logs = logs.map(l => m.get(l.date) || l); cacheData(); syncSoon(); load(curDate); if (view === 'prog') renderProgress(); done(); };
+  go.onclick = async () => { go.disabled = true; msg.textContent = '';
+    try {
+      if (dirty) await save(true); if (dirty) throw new Error('Save today’s workout first, then try again.');
+      if (!navigator.onLine || (typeof queueGet === 'function' && queueGet().length)) throw new Error('You’re offline or still syncing. Try again when you’re connected.');
+      const old = [], next = [];
+      for (const l of logs) { let hit = false; const c = clone(l);
+        for (const e of c.exercises || []) { const L = lifts.get(keyOf(e.name)); if (!L || !L.pick.size) continue; for (const s of [...(e.sets || []), ...(e.warmups || [])]) if (hasR(s) && L.pick.has(nz(s.w))) { s.w = String(half(nz(s.w))); hit = true; } }
+        if (hit) { c.stats = Object.assign({}, c.stats, computeStats(c)); old.push(l); next.push(c); } }
+      const n = count(); wfixBackup = old;
+      await write(next, () => panel.replaceChildren(h('div', {class:'grab'}), h('h1', {style:'font-size:30px', text:'Fixed'}), h('p', {text:`${n} set${n === 1 ? '' : 's'} changed to per hand. Your levels and next weights now use the new numbers.`}),
+        h('button', {class:'btn-acc', style:'padding:14px', text:'Done', on:{click:() => closeSheet(true)}}),
+        h('button', {class:'btn-line', text:'Undo', on:{click:async ev => { const b = ev.currentTarget; b.disabled = true; try { await write(wfixBackup, () => { wfixBackup = null; closeSheet(true); toast('Put back the old weights', true); }); } catch (err) { b.disabled = false; toast('Failed: ' + err.message, true); } }}})));
+    } catch (err) { msg.className = 'msg err'; msg.textContent = err.message; label(); } };
+  panel.replaceChildren(h('div', {class:'grab'}), h('div', {class:'row between'}, h('h1', {style:'font-size:30px', text:'Fix dumbbell weights'}), h('button', {class:'btn-ghost', text:'✕', 'aria-label':'Close', on:{click:() => closeSheet(true)}})),
+    h('p', {class:'small', text:'Grael counts one dumbbell, not both. Two 30s is 30, not 60. Check every weight you entered as a total and it gets cut in half. Weights that look doubled may already be checked.'}),
+    list.length ? box : h('p', {class:'small', text:'No dumbbell lifts logged yet.'}), msg, list.length ? h('div', {class:'wfixbar'}, go) : null);
+  if (list.length) draw();
+}
+const shortMD = d => parseD(d).toLocaleDateString(undefined, {month:'short', day:'numeric'});
 let lvlAll = false;
 function levelsCard() {
   const card = h('div', {class:'card', id:'levels'}, h('h3', {text:'Strength levels'})), again = () => { if (view === 'prog') renderProgress(); };
@@ -1457,15 +1533,15 @@ function levelsCard() {
     if (!bodyWt()) card.append(h('button', {class:'btn-acc', text:'Add your body weight', on:{click:() => openBodyEntry()}}));
     return card;
   }
-  const g = lvlGoal(), L = allLevels().sort((a, b) => (a.hit - b.hit) || (b.pct - a.pct)), n = L.filter(x => x.hit).length;
-  card.append(h('span', {class:'flabel', text:'My goal for every lift'}), segCtl([[1, 'Novice'], [2, 'Intermediate'], [3, 'Advanced']], g, k => put({lvlGoal:Number(k)})));
+  const L = allLevels().sort((a, b) => ((a.lvl === 3) - (b.lvl === 3)) || (b.part - a.part)), n = L.filter(x => x.lvl >= 2).length;
   if (!L.length) card.append(h('p', {class:'small', text:'Log a main lift like a squat, bench, deadlift or row and your level shows up here.'}));
   else {
-    card.append(h('p', {style:'margin:0;font-weight:700', text:`${n} of ${L.length} lifts at ${LVL_NAMES[g]}`}), h('div', {class:'lvls'}, ...(lvlAll ? L : L.slice(0, 5)).map(x => levelRow(x, true))));
+    card.append(h('p', {style:'margin:0;font-weight:700', text:`${n} of ${L.length} lifts at Intermediate or higher`}), h('p', {class:'small', style:'margin:-6px 0 0', text:'Each tick is a level. Lifts closest to their next one come first.'}), h('div', {class:'lvls'}, ...(lvlAll ? L : L.slice(0, 5)).map(x => levelRow(x, true))));
     if (L.length > 5) card.append(h('button', {class:'btn-line', text:lvlAll ? 'Show fewer' : 'Show all ' + L.length, on:{click:() => { lvlAll = !lvlAll; again(); }}}));
   }
+  if (logs.some(l => (l.exercises || []).some(e => perHand(e.name) && (e.sets || []).some(x => nz(x.w) && hasR(x))))) card.append(h('button', {class:'link', style:'align-self:flex-start;text-align:left', text:'Dumbbell level look too high? Fix weights', on:{click:() => openWeightFix()}}));
   card.append(h('details', {}, h('summary', {class:'link', style:'cursor:pointer', text:'How this works'}),
-    h('p', {class:'small', style:'margin:8px 0', text:`Your best set from the last 6 months is turned into an estimated 1-rep max and compared with lifters at your body weight (${bodyWt()} ${U()}). Goals ease down with age after 40${stdAge() ? '' : ' once you add your age under You → Heart rate zones'}. Standards are approximate, based on Strength Level averages. Lifts without a good standard, like face pulls, aren’t listed.`}), h('span', {class:'flabel', text:'Compare me with'}), sex));
+    h('p', {class:'small', style:'margin:8px 0', text:`Your best set from the last 6 months is turned into an estimated 1-rep max and compared with lifters at your body weight (${bodyWt()} ${U()}). Every weight is shown as a set of 8 so you can compare. Goals ease down with age after 40${stdAge() ? '' : ' once you add your age under You → Heart rate zones'}. Standards are approximate, based on Strength Level averages. Lifts without a good standard, like face pulls, aren’t listed.`}), h('span', {class:'flabel', text:'Compare me with'}), sex));
   return card;
 }
 function fromTemplate(date, tt) {
@@ -1578,7 +1654,7 @@ function svgPlay() { const s = svgEl('svg', {viewBox:'0 0 24 24'}); s.append(svg
 function exCard(e, i) {
   const last = lastFor(e.name, state.date), et = etypeOf(e), rpe = !!P().rpe;
   const allDone = e.sets.length && e.sets.every(hasR);
-  const wLab = et === 'weight' ? U() : et === 'assist' ? '−' + U() : '+' + U(), rLab = et === 'time' ? 'Sec' : 'Reps';
+  const wLab = et === 'weight' ? U() + (perHand(e.name) ? ' each' : '') : et === 'assist' ? '−' + U() : '+' + U(), rLab = et === 'time' ? 'Sec' : 'Reps';
   const cols = rpe ? '34px 66px 1fr 1fr 46px 22px' : '34px 74px 1fr 1fr 26px';
   const grid = (arr, wu) => {
     const g = h('div', {class:'sets', style:'grid-template-columns:' + cols}, h('span', {class:'lbl', text:'Set'}), h('span', {class:'lbl', text:'Previous'}), h('span', {class:'lbl', text:wLab, style:'text-align:center'}), h('span', {class:'lbl', text:rLab, style:'text-align:center'}), rpe ? h('span', {class:'lbl', text:'RPE', style:'text-align:center'}) : null, h('span'));
@@ -1605,7 +1681,7 @@ function exCard(e, i) {
   if (e.ss) badges.append(h('span', {class:'pill ss', text:'⛓ Superset ' + e.ss}));
   if (e.auto && e.auto.why === 'up') badges.append(h('span', {class:'pill acc', text:'↑ Auto: ' + e.auto.w + ' ' + U()}));
   else if (e.auto && e.auto.why === 'hold') badges.append(h('span', {class:'pill warn', text:'Hold ' + e.auto.w + ' ' + U()}));
-  else if (e.auto && e.auto.why === 'start' && e.auto.w) badges.append(h('span', {class:'pill acc', text:'Start at ' + e.auto.w + ' ' + U()}));
+  else if (e.auto && e.auto.why === 'start' && e.auto.w) badges.append(h('span', {class:'pill acc', text:'Start at ' + e.auto.w + ' ' + U() + (perHand(e.name) ? ' each' : '')}));
   if (et !== 'weight') badges.append(h('span', {class:'pill', text:{bw:'Bodyweight', assist:'Assisted', time:'Timed'}[et]}));
   if (e.swappedFrom) badges.append(h('span', {class:'pill', text:'⇄ was ' + e.swappedFrom}));
   if (e.sets.some(s => s.pr)) badges.append(h('span', {class:'pill gold', text:'🏆 PR'}));
@@ -1734,7 +1810,7 @@ function renderGym() {
     box.append(h('div', {class:'gpanel'},
       h('div', {class:'row between'}, h('b', {style:'font-family:var(--display);font-size:24px;text-transform:uppercase', text:(step.wu ? 'Warm-up ' : 'Set ') + (step.j + 1) + (step.wu ? '' : ' of ' + e.sets.length)}),
         h('span', {class:'small', text:p && hasR(p) ? 'Last time: ' + fmtSet(p, et) : (s.plan ? 'Target: ' + s.plan + (et === 'time' ? ' s' : ' reps') : '')})),
-      h('div', {class:'field'}, h('span', {class:'flabel', text:et === 'weight' ? 'Weight (' + U() + ')' : et === 'assist' ? 'Assistance (' + U() + ')' : 'Added weight (' + U() + ', optional)'}), h('div', {class:'gstep'}, h('button', {text:'−' + inc, on:{click:stp(wIn, -inc)}}), wIn, h('button', {text:'+' + inc, on:{click:stp(wIn, inc)}}))),
+      h('div', {class:'field'}, h('span', {class:'flabel', text:et === 'weight' ? 'Weight (' + U() + (perHand(e.name) ? ' per hand' : '') + ')' : et === 'assist' ? 'Assistance (' + U() + ')' : 'Added weight (' + U() + ', optional)'}), h('div', {class:'gstep'}, h('button', {text:'−' + inc, on:{click:stp(wIn, -inc)}}), wIn, h('button', {text:'+' + inc, on:{click:stp(wIn, inc)}}))),
       plates,
       h('div', {class:'field'}, h('span', {class:'flabel', text:et === 'time' ? 'Seconds' : 'Reps'}), h('div', {class:'gstep'}, h('button', {text:'−' + rInc, on:{click:stp(rIn, -rInc)}}), rIn, h('button', {text:'+' + rInc, on:{click:stp(rIn, rInc)}}))),
       timerBtn, typeSeg, rpeRow ? h('div', {class:'field'}, h('span', {class:'flabel', text:'RPE (how hard: 10 = nothing left)'}), rpeRow) : null,
@@ -2881,7 +2957,8 @@ const FAQ = [
     ['My reminders stopped arriving. What do I do?', 'Open You → Reminders. It shows whether notifications are allowed and whether this phone is registered. Tap “Re-register this phone” if anything has an ✕, then “Send a test”. On iPhone, reminders only work from the Home Screen app.'],
     ['What is RPE?', 'Rate of perceived exertion: how hard a set felt from 6 (easy) to 10 (nothing left). Turn it on in You → Training settings if you want to track it.'],
     ['How does Grael pick a weight for a new exercise?', 'If you’ve done it before, it builds on your last session. If not, it estimates a starting weight from similar lifts you’ve logged (for example, back squat from your front squat), or from your body weight. Treat it as a starting point and adjust after your first set.'],
-    ['What are strength levels?', 'Progress → Strength levels compares your best recent set on each lift with other lifters at your body weight: Beginner, Novice, Intermediate or Advanced. Pick a goal level and Grael shows the weight and reps that get you there.'],
+    ['Do I log one dumbbell or both?', 'One. For two 30s, enter 30. If you entered the total before, go to Progress → Strength levels → Fix weights to correct past sets.'],
+    ['What are strength levels?', 'Progress → Strength levels compares your best recent set on each lift with other lifters at your body weight: Beginner, Novice, Intermediate or Advanced. The ticks on each bar show the weight and reps that reach each level, and how far you have to go.'],
     ['What counts as a PR?', 'Lifting more weight on an exercise than ever before, or more reps at your best weight.']]],
   ['Mind & rest', [
     ['What’s in the Mind tab?', 'Today has a 30-second check-in (mood, energy, stress) and your 2-week trend. Breathe has guided breathing sessions. Journal has a daily prompt and “three good things”. Rest logs your sleep and has wind-down routines.'],
@@ -3083,6 +3160,7 @@ function exDetail(name, opts = {}) {
     h('a', {class:'btn-line demo', href:demoUrl(name), target:'_blank', rel:'noopener'}, '▶ Watch a video demo'),
     h('div', {class:'tiles'}, tile(b.w ? b.w + ' ' + U() : (b.r ? b.r : '—'), et === 'time' ? 'Longest' : b.w ? 'Heaviest' : 'Most reps'), tile(b.e ? Math.round(b.e) : '—', 'Best est. 1RM'), tile(historyFor(name).length, 'Sessions')),
     (() => { const L = levelOf(name); return L ? h('div', {class:'card tight'}, levelRow(L)) : null; })(),
+    perHand(name) ? h('p', {class:'small', style:'margin:0', text:'Log the weight of one dumbbell, not both. '}, hist.length ? h('button', {class:'link', text:'Entered both? Fix it', on:{click:() => openWeightFix(name)}}) : null) : null,
     hist.length ? h('div', {class:'fex'}, ...hist.map(x => h('div', {}, h('b', {text:shortD(x.date)}), h('span', {text:x.sets.map(s => fmtSet(s, et)).join(', ')})))) : h('p', {class:'small', text:'You haven’t logged this yet.'}),
     h('div', {class:'field'}, h('span', {class:'flabel', text:'My notes (shows every time you do this exercise)'}), note),
     h('button', {class:'btn-line', text:'Save note', on:{click:async () => { const n = Object.assign({}, P().exNotes || {}); if (note.value.trim()) n[keyOf(name)] = note.value.trim(); else delete n[keyOf(name)]; await savePrefs({exNotes:n}); toast('Note saved', true); if (view === 'today') render(); }}}),
