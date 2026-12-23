@@ -25,7 +25,7 @@
   --brick:#a8432e;--stone:#d6cdbd;--stone-d:#8f8676;--canvas:#efe8da;
   --acc:#1F5A43;--acc-ink:#ffffff;--acc-soft:rgba(var(--acc-rgb),.2);
   --cardio:#38bdf8;--cardio-soft:rgba(56,189,248,.13);--rest:#8b93a1;
-  --good:#4ade80;--good-soft:rgba(74,222,128,.13);--warn:#ff8a4c;--warn-soft:rgba(255,138,76,.13);--gold:#fbbf24;--gold-soft:rgba(251,191,36,.14);
+  --good:#4ade80;--good-soft:rgba(74,222,128,.13);--warn:#ff8a4c;--warn-soft:rgba(255,138,76,.13);--gold:#fbbf24;--recov:#e8c547;--gold-soft:rgba(251,191,36,.14);
   --display:"Big Shoulders Display","Barlow Condensed","Inter",system-ui,sans-serif;--stencil:"Big Shoulders Stencil Display","Big Shoulders Display","Barlow Condensed",system-ui,sans-serif;
   --body:"Inter",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
   --nav-h:64px;
@@ -247,7 +247,7 @@ textarea{width:100%;min-height:76px;padding:10px 12px;border:1px solid var(--lin
 .filtbtn.on{border-color:var(--acc);color:var(--acc)}.filtbtn em{font-style:normal;background:var(--acc);color:var(--acc-ink);border-radius:999px;min-width:18px;height:18px;display:inline-grid;place-items:center;font-size:11px;padding:0 5px}
 .chipwrap{display:flex;flex-wrap:wrap;gap:6px}.fgrp{display:flex;flex-direction:column;gap:6px;margin-top:6px}
 .chip.x{padding-right:10px}
-.stytag{font-size:12px;font-weight:700;color:var(--acc);letter-spacing:.01em}
+.stytag{font-size:12px;font-weight:700;color:var(--acc-text,var(--acc));letter-spacing:.01em}
 .donechk{width:22px;height:22px;border-radius:50%;background:var(--acc);color:var(--acc-ink);display:inline-grid;place-items:center;font-size:12px;font-weight:800}.libbody{gap:10px}
 .tapx{cursor:pointer}.mobtools .qact{text-align:left}
 .gtop{display:flex;align-items:center;gap:10px}
@@ -421,7 +421,7 @@ h1.brand{font-size:36px}
 /* v4 personalization */
 :root{--acc-rgb:0,103,71;--bg-rgb:10,11,13;--panel-rgb:26,29,35;--acc-text:#3fbf8a}
 :root[data-mode=oled]{--bg:#000;--s1:#0c0c0e;--s2:#16171a;--s3:#202227;--line:#1d1f24;--line2:#2a2d34;--bg-rgb:0,0,0;--panel-rgb:20,21,24}
-:root[data-mode=light]{color-scheme:light;--bg:#f1ebe0;--s1:#fbf8f2;--s2:#ece5d8;--s3:#e1d8c8;--line:#e1d9cb;--line2:#cbc0ad;--ink:#1d1a16;--muted:#625a50;--faint:#93897c;--bg-rgb:241,235,224;--panel-rgb:251,248,242;--stone:#cfc4b1;--stone-d:#857b6b;--acc-text:color-mix(in srgb,var(--acc) 48%,#000);--good:#16a34a;--warn:#ea580c;--gold:#b45309}
+:root[data-mode=light]{color-scheme:light;--bg:#f1ebe0;--s1:#fbf8f2;--s2:#ece5d8;--s3:#e1d8c8;--line:#e1d9cb;--line2:#cbc0ad;--ink:#1d1a16;--muted:#625a50;--faint:#93897c;--bg-rgb:241,235,224;--panel-rgb:251,248,242;--stone:#cfc4b1;--stone-d:#857b6b;--acc-text:color-mix(in srgb,var(--acc) 48%,#000);--good:#16a34a;--warn:#ea580c;--recov:#b38612;--gold:#b45309}
 :root[data-mode=light] .demo{background:#fff1e8}
 :root[data-mode=light] .abar .bar,:root[data-mode=light] .timer{box-shadow:0 8px 24px rgba(16,19,23,.12)}
 :root[data-mode=light] .sheet{background:rgba(16,19,23,.35)}
@@ -772,6 +772,8 @@ button.crewcard{display:flex;flex-direction:column;gap:8px;text-align:left;font:
 .fbrow p{margin:0;white-space:pre-wrap}
 .fbrow.new{border-left:3px solid var(--acc);padding-left:8px}
 .authlinks{display:flex;justify-content:center;gap:16px;flex-wrap:wrap}
+#authView .authlinks{gap:6px 18px;margin-top:4px}#authView .authlinks .link{font-size:13px;color:var(--muted);font-weight:600}
+.supportline{text-align:center;margin:2px 8px 8px}.supportline a{color:var(--acc-text,var(--acc));font-weight:700}
 .auth{--acc:#1F5A43;--acc-ink:#fff;--acc-rgb:31,90,67;--acc-text:#74C39A}
 [data-mode=light] .auth{--acc-text:#1F5A43}
 .gmark{flex:none}
@@ -941,7 +943,6 @@ button,[role=button]{min-height:40px}
 <!-- Sign in / sign up -->
 <div id="authView" class="auth" hidden>
   <div class="brandfield"><span id="authMark"></span></div>
-  <div class="authlinks"><button type="button" class="link storylink">Why “Grael”? The grit of the Gael</button><button type="button" class="link privlink">Privacy & terms</button></div>
   <p class="small" style="font-size:15px">Follow a program, log every set and train with friends. Strength, heritage and grit.</p>
   <div class="seg" role="tablist">
     <button id="tabIn" role="tab" aria-selected="true">Sign in</button>
@@ -955,6 +956,7 @@ button,[role=button]{min-height:40px}
     <button class="link muted" id="aForgot" type="button">Forgot password?</button>
   </form>
   <div class="msg" id="aMsg" role="status"></div>
+  <div class="authlinks"><button type="button" class="link storylink">Why “Grael”? The grit of the Gael</button><button type="button" class="link privlink">Privacy & terms</button></div>
 </div>
 
 <div id="resetView" class="auth" hidden>
@@ -1171,7 +1173,7 @@ const PROGRAMS = [
     mon:{alternate:[S5_A, S5_B]}, tue:walk(), wed:{alternate:[S5_B, S5_A]}, thu:walk(), fri:{alternate:[S5_A, S5_B]}, sat:walk('Optional cardio'), sun:REST}},
   {id:'fullbody3', name:'3-day full body', tags:['3 days','Beginner','Dumbbells'], desc:'Mon / Wed / Fri full body with dumbbells, alternating A and B. Great for busy weeks.', days:{
     mon:{alternate:[FB_A, FB_B]}, tue:walk(), wed:{alternate:[FB_B, FB_A]}, thu:walk(), fri:{alternate:[FB_A, FB_B]}, sat:walk('Optional cardio'), sun:REST}},
-  {id:'blank', name:'Build my own', tags:['Custom'], desc:'Start with every day empty and add your own exercises in the Program tab.', days:Object.fromEntries(DAYORDER.map(d => [d, {label:'Rest day', kind:'rest', aim:'', exercises:[]}]))}
+  {id:'blank', name:'Start from scratch', tags:['Custom'], desc:'Every day starts empty. Add your own exercises day by day.', days:Object.fromEntries(DAYORDER.map(d => [d, {label:'Rest day', kind:'rest', aim:'', exercises:[]}]))}
 ];
 
 /* ====== Data layer ====== */
@@ -1614,7 +1616,7 @@ function renderMeta() {
   const m = $('meta'); m.replaceChildren();
   const saved = logs.some(l => l.date === state.date);
   const pg = profile.program, pwk = progWeek(pg, state.date), pph = phaseOf(pg, pwk);
-  m.append(...[h('span', {class:'pill ' + (state.kind === 'cardio' ? 'cardio' : state.kind === 'rest' ? '' : 'acc'), text:state.kind === 'cardio' ? 'Cardio' : state.kind === 'mobility' ? 'Mobility' : state.kind === 'rest' ? 'Rest day' : 'Lifting'}),
+  m.append(...[h('span', {class:'pill ' + (state.kind === 'cardio' ? 'cardio' : state.kind === 'rest' ? '' : 'acc'), text:state.kind === 'cardio' ? 'Cardio' : state.kind === 'mobility' ? 'Mobility' : state.kind === 'rest' ? (pg && pg.id === 'blank' ? 'Single workouts' : 'Rest day') : 'Lifting'}),
     pg && pg.weeks && pwk > 0 && pwk <= pg.weeks ? h('span', {class:'pill', text:'Week ' + pwk + '/' + pg.weeks + (pph ? ' · ' + pph.label : '')}) : null,
     isDeload(pg, pwk) ? h('span', {class:'pill warn', text:'Deload'}) : null,
     h('span', {class:'pill ' + (dirty ? 'warn' : saved ? 'good' : ''), text:dirty ? 'Unsaved' : saved ? '✓ Logged' : 'Not logged'})].filter(Boolean));
@@ -1629,12 +1631,15 @@ function renderMeta() {
     hs.append(stat(state.exercises.length, 'Exercises'), stat(done + '/' + tot, 'Sets done'), stat(vol ? fmtNum(vol) : '—', 'Volume ' + U()));
   }
   hs.hidden = !hs.childNodes.length;
+  const bar = $('status') && $('status').parentElement; if (bar) bar.hidden = !dirty && !saved && state.kind === 'rest' && !state.exercises.length && !String(state.notes || '').trim();
 }
 const stat = (v, l) => h('div', {class:'stat'}, h('b', {text:String(v)}), h('span', {text:l}));
 function render() {
   document.body.dataset.kind = state.kind || 'lift';
-  $('title').textContent = state.label;
-  $('heroaim').textContent = state.aim || ''; $('heroaim').hidden = !state.aim;
+  const soloOpen = profile.program && profile.program.id === 'blank' && state.kind === 'rest' && !state.exercises.length && !loggedDay(logs.find(l => l.date === state.date));
+  $('title').textContent = soloOpen ? 'Open day' : state.label;
+  const aim = soloOpen ? 'No program. Pick a single workout, try a stretch, or take the day off.' : (state.aim || '');
+  $('heroaim').textContent = aim; $('heroaim').hidden = !aim;
   renderMeta();
   const main = $('main'); main.replaceChildren();
   const ppc = programProgressCard(); if (ppc) main.append(ppc);
@@ -1890,7 +1895,11 @@ function renderProgress() {
   v.append(h('div', {class:'card ringcard'}, h('div', {class:'ring'}, ringSvg(si.thisN / si.planned), h('b', {text:si.thisN + '/' + si.planned})),
     h('div', {class:'grow'}, h('div', {class:'eyebrow', text:'Streak'}), h('div', {class:'streak', text:si.streak + (si.streak === 1 ? ' week' : ' weeks')}),
       h('p', {class:'small', text:(si.thisN >= si.goal ? 'Streak secured this week 🔥 ' : `${si.goal - si.thisN} more workout${si.goal - si.thisN === 1 ? '' : 's'} this week keeps your streak alive. `) + `${si.thisN} of ${si.planned} planned done. Best: ${si.best}.` + (si.freezes ? ` 🧊 ${si.freezes} streak freeze${si.freezes > 1 ? 's' : ''} saved (earn 1 every 4 weeks; planned time off never breaks a streak).` : ' Planned time off never breaks a streak.')}))));
-  v.append(levelsCard()); v.append(recoveryCard(false)); v.append(bodyCard());
+  const fresh = !logs.some(loggedDay);
+  v.append(levelsCard());
+  if (fresh) v.append(h('div', {class:'card'}, h('h3', {text:'Your charts start with workout one'}), h('p', {class:'small', style:'margin:0', text:'After you log a workout, this page fills in with your recovery map, sets per muscle, strength over time and history.'}), h('button', {class:'btn-acc', text:'Go to today’s workout', on:{click:() => setView('today')}})));
+  else v.append(recoveryCard(false));
+  v.append(bodyCard());
   // weekly sets per muscle
   const ws = weekStart(todayStr()), counts = {};
   for (const l of logs) if (l.date >= ws && l.date <= addDays(ws, 6)) for (const e of l.exercises || []) { const m = muscleOf(e.name); if (m) counts[m] = (counts[m] || 0) + (e.sets || []).filter(hasR).length; }
@@ -1898,7 +1907,7 @@ function renderProgress() {
   const MAXV = 12;
   for (const m of [...MAJOR, ...MINOR]) { const n = counts[m] || 0, [lo, hi] = MAJOR.includes(m) ? [6, 8] : [4, 6];
     mcard.append(h('div', {class:'mrow'}, h('span', {text:m}), h('div', {class:'mtrack'}, h('div', {class:'mband', style:`left:${lo / MAXV * 100}%;width:${(hi - lo) / MAXV * 100}%`}), h('div', {class:'mfill' + (n < lo ? ' under' : ''), style:`width:${Math.min(100, n / MAXV * 100)}%`})), h('span', {class:'mv', text:String(n)}))); }
-  v.append(mcard);
+  if (!fresh) v.append(mcard);
   // exercise chart
   const names = {}; for (const l of logs) for (const e of l.exercises || []) if ((e.sets || []).some(s => hasR(s) && nz(s.w))) { const k = e.name.trim(); names[k] = (names[k] || 0) + 1; }
   const list = Object.keys(names).sort((a, b) => names[b] - names[a]);
@@ -2132,6 +2141,25 @@ const MILL_AV_COLORS = ['#1F5A43','#a8432e','#56616d','#3d5a80','#b8733a','#cfc4
 function avInk(hex) { const m = /^#([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return '#ffffff'; const n = parseInt(m[1], 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return (r * 299 + g * 587 + b * 114) / 1000 > 160 ? '#1d1a16' : '#ffffff'; }
 let glyphSeq = 0;
 const isCrest = k => String(k || '').startsWith('cr_');
+/* Settings list icons: one clean line style, one icon per row */
+const SET_ICONS = {
+  owner:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
+  profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+  avatar:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18.5c1.4-2 3.3-3 5.5-3s4.1 1 5.5 3"/>',
+  look:'<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.9 1.2-1.8-.5-1-.1-2.2 1.1-2.2H17a4 4 0 0 0 4-4c0-5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="14.5" cy="7" r="1.2"/>',
+  training:'<path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/>',
+  nutrition:'<path d="M12 7c-2-2-6-1.5-6 3 0 4 3 10 6 10s6-6 6-10c0-4.5-4-5-6-3z"/><path d="M12 7c0-2 1-3.5 3-4"/>',
+  home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
+  health:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+  hr:'<path d="M3 12h4l2-5 4 10 2-5h6"/>',
+  reminders:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
+  badges:'<circle cx="12" cy="9" r="5"/><path d="M9 13.5L8 21l4-2 4 2-1-7.5"/>',
+  data:'<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/>',
+  help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5V14"/><path d="M12 17.5v.01"/>',
+  install:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+  story:'<path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5c-.8 0-1.5.5-1.5 1.2z"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v15h5.5c.8 0 1.5.5 1.5 1.2z"/>'
+};
+function setIcon(k) { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor'); s.setAttribute('stroke-width', '1.9'); s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round'); s.innerHTML = SET_ICONS[k]; return s; }
 function millGlyph(key) { const d = MILL_AV[key]; const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor'); s.setAttribute('stroke-width', '1.9'); s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round'); s.innerHTML = d ? d[1].replaceAll('@@', 'gm' + (++glyphSeq)) : ''; if (key && String(key).startsWith('cr_')) s.classList.add('crestsvg'); return s; }
 
 /* Avatar picker as a dropdown */
@@ -2892,7 +2920,7 @@ function openFeedback(kind = 'idea') {
       try { await store.sendFeedback(k, t, {view, version:APP_VERSION, ua:navigator.userAgent.slice(0, 160), standalone:!!(window.matchMedia && matchMedia('(display-mode: standalone)').matches), w:innerWidth}); closeSheet(true); toast('Thanks. Feedback sent.', true); }
       catch (err) { msg.className = 'msg err'; msg.textContent = /relation|does not exist/i.test(err.message) ? 'Feedback isn’t set up yet. Please try again later.' : err.message; b.disabled = false; b.textContent = 'Send'; } }}}), msg);
 }
-const APP_VERSION = 'v48';
+const APP_VERSION = 'v49';
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 let _lastTouch = 0; document.addEventListener('touchend', e => { const n = Date.now(); if (n - _lastTouch < 300 && !e.target.closest('input,textarea,select')) e.preventDefault(); _lastTouch = n; }, {passive:false});
 const PRIVACY_SECTIONS = [
@@ -3067,7 +3095,7 @@ async function renderMe() {
       h('button', {class:'btn-line', text:'Import file', on:{click:() => file.click()}})), file));
   };
   const installCard = () => h('div', {class:'card'}, h('p', {class:'small', text:'iPhone: open this site in Safari, tap Share, then Add to Home Screen. Android: open it in Chrome, tap the ⋮ menu, then Add to Home screen or Install app. It opens full-screen like a regular app.'}));
-  const sec = (k, g, t, sub, fn) => { const d = setSec('', t, sub, fn); d.dataset.k = k; d.querySelector('.secic').replaceChildren(millGlyph(g)); return d; };
+  const sec = (k, g, t, sub, fn) => { const d = setSec('', t, sub, fn); d.dataset.k = k; d.querySelector('.secic').replaceChildren(SET_ICONS[k] ? setIcon(k) : millGlyph(g)); return d; };
   v.append(h('div', {class:'eyebrow', style:'margin-top:4px', text:'Settings'}), h('div', {class:'setlist'},
     sec('profile', 'hardhat', 'Profile', 'Name, username, streak goal, sharing', profileCard),
     sec('avatar', 'stone', 'Avatar', 'Icons, crests, emoji or a photo', avatarCard),
@@ -3253,7 +3281,7 @@ function recovery(now = Date.now()) {
       if (m) add(m, 1); for (const [re, sec] of SECONDARY) if (re.test(e.name)) for (const [mm, f] of Object.entries(sec)) if (mm !== m) add(mm, f); } }
   const out = {}; for (const m of [...MAJOR, ...MINOR]) out[m] = Math.max(0, Math.min(100, Math.round(100 - (fat[m] || 0)))); return out;
 }
-function recColor(p) { return p >= 85 ? 'var(--good)' : p >= 60 ? 'var(--gold)' : 'var(--warn)'; }
+function recColor(p) { return p >= 85 ? 'var(--good)' : p >= 60 ? 'var(--recov)' : 'var(--warn)'; }
 function bodyMap(rec) {
   const W = 300, H = 210, svg = svgEl('svg', {viewBox:`0 0 ${W} ${H}`, role:'img', 'aria-label':'Recovery map: ' + Object.entries(rec).map(([m, p]) => m + ' ' + p + '%').join(', ')}); svg.style.width = '100%'; svg.style.height = 'auto';
   const part = (m, el) => { const p = m ? rec[m] : null; el.setAttribute('stroke-width', '1.5'); el.style.stroke = 'var(--bg)'; el.style.fill = m ? recColor(p) : 'var(--s3)'; if (m) { el.style.opacity = String(.35 + (100 - p) / 100 * .65); const t = svgEl('title'); t.textContent = m + ': ' + p + '% recovered'; el.append(t); } svg.append(el); };
@@ -3272,7 +3300,7 @@ function bodyMap(rec) {
 function recoveryCard(compact) {
   const rec = recovery(), ready = Object.entries(rec).filter(([, p]) => p >= 85).map(([m]) => m), low = Object.entries(rec).filter(([, p]) => p < 60).sort((a, b) => a[1] - b[1]);
   const card = h('div', {class:'card' + (compact ? ' tight' : '')}, h('div', {class:'row between'}, h('h3', {text:'Recovery'}), h('span', {class:'small', text:'based on the last 5 days'})));
-  card.append(h('div', {class:'recwrap'}, bodyMap(rec), compact ? null : h('div', {class:'reclegend'}, h('span', {}, h('i', {style:'background:var(--good)'}), 'Ready'), h('span', {}, h('i', {style:'background:var(--gold)'}), 'Recovering'), h('span', {}, h('i', {style:'background:var(--warn)'}), 'Fatigued'))));
+  card.append(h('div', {class:'recwrap'}, bodyMap(rec), compact ? null : h('div', {class:'reclegend'}, h('span', {}, h('i', {style:'background:var(--good)'}), 'Ready'), h('span', {}, h('i', {style:'background:var(--recov)'}), 'Recovering'), h('span', {}, h('i', {style:'background:var(--warn)'}), 'Fatigued'))));
   card.append(h('p', {class:'small', style:'margin:0', text:low.length ? 'Still recovering: ' + low.map(([m, p]) => m + ' ' + p + '%').join(', ') + '.' : 'Everything is recovered. Good day to train hard.'}));
   if (!compact) card.append(h('div', {class:'fex'}, ...Object.entries(rec).map(([m, p]) => h('div', {}, h('b', {text:m}), h('span', {style:'color:' + recColor(p), text:p + '%' + (p >= 85 ? ' · ready' : '')})))));
   return card;
@@ -3573,7 +3601,7 @@ function programSummary(prog) {
   return {wk, done:done.length, planned, adherence, volume, prs, gains:gains.slice(0, 3)};
 }
 function programProgressCard() {
-  const prog = profile.program; if (!prog || !prog.days) return null;
+  const prog = profile.program; if (!prog || !prog.days || prog.id === 'blank') return null;
   const s = programSummary(prog), wk = s.wk, ph = phaseOf(prog, wk), pct = prog.weeks ? Math.min(100, Math.round(wk / prog.weeks * 100)) : null;
   const body = h('div', {class:'ppbody', hidden:true});
   body.append(h('div', {class:'tiles'}, tile(s.done + (s.planned ? '/' + s.planned : ''), 'Sessions done'), tile(s.adherence != null ? s.adherence + '%' : '—', 'On plan'), tile(s.volume ? (s.volume / 1000).toFixed(1) + 'k' : '0', U() + ' lifted')));
@@ -5608,7 +5636,10 @@ function curatedView(tab) {
   const out = [];
   if (tab === 'programs') {
     const prog = profile.program || {}, wk = progWeek(prog);
-    if (prog.days) out.push(h('div', {class:'card'}, h('div', {class:'eyebrow', text:'Your current program'}), h('h3', {style:'font-size:24px', text:prog.name || 'My program'}),
+    if (prog.id === 'blank') out.push(h('div', {class:'card'}, h('div', {class:'eyebrow', text:'Your plan'}), h('h3', {style:'font-size:24px', text:'Single workouts'}),
+      h('p', {class:'small', style:'margin:0', text:'No program right now. Pick any workout or stretch when you want to train, or start a program below for a full plan.'}),
+      h('button', {class:'btn-acc', text:'Pick a workout', on:{click:() => { libTab = 'single'; renderLib(); window.scrollTo({top:0}); }}})));
+    else if (prog.days) out.push(h('div', {class:'card'}, h('div', {class:'eyebrow', text:'Your current program'}), h('h3', {style:'font-size:24px', text:prog.name || 'My program'}),
       h('div', {class:'row', style:'gap:6px;flex-wrap:wrap'}, h('span', {class:'pill acc', text:prog.weeks ? 'Week ' + Math.min(wk, prog.weeks) + ' of ' + prog.weeks : 'Week ' + (wk || 1)}), ...equipChips(prog.equip).slice(0, 3)),
       prog.weeks ? h('div', {class:'gbar', style:'height:8px'}, h('i', {style:`width:${Math.min(100, Math.round(wk / prog.weeks * 100))}%`})) : null,
       h('button', {class:'btn-acc', text:'📅 Change my days', on:{click:() => changeMyDays()}}), h('div', {class:'g2'}, h('button', {class:'btn-line', text:'View schedule', on:{click:() => programDetail(prog, {current:true})}}), h('button', {class:'btn-line', text:'Edit program', on:{click:() => setView('plan')}}))));
@@ -6722,11 +6753,11 @@ async function getNews(force) {
 function agoText(iso) { const d = (Date.now() - new Date(iso).getTime()) / 36e5; return d < 1 ? 'Just now' : d < 24 ? Math.round(d) + 'h ago' : d < 48 ? 'Yesterday' : Math.round(d / 24) + ' days ago'; }
 function renderLearn(v) {
   v.append(h('p', {class:'small', style:'margin:0', text:'Recent research and health news on nutrition, exercise and wellbeing. Headlines open the original article from the publisher.'}));
-  v.append(h('div', {class:'card'}, h('div', {class:'eyebrow', text:'Start here'}), h('h3', {text:'Trusted guides'}),
-    ...LEARN_GUIDES.map(([t, src, url, d]) => h('a', {class:'newsrow', href:url, target:'_blank', rel:'noopener'}, h('b', {text:t}), h('span', {class:'small', text:src + ' · ' + d})))));
   const chips = h('div', {class:'chiprow'}, ...LEARN_CATS.map(([k, l]) => h('button', {class:'chip' + (learnCat === k ? ' on' : ''), text:l, on:{click:() => { learnCat = k; renderLearnView(); }}})));
   const list = h('div', {class:'card newscard'}, h('p', {class:'small', text:'Loading headlines…'}));
-  v.append(h('div', {class:'row between', style:'align-items:flex-end'}, h('h3', {style:'margin:6px 0 0', text:'Latest headlines'}), h('button', {class:'link', text:'Refresh', on:{click:async () => { list.replaceChildren(h('p', {class:'small', text:'Refreshing…'})); try { await getNews(true); } catch {} renderLearnView(); }}})), chips, list);
+  v.append(h('div', {class:'row between', style:'align-items:center'}, h('h3', {style:'margin:0', text:'Latest headlines'}), h('button', {class:'link', style:'padding:6px 0', text:'Refresh', on:{click:async () => { list.replaceChildren(h('p', {class:'small', text:'Refreshing…'})); try { await getNews(true); } catch {} renderLearnView(); }}})), chips, list);
+  v.append(h('div', {class:'card'}, h('div', {class:'eyebrow', text:'Start here'}), h('h3', {text:'Trusted guides'}),
+    ...LEARN_GUIDES.map(([t, src, url, d]) => h('a', {class:'newsrow', href:url, target:'_blank', rel:'noopener'}, h('b', {text:t}), h('span', {class:'small', text:src + ' · ' + d})))));
   v.append(h('p', {class:'small', style:'text-align:center;margin:4px 8px', text:'Headlines come from ScienceDaily, Mayo Clinic News Network and NPR. Research news is not medical advice; talk with your doctor about changes to your health routine.'}));
   getNews().then(c => { const items = c.items.filter(x => learnCat === 'all' || x.cat === learnCat).slice(0, 40);
     list.replaceChildren(...(items.length ? items.map(x => h('a', {class:'newsrow', href:x.link, target:'_blank', rel:'noopener'}, h('span', {class:'newscat c-' + x.cat, text:(LEARN_CATS.find(z => z[0] === x.cat) || [, 'Health'])[1]}), h('b', {text:x.title}), h('span', {class:'small', text:x.source + ' · ' + agoText(x.date)}))) : [h('p', {class:'small', text:'No headlines in this topic right now. Try All.'})]),
@@ -6755,7 +6786,7 @@ function mindHeader() {
 function renderMind() {
   const v = $('v-mind'); v.replaceChildren(...mindHeader());
   if (mindTab === 'grit') renderGrit(v); else if (mindTab === 'breathe') renderBreathe(v); else if (mindTab === 'journal') renderJournal(v); else if (mindTab === 'rest') renderRest(v); else renderMindToday(v);
-  v.append(supportCard());
+  v.append(mindTab === 'today' ? supportCard() : h('p', {class:'small supportline'}, 'Need to talk to someone now? ', h('a', {href:'tel:988', text:'Call'}), ' or ', h('a', {href:'sms:988', text:'text 988'}), ' (US). In danger, call 911.'));
 }
 function supportCard() {
   return h('div', {class:'card supportcard'}, h('div', {class:'eyebrow', text:'Support'}), h('b', {text:'Need to talk to someone now?'}),
