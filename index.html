@@ -1419,11 +1419,11 @@ function levelOf(name) {
   const b = bestRecent(name, std, '9999', bw); if (!b) return null;
   const k = ageFactor(stdAge()) * bw, marks = t.map(x => x * k), lvl = marks.filter(m => b.v >= m).length;
   const inc = U() === 'kg' ? 2.5 : 5, isBw = std.load === 'bw', reps = x => 30 * (x / bw - 1), at8 = x => x / (1 + 8 / 30);
-  const goals = marks.map(m => isBw ? Math.max(1, Math.ceil(reps(m))) : Math.ceil(at8(m) / inc - .02) * inc);
-  const now = isBw ? Math.max(0, Math.floor(reps(b.v))) : Math.round(at8(b.v));
+  const goals = marks.map(m => isBw ? Math.max(1, Math.ceil(reps(m))) : Math.ceil(m - .01));
+  const now = isBw ? Math.max(0, Math.floor(reps(b.v))) : Math.floor(b.v + .01), set8 = !isBw && lvl < 3 ? Math.ceil(at8(marks[lvl]) / inc - .02) * inc : 0;
   /* Each level gets an equal stretch of the bar: Novice at 30%, Intermediate 60%, Advanced 90%. */
   const lo = lvl ? marks[lvl - 1] : 0, hi = lvl < 3 ? marks[lvl] : marks[2] * 1.15, part = Math.min(1, (b.v - lo) / (hi - lo));
-  return {name, lvl, best:b, marks, goals, now, isBw, part, pos:lvl < 3 ? (lvl + part) * 30 : 90 + part * 7, left:lvl < 3 ? Math.max(1, goals[lvl] - now) : 0};
+  return {name, lvl, best:b, marks, goals, now, set8, isBw, part, pos:lvl < 3 ? (lvl + part) * 30 : 90 + part * 7, left:lvl < 3 ? Math.max(1, goals[lvl] - now) : 0};
 }
 function allLevels() { const seen = new Map(); for (const l of logs) for (const e of l.exercises || []) { const k = keyOf(e.name); if (k && !seen.has(k)) seen.set(k, levelOf(e.name.trim())); } return [...seen.values()].filter(Boolean); }
 function aimReps(aim) { const s = String(aim || ''), m = s.match(/(\d+)\s*[–-]\s*(\d+)/); if (m) return Math.round((Number(m[1]) + Number(m[2])) / 2); const x = s.match(/×\s*(\d+)/) || s.match(/^(\d+)/); return x ? Math.min(20, Math.max(1, Number(x[1]))) : 10; }
@@ -1464,15 +1464,16 @@ function restoreGuide(e, date) { if (e.auto || !String(e.name || '').trim() || e
 function levelPill(L) { return h('span', {class:'pill ' + (L.lvl >= 2 ? 'good' : 'acc'), text:LVL_NAMES[L.lvl]}); }
 function levelRow(L, tap) {
   const each = perHand(L.name) ? ' each' : '', unit = n => L.isBw ? n + (n === 1 ? ' rep' : ' reps') : n + ' ' + U();
-  const you = L.isBw ? 'About ' + unit(L.now) : 'About ' + unit(L.now) + ' × 8' + each;
+  const you = L.isBw ? 'About ' + unit(L.now) : 'Est. max ' + unit(L.now) + each;
   const next = L.lvl < 3 ? unit(L.left) + ' to ' + LVL_NAMES[L.lvl + 1] : 'Top level reached';
   return h(tap ? 'button' : 'div', Object.assign({class:'lvlrow'}, tap ? {on:{click:() => exDetail(L.name, {closeOnly:true})}} : {}),
     h('div', {class:'row between'}, h('b', {text:L.name}), levelPill(L)),
     h('div', {class:'lvltrack', role:'img', 'aria-label':`${LVL_NAMES[L.lvl]}. ${you}. ${next}.`},
       h('div', {class:'lvlbar'}, h('i', {class:L.lvl >= 2 ? 'hit' : '', style:`width:${L.pos.toFixed(1)}%`})),
       ...[30, 60, 90].map((x, i) => h('span', {class:'lvltick' + (L.lvl > i ? ' on' : ''), style:`left:${x}%`})), h('span', {class:'lvlyou' + (L.lvl >= 2 ? ' hit' : ''), style:`left:${L.pos.toFixed(1)}%`})),
-    h('div', {class:'lvllabs'}, ...[30, 60, 90].map((x, i) => h('span', {class:(L.lvl > i ? 'on' : L.lvl === i ? 'next' : ''), style:`left:${x}%`}, h('em', {text:LVL_NAMES[i + 1]}), h('b', {text:L.isBw ? unit(L.goals[i]) : L.goals[i] + ' × 8'})))),
-    h('div', {class:'row between lvlsum'}, h('span', {class:'small', text:you}), h('b', {text:next})));
+    h('div', {class:'lvllabs'}, ...[30, 60, 90].map((x, i) => h('span', {class:(L.lvl > i ? 'on' : L.lvl === i ? 'next' : ''), style:`left:${x}%`}, h('em', {text:LVL_NAMES[i + 1]}), h('b', {text:unit(L.goals[i])})))),
+    h('div', {class:'row between lvlsum'}, h('span', {class:'small', text:you}), h('b', {text:next})),
+    L.set8 ? h('span', {class:'small', text:`${LVL_NAMES[L.lvl + 1]} is about ${L.set8} ${U()} × 8${each}`}) : null);
 }
 /* Two-dumbbell lifts are always logged per hand (one dumbbell). */
 function perHand(name) {
@@ -1536,12 +1537,12 @@ function levelsCard() {
   const L = allLevels().sort((a, b) => ((a.lvl === 3) - (b.lvl === 3)) || (b.part - a.part)), n = L.filter(x => x.lvl >= 2).length;
   if (!L.length) card.append(h('p', {class:'small', text:'Log a main lift like a squat, bench, deadlift or row and your level shows up here.'}));
   else {
-    card.append(h('p', {style:'margin:0;font-weight:700', text:`${n} of ${L.length} lifts at Intermediate or higher`}), h('p', {class:'small', style:'margin:-6px 0 0', text:'Each tick is a level. Lifts closest to their next one come first.'}), h('div', {class:'lvls'}, ...(lvlAll ? L : L.slice(0, 5)).map(x => levelRow(x, true))));
+    card.append(h('p', {style:'margin:0;font-weight:700', text:`${n} of ${L.length} lifts at Intermediate or higher`}), h('p', {class:'small', style:'margin:-6px 0 0', text:'Ticks show the estimated 1-rep max for each level. Lifts closest to their next one come first.'}), h('div', {class:'lvls'}, ...(lvlAll ? L : L.slice(0, 5)).map(x => levelRow(x, true))));
     if (L.length > 5) card.append(h('button', {class:'btn-line', text:lvlAll ? 'Show fewer' : 'Show all ' + L.length, on:{click:() => { lvlAll = !lvlAll; again(); }}}));
   }
   if (logs.some(l => (l.exercises || []).some(e => perHand(e.name) && (e.sets || []).some(x => nz(x.w) && hasR(x))))) card.append(h('button', {class:'link', style:'align-self:flex-start;text-align:left', text:'Dumbbell level look too high? Fix weights', on:{click:() => openWeightFix()}}));
   card.append(h('details', {}, h('summary', {class:'link', style:'cursor:pointer', text:'How this works'}),
-    h('p', {class:'small', style:'margin:8px 0', text:`Your best set from the last 6 months is turned into an estimated 1-rep max and compared with lifters at your body weight (${bodyWt()} ${U()}). Every weight is shown as a set of 8 so you can compare. Goals ease down with age after 40${stdAge() ? '' : ' once you add your age under You → Heart rate zones'}. Standards are approximate, based on Strength Level averages. Lifts without a good standard, like face pulls, aren’t listed.`}), h('span', {class:'flabel', text:'Compare me with'}), sex));
+    h('p', {class:'small', style:'margin:8px 0', text:`Your best set from the last 6 months is turned into an estimated 1-rep max and compared with lifters at your body weight (${bodyWt()} ${U()}). You don’t need to test your max: the set of 8 under each bar gets you to the same level. Goals ease down with age after 40${stdAge() ? '' : ' once you add your age under You → Heart rate zones'}. Standards are approximate, based on Strength Level averages. Lifts without a good standard, like face pulls, aren’t listed.`}), h('span', {class:'flabel', text:'Compare me with'}), sex));
   return card;
 }
 function fromTemplate(date, tt) {
@@ -2958,7 +2959,7 @@ const FAQ = [
     ['What is RPE?', 'Rate of perceived exertion: how hard a set felt from 6 (easy) to 10 (nothing left). Turn it on in You → Training settings if you want to track it.'],
     ['How does Grael pick a weight for a new exercise?', 'If you’ve done it before, it builds on your last session. If not, it estimates a starting weight from similar lifts you’ve logged (for example, back squat from your front squat), or from your body weight. Treat it as a starting point and adjust after your first set.'],
     ['Do I log one dumbbell or both?', 'One. For two 30s, enter 30. If you entered the total before, go to Progress → Strength levels → Fix weights to correct past sets.'],
-    ['What are strength levels?', 'Progress → Strength levels compares your best recent set on each lift with other lifters at your body weight: Beginner, Novice, Intermediate or Advanced. The ticks on each bar show the weight and reps that reach each level, and how far you have to go.'],
+    ['What are strength levels?', 'Progress → Strength levels compares your best recent set on each lift with other lifters at your body weight: Beginner, Novice, Intermediate or Advanced. The ticks on each bar show the estimated 1-rep max for each level (reps for pull-ups), and how far you have to go.'],
     ['What counts as a PR?', 'Lifting more weight on an exercise than ever before, or more reps at your best weight.']]],
   ['Mind & rest', [
     ['What’s in the Mind tab?', 'Today has a 30-second check-in (mood, energy, stress) and your 2-week trend. Breathe has guided breathing sessions. Journal has a daily prompt and “three good things”. Rest logs your sleep and has wind-down routines.'],
