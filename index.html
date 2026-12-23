@@ -199,7 +199,8 @@ textarea{width:100%;min-height:76px;padding:10px 12px;border:1px solid var(--lin
 
 /* toast */
 .toast{position:fixed;left:50%;border-radius:18px!important;text-align:left;line-height:1.3;top:calc(env(safe-area-inset-top) + 14px);transform:translate(-50%,-140%);z-index:60;background:var(--gold);color:#1a1400;font-weight:800;padding:12px 18px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.45);transition:transform .35s cubic-bezier(.2,.9,.3,1.2);display:flex;gap:8px;align-items:center;max-width:92vw;font-size:15px}
-.toast.show{transform:translate(-50%,0)}
+.toast:not(.show){transform:translate(-50%,calc(-100% - 40px - env(safe-area-inset-top)));visibility:hidden;transition:transform .35s cubic-bezier(.2,.9,.3,1.2),visibility 0s .35s}
+.toast.show{transform:translate(-50%,0);visibility:visible}
 .toast.plain{background:var(--s3);color:var(--ink)}
 
 /* gym mode */
@@ -773,7 +774,13 @@ button.crewcard{display:flex;flex-direction:column;gap:8px;text-align:left;font:
 .fbrow.new{border-left:3px solid var(--acc);padding-left:8px}
 .authlinks{display:flex;justify-content:center;gap:16px;flex-wrap:wrap}
 #authView .authlinks{gap:6px 18px;margin-top:4px}#authView .authlinks .link{font-size:13px;color:var(--muted);font-weight:600}
-.supportline{text-align:center;margin:2px 8px 8px}.supportline a{color:var(--acc-text,var(--acc));font-weight:700}
+.supportline{text-align:center;margin:2px 8px 8px}
+.stepdots{display:flex;align-items:center;gap:6px}.stepdots i{width:28px;height:5px;border-radius:4px;background:var(--s3)}.stepdots i.on{background:var(--ember,var(--acc))}.stepdots span{margin-left:6px}
+.stepnav{display:flex;gap:10px}.stepnav>*{flex:1}.stepnav .btn-line{flex:0 0 32%}
+.glances{display:grid;gap:8px}.glances.n3{grid-template-columns:repeat(3,1fr)}.glances.n2{grid-template-columns:repeat(2,1fr)}.glances.n1{grid-template-columns:1fr}
+.glance{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;padding:12px;border-radius:16px;background:var(--s2);border:1px solid var(--line);min-width:0}
+.glance b{font-family:var(--display);font-size:24px;line-height:1.05;font-variant-numeric:tabular-nums}.glance .gbar{width:100%;height:6px}.glance .small{line-height:1.25}
+.hello{font-size:30px;line-height:1.08}.fcount{display:inline-grid;place-items:center;min-width:18px;height:18px;margin-left:6px;border-radius:9px;background:var(--acc);color:var(--acc-ink);font-size:11px}.supportline a{color:var(--acc-text,var(--acc));font-weight:700}
 .auth{--acc:#1F5A43;--acc-ink:#fff;--acc-rgb:31,90,67;--acc-text:#74C39A}
 [data-mode=light] .auth{--acc-text:#1F5A43}
 .gmark{flex:none}
@@ -2248,7 +2255,8 @@ const PRIV_TXT = {public:'Public: anyone can find and follow you and see the wor
 function openSetup() {
   const privNote = h('p', {class:'small', text:PRIV_TXT.public});
   const v = $('setupView'); const nm = (profile && profile.display_name) || (user && user.name) || '';
-  const d = {name:nm, username:slugUser(nm), userEdited:false, priv:false, avatar:{mill:'stone', color:'#1F5A43'}, units:'lb', goal:2, age:null, health:[], about:''};
+  const d = {name:nm, username:slugUser(nm), userEdited:false, priv:false, avatar:{mill:'stone', color:'#1F5A43'}, units:'lb', goal:3, age:null, health:[], about:'', focus:'fit', where:'gym', exp:'new'};
+  let step = 0;
   let unTimer = null; const unNote = h('p', {class:'small', text:''});
   const checkUn = () => { clearTimeout(unTimer); unTimer = setTimeout(async () => { const want = d.username || slugUser(d.name); try { const got = await store.nextUsername(want); unNote.textContent = got === slugUser(want) ? '✓ @' + got + ' is available' : '@' + slugUser(want) + ' is taken, so you’ll be @' + got; } catch { unNote.textContent = ''; } }, 400); };
   const nameIn = h('input', {class:'txt', value:nm, placeholder:'First and last name', autocomplete:'name', on:{input:e => { d.name = e.target.value; if (!d.userEdited) { d.username = slugUser(d.name); userIn.value = d.username; } checkUn(); }}});
@@ -2257,10 +2265,10 @@ function openSetup() {
   const hb = h('div', {class:'opts'}, ...HEALTH.filter(x => x[0] !== 'none').map(([k, a]) => { const b = h('button', {class:'opt', 'aria-pressed':'false', on:{click:() => { const on = !d.health.includes(k); d.health = on ? [...d.health, k] : d.health.filter(x => x !== k); b.setAttribute('aria-pressed', String(on)); }}}, h('b', {text:a})); return b; }));
   const ab = h('textarea', {placeholder:'Optional: your goals in your own words, past injuries, anything the coach should know.', on:{input:e => d.about = e.target.value}});
   const msg = h('div', {class:'msg', role:'status'});
-  const go = h('button', {class:'btn-acc startbtn', text:'Continue · pick a program', on:{click:async () => {
+  const go = h('button', {class:'btn-acc startbtn', text:'See my programs', on:{click:async () => {
     if (!d.name.trim()) { msg.className = 'msg err'; msg.textContent = 'Add your name so friends know who you are.'; nameIn.focus(); return; }
     go.disabled = true; go.textContent = 'Saving…';
-    const prefs = Object.assign({}, (profile && profile.prefs) || {}, {avatar:d.avatar, units:d.units, onboarded:true});
+    const prefs = Object.assign({}, (profile && profile.prefs) || {}, {avatar:d.avatar, units:d.units, onboarded:true, onb:{focus:d.focus, where:d.where, exp:d.exp}});
     const patch = {display_name:d.name.trim(), weekly_goal:d.goal, prefs, is_private:d.priv};
     let saved = false;
     for (let i = 0; i < 4 && !saved; i++) {
@@ -2278,26 +2286,38 @@ function openSetup() {
     profile = Object.assign(profile || {}, patch); user.name = d.name.trim(); if ('is_private' in patch && saved) privacyReady = true;
     try { await savePrivate({age:d.age, health:d.health, about:d.about.trim()}); } catch {}
     try { localStorage.setItem('ms_setup_' + user.id, '1'); } catch {}
-    go.disabled = false; go.textContent = 'Continue · pick a program';
+    go.disabled = false; go.textContent = 'See my programs';
     openPicker(false);
   }}});
-  v.replaceChildren(
-    h('div', {class:'vtop'}, h('div', {}, h('div', {class:'eyebrow', text:'Welcome to Grael'}), h('h1', {text:'Let’s set you up'}), h('div', {class:'sub', text:'About a minute. This personalizes your plan, your coach and how friends see you. You can change any of it later.'}), h('button', {class:'link', style:'padding:6px 0 0', text:'Why “Grael”? Read the story', on:{click:openStory}}))),
-    h('div', {class:'card'}, h('div', {class:'stepn', text:'1 · About you'}),
+  const pick1 = (opts, key) => { const box = h('div', {class:'opts'}); const draw = () => box.replaceChildren(...opts.map(([k, t, sub]) => h('button', {class:'opt', 'aria-pressed':String(d[key] === k), on:{click:() => { d[key] = k; draw(); }}}, h('b', {text:t}), sub ? h('span', {class:'small', text:sub}) : null))); draw(); return box; };
+  const cards = [
+    h('div', {class:'card'}, h('div', {class:'stepn', text:'About you'}),
       h('div', {class:'field'}, h('span', {class:'flabel', text:'Your name'}), nameIn),
       h('div', {class:'field'}, h('span', {class:'flabel', text:'Username (made from your name, edit if you like)'}), userIn, unNote),
       h('span', {class:'flabel', text:'Account'}), segCtl([['public','Public'],['private','Private']], 'public', k => { d.priv = k === 'private'; privNote.textContent = PRIV_TXT[k]; }), privNote,
       avatarPicker(d)),
-    h('div', {class:'card'}, h('div', {class:'stepn', text:'2 · Your training'}),
-      h('span', {class:'flabel', text:'Workouts per week you want to count for your streak'}), segCtl([[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6']], d.goal, k => d.goal = Number(k)),
+    h('div', {class:'card'}, h('div', {class:'stepn', text:'Your training'}),
+      h('span', {class:'flabel', text:'Main goal'}), pick1([['strength','Get stronger','Lift heavier'], ['muscle','Build muscle','Size and shape'], ['fit','Overall fitness','Strength plus some cardio'], ['cardio','Cardio & running','Walk, run, endurance'], ['mobility','Move better','Flexibility, balance, gentle']], 'focus'),
+      h('span', {class:'flabel', text:'Where do you train?'}), segCtl([['gym','Gym'],['home','Home gear'],['none','No equipment']], d.where, k => d.where = k),
+      h('span', {class:'flabel', text:'Experience'}), segCtl([['new','New'],['some','Some'],['exp','Experienced']], d.exp, k => d.exp = k),
+      h('span', {class:'flabel', text:'Workouts per week (counts toward your streak)'}), segCtl([[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6']], d.goal, k => d.goal = Number(k)),
       h('span', {class:'flabel', text:'Units'}), segCtl([['lb','Pounds (lb)'],['kg','Kilograms (kg)']], d.units, k => d.units = k)),
-    h('div', {class:'card'}, h('div', {class:'stepn', text:'3 · For your coach (private)'}), h('p', {class:'small', text:'Only you and the AI coach see this. It helps suggest safe, right-sized workouts.'}),
+    h('div', {class:'card'}, h('div', {class:'stepn', text:'For your coach (private)'}), h('p', {class:'small', text:'Only you and the AI coach see this. It helps suggest safe, right-sized workouts. All optional.'}),
       h('span', {class:'flabel', text:'Age range'}), segCtl(AGES.map(a => [a, a]), d.age, k => d.age = k),
-      h('span', {class:'flabel', text:'Anything to work around? (optional)'}), hb,
-      h('span', {class:'flabel', text:'About me (optional)'}), ab),
-    go, msg,
+      h('span', {class:'flabel', text:'Anything to work around?'}), hb,
+      h('span', {class:'flabel', text:'About me'}), ab)];
+  const dots = h('div', {class:'stepdots'}), back = h('button', {class:'btn-line', text:'Back'}), next = h('button', {class:'btn-acc', text:'Next'}), holder = h('div', {class:'view', style:'gap:14px'});
+  const show = () => {
+    holder.replaceChildren(cards[step]); dots.replaceChildren(...cards.map((_, i) => h('i', {class:i <= step ? 'on' : ''})), h('span', {class:'small', text:'Step ' + (step + 1) + ' of ' + cards.length}));
+    back.hidden = step === 0; next.hidden = step === cards.length - 1; go.hidden = step !== cards.length - 1; window.scrollTo({top:0});
+  };
+  back.addEventListener('click', () => { step = Math.max(0, step - 1); show(); });
+  next.addEventListener('click', () => { if (step === 0 && !d.name.trim()) { msg.className = 'msg err'; msg.textContent = 'Add your name so friends know who you are.'; nameIn.focus(); return; } msg.textContent = ''; step++; show(); });
+  v.replaceChildren(
+    h('div', {class:'vtop'}, h('div', {}, h('div', {class:'eyebrow', text:'Welcome to Grael'}), h('h1', {text:'Let’s set you up'}), h('div', {class:'sub', text:'Three quick steps. You can change any of it later.'}))),
+    dots, holder, h('div', {class:'stepnav'}, back, next, go), msg,
     h('button', {class:'link muted', style:'align-self:center', text:'Skip for now', on:{click:() => { try { localStorage.setItem('ms_setup_' + user.id, '1'); } catch {} openPicker(false); }}}));
-  const dd = v.querySelector('.avdd'); if (dd) dd.open = true;
+  show();
   showScreen('setupView'); window.scrollTo({top:0});
 }
 
@@ -2920,7 +2940,7 @@ function openFeedback(kind = 'idea') {
       try { await store.sendFeedback(k, t, {view, version:APP_VERSION, ua:navigator.userAgent.slice(0, 160), standalone:!!(window.matchMedia && matchMedia('(display-mode: standalone)').matches), w:innerWidth}); closeSheet(true); toast('Thanks. Feedback sent.', true); }
       catch (err) { msg.className = 'msg err'; msg.textContent = /relation|does not exist/i.test(err.message) ? 'Feedback isn’t set up yet. Please try again later.' : err.message; b.disabled = false; b.textContent = 'Send'; } }}}), msg);
 }
-const APP_VERSION = 'v49';
+const APP_VERSION = 'v50';
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 let _lastTouch = 0; document.addEventListener('touchend', e => { const n = Date.now(); if (n - _lastTouch < 300 && !e.target.closest('input,textarea,select')) e.preventDefault(); _lastTouch = n; }, {passive:false});
 const PRIVACY_SECTIONS = [
@@ -4361,8 +4381,8 @@ function greeting() { const hr = new Date().getHours(); return hr < 12 ? 'Good m
 function renderHome() {
   const v = $('v-home'); const fn = firstName();
   document.title = brandName();
-  v.replaceChildren(h('div', {class:'vtop'}, h('div', {}, h('div', {class:'eyebrow', text:greeting() + (fn ? ', ' + fn : '')}), h('div', {class:'millhead'}, graelMark(44), h('h1', {class:'brand', text:''}, h('span', {class:'acc-text', text:possessive(fn)}), h('br'), 'Grael')), P().motto ? h('p', {class:'motto', text:'“' + P().motto + '”'}) : null),
-    h('div', {class:'row', style:'gap:8px'}, socialReady ? feedButton() : null, modeToggle())));
+  v.replaceChildren(h('div', {class:'vtop'}, h('div', {}, h('div', {class:'millhead'}, graelMark(36), h('div', {class:'eyebrow', text:parseD(todayStr()).toLocaleDateString(undefined, {weekday:'long', month:'short', day:'numeric'})})), P().motto ? h('p', {class:'motto', text:'“' + P().motto + '”'}) : null),
+    h('div', {class:'row', style:'gap:8px'}, socialReady ? feedButton() : null, modeToggle())), h('h1', {class:'brand hello', text:greeting() + (fn ? ', ' + fn : '')}));
   drawNavAv();
   // next workout hero
   const nw = nextWorkout(), prog = profile.program || {}, wk = progWeek(prog), ph = phaseOf(prog, wk);
@@ -4378,6 +4398,7 @@ function renderHome() {
     v.append(h('section', {class:'hero'}, h('h1', {text:solo ? 'Today’s training' : 'Rest up'}), h('p', {text:solo ? 'Pick a single workout for today, or start a program for a full plan.' : 'Nothing planned in the next week. Enjoy the rest, or pick a single workout.'}),
       h('button', {class:'btn-acc startbtn', style:'margin-top:16px', on:{click:() => { libTab = 'single'; setView('lib'); }}}, svgPlay(), h('span', {text:'Pick a workout'})))); }
   const HV = P().hv, easy = !!P().easy, ws = weekStart(todayStr()), t = todayStr();
+  v.append(glanceCard(HV));
   // 1. things that need you (one compact list)
   const td = todoCard(easy); if (td) v.append(td);
   const gc = gritCard(); if (gc) v.append(gc);
@@ -5562,6 +5583,7 @@ const libActive = (f, tab) => [f.type !== 'all', f.time !== 'any', f.eq !== 'any
 function filterChips(tab) {
   const f = libF[tab], out = [], set = patch => { Object.assign(f, patch); saveLibF(); renderLib(); };
   const lbl = (arr, v) => (arr.find(x => x[0] === v) || [, v])[1];
+  if (f.type && f.type !== 'all') out.push([lbl(tab === 'programs' ? PROG_TYPES : tab === 'single' ? SINGLE_TYPES : STRETCH_TYPES, f.type), {type:'all'}]);
   if (f.time !== 'any') out.push(['⏱ ' + lbl(TIMES, f.time), {time:'any'}]);
   if (f.eq !== 'any') out.push(['🏋️ ' + lbl(EQS, f.eq), {eq:'any'}]);
   if (tab === 'programs' && f.level !== 'any') out.push([LEVELS[f.level], {level:'any'}]);
@@ -5582,7 +5604,8 @@ function openLibFilters(tab) {
   const go = h('button', {class:'btn-acc', style:'padding:15px'});
   const upd = () => { const n = libItems(tab).filter(it => libMatch(it, f, tab)).length; go.textContent = 'Show ' + n + ' result' + (n === 1 ? '' : 's'); go.disabled = !n; };
   go.addEventListener('click', () => { libF[tab] = f; saveLibF(); closeSheet(true); renderLib(); window.scrollTo({top:0}); });
-  panel.append(h('div', {class:'grab'}), h('div', {class:'row between'}, h('h2', {style:'margin:0', text:'Filter & sort'}), h('button', {class:'link', text:'Reset', on:{click:() => { Object.assign(f, LIBF0(), {type:f.type}); openLibFiltersReset(tab, f); }}})),
+  panel.append(h('div', {class:'grab'}), h('div', {class:'row between'}, h('h2', {style:'margin:0', text:'Filter & sort'}), h('button', {class:'link', text:'Reset', on:{click:() => { Object.assign(f, LIBF0()); openLibFiltersReset(tab, f); }}})),
+    grp(tab === 'programs' ? 'Type' : tab === 'single' ? 'Workout type' : 'Routine type', 'type', (tab === 'programs' ? PROG_TYPES : tab === 'single' ? SINGLE_TYPES : STRETCH_TYPES).filter(([k]) => k !== 'mymob' || myRoutines().length)),
     grp('Sort by', 'sort', SORTS),
     tab === 'stretch' ? grp('Focus area', 'focus', FOCUS) : null,
     grp('Intensity', 'intensity', INTENS),
@@ -5616,8 +5639,7 @@ function renderLib() {
   const n = libActive(f, tab);
   const types = tab === 'programs' ? PROG_TYPES : tab === 'single' ? SINGLE_TYPES : STRETCH_TYPES;
   const controls = h('div', {class:'libctl'},
-    h('div', {class:'chiprow'}, ...types.filter(([k]) => k !== 'mymob' || myRoutines().length).map(([k, l]) => h('button', {class:'chip' + (f.type === k ? ' on' : ''), text:l, on:{click:() => { f.type = k; saveLibF(); renderLib(); }}}))),
-    h('div', {class:'row between', style:'align-items:center'}, h('span', {class:'small', id:'libCount'}), h('button', {class:'filtbtn' + (n - (f.type !== 'all' ? 1 : 0) + (f.sort !== 'rec' ? 1 : 0) ? ' on' : ''), on:{click:() => openLibFilters(tab)}}, h('span', {text:'⚙︎ Filter & sort'}), (n - (f.type !== 'all' ? 1 : 0) + (f.sort !== 'rec' ? 1 : 0)) ? h('em', {text:String(n - (f.type !== 'all' ? 1 : 0) + (f.sort !== 'rec' ? 1 : 0))}) : null)),
+    h('div', {class:'row between', style:'align-items:center'}, h('span', {class:'small', id:'libCount'}), h('button', {class:'filtbtn' + (n + (f.sort !== 'rec' ? 1 : 0) ? ' on' : ''), on:{click:() => openLibFilters(tab)}}, h('span', {text:'⚙︎ Filter & sort'}), (n + (f.sort !== 'rec' ? 1 : 0)) ? h('em', {text:String(n + (f.sort !== 'rec' ? 1 : 0))}) : null)),
     filterChips(tab));
   v.replaceChildren(moveTabs('lib'), h('div', {class:'vtop'}, h('div', {}, h('div', {class:'eyebrow', text:'Programs · workouts · stretching'}), h('h1', {text:'Explore'}))),
     search, h('div', {class:'libtabs three', role:'tablist'}, tabBtn('programs', 'Programs'), tabBtn('single', 'Workouts'), tabBtn('stretch', 'Stretch')), controls, body);
@@ -5800,6 +5822,16 @@ function todoCard(easy) {
     it.key ? h('button', {class:'qx', 'aria-label':'Dismiss', text:'✕', on:{click:() => { try { localStorage.setItem(it.key, '1'); } catch {} items.splice(items.indexOf(it), 1); if (!items.length) card.remove(); else draw(); }}}) : null)));
     if (items.length > 3 && !open) list.append(h('button', {class:'link', style:'align-self:flex-start;margin:2px 0 0 4px', text:'+ ' + (items.length - 3) + ' more', on:{click:() => { open = true; draw(); }}})); };
   const card = h('div', {class:'card tight'}, h('div', {class:'eyebrow', text:'For you'}), list); draw(); return card;
+}
+/* Home: one row for the three pillars (Move, Fuel, Mind) */
+function glanceCard(HV) {
+  const t = todayStr(), si = streakInfo(), m = mindData(), c = m.checkins[t], sl = m.sleep[t] || m.sleep[addDays(t, -1)], hrs = sleepHours(sl);
+  const bar = f => h('div', {class:'gbar'}, h('i', {style:`width:${Math.max(0, Math.min(100, Math.round(f * 100)))}%`}));
+  const tileB = (k, label, big, sub, frac, go) => h('button', {class:'glance k-' + k, on:{click:go}}, h('span', {class:'eyebrow', text:label}), h('b', {text:big}), frac != null ? bar(frac) : null, h('span', {class:'small', text:sub}));
+  const tiles = [tileB('move', 'Move', si.thisN + '/' + si.planned, 'workouts this week', si.planned ? si.thisN / si.planned : 0, () => setView('today'))];
+  if (nutriReady && HV.fuel !== false) { const tt = nutriTotals(t), g = NT(); tiles.push(tileB('fuel', 'Fuel', Math.round(tt.p) + ' g', 'of ' + g.protein + ' g protein', g.protein ? tt.p / g.protein : 0, () => setView('fuel'))); }
+  if (HV.mind !== false) tiles.push(tileB('mind', 'Mind', c && c.mood ? MOODS[c.mood - 1][1] : '—', c && c.mood ? (hrs ? 'Slept ' + (Math.round(hrs * 10) / 10) + ' h' : MOODS[c.mood - 1][2] + ' today') : 'Check in', null, () => setView('mind')));
+  return h('div', {class:'card tight'}, h('div', {class:'eyebrow', text:'Today at a glance'}), h('div', {class:'glances n' + tiles.length}, ...tiles));
 }
 function quickActions(easy, HV) {
   const acts = [], fuel = nutriReady && HV.fuel !== false;
@@ -6941,13 +6973,39 @@ function renderRest(v) {
 }
 
 /* ====== Program picker ====== */
+/* Top 3 library programs for the setup answers (goal, equipment, experience, days, age). */
+function recommendPrograms(o) {
+  o = Object.assign({focus:'fit', where:'gym', exp:'new'}, (P() || {}).onb || {}, o || {});
+  const days = Number(profile && profile.weekly_goal) || 3, age = priv && priv.age, older = age === '60–74' || age === '75+';
+  const R = {none:0, home:1, gym:2}, have = R[o.where] != null ? R[o.where] : 2;
+  const score = p => { const typ = progType(p), sty = progStyle(p), it = progIntensity(p), lv = p.level || 'beg'; let s = 0;
+    if (R[eqLevel(p.equip)] > have) return -999;
+    if (R[eqLevel(p.equip)] === have) s += 1.5;
+    if (o.focus === 'strength') s += (typ === 'strength' ? 4 : 0) + (sty === 'heavy' ? 3 : sty === 'balanced' ? 1 : 0);
+    else if (o.focus === 'muscle') s += (sty === 'size' ? 5 : 0) + (typ === 'strength' ? 2 : 0);
+    else if (o.focus === 'fit') s += (typ === 'hybrid' ? 5 : 0) + (sty === 'balanced' ? 2 : 0) + (typ === 'strength' ? 1 : 0);
+    else if (o.focus === 'cardio') s += typ === 'cardio' ? 6 : typ === 'hybrid' ? 2 : -3;
+    else if (o.focus === 'mobility') s += typ === 'mobility' ? 7 : it === 'easy' ? 2 : -2;
+    if (o.focus !== 'cardio' && typ === 'cardio') s -= 3;
+    if (o.focus !== 'mobility' && typ === 'mobility') s -= 2;
+    if (o.exp === 'new') s += lv === 'beg' || lv === 'all' ? 3 : lv === 'adv' ? -5 : -1;
+    else if (o.exp === 'some') s += lv === 'int' ? 2 : lv === 'adv' ? -2 : 1;
+    else s += lv === 'adv' ? 2 : lv === 'int' ? 2 : -1;
+    if (older) s += it === 'easy' ? 2 : it === 'hard' ? -4 : 0;
+    s -= Math.abs((progDays(p) || days) - days) * 1.2;
+    return s; };
+  return LIB.map(p => [p, score(p)]).filter(x => x[1] > -100).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]);
+}
 function openPicker(canCancel) {
   pickSel = null; $('pickGo').disabled = true; $('pickCancel').hidden = !canCancel;
   const list = $('pickList'); list.replaceChildren();
   list.append(h('button', {class:'buildcta', on:{click:() => openBuilder()}}, h('span', {class:'eyebrow', text:'Personalized'}), h('b', {text:'Build my own program'}), h('span', {text:'Answer a few questions and get a plan built around your goal, schedule and equipment.'}), h('span', {class:'cta', text:'Start ›'})));
   list.append(h('button', {class:'buildcta', style:'background:var(--s1)', on:{click:async () => { await startProgram(PROGRAMS.find(x => x.id === 'blank')); libTab = 'single'; setView('lib'); toast('You’re all set. Pick a workout whenever you like.', true); }}}, h('span', {class:'eyebrow', text:'No program'}), h('b', {text:'Just do single workouts'}), h('span', {text:'Skip the program. Pick a one-off workout whenever you want to train.'}), h('span', {class:'cta', text:'Go ›'})));
-  list.append(h('p', {class:'small', text:'Or start with one of these. Tap to see the full schedule.'}));
-  for (const p of [...LIB, PROGRAMS.find(x => x.id === 'blank')]) list.append(progCard(p, true));
+  const recs = recommendPrograms();
+  if (recs.length) { list.prepend(h('h3', {style:'margin:4px 0 0', text:'Recommended for you'}), h('p', {class:'small', style:'margin:0', text:'Picked from your goal, equipment, experience and schedule. Tap one to see the full plan.'}), ...recs.map(p => progCard(p, true))); }
+  const all = h('div', {class:'view', style:'gap:12px', hidden:true}, ...[...LIB.filter(p => !recs.includes(p)), PROGRAMS.find(x => x.id === 'blank')].map(p => progCard(p, true)));
+  const more = h('button', {class:'btn-line', text:'See all ' + LIB.length + ' programs', on:{click:() => { all.hidden = false; more.remove(); }}});
+  list.append(more, all);
   $('pickGo').hidden = true;
   showScreen('pickView'); window.scrollTo({top:0});
 }
