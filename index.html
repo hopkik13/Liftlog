@@ -1523,6 +1523,9 @@ function openWeightFix(only) {
   if (list.length) draw();
 }
 const shortMD = d => parseD(d).toLocaleDateString(undefined, {month:'short', day:'numeric'});
+/* Main lifts, in the order they're listed. Everything else is an accessory. */
+const MAIN_LIFTS = [/^(barbell )?(back )?squat$/i, /^(barbell |flat )?bench( press)?$/i, /^(barbell |conventional )?deadlift$/i, /^(barbell overhead press|overhead press|ohp|military press|barbell shoulder press)$/i, /^(barbell )?front squat$/i, /^(barbell |bent-?over |barbell bent-?over )row$/i, /^pull-?ups?$/i, /^chin-?ups?$/i];
+const mainRank = n => MAIN_LIFTS.findIndex(re => re.test(String(n || '').trim().replace(/\s+/g, ' ')));
 let lvlAll = false;
 function levelsCard() {
   const card = h('div', {class:'card', id:'levels'}, h('h3', {text:'Strength levels'})), again = () => { if (view === 'prog') renderProgress(); };
@@ -1535,10 +1538,12 @@ function levelsCard() {
     return card;
   }
   const L = allLevels().sort((a, b) => ((a.lvl === 3) - (b.lvl === 3)) || (b.part - a.part)), n = L.filter(x => x.lvl >= 2).length;
+  const main = L.filter(x => mainRank(x.name) >= 0).sort((a, b) => mainRank(a.name) - mainRank(b.name)), other = L.filter(x => mainRank(x.name) < 0);
   if (!L.length) card.append(h('p', {class:'small', text:'Log a main lift like a squat, bench, deadlift or row and your level shows up here.'}));
   else {
-    card.append(h('p', {style:'margin:0;font-weight:700', text:`${n} of ${L.length} lifts at Intermediate or higher`}), h('p', {class:'small', style:'margin:-6px 0 0', text:'Ticks show the estimated 1-rep max for each level. Lifts closest to their next one come first.'}), h('div', {class:'lvls'}, ...(lvlAll ? L : L.slice(0, 5)).map(x => levelRow(x, true))));
-    if (L.length > 5) card.append(h('button', {class:'btn-line', text:lvlAll ? 'Show fewer' : 'Show all ' + L.length, on:{click:() => { lvlAll = !lvlAll; again(); }}}));
+    card.append(h('p', {style:'margin:0;font-weight:700', text:`${n} of ${L.length} lifts at Intermediate or higher`}), h('p', {class:'small', style:'margin:-6px 0 0', text:'Ticks show the estimated 1-rep max for each level.'}), ...(main.length ? [h('div', {class:'eyebrow', text:'Main lifts'}), h('div', {class:'lvls'}, ...main.map(x => levelRow(x, true)))] : []));
+    if (other.length) { const open = lvlAll || !main.length; if (open) card.append(h('div', {class:'eyebrow', text:'Other lifts'}), h('div', {class:'lvls'}, ...other.map(x => levelRow(x, true))));
+      if (main.length) card.append(h('button', {class:'btn-line', text:open ? 'Hide other lifts' : 'Show ' + other.length + ' other lift' + (other.length === 1 ? '' : 's'), on:{click:() => { lvlAll = !lvlAll; again(); }}})); }
   }
   if (logs.some(l => (l.exercises || []).some(e => perHand(e.name) && (e.sets || []).some(x => nz(x.w) && hasR(x))))) card.append(h('button', {class:'link', style:'align-self:flex-start;text-align:left', text:'Dumbbell level look too high? Fix weights', on:{click:() => openWeightFix()}}));
   card.append(h('details', {}, h('summary', {class:'link', style:'cursor:pointer', text:'How this works'}),
