@@ -775,6 +775,10 @@ button.crewcard{display:flex;flex-direction:column;gap:8px;text-align:left;font:
 .authlinks{display:flex;justify-content:center;gap:16px;flex-wrap:wrap}
 #authView .authlinks{gap:6px 18px;margin-top:4px}#authView .authlinks .link{font-size:13px;color:var(--muted);font-weight:600}
 .supportline{text-align:center;margin:2px 8px 8px}
+.liftgoal{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;padding:10px 12px;border-radius:14px;background:var(--s2);border:1px solid var(--line);color:var(--ink);font:inherit}
+.liftgoal b{font-size:14px}.liftgoal .small{line-height:1.3}.liftgoal .row .small{color:var(--acc-text,var(--acc));font-weight:800;font-size:18px;line-height:1}
+.lgbar{height:6px;border-radius:4px;background:var(--s3);overflow:hidden}.lgbar i{display:block;height:100%;border-radius:4px;background:var(--acc);transition:width .3s}
+.liftgoal.win{border-color:var(--ember,#E0873A);background:color-mix(in srgb,var(--ember,#E0873A) 12%,var(--s2))}.liftgoal.win .lgbar i{background:var(--ember,#E0873A)}
 .stepdots{display:flex;align-items:center;gap:6px}.stepdots i{width:28px;height:5px;border-radius:4px;background:var(--s3)}.stepdots i.on{background:var(--ember,var(--acc))}.stepdots span{margin-left:6px}
 .stepnav{display:flex;gap:10px}.stepnav>*{flex:1}.stepnav .btn-line{flex:0 0 32%}
 .glances{display:grid;gap:8px}.glances.n3{grid-template-columns:repeat(3,1fr)}.glances.n2{grid-template-columns:repeat(2,1fr)}.glances.n1{grid-template-columns:1fr}
@@ -1136,6 +1140,9 @@ const CUES = [
 function cueForOld(name) { for (const [re, c] of CUES) if (re.test(name)) return c; return ''; }
 const isBarbell = n => /barbell|bench|squat|deadlift|overhead press|ohp|military|row/i.test(n) && !/\bdb\b|dumbbell|goblet|one-arm|single-leg db/i.test(n);
 const isCompound = n => /squat|deadlift|bench|press|row|pull-?up|chin|lunge|rdl|romanian|dip|thrust/i.test(n);
+/* Warm-up sets go on the first main (compound) lift only, unless the user turns on warm-ups for every lift. */
+function warmKeep(exs) { if (P().wuAll) return -1; const i = (exs || []).findIndex(e => e && (e.t === 'c' || (!e.t && isCompound(String(e.name || ''))))); return i < 0 ? 0 : i; }
+const keepWarm = (exs, i) => { const k = warmKeep(exs); return k === -1 || k === i; };
 function platesFor(w) { const kg = U() === 'kg', bar = Number(P().bar) || (kg ? 20 : 45); w = nz(w); if (w < bar) return null; let side = (w - bar) / 2; const out = []; for (const p of (kg ? [25,20,15,10,5,2.5,1.25] : [45,35,25,10,5,2.5])) while (side >= p - 1e-6) { out.push(p); side -= p; } return out; }
 
 /* ====== Programs ====== */
@@ -1564,13 +1571,13 @@ function fromTemplate(date, tt) {
   if (!t) return {date, label:DOWN[DOW[parseD(date).getDay()]], kind:'rest', aim:'', exercises:[], cardio:blankCardio(), notes:''};
   const prog = t.single ? null : profile.program, wk = progWeek(prog, date), ph = phaseOf(prog, wk), dl = isDeload(prog, wk);
   return {date, single:t.single || undefined, routine:t.routine || undefined, label:t.label || 'Workout', kind:t.kind || 'lift', aim:(dl ? 'Deload week: one fewer set, use ~70% of your normal weights and focus on form. ' : '') + (t.aim || ''),
-    exercises:(t.exercises || []).map(e0 => {
+    exercises:(t.exercises || []).map((e0, ei) => {
       const e = Object.assign({}, e0, ph && (e0.t === 'c' || e0.t === 'i') ? {aim:ph.reps[e0.t] + ' reps'} : {}, dl ? {sets:Math.max(1, (Number(e0.sets) || 2) - 1)} : {});
       const last = lastFor(e.name, date), auto = last && !dl ? autoNext(e, last) : !last && !numPart(e.weight) ? suggestStart(e.name, e.aim, date) : null;
       if (auto && auto.why === 'start' && dl && auto.w) { const inc = U() === 'kg' ? 2.5 : 5; auto.w = Math.max(isBarbell(e.name) ? Number(P().bar) || (U() === 'kg' ? 20 : 45) : inc, Math.floor(auto.w * .7 / inc) * inc); }
       const w = auto ? (auto.w ? String(auto.w) : '') : numPart(e.weight);
       return {name:e.name || '', aim:e.aim || '', target:e.weight || '', auto,
-        warmups:(e.warmups || []).map(x => ({w:numPart(x.w), r:'', plan:String(x.r ?? '')})),
+        warmups:(keepWarm(t.exercises, ei) ? e.warmups || [] : []).map(x => ({w:numPart(x.w), r:'', plan:String(x.r ?? '')})),
         sets:Array.from({length:Number(e.sets) || 2}, () => ({w, r:'', plan:repRange(e.aim)}))};
     }), cardio:blankCardio(), notes:''};
 }
@@ -1669,11 +1676,61 @@ function render() {
     try { await store.deleteWorkout(state.date); logs = logs.filter(l => l.date !== state.date); load(state.date); toast('Deleted', true); } catch (err) { setStatus('Could not delete: ' + err.message, 'err'); } }}}));
 }
 function svgPlay() { const s = svgEl('svg', {viewBox:'0 0 24 24'}); s.append(svgEl('path', {fill:'currentColor', d:'M7 4.8v14.4a1 1 0 0 0 1.5.86l11.6-7.2a1 1 0 0 0 0-1.72L8.5 3.94A1 1 0 0 0 7 4.8z'})); return s; }
+/* In-workout goal for one lift: next strength level (when we have standards + body weight) or the lift's PR.
+   Shows how close today's sets are and the exact weight × reps that would get there. Updates as sets are typed. */
+function liftGoal(e) {
+  const box = h('button', {class:'liftgoal', type:'button', title:'Tap for this lift’s history and levels', on:{click:() => exDetail(e.name, {closeOnly:true})}});
+  const upd = () => {
+    const name = String(e.name || '').trim(), et = etypeOf(e); box.hidden = true;
+    if (!name || P().liftGoal === false || (et !== 'weight' && et !== 'bw')) return;
+    const inc = U() === 'kg' ? 2.5 : 5, each = perHand(name) ? ' each' : '', std = stdFor(name), bw = bodyWt(), t = std && bw && std[priv.stdSex];
+    const done = e.sets.filter(x => hasR(x)), open = e.sets.find(x => !hasR(x)) || e.sets[e.sets.length - 1] || {};
+    const planR = aimReps(e.aim), planW = nz(open.w) || nz((done[done.length - 1] || {}).w);
+    let head, bar = null, tip = '', win = false;
+    if (t) {
+      const isBw = std.load === 'bw', marks = t.map(x => x * ageFactor(stdAge()) * bw);
+      const prev = (bestRecent(name, std, state.date, bw) || {}).v || 0, today = Math.max(0, ...done.map(x => setMax(std, x, bw)));
+      const lvl0 = marks.filter(m => prev >= m).length, cur = Math.max(prev, today), lvl = marks.filter(m => cur >= m).length;
+      win = lvl > lvl0 && today > prev;
+      if (lvl >= 3) { head = win ? '🎉 Advanced today' : 'Advanced level'; tip = 'Top level. Keep adding reps or weight for new PRs.'; bar = 1; }
+      else {
+        const goal = marks[lvl], lo = lvl ? marks[lvl - 1] : 0;
+        bar = Math.max(0, Math.min(1, (cur - lo) / (goal - lo)));
+        head = (win ? '🎉 ' + LVL_NAMES[lvl] + ' today · ' : '') + 'Next level: ' + LVL_NAMES[lvl + 1];
+        const opts = [];
+        if (isBw) { const r = Math.ceil(30 * (goal / (bw + nz(planW)) - 1) - .01); if (r >= 1 && r <= 30) opts.push((nz(planW) ? '+' + planW + ' ' + U() + ' × ' : '') + r + ' reps'); }
+        else {
+          if (planW) { const r = Math.ceil(30 * (goal / planW - 1) - .01); if (r >= 1 && r <= 15) opts.push(planW + ' ' + U() + each + ' × ' + r); }
+          const w = Math.ceil(goal / (1 + Math.min(planR, 15) / 30) / inc - .02) * inc; if (w > 0 && !(w === planW && opts.length)) opts.push(w + ' ' + U() + each + ' × ' + planR);
+        }
+        tip = opts.length ? 'Get there with one set of ' + opts.join(' or ') : 'Getting closer every session.';
+      }
+    } else {
+      const isBw = et === 'bw', val = x => isBw ? nz(x.r) : e1rm(x.w, x.r);
+      let pr = 0, prSet = null; for (const hx of historyFor(name, state.date)) for (const x of hx.sets || []) { const v = val(x); if (v > pr) { pr = v; prSet = x; } }
+      if (!pr) return;
+      const today = Math.max(0, ...done.map(val)); win = today > pr;
+      if (isBw) { head = win ? '🏆 New rep PR today' : 'Rep PR to beat: ' + pr; tip = win ? today + ' reps beats your old best of ' + pr + '.' : 'Beat it with ' + (pr + 1) + ' reps in one set.'; bar = Math.min(1, today / (pr + 1)); }
+      else {
+        head = win ? '🏆 New PR today' : 'PR to beat: ' + fmtSet(prSet, 'weight') + each;
+        bar = Math.min(1, today / pr);
+        const opts = []; if (planW) { const r = Math.floor(30 * (pr / planW - 1) + 1e-6) + 1; if (r >= 1 && r <= 15) opts.push(planW + ' ' + U() + each + ' × ' + r); }
+        const w = Math.floor(pr / (1 + Math.min(planR, 15) / 30) / inc + 1e-6 + 1) * inc; if (!(w === planW && opts.length)) opts.push(w + ' ' + U() + each + ' × ' + planR);
+        tip = win ? 'Est. max ' + Math.round(today) + ' ' + U() + each + ', up from ' + Math.round(pr) + '.' : 'Beat it with one set of ' + opts.join(' or ');
+      }
+    }
+    box.className = 'liftgoal' + (win ? ' win' : ''); box.hidden = false;
+    box.replaceChildren(h('div', {class:'row between'}, h('b', {text:head}), h('span', {class:'small', text:'›'})),
+      bar != null ? h('div', {class:'lgbar'}, h('i', {style:`width:${Math.round(bar * 100)}%`})) : null, tip ? h('span', {class:'small', text:tip}) : null);
+  };
+  upd(); box.upd = upd; return box;
+}
 function exCard(e, i) {
   const last = lastFor(e.name, state.date), et = etypeOf(e), rpe = !!P().rpe;
   const allDone = e.sets.length && e.sets.every(hasR);
   const wLab = et === 'weight' ? U() + (perHand(e.name) ? ' each' : '') : et === 'assist' ? '−' + U() : '+' + U(), rLab = et === 'time' ? 'Sec' : 'Reps';
   const cols = rpe ? '34px 66px 1fr 1fr 46px 22px' : '34px 74px 1fr 1fr 26px';
+  let goalBox = null;
   const grid = (arr, wu) => {
     const g = h('div', {class:'sets', style:'grid-template-columns:' + cols}, h('span', {class:'lbl', text:'Set'}), h('span', {class:'lbl', text:'Previous'}), h('span', {class:'lbl', text:wLab, style:'text-align:center'}), h('span', {class:'lbl', text:rLab, style:'text-align:center'}), rpe ? h('span', {class:'lbl', text:'RPE', style:'text-align:center'}) : null, h('span'));
     arr.forEach((s, j) => {
@@ -1681,10 +1738,10 @@ function exCard(e, i) {
       const lab = () => wu ? 'W' + (j + 1) : s.type || String(j + 1);
       const cls = () => 'setn' + (wu ? ' wu' : '') + (s.type === 'F' ? ' t-f' : s.type === 'D' ? ' t-d' : '') + (hasR(s) ? (s.pr ? ' pr' : ' done') : '');
       const nb = h(wu ? 'span' : 'button', {class:cls(), text:lab(), title:wu ? 'Warm-up set' : 'Tap to mark as failure (F) or drop set (D)', 'aria-label':wu ? 'Warm-up ' + (j + 1) : 'Set ' + (j + 1) + ' type', on:wu ? {} : {click:() => { cycleType(s); nb.textContent = lab(); nb.className = cls(); touch(); }}});
-      const w = h('input', {class:'num', inputmode:'decimal', placeholder:et === 'weight' ? U() : '0', 'aria-label':`${wu ? 'Warm-up' : 'Set'} ${j+1} weight`, on:{input:ev => { s.w = ev.target.value; touch(); }}}); w.value = s.w ?? '';
+      const w = h('input', {class:'num', inputmode:'decimal', placeholder:et === 'weight' ? U() : '0', 'aria-label':`${wu ? 'Warm-up' : 'Set'} ${j+1} weight`, on:{input:ev => { s.w = ev.target.value; touch(); if (goalBox) goalBox.upd(); }}}); w.value = s.w ?? '';
       const r = h('input', {class:'num', inputmode:'numeric', placeholder:s.plan || (p && hasR(p) ? String(p.r) : rLab.toLowerCase()), 'aria-label':`${wu ? 'Warm-up' : 'Set'} ${j+1} ${rLab}`, on:{
-        input:ev => { s.r = ev.target.value; touch(); },
-        change:() => { if (hasR(s)) onSetLogged(e, s, wu, j, {i}); else delete s.pr; nb.className = cls(); renderMeta(); }}}); r.value = s.r ?? '';
+        input:ev => { s.r = ev.target.value; touch(); if (goalBox) goalBox.upd(); },
+        change:() => { if (hasR(s)) onSetLogged(e, s, wu, j, {i}); else delete s.pr; nb.className = cls(); renderMeta(); if (goalBox) goalBox.upd(); }}}); r.value = s.r ?? '';
       const prevBtn = h('button', {class:'prev', text:pt, 'aria-label':'Copy previous: ' + pt, on:{click:() => { if (!p || !hasR(p)) return; s.w = p.w; w.value = p.w ?? ''; r.focus(); touch(); }}});
       const rp = rpe ? h('input', {class:'num rpe', inputmode:'decimal', placeholder:'–', 'aria-label':'RPE', on:{input:ev => { s.rpe = ev.target.value; touch(); }}}) : null; if (rp) rp.value = s.rpe ?? '';
       g.append(nb, prevBtn, w, r); if (rp) g.append(rp); g.append(h('button', {class:'x', 'aria-label':`Remove set ${j+1}`, text:'×', on:{click:() => { arr.splice(j, 1); touch(); render(); }}}));
@@ -1704,6 +1761,7 @@ function exCard(e, i) {
   if (e.swappedFrom) badges.append(h('span', {class:'pill', text:'⇄ was ' + e.swappedFrom}));
   if (e.sets.some(s => s.pr)) badges.append(h('span', {class:'pill gold', text:'🏆 PR'}));
   const note = stickyNote(e.name);
+  goalBox = liftGoal(e);
   const sub = [e.target && !e.auto ? e.target : '', e.aim].filter(Boolean).join(' · ');
   return h('div', {class:'card' + (e.ss ? ' sscard' : '')},
     h('div', {class:'exhead'}, h('span', {class:'exnum' + (allDone ? ' done' : ''), text:allDone ? '✓' : String(i + 1)}),
@@ -1712,10 +1770,11 @@ function exCard(e, i) {
     badges.childNodes.length ? badges : null,
     note ? h('button', {class:'note', text:'📝 ' + note, on:{click:() => exDetail(e.name, {closeOnly:true})}}) : null,
     e.auto && e.auto.note ? h('p', {class:'small', text:e.auto.note}) : null,
+    goalBox,
     e.warmups.length ? h('div', {class:'secl'}, h('span', {text:'Warm-up'}), planned.length ? h('button', {class:'chipbtn', text:'✓ Done as planned', on:{click:() => { planned.forEach(w => w.r = w.plan); touch(); render(); autoSave(); }}}) : null) : null,
     e.warmups.length ? grid(e.warmups, true) : null,
     h('div', {class:'secl'}, h('span', {text:'Work sets'}),
-      h('span', {}, !e.warmups.length && et !== 'time' ? h('button', {class:'chipbtn', text:'🔥 Warm-up', on:{click:() => warmCalc(e)}}) : h('button', {class:'chipbtn', text:'+ Warm-up', on:{click:() => { const p = e.warmups[e.warmups.length-1]; e.warmups.push({w:p ? p.w : '', r:''}); touch(); render(); }}}), ' ',
+      h('span', {}, !e.warmups.length && et !== 'time' ? (i === warmKeep(state.exercises) || P().wuAll ? h('button', {class:'chipbtn', text:'🔥 Warm-up', on:{click:() => warmCalc(e)}}) : h('button', {class:'chipbtn', text:'+ Warm-up set', on:{click:() => addWarmSet(e)}})) : h('button', {class:'chipbtn', text:'+ Warm-up', on:{click:() => { const p = e.warmups[e.warmups.length-1]; e.warmups.push({w:p ? p.w : '', r:''}); touch(); render(); }}}), ' ',
         h('button', {class:'chipbtn', text:'+ Set', on:{click:() => { const p = e.sets[e.sets.length-1]; e.sets.push({w:p ? p.w : '', r:'', plan:p ? p.plan : ''}); touch(); render(); }}}))),
     grid(e.sets, false),
     h('div', {class:'feel', role:'group', 'aria-label':'How it felt'}, ...FEEL.map(([k, t]) => h('button', {class:k === 'pain' ? 'pain' : '', 'aria-pressed':String(e.feel === k), text:t, on:{click:() => { e.feel = e.feel === k ? '' : k; touch(); render(); }}}))));
@@ -2230,6 +2289,8 @@ function trainingCard() {
       h('div', {class:'field'}, h('span', {class:'flabel', text:'Rest: warm-up'}), sel(restOpts.slice(0, 4), draft.restWarm, v => draft.restWarm = v))),
     h('div', {class:'field'}, h('span', {class:'flabel', text:'Barbell weight (plate calculator)'}), sel([['', 'Standard (45 lb / 20 kg)'], [35, '35 lb'], [45, '45 lb'], [15, '15 kg'], [20, '20 kg'], [33, '33 lb (15 kg)']], draft.bar || '', v => draft.bar = v || null)),
     toggleRow('Track RPE', 'Adds an RPE column (how hard each set was, 6–10).', !!draft.rpe, v => draft.rpe = v),
+    toggleRow('Warm-up sets on every lift', 'Off: only the first main lift gets warm-up sets. You can still add one to any lift.', !!draft.wuAll, v => draft.wuAll = v),
+    toggleRow('Lift goals during workouts', 'Shows each lift’s next strength level or PR, and the weight × reps that gets you there.', draft.liftGoal !== false, v => draft.liftGoal = v),
     toggleRow('Rest timer sound', 'Beep and vibrate when rest is over (also used for stretch timers).', draft.sound !== false, v => draft.sound = v),
     h('span', {class:'flabel', text:'Mobility'}),
     toggleRow('Warm-up before lifting', 'Offer a 3–4 minute follow-along warm-up on lift days.', draft.mobWarm !== false, v => draft.mobWarm = v),
@@ -2940,7 +3001,7 @@ function openFeedback(kind = 'idea') {
       try { await store.sendFeedback(k, t, {view, version:APP_VERSION, ua:navigator.userAgent.slice(0, 160), standalone:!!(window.matchMedia && matchMedia('(display-mode: standalone)').matches), w:innerWidth}); closeSheet(true); toast('Thanks. Feedback sent.', true); }
       catch (err) { msg.className = 'msg err'; msg.textContent = /relation|does not exist/i.test(err.message) ? 'Feedback isn’t set up yet. Please try again later.' : err.message; b.disabled = false; b.textContent = 'Send'; } }}}), msg);
 }
-const APP_VERSION = 'v50';
+const APP_VERSION = 'v51';
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 let _lastTouch = 0; document.addEventListener('touchend', e => { const n = Date.now(); if (n - _lastTouch < 300 && !e.target.closest('input,textarea,select')) e.preventDefault(); _lastTouch = n; }, {passive:false});
 const PRIVACY_SECTIONS = [
@@ -3233,6 +3294,10 @@ function swapExercise(i, inGym) {
     e.swappedFrom = e.swappedFrom || e.name; e.name = name; delete e.auto; delete e.etype; e.target = '';
     const g = applyPick(e, state.date); e.warmups = e.warmups.filter(hasR);
     closeSheet(true); touch(); autoSave(); toast('Swapped to ' + name + (g && g.w ? ' · ' + g.w + ' ' + U() : ''), true); if (inGym) { gym.k = firstStepK(i); renderGym(); } else render(); }});
+}
+function addWarmSet(e) {
+  const w = nz((e.sets.find(s => nz(s.w)) || {}).w) || nz(numPart(e.target)), inc = U() === 'kg' ? 2.5 : 5, bar = isBarbell(e.name) ? (Number(P().bar) || (U() === 'kg' ? 20 : 45)) : 0;
+  e.warmups.push({w:w ? String(Math.max(bar, Math.round(w * .6 / inc) * inc)) : '', r:'', plan:'6'}); touch(); render();
 }
 function warmCalc(e) {
   const w = nz((e.sets.find(s => nz(s.w)) || {}).w) || nz(numPart(e.target)); if (!w) { toast('Enter your work-set weight first', true); return; }
@@ -3588,6 +3653,8 @@ function personalizeCard() {
       h('div', {class:'field'}, h('span', {class:'flabel', text:'Rest: warm-up'}), sel(restOpts.slice(0, 4), draft.restWarm, v => draft.restWarm = v))),
     h('div', {class:'field'}, h('span', {class:'flabel', text:'Barbell weight (plate calculator)'}), sel([['', 'Standard (45 lb / 20 kg)'], [35, '35 lb'], [45, '45 lb'], [15, '15 kg'], [20, '20 kg'], [33, '33 lb (15 kg)']], draft.bar || '', v => draft.bar = v || null)),
     toggleRow('Track RPE', 'Adds an RPE column (how hard each set was, 6–10).', !!draft.rpe, v => draft.rpe = v),
+    toggleRow('Warm-up sets on every lift', 'Off: only the first main lift gets warm-up sets. You can still add one to any lift.', !!draft.wuAll, v => draft.wuAll = v),
+    toggleRow('Lift goals during workouts', 'Shows each lift’s next strength level or PR, and the weight × reps that gets you there.', draft.liftGoal !== false, v => draft.liftGoal = v),
     toggleRow('Rest timer sound', 'Beep and vibrate when rest is over.', draft.sound !== false, v => draft.sound = v));
   // home
   const motto = h('input', {class:'txt', value:draft.motto || '', maxlength:'80', placeholder:'e.g. Training for my first half marathon', on:{input:e => draft.motto = e.target.value}});
@@ -4364,7 +4431,7 @@ const ROWS = [
 function progWeek(prog, date = todayStr()) { if (!prog || !prog.start) return null; return Math.floor((parseD(weekStart(date)) - parseD(weekStart(prog.start))) / 864e5 / 7) + 1; }
 function phaseOf(prog, wk) { return prog && prog.phases && wk ? prog.phases.find(p => wk >= p.from && wk <= p.to) || null : null; }
 function isDeload(prog, wk) { return !!(prog && prog.deloads && prog.deloads.includes(wk)); }
-function estMinutes(t) { if (!t || t.kind !== 'lift') return null; const s = (t.exercises || []).reduce((a, e) => a + (Number(e.sets) || 2) * 2.6 + (e.warmups || []).length * 1.3, 0); return Math.max(10, Math.round((s + 5) / 5) * 5); }
+function estMinutes(t) { if (!t || t.kind !== 'lift') return null; const s = (t.exercises || []).reduce((a, e, i) => a + (Number(e.sets) || 2) * 2.6 + (keepWarm(t.exercises, i) ? (e.warmups || []).length : 0) * 1.3, 0); return Math.max(10, Math.round((s + 5) / 5) * 5); }
 function dayTpl(prog, d, k = 0) { const x = prog.days[d]; if (!x) return null; return x.alternate ? x.alternate[k % x.alternate.length] : x; }
 function equipChips(eq) { return (eq || []).map(x => h('span', {class:'pill', text:x === 'bw' ? 'Bodyweight' : EQ_NAME[x] || (typeof MEQ !== 'undefined' && MEQ[x]) || x})); }
 function progLen(p) { return p.weeks ? p.weeks + ' weeks' : 'Ongoing'; }
