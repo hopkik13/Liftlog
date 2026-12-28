@@ -56,6 +56,8 @@ for (const scheme of ['dark', 'light']) {
     return { wu, card: card.width === 1080 };
   });
   check(res.wu[0] > 0 && res.wu[1] > 0 && res.wu[2] === 0, 'warm-ups on squat and deadlift, not on curls');
+  const lib = await page.evaluate(() => ({n: allExercises().length, rdl: allExercises().filter(x => exMatch(x.name, 'rdl')).map(x => x.name), auto: EXDB.filter(x => x.fl.includes('x') && x.alts.length === 0).length}));
+  check(lib.n >= 200 && lib.rdl.includes('Romanian deadlift'), 'exercise library loads and search finds aliases');
   check(res.card, 'share card draws');
   const reps = page.locator('#v-today .card:has(.exname)').first().locator('.sets input.num');
   await reps.nth(1).fill('5'); await reps.nth(1).dispatchEvent('change'); await page.waitForTimeout(800);

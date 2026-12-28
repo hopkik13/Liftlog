@@ -1112,6 +1112,28 @@ const MAJOR = ['Chest','Back','Quads','Hamstrings/Glutes','Shoulders'];
 const MINOR = ['Biceps','Triceps','Calves','Core'];
 function muscleOfOld(name) { for (const [m, re] of MUSCLES) { if (m === 'Biceps' && /leg curl/i.test(name)) continue; if (re.test(name)) return m; } return null; }
 const CUES = [
+  [/nordic/i, 'Kneel with heels anchored. Lower your body forward as slowly as you can, hips straight, then catch yourself and push back up.'],
+  [/wrist curl/i, 'Forearms on your thighs or a bench, let the weight roll to your fingertips, then curl it up with your wrists only.'],
+  [/shrug/i, 'Stand tall, lift your shoulders straight up toward your ears, pause, lower slowly. Don\'t roll them.'],
+  [/upright row/i, 'Hands about shoulder-width, lead with your elbows and stop at chest height. Keep the weight close.'],
+  [/chest-supported|seal row/i, 'Chest stays on the pad. Pull your elbows back and squeeze your shoulder blades, lower all the way.'],
+  [/straight-arm pulldown|pullover/i, 'Arms nearly straight, sweep the handle or weight down to your hips using your lats. Control it back up.'],
+  [/good morning|stiff-leg/i, 'Bar on your upper back or in your hands, soft knees, hinge at the hips with a flat back until you feel your hamstrings.'],
+  [/clean|snatch/i, 'Start light. Push through the floor, extend your hips hard, then pull yourself under and catch the weight. Learn it with a coach if you can.'],
+  [/get-up/i, 'Eyes on the bell, arm locked out the whole time. Move one step at a time from lying to standing and back down.'],
+  [/carry|sled/i, 'Stand tall, brace your core, short quick steps. Don\'t lean or let the weight pull you sideways.'],
+  [/box jump|broad jump|jump squat/i, 'Swing your arms, jump explosively, land softly with knees bent. Step down rather than jumping off.'],
+  [/burpee/i, 'Squat down, hands to the floor, jump your feet back, then jump them in and stand or hop up. Keep a steady pace.'],
+  [/front raise/i, 'Slight bend in the elbows, raise to shoulder height in front of you, lower slowly. No swinging.'],
+  [/y-raise/i, 'Raise your arms up and out in a Y shape to about head height, thumbs up. Light weight, slow lower.'],
+  [/rear delt|reverse pec/i, 'Slight bend in the elbows, open your arms out wide and squeeze the back of your shoulders.'],
+  [/kickback/i, 'Hinge forward, upper arm still. Extend fully and squeeze at the back, lower under control.'],
+  [/abduction|adduction/i, 'Sit tall, move the pads with your hips only, pause at the end, return slowly.'],
+  [/pull-through/i, 'Face away from the cable, hinge your hips back, then drive them forward and squeeze your glutes at the top.'],
+  [/woodchopper|russian twist/i, 'Rotate through your ribs and hips together with a braced core. Control the return.'],
+  [/hollow/i, 'Low back pressed into the floor, arms and legs reaching long and off the floor. Breathe and hold.'],
+  [/wall sit/i, 'Back flat on the wall, thighs about parallel, knees over ankles. Breathe and hold.'],
+  [/sissy squat/i, 'Hold something for balance, rise onto your toes and lean back as your knees travel forward. Go only as deep as feels good.'],
   [/front squat/i, 'Bar on front delts, elbows high. Sit straight down between your heels, chest up, drive up through mid-foot.'],
   [/goblet squat/i, 'Hold the bell at your chest, elbows inside knees at the bottom. Sit down between your heels, then stand tall.'],
   [/squat/i, 'Brace your core, break at hips and knees together, knees track over toes. Hit depth, drive up through mid-foot.'],
@@ -1147,7 +1169,7 @@ const isBarbell = n => /barbell|bench|squat|deadlift|overhead press|ohp|military
 const isCompound = n => /squat|deadlift|bench|press|row|pull-?up|chin|lunge|rdl|romanian|dip|thrust/i.test(n);
 /* Warm-up sets go on the first main (compound) lift only, unless the user turns on warm-ups for every lift. */
 function warmKeep(exs) { if (P().wuAll) return -1; const i = (exs || []).findIndex(e => e && (e.t === 'c' || (!e.t && isCompound(String(e.name || ''))))); return i < 0 ? 0 : i; }
-const heavyBar = n => isBarbell(String(n || '')) && isCompound(String(n || ''));
+const heavyBar = n => { const inf = exInfo(n); if (inf && inf.alts) return inf.fl.includes('c') && inf.alts.every(a => a.some(q => q === 'bb' || q === 'trap' || q === 'smith')); return isBarbell(String(n || '')) && isCompound(String(n || '')); };
 const keepWarm = (exs, i) => { const k = warmKeep(exs); return k === -1 || k === i || heavyBar(((exs || [])[i] || {}).name); };
 function platesFor(w) { const kg = U() === 'kg', bar = Number(P().bar) || (kg ? 20 : 45); w = nz(w); if (w < bar) return null; let side = (w - bar) / 2; const out = []; for (const p of (kg ? [25,20,15,10,5,2.5,1.25] : [45,35,25,10,5,2.5])) while (side >= p - 1e-6) { out.push(p); side -= p; } return out; }
 
@@ -3049,7 +3071,7 @@ function openFeedback(kind = 'idea') {
       try { await store.sendFeedback(k, t, {view, version:APP_VERSION, ua:navigator.userAgent.slice(0, 160), standalone:!!(window.matchMedia && matchMedia('(display-mode: standalone)').matches), w:innerWidth}); closeSheet(true); toast('Thanks. Feedback sent.', true); }
       catch (err) { msg.className = 'msg err'; msg.textContent = /relation|does not exist/i.test(err.message) ? 'Feedback isn’t set up yet. Please try again later.' : err.message; b.disabled = false; b.textContent = 'Send'; } }}}), msg);
 }
-const APP_VERSION = 'v54';
+const APP_VERSION = 'v55';
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 let _lastTouch = 0; document.addEventListener('touchend', e => { const n = Date.now(); if (n - _lastTouch < 300 && !e.target.closest('input,textarea,select')) e.preventDefault(); _lastTouch = n; }, {passive:false});
 const PRIVACY_SECTIONS = [
@@ -3288,7 +3310,7 @@ async function renderMe() {
 function drawNavAv() { const s = $('navAv'); if (s && profile) s.replaceChildren(avatarEl(meAsPerson(), 'xs')); }
 
 /* ====== v5: exercise types, library, overrides, body, recovery, offline ====== */
-const PAT_MUSCLE = {squat:'Quads', lunge:'Quads', quadiso:'Quads', hinge:'Hamstrings/Glutes', hamiso:'Hamstrings/Glutes', glute:'Hamstrings/Glutes', hpush:'Chest', chestiso:'Chest', vpush:'Shoulders', lateral:'Shoulders', rear:'Shoulders', hpull:'Back', vpull:'Back', biceps:'Biceps', triceps:'Triceps', calf:'Calves', core:'Core'};
+const PAT_MUSCLE = {squat:'Quads', lunge:'Quads', quadiso:'Quads', hinge:'Hamstrings/Glutes', hamiso:'Hamstrings/Glutes', glute:'Hamstrings/Glutes', hpush:'Chest', chestiso:'Chest', vpush:'Shoulders', lateral:'Shoulders', rear:'Shoulders', hpull:'Back', vpull:'Back', biceps:'Biceps', triceps:'Triceps', calf:'Calves', core:'Core', shrug:'Back', carry:'Core', balance:'Core'};
 const ETYPES = [['weight','Weight & reps'],['bw','Bodyweight (+ added weight)'],['assist','Assisted (− assistance)'],['time','Timed (seconds)']];
 function customEx() { return P().customEx || []; }
 function exInfo(name) { const k = keyOf(name); return customEx().find(x => keyOf(x.name) === k) || EXDB.find(x => keyOf(x.name) === k) || null; }
@@ -3314,25 +3336,28 @@ const demoUrl = name => 'https://www.youtube.com/results?search_query=' + encode
 function stickyNote(name) { return ((P().exNotes || {})[keyOf(name)]) || ''; }
 
 /* ---- Exercise catalog / picker ---- */
-const EQ_SHORT = {bb:'Barbell', db:'Dumbbell', kb:'Kettlebell', cable:'Cable', machine:'Machine', band:'Band', pullup:'Pull-up bar', bench:'Bench', bw:'Bodyweight'};
+const EQ_SHORT = {bb:'Barbell', db:'Dumbbell', kb:'Kettlebell', cable:'Cable', machine:'Machine', band:'Band', pullup:'Pull-up bar', bench:'Bench', bw:'Bodyweight', smith:'Smith machine', trap:'Trap bar', ez:'EZ bar', dip:'Dip bars', mb:'Med ball', box:'Box', sled:'Sled', sand:'Sandbag', wheel:'Ab wheel'};
 function allExercises() {
   const out = new Map();
   for (const c of customEx()) out.set(keyOf(c.name), {name:c.name, muscle:c.muscle || 'Other', equip:'Custom', custom:true, etype:c.etype});
-  for (const x of EXDB) if (!out.has(keyOf(x.name))) out.set(keyOf(x.name), {name:x.name, muscle:PAT_MUSCLE[x.pat] || 'Other', equip:x.alts.map(a => a.filter(q => q !== 'bench').map(q => EQ_SHORT[q]).join(' + ') || 'Bench').join(' / '), pat:x.pat});
+  for (const x of EXDB) if (!out.has(keyOf(x.name))) out.set(keyOf(x.name), {name:x.name, muscle:x.muscle || PAT_MUSCLE[x.pat] || 'Other', equip:x.alts.map(a => a.filter(q => q !== 'bench').map(q => EQ_SHORT[q]).join(' + ') || 'Bench').join(' / '), pat:x.pat});
   const seen = n => { const k = keyOf(n); if (n && !out.has(k)) out.set(k, {name:n.trim(), muscle:muscleOf(n) || 'Other', equip:'From your logs'}); };
   for (const l of logs) for (const e of l.exercises || []) seen(e.name);
   const days = (profile && profile.program && profile.program.days) || {}; for (const d of Object.values(days)) for (const t of d.alternate || [d]) for (const e of t.exercises || []) seen(e.name);
   return [...out.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
+const exNorm = s => keyOf(s).replace(/\bdumbbells?\b/g, 'db').replace(/\bkettlebells?\b/g, 'kb').replace(/[-’']/g, ' ').replace(/\b(\w{3,})s\b/g, '$1').replace(/\s+/g, ' ');
+function exMatch(name, q) { if (!q || !q.trim()) return true; const hay = exNorm(name + ' ' + exAliases(name).replace(/kettlebell/g, 'kb')); return exNorm(q).split(' ').filter(Boolean).every(w => hay.includes(w)); }
 const MUSCLE_ORDER = ['Chest','Back','Shoulders','Quads','Hamstrings/Glutes','Biceps','Triceps','Calves','Core','Other'];
 function openExPicker(opts = {}) {
   const panel = $('sheetIn'); $('sheet').hidden = false; $('sheet').classList.add('tall');
   let q = '', mf = opts.muscle || 'All';
   const list = h('div', {class:'hlist'});
-  const draw = () => { list.replaceChildren(); const all = allExercises().filter(x => (mf === 'All' || x.muscle === mf || (mf === 'Custom' && x.custom)) && (!q || keyOf(x.name).includes(keyOf(q))));
+  const draw = () => { list.replaceChildren(); let all = allExercises().filter(x => (mf === 'All' || x.muscle === mf || (mf === 'Custom' && x.custom)) && exMatch(x.name, q));
+    if (opts.pat) all = [...all.filter(x => x.pat === opts.pat), ...all.filter(x => x.pat !== opts.pat)];
     if (!all.length) list.append(h('p', {class:'small', text:'No matches. Create it as a custom exercise below.'}));
-    all.slice(0, 150).forEach(x => { const b = bestBefore(x.name, '9999');
-      list.append(h('div', {class:'exrow'}, h('button', {class:'t', on:{click:() => opts.onPick ? opts.onPick(x.name) : exDetail(x.name)}}, h('b', {text:x.name}), h('span', {text:x.muscle + ' · ' + x.equip + (b.w ? ' · best ' + b.w + ' ' + U() : '')})),
+    all.slice(0, 400).forEach(x => { const b = bestBefore(x.name, '9999');
+      list.append(h('div', {class:'exrow'}, h('button', {class:'t', on:{click:() => opts.onPick ? opts.onPick(x.name) : exDetail(x.name)}}, h('b', {text:x.name}), h('span', {text:(opts.pat && x.pat === opts.pat ? 'Same movement · ' : '') + x.muscle + ' · ' + x.equip + (b.w ? ' · best ' + b.w + ' ' + U() : '')})),
         h('button', {class:'chipbtn', 'aria-label':'About ' + x.name, text:'ⓘ', on:{click:() => exDetail(x.name, opts)}}))); }); };
   const search = h('input', {class:'txt', placeholder:'Search exercises', 'aria-label':'Search exercises', on:{input:e => { q = e.target.value; draw(); }}});
   const chips = h('div', {class:'carousel', style:'padding-bottom:2px'}, ...['All', ...MUSCLE_ORDER.filter(m => m !== 'Other'), 'Custom'].map(m => h('button', {class:'chipbtn', 'aria-pressed':String(m === mf), text:m, on:{click:ev => { mf = m; chips.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === ev.currentTarget))); draw(); }}})));
@@ -3373,7 +3398,7 @@ function addExercise(name) {
 }
 function swapExercise(i, inGym) {
   const e = state.exercises[i], mus = muscleOf(e.name);
-  openExPicker({title:'Swap ' + e.name, muscle:mus && MUSCLE_ORDER.includes(mus) ? mus : 'All', onPick:name => {
+  const pat = (exInfo(e.name) || {}).pat; openExPicker({title:'Swap ' + e.name, pat, muscle:mus && MUSCLE_ORDER.includes(mus) ? mus : 'All', onPick:name => {
     if (!name) return;
     e.swappedFrom = e.swappedFrom || e.name; e.name = name; delete e.auto; delete e.etype; e.target = '';
     const g = applyPick(e, state.date); e.warmups = e.warmups.filter(hasR);
@@ -3818,6 +3843,46 @@ const EXDB = [
   ['Single-leg stand','balance','bw','t'], ['Heel-to-toe walk','balance','bw','t'], ['Tandem stance','balance','bw','t'], ['Standing march','balance','bw',''],
   ['Cat-cow','mobility','bw',''], ['Hip flexor stretch','mobility','bw','t'], ['Thoracic rotation','mobility','bw',''], ['Ankle circles','mobility','bw',''], ['Dead bug','core','bw',''], ['Weighted crunch','core','db','f'], ['Cable crunch','core','cable','f'], ['Pallof press','core','cable|band',''], ['Side plank','core','bw','t']
 ].map(([name, pat, eq, fl]) => ({name, pat, alts:eq.split('|').map(a => a.split('+')), fl}));
+/* Library-only exercises (flag x): searchable, loggable and swappable, never auto-picked by the program builder.
+   [name, pattern, equipment, flags, muscle override, tracking override] */
+const EXDB_MORE = [
+  ['Barbell pause squat','squat','bb','ckb'], ['Zercher squat','squat','bb','ckba'], ['DB squat','squat','db','c'], ['Hack squat','squat','machine','ck'], ['Smith machine squat','squat','smith','ck'], ['Pendulum squat','squat','machine','ck'], ['Belt squat','squat','machine','ck'], ['Jump squat','squat','bw','cka'], ['Pistol squat','squat','bw','ckau'], ['Sissy squat','quadiso','bw','ka'],
+  ['Barbell reverse lunge','lunge','bb','ckbu'], ['Barbell walking lunge','lunge','bb','ckbu'], ['Lateral lunge','lunge','db|kb|bw','cu'], ['Single-leg leg press','squat','machine','cu'],
+  ['Seated leg curl','hamiso','machine',''], ['Lying leg curl','hamiso','machine',''], ['Nordic hamstring curl','hamiso','bw','a'],
+  ['Stiff-leg deadlift','hinge','bb','cb'], ['Good morning','hinge','bb','cba'], ['Trap bar deadlift','hinge','trap','cb'], ['DB deadlift','hinge','db','c'], ['Kettlebell deadlift','hinge','kb','c'], ['Cable pull-through','hinge','cable','c'], ['Reverse hyperextension','hinge','machine|bench','b'],
+  ['Barbell glute bridge','glute','bb','c'], ['Single-leg glute bridge','glute','bw','u'], ['Machine hip thrust','glute','machine','c'], ['Cable glute kickback','glute','cable','u'], ['Machine hip abduction','glute','machine',''], ['Cable hip abduction','glute','cable','u'], ['Machine hip adduction','glute','machine','','Quads'],
+  ['Machine seated calf raise','calf','machine',''], ['Leg press calf raise','calf','machine',''], ['Single-leg DB calf raise','calf','db','u'],
+  ['Incline barbell bench','hpush','bb+bench','cs'], ['Decline barbell bench','hpush','bb+bench','c'], ['Barbell floor press','hpush','bb','c'], ['Smith machine bench press','hpush','smith+bench','c'], ['Decline push-ups','hpush','bw+bench','cs'], ['Diamond push-ups','triceps','bw','c'], ['Archer push-ups','hpush','bw','csa'], ['Chest dips','hpush','dip','cs'],
+  ['DB incline fly','chestiso','db+bench',''], ['Cable low-to-high fly','chestiso','cable',''], ['Cable high-to-low fly','chestiso','cable',''],
+  ['Neutral-grip pull-ups','vpull','pullup','c'], ['Assisted pull-ups','vpull','machine|band','c'], ['Neutral-grip lat pulldown','vpull','cable|machine','c'], ['Close-grip lat pulldown','vpull','cable|machine','c'], ['Single-arm lat pulldown','vpull','cable','u'], ['Cable straight-arm pulldown','vpull','cable','','Back'],
+  ['Pendlay row','hpull','bb','cba'], ['Barbell chest-supported row','hpull','bb+bench','c'], ['DB bent-over row','hpull','db','cb'], ['Chest-supported cable row','hpull','cable','c'], ['Single-arm cable row','hpull','cable','cu'], ['Machine row','hpull','machine','c'], ['T-bar row','hpull','bb|machine','cb'], ['Seal row','hpull','bb+bench|db+bench','c'],
+  ['Cable lat pullover','vpull','cable','','Back'], ['Barbell shrug','shrug','bb','','Back'], ['DB shrug','shrug','db','','Back'],
+  ['Push press','vpush','bb','csa'], ['Seated barbell overhead press','vpush','bb+bench','cs'], ['Single-arm DB shoulder press','vpush','db','csu'], ['Smith machine shoulder press','vpush','smith','cs'],
+  ['Machine lateral raise','lateral','machine',''], ['Cable Y-raise','lateral','cable',''], ['Chest-supported rear delt fly','rear','db+bench',''], ['Cable rear delt fly','rear','cable',''], ['Reverse pec deck','rear','machine',''],
+  ['DB front raise','lateral','db','s'], ['Barbell upright row','lateral','bb','s'], ['Cable upright row','lateral','cable','s'],
+  ['EZ-bar curl','biceps','ez',''], ['DB concentration curl','biceps','db','u'], ['Cable hammer curl','biceps','cable',''], ['Machine preacher curl','biceps','machine',''], ['EZ-bar preacher curl','biceps','ez+bench',''], ['Spider curl','biceps','db+bench|ez+bench',''], ['Reverse curl','biceps','bb|ez',''],
+  ['Cable overhead triceps extension','triceps','cable',''], ['Single-arm cable pushdown','triceps','cable','u'], ['Barbell skull crusher','triceps','bb+bench',''], ['EZ-bar skull crusher','triceps','ez+bench',''], ['DB kickback','triceps','db','u'], ['Bench dips','triceps','bench','s'], ['Machine triceps extension','triceps','machine',''],
+  ['DB wrist curl','forearm','db','','Other'], ['DB reverse wrist curl','forearm','db','','Other'],
+  ['Crunch','core','bw','f'], ['Sit-ups','core','bw','f'], ['Reverse crunch','core','bw','f'], ['Bicycle crunch','core','bw','f'], ['Machine crunch','core','machine','f'], ['Hanging leg raise','core','pullup','a'], ['Lying leg raise','core','bw',''], ['Ab wheel rollout','core','wheel','b'], ['Hollow body hold','core','bw','t'], ['Copenhagen plank','core','bench','tu'],
+  ['Cable woodchopper','core','cable','u'], ['Russian twist','core','bw','f'], ['Med ball Russian twist','core','mb','f'], ['Suitcase carry','core','db|kb','tu'],
+  ['Power clean','power','bb','cba','Hamstrings/Glutes'], ['Hang clean','power','bb','cba','Hamstrings/Glutes'], ['Clean and press','power','bb','cbsa','Shoulders'], ['Barbell snatch','power','bb','cbsa','Hamstrings/Glutes'], ['Kettlebell clean','power','kb','c','Hamstrings/Glutes'], ['Kettlebell snatch','power','kb','csa','Hamstrings/Glutes'], ['Turkish get-up','power','kb','csau','Core'],
+  ['Burpees','power','bw','c','Other'], ['Box jumps','power','box','cka','Quads'], ['Broad jumps','power','bw','cka','Quads'], ['Med ball slam','power','mb','c','Core'], ['Wall balls','power','mb','ck','Quads'],
+  ['Sled push','carry','sled','ct','Quads'], ['Sled pull','carry','sled','ct','Hamstrings/Glutes'], ['Sandbag carry','carry','sand','ct','Core'], ['Wall sit','quadiso','bw','kt'], ['Bear crawl','core','bw','t']
+];
+/* Other names people search for, mapped to the exercise already in Grael (history keeps the original name). */
+const EX_ALIASES = {'barbell bench':'barbell bench press, flat bench', 'close-grip bench':'barbell close-grip bench press', 'db bench press':'dumbbell bench press', 'incline db press':'dumbbell incline bench press', 'db floor press':'dumbbell floor press', 'push-ups':'push up, pushup', 'incline push-ups':'incline push up',
+  'pull-ups':'pull up, pullup, weighted pull up', 'chin-ups':'chin up, weighted chin up', 'barbell row':'bent-over row, barbell bent-over row', 'one-arm db row':'dumbbell one-arm row, single-arm dumbbell row', 'chest-supported db row':'dumbbell chest-supported row, incline row', 'db pullover':'dumbbell pullover', 'lat pulldown':'machine lat pulldown',
+  'romanian deadlift':'rdl, barbell romanian deadlift', 'db romanian deadlift':'dumbbell rdl, dumbbell romanian deadlift', 'single-leg rdl':'single-leg romanian deadlift', 'deadlift':'barbell deadlift, conventional deadlift', 'hip thrust':'barbell hip thrust', 'db hip thrust':'dumbbell hip thrust', 'back extension':'hyperextension, machine back extension',
+  'goblet squat':'dumbbell goblet squat, kettlebell goblet squat', 'box squat':'barbell box squat', 'reverse lunge':'dumbbell reverse lunge', 'walking lunges':'dumbbell walking lunge', 'bulgarian split squat':'dumbbell bulgarian split squat, rear-foot elevated split squat', 'step-ups':'dumbbell step up, step up', 'leg curl':'standing leg curl, hamstring curl', 'calf raises':'standing calf raise, dumbbell calf raise',
+  'barbell overhead press':'ohp, military press, strict press', 'db shoulder press':'dumbbell shoulder press', 'seated db shoulder press':'dumbbell seated shoulder press', 'arnold press':'dumbbell arnold press', 'lateral raise':'dumbbell lateral raise, side raise', 'rear delt fly':'dumbbell rear delt fly, reverse fly', 'face pulls':'cable face pull',
+  'standing db curl':'dumbbell curl, bicep curl', 'incline db curl':'dumbbell incline curl', 'hammer curl':'dumbbell hammer curl', 'triceps pushdown':'cable triceps pushdown, tricep pushdown', 'db overhead triceps extension':'dumbbell overhead triceps extension', 'db skull crusher':'dumbbell skull crusher', 'close-grip push-ups':'close grip push up',
+  'db flat fly':'dumbbell chest fly, dumbbell fly', 'cable fly':'cable chest fly, cable crossover', 'pec deck':'machine chest fly', 'farmer carry':'farmers carry, farmer walk', 'pallof press':'cable pallof press', 'weighted crunch':'dumbbell crunch', 'plank':'front plank', 'hanging knee raise':'knee raise',
+  'zercher squat':'barbell zercher squat', 'stiff-leg deadlift':'barbell stiff-leg deadlift, sldl', 'good morning':'barbell good morning', 'pendlay row':'barbell pendlay row', 'push press':'barbell push press', 'chest dips':'dip, weighted dip', 'reverse pec deck':'machine rear delt fly', 'chest-supported rear delt fly':'dumbbell chest-supported rear delt fly',
+  'assisted pull-ups':'assisted pull up, assisted chin up', 'incline barbell bench':'barbell incline bench press', 'decline barbell bench':'barbell decline bench press', 'seated barbell overhead press':'barbell seated overhead press', 'suitcase carry':'dumbbell suitcase carry', 'hanging leg raise':'leg raise', 'ab wheel rollout':'ab rollout'};
+const BW_EQ = ['bw','bench','box','pullup','dip','wheel'];
+for (const [name, pat, eq, fl, muscle, etype] of EXDB_MORE) { const alts = eq.split('|').map(a => a.split('+')); const x = {name, pat, alts, fl:fl + 'x'};
+  if (muscle) x.muscle = muscle; if (etype) x.etype = etype; else if (!fl.includes('t') && !/assisted/i.test(name) && alts.every(a => a.every(q => BW_EQ.includes(q)))) x.etype = 'bw'; EXDB.push(x); }
+const exAliases = name => EX_ALIASES[keyOf(name)] || '';
 const EQUIP = [['bb','Barbell + rack'],['db','Dumbbells'],['bench','Bench'],['kb','Kettlebells'],['pullup','Pull-up bar'],['cable','Cables'],['machine','Machines'],['band','Bands'],['bike','Bike'],['rower','Rower'],['treadmill','Treadmill']];
 const EQ_NAME = Object.fromEntries(EQUIP);
 const FULL_GYM = ['bb','db','bench','kb','pullup','cable','machine','band','bike','rower','treadmill'];
@@ -3854,7 +3919,7 @@ function generateProgram(inp, seed = 1) {
   let nEx = {30:4, 45:5, 60:6, 75:7}[inp.minutes] || 5; if (balanceWork) nEx = Math.max(3, nEx - 1);
   const preferEasy = older || cond.includes('arthritis') || cond.includes('joint');
   const pool = pat => {
-    let c = EXDB.filter(x => x.pat === pat && hasEquip(x, eq) && ![...noFlag].some(f => x.fl.includes(f)));
+    let c = EXDB.filter(x => x.pat === pat && !x.fl.includes('x') && hasEquip(x, eq) && ![...noFlag].some(f => x.fl.includes(f)));
     if (goal === 'strength' && !gentle) c = [...c.filter(x => x.alts.some(a => a.includes('bb'))), ...c.filter(x => !x.alts.some(a => a.includes('bb')))];
     if (preferEasy) { const score = x => (x.alts.some(a => a.includes('machine') || a.includes('band')) ? 0 : x.alts.some(a => a.includes('db')) ? 1 : x.alts.some(a => a.includes('bb')) ? 3 : 2); c = c.slice().sort((a, b) => score(a) - score(b)); }
     if ((older || cond.includes('joint')) && pat === 'squat') { const easy = ['Chair sit-to-stand','Box squat to bench','Leg press']; c = [...c.filter(x => easy.includes(x.name)), ...c.filter(x => !easy.includes(x.name))]; }
