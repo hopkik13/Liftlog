@@ -775,6 +775,9 @@ button.crewcard{display:flex;flex-direction:column;gap:8px;text-align:left;font:
 .authlinks{display:flex;justify-content:center;gap:16px;flex-wrap:wrap}
 #authView .authlinks{gap:6px 18px;margin-top:4px}#authView .authlinks .link{font-size:13px;color:var(--muted);font-weight:600}
 .supportline{text-align:center;margin:2px 8px 8px}
+.gritcard.graphic{gap:10px}.gposterbtn{padding:0;border:0;background:none;display:block;width:100%;border-radius:16px;overflow:hidden}.gritposter.home{width:100%;height:auto;display:block;aspect-ratio:1/1;border-radius:16px}
+.gvotes{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gvote{display:flex;align-items:center;justify-content:center;gap:6px;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--s2);color:var(--ink);font:inherit;font-weight:700}
+.gvote.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,var(--s2))}
 .liftgoal{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;padding:10px 12px;border-radius:14px;background:var(--s2);border:1px solid var(--line);color:var(--ink);font:inherit}
 .liftgoal b{font-size:14px}.liftgoal .small{line-height:1.3}.liftgoal .row .small{color:var(--acc-text,var(--acc));font-weight:800;font-size:18px;line-height:1}
 .lgbar{height:6px;border-radius:4px;background:var(--s3);overflow:hidden}.lgbar i{display:block;height:100%;border-radius:4px;background:var(--acc);transition:width .3s}
@@ -1228,6 +1231,7 @@ const store = DEMO ? {
   async acceptRequest(id) { this._s('req_in', this._g('req_in', ['demo-jo']).filter(x => x !== id)); const f = new Set(this._g('followers', ['demo-sam'])); f.add(id); this._s('followers', [...f]); },
   async declineRequest(id) { this._s('req_in', this._g('req_in', ['demo-jo']).filter(x => x !== id)); },
   async sendFeedback(kind, message, context) { const f = this._g('feedback', []); f.unshift({id:Date.now(), kind, message, context, status:'new', created_at:new Date().toISOString(), name:profile.display_name}); this._s('feedback', f); },
+  async gritVote(k, v) { const all = this._g('gritvotes', {}); if (v) all[k] = v; else delete all[k]; this._s('gritvotes', all); }, async gritHidden() { return []; }, async adminGrit() { return Object.entries(this._g('gritvotes', {})).map(([k, v]) => ({qkey:k, likes:v > 0 ? 1 : 0, dislikes:v < 0 ? 1 : 0})); },
   async adminFeedback() { return this._g('feedback', []); }, async setFeedback(id, st) { this._s('feedback', this._g('feedback', []).map(f => f.id === id ? Object.assign(f, {status:st}) : f)); },
   async myCrews() { return this._g('crews', []); },
   async createCrew(name, g, e) { const cs = this._g('crews', []); const c = {id:Date.now(), name, weekly_goal:g, emblem:e, code:Math.random().toString(36).slice(2, 8).toUpperCase(), members:3, role:'owner'}; cs.push(c); this._s('crews', cs); return c.id; },
@@ -1282,6 +1286,9 @@ const store = DEMO ? {
   async acceptRequest(id) { const {error} = await sb.from('follows').update({status:'accepted'}).eq('follower', id).eq('followee', user.id); if (error) throw error; },
   async declineRequest(id) { const {error} = await sb.from('follows').delete().eq('follower', id).eq('followee', user.id); if (error) throw error; },
   async sendFeedback(kind, message, context) { const {error} = await sb.from('feedback').insert({user_id:user.id, kind, message, context}); if (error) throw error; },
+  async gritVote(k, v) { if (v) { const {error} = await sb.from('grit_votes').upsert({user_id:user.id, qkey:k, vote:v, updated_at:new Date().toISOString()}); if (error) throw error; } else { const {error} = await sb.from('grit_votes').delete().eq('user_id', user.id).eq('qkey', k); if (error) throw error; } },
+  async gritHidden() { const {data, error} = await sb.rpc('grit_hidden'); if (error) throw error; return data || []; },
+  async adminGrit() { const {data, error} = await sb.rpc('admin_grit_votes'); if (error) throw error; return data || []; },
   async adminFeedback() { const {data, error} = await sb.rpc('admin_feedback'); if (error) throw error; return data || []; },
   async setFeedback(id, st) { const {error} = await sb.rpc('admin_set_feedback', {fid:id, fstatus:st}); if (error) throw error; },
   async myCrews() { const {data, error} = await sb.from('crew_members').select('crew_id, role, crews(id, name, emblem, weekly_goal, code)').eq('user_id', user.id); if (error) throw error;
@@ -2400,7 +2407,7 @@ function ownerCard() {
   (async () => {
     let s; try { s = await store.adminStats(); } catch (err) { card.replaceChildren(h('p', {class:'small', text:'Could not load: ' + err.message})); return; }
     const k = (v, l, sub) => h('div', {class:'tile'}, h('b', {text:String(v)}), h('span', {text:l}), sub ? h('em', {class:'tsub', text:sub}) : null);
-    const invBox = h('div', {class:'view', style:'gap:8px'}), fbBox = h('div', {class:'view', style:'gap:8px'}); feedbackAdmin(fbBox);
+    const invBox = h('div', {class:'view', style:'gap:8px'}), fbBox = h('div', {class:'view', style:'gap:8px'}); feedbackAdmin(fbBox); gritAdmin(fbBox);
     const ppl = s.people || [], q = h('input', {class:'txt', placeholder:'Search members', on:{input:() => draw()}}), list = h('div', {class:'hlist'});
     const ago = d => { if (!d) return 'never'; const n = Math.round((parseD(todayStr()) - parseD(String(d).slice(0, 10))) / 864e5); return n <= 0 ? 'today' : n === 1 ? 'yesterday' : n + 'd ago'; };
     const draw = () => { const t = keyOf(q.value); list.replaceChildren(...ppl.filter(p => !t || keyOf((p.name || '') + ' ' + (p.username || '') + ' ' + (p.email || '')).includes(t)).map(p =>
@@ -3001,12 +3008,12 @@ function openFeedback(kind = 'idea') {
       try { await store.sendFeedback(k, t, {view, version:APP_VERSION, ua:navigator.userAgent.slice(0, 160), standalone:!!(window.matchMedia && matchMedia('(display-mode: standalone)').matches), w:innerWidth}); closeSheet(true); toast('Thanks. Feedback sent.', true); }
       catch (err) { msg.className = 'msg err'; msg.textContent = /relation|does not exist/i.test(err.message) ? 'Feedback isn’t set up yet. Please try again later.' : err.message; b.disabled = false; b.textContent = 'Send'; } }}}), msg);
 }
-const APP_VERSION = 'v51';
+const APP_VERSION = 'v52';
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 let _lastTouch = 0; document.addEventListener('touchend', e => { const n = Date.now(); if (n - _lastTouch < 300 && !e.target.closest('input,textarea,select')) e.preventDefault(); _lastTouch = n; }, {passive:false});
 const PRIVACY_SECTIONS = [
   ['The short version', ['Grael is a free fitness app made in Fort Mill, SC. We don’t sell your data, we don’t show ads, and you can delete your account and everything in it at any time.']],
-  ['What we store', ['Account: your email, name, username and avatar.', 'Training: workouts, programs, schedule, personal records and badges.', 'Body check-ins: weight, measurements and progress photos, if you add them.', 'Fuel: the foods, water, nutrition targets, food preferences and meal plans you save.', 'Mind: mood check-ins, journal entries, breathing sessions and sleep logs you add.', 'Coach info: the age range, health considerations and notes you choose to share, plus your AI coach chats.', 'App settings, reminder preferences and the device token used to send you notifications.', 'Feedback you send us.']],
+  ['What we store', ['Account: your email, name, username and avatar.', 'Training: workouts, programs, schedule, personal records and badges.', 'Body check-ins: weight, measurements and progress photos, if you add them.', 'Fuel: the foods, water, nutrition targets, food preferences and meal plans you save.', 'Mind: mood check-ins, journal entries, breathing sessions and sleep logs you add.', 'Grit card votes: the 👍 / 👎 you give each card. Only totals per card are used to retire cards most members dislike; nobody sees how you voted.', 'Coach info: the age range, health considerations and notes you choose to share, plus your AI coach chats.', 'App settings, reminder preferences and the device token used to send you notifications.', 'Feedback you send us.']],
   ['Who can see what', ['Only you: body check-ins and photos, nutrition, Mind check-ins, journal and sleep, health and coach info, and coach chats.', 'Followers: if sharing is on, people you approve (or anyone who follows a public account) can see your logged workouts, program and badges. Private accounts must approve each follower first.', 'Crews: members see each other’s workout counts, minutes and pounds lifted, never workout details.', 'Everyone signed in can find your name, username and avatar so they can send a follow request.', 'The app owner can see member names, emails, join dates, activity counts, AI usage and feedback in order to run and support the app.']],
   ['Services we use', ['Supabase stores your data and handles sign-in.', 'GitHub Pages hosts the app itself.', 'Anthropic’s Claude API powers the AI coach. Only what’s needed is sent: for coaching, your profile basics, recent training and coach info; for meal ideas, your nutrition targets, today’s food log and food preferences. Mind check-ins and journal entries are never sent. Under Anthropic’s commercial terms, API data isn’t used to train their models.', 'Open Food Facts receives the words or barcode you search for packaged foods.', 'Health headlines are fetched by our server from ScienceDaily, Mayo Clinic News Network and NPR. Tapping one opens the publisher’s site.', 'Google Fonts and jsDelivr deliver fonts and small code libraries.', 'Your phone’s browser maker (Apple or Google) delivers notifications if you turn them on.']],
   ['Your choices', ['Edit or delete any workout, check-in or food entry.', 'Switch your account between public and private, and turn workout sharing on or off, in You → Profile.', 'Turn reminders off in You → Reminders.', 'Download a backup of your data in You → Your data.', 'Delete your account in You. This removes your login and all of your data permanently.']],
@@ -3129,6 +3136,18 @@ function openHelp() {
 function helpCard() { return h('div', {class:'card'}, h('div', {class:'hlist'},
   ...[['💬','Send feedback','Report a bug, share an idea or say hi', () => openFeedback()], ['❓','Help & FAQ','Answers to common questions', openHelp], ['🧭','Take the tour','A 1-minute walk through the app', () => openTour(0)], ['🔒','Privacy & terms','What we store and who can see it', () => openPrivacy()]].map(([i, t, s, fn]) =>
     h('button', {class:'helprow', on:{click:fn}}, h('span', {class:'hi', text:i}), h('div', {class:'grow'}, h('b', {text:t}), h('span', {class:'small', text:s})), h('span', {class:'chev', style:'transform:rotate(-45deg)'}))))); }
+function gritAdmin(box) {
+  const wrap = h('div', {class:'view', style:'gap:8px'}); box.after(wrap);
+  store.adminGrit().then(rows => {
+    const byKey = new Map(GRIT.map(g => [gritKey(g), g])), list = rows.map(r => Object.assign({}, r, {it:byKey.get(r.qkey)})).filter(r => r.it);
+    const line = r => h('div', {class:'fbrow'}, h('b', {text:(r.it.title || gritBody(r.it)).slice(0, 90)}), h('span', {class:'small', text:'👍 ' + r.likes + '   👎 ' + r.dislikes + (r.it.by && r.it.by !== 'Anonymous' ? ' · ' + r.it.by : '')}));
+    const top = [...list].sort((a, b) => b.likes - a.likes || a.dislikes - b.dislikes).filter(r => r.likes).slice(0, 8);
+    const bad = [...list].sort((a, b) => b.dislikes - a.dislikes || a.likes - b.likes).filter(r => r.dislikes).slice(0, 8);
+    const votes = list.reduce((a, r) => a + r.likes + r.dislikes, 0);
+    wrap.replaceChildren(h('div', {class:'eyebrow', style:'margin-top:6px', text:'Grit card votes · ' + votes}),
+      votes ? h('div', {class:'hlist'}, h('span', {class:'flabel', text:'Most liked'}), ...(top.length ? top.map(line) : [h('p', {class:'small', text:'None yet.'})]), h('span', {class:'flabel', text:'Most disliked (hidden for everyone at 3+ dislikes and more dislikes than likes)'}), ...(bad.length ? bad.map(line) : [h('p', {class:'small', text:'None yet.'})])) : h('p', {class:'small', text:'No votes yet. Members vote with 👍 / 👎 on the Grit card.'}));
+  }).catch(err => wrap.replaceChildren(h('p', {class:'small', text:/grit|function|schema|404|PGRST/i.test(String(err.message)) ? 'Grit votes need update-13-grit-votes.sql in Supabase.' : 'Could not load Grit votes: ' + err.message})));
+}
 function feedbackAdmin(box) {
   store.adminFeedback().then(list => { const fresh = list.filter(f => f.status === 'new').length;
     const rows = h('div', {class:'hlist'}, ...list.slice(0, 50).map(f => { const st = h('button', {class:'chipbtn', text:f.status === 'done' ? '✓ Done' : f.status === 'seen' ? 'Seen' : 'New', on:{click:async () => { const next = f.status === 'new' ? 'seen' : f.status === 'seen' ? 'done' : 'new'; try { await store.setFeedback(f.id, next); f.status = next; st.textContent = next === 'done' ? '✓ Done' : next === 'seen' ? 'Seen' : 'New'; } catch (err) { toast(err.message, true); } }}});
@@ -4468,7 +4487,7 @@ function renderHome() {
   v.append(glanceCard(HV));
   // 1. things that need you (one compact list)
   const td = todoCard(easy); if (td) v.append(td);
-  const gc = gritCard(); if (gc) v.append(gc);
+  const gc = gritCard({graphic:true}); if (gc) v.append(gc);
   if (HV.mind !== false) { const mc = mindHomeCard(); if (mc) v.append(mc); }
   // 2. quick actions
   v.append(quickActions(easy, HV));
@@ -6523,22 +6542,62 @@ const GRIT = [
 ];
 for (const it of GRIT) if (it.by === 'Grael') it.by = 'Anonymous';
 const GRIT_LABEL = {quote:'Quote', proverb:'Proverb', story:'Story', grael:'Saying'};
+/* Likes / dislikes: each card has a stable key from its text. A card you dislike never shows again,
+   and cards most members dislike (from the shared grit_votes table) are dropped for everyone. */
+const gritKey = it => { let x = 2166136261; for (const c of String(it.text)) { x ^= c.charCodeAt(0); x = Math.imul(x, 16777619) >>> 0; } return 'g' + x.toString(36); };
+const gritVotes = () => priv.gritVotes || {};
+let gritHiddenSet = new Set(), gritPoolCache = null;
+function gritPool() {
+  if (gritPoolCache) return gritPoolCache;
+  const v = gritVotes(), pool = GRIT.filter(it => v[gritKey(it)] !== -1 && !(gritHiddenSet.has(gritKey(it)) && v[gritKey(it)] !== 1));
+  return gritPoolCache = pool.length ? pool : GRIT;
+}
+async function gritVote(it, vote) {
+  const k = gritKey(it), cur = gritVotes()[k] || 0, next = cur === vote ? 0 : vote, all = Object.assign({}, gritVotes());
+  if (next) all[k] = next; else delete all[k];
+  await savePrivate({gritVotes:all}); gritPoolCache = null;
+  try { await store.gritVote(k, next); } catch {}
+  return next;
+}
+async function loadGritHidden() {
+  try { const c = JSON.parse(localStorage.getItem('ll_grit_hidden') || 'null'); if (c && Date.now() - c.at < 6 * 36e5) { gritHiddenSet = new Set(c.keys); gritPoolCache = null; return; } } catch {}
+  try { const keys = await store.gritHidden(); gritHiddenSet = new Set(keys || []); gritPoolCache = null; try { localStorage.setItem('ll_grit_hidden', JSON.stringify({at:Date.now(), keys:[...gritHiddenSet]})); } catch {} } catch {}
+}
 function gritSchedule() {
   const n = Number(P().motiv); if (!n) return null;
   const day = Math.floor(parseD(todayStr()).getTime() / 864e5), seed = [...String((user && user.id) || 'x')].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7);
   const off = seed % n, slot = Math.floor((day + off) / n), showToday = (day + off) % n === 0;
-  return {n, slot, showToday, pick:s => GRIT[(((s + seed) % GRIT.length) + GRIT.length) % GRIT.length]};
+  const G = gritPool(); return {n, slot, showToday, pick:s => G[(((s + seed) % G.length) + G.length) % G.length]};
 }
-function gritCard() {
+function gritVoteRow(it, after) {
+  const v = gritVotes()[gritKey(it)] || 0;
+  const b = (val, ic, label) => h('button', {class:'gvote' + (v === val ? ' on' : ''), 'aria-pressed':String(v === val), 'aria-label':label, title:label, on:{click:async ev => {
+    ev.stopPropagation(); const n = await gritVote(it, val);
+    toast(n === 1 ? 'Glad it landed. We’ll show more like it.' : n === -1 ? 'Got it. You won’t see that one again.' : 'Vote removed', true); after(n); }}}, h('span', {text:ic}), h('span', {text:val === 1 ? 'Like' : 'Not for me'}));
+  return h('div', {class:'gvotes'}, b(1, '👍', 'Like this card'), b(-1, '👎', 'Not for me — don’t show this card again'));
+}
+function gritCard(opts) {
+  opts = opts || {};
   const it = gritFor(todayStr()); if (!it) return null;
   const key = 'ms_grit_hide_' + todayStr(); try { if (localStorage.getItem(key)) return null; } catch {}
-  const card = h('div', {class:'card tight gritcard g-' + it.t},
-    h('div', {class:'row between'}, h('div', {class:'eyebrow', text:'Grit · ' + GRIT_LABEL[it.t]}), h('button', {class:'qx', 'aria-label':'Hide until next time', text:'✕', on:{click:() => { try { localStorage.setItem(key, '1'); } catch {} card.remove(); }}})),
+  const redraw = () => { const n = gritCard(opts); card.replaceWith(n || h('div')); };
+  const head = h('div', {class:'row between'}, h('div', {class:'eyebrow', text:'Grit · ' + GRIT_LABEL[it.t]}), h('button', {class:'qx', 'aria-label':'Hide until next time', text:'✕', on:{click:() => { try { localStorage.setItem(key, '1'); } catch {} card.remove(); }}}));
+  const share = h('button', {class:'link', text:'Share', on:{click:() => shareText(gritShareText(it))}});
+  let card;
+  if (opts.graphic) {
+    const look = gritLook(todayStr()), pic = h('canvas', {class:'gritposter home', width:'1080', height:'1080', role:'img', 'aria-label':(it.title ? it.title + '. ' : '') + it.text + (it.by && it.by !== 'Anonymous' ? ' By ' + it.by : '')});
+    const paint = () => pic.getContext('2d').drawImage(drawGrit(it, 1080, 1080, look, false), 0, 0); paint(); cardFonts().then(paint);
+    card = h('div', {class:'card tight gritcard graphic'}, head, h('button', {class:'gposterbtn', 'aria-label':'Open in Grit', on:{click:() => openGrit(it)}}, pic),
+      h('div', {class:'gvotes'}),
+      h('div', {class:'row between', style:'align-items:center'}, h('button', {class:'link', text:'Lock screen & more ›', on:{click:() => openGrit(it)}}), share));
+    const vr = card.querySelector('.gvotes'); const swap = n => { if (n === -1) { redraw(); return; } const nv = gritVoteRow(it, swap); card.querySelector('.gvotes').replaceWith(nv); }; vr.replaceWith(gritVoteRow(it, swap));
+    return card;
+  }
+  card = h('div', {class:'card tight gritcard g-' + it.t}, head,
     it.title ? h('h3', {text:it.title}) : null,
-    h(it.t === 'story' ? 'p' : 'blockquote', {class:it.t === 'story' ? 'gstory' : 'gquote', text:it.t === 'story' ? it.text : '“' + it.text + '”'}),
+    h(it.t === 'story' ? 'p' : 'blockquote', {class:it.t === 'story' ? 'gstory' : 'gquote', text:gritBody(it)}),
     h('div', {class:'row between', style:'align-items:center'}, h('span', {class:'small gby', text:'— ' + it.by}),
-      h('button', {class:'link', text:'More ›', on:{click:() => openGrit()}}),
-      h('button', {class:'link', text:'Share', on:{click:() => shareText((it.title ? it.title + ': ' : '') + (it.t === 'story' ? it.text : '“' + it.text + '”') + ' — ' + it.by + '\n\nvia Grael')}})));
+      h('button', {class:'link', text:'More ›', on:{click:() => openGrit()}}), share));
   return card;
 }
 /* ====== v45: Grit notifications, Fuel tab (Log · Meals · Learn), AI meal planning, health reading ====== */
@@ -6551,7 +6610,7 @@ function gritFor(date, n) {
   n = n == null ? Number(P().motiv) : n; if (!n) return null;
   const day = Math.floor(parseD(date).getTime() / 864e5), seed = [...String((user && user.id) || 'x')].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7);
   const off = seed % n; if ((day + off) % n !== 0) return null;
-  const slot = Math.floor((day + off) / n); return GRIT[(((slot + seed) % GRIT.length) + GRIT.length) % GRIT.length];
+  const slot = Math.floor((day + off) / n), G = gritPool(); return G[(((slot + seed) % G.length) + G.length) % G.length];
 }
 const gritEvery = n => n === 1 ? 'Every day' : n === 7 ? 'Once a week' : 'Every ' + n + ' days';
 function gritControl(draft) {
@@ -6596,7 +6655,7 @@ const gritDayNum = d => Math.floor(parseD(d).getTime() / 864e5);
 function gritDaily(date) {
   const home = gritFor(date); if (home) return home;
   const seed = [...String((user && user.id) || 'x')].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7);
-  return GRIT[(gritDayNum(date) * 211 + seed) % GRIT.length];
+  const G = gritPool(); return G[(gritDayNum(date) * 211 + seed) % G.length];
 }
 const gritLook = date => Object.keys(GRIT_LOOKS)[gritDayNum(date) % 3];
 const gritBody = it => it.t === 'story' ? it.text : '“' + it.text + '”';
@@ -6667,8 +6726,9 @@ function renderGrit(v) {
     h('button', {class:'btn-acc', style:'padding:14px', text:'Lock screen', on:{click:() => openGritLock(it, look)}}),
     h('div', {class:'g2'}, h('button', {class:'btn-line', 'aria-pressed':String(on), text:on ? '★ Saved' : '☆ Save', on:{click:async () => { await gritToggleFav(it); if (view === 'mind' && mindTab === 'grit') renderMind(); }}}),
       h('button', {class:'btn-line', text:'Share', on:{click:() => shareText(gritShareText(it))}})),
-    h('button', {class:'btn-ghost', text:'Show me another', on:{click:() => { let n; do n = GRIT[Math.floor(Math.random() * GRIT.length)]; while (n === it); gritPick = n; renderMind(); }}}));
-  const favs = gritFavs().map(x => GRIT.find(g => g.text === x)).filter(Boolean);
+    gritVoteRow(it, n => { if (n === -1 && it === gritPick) gritPick = null; renderMind(); }),
+    h('button', {class:'btn-ghost', text:'Show me another', on:{click:() => { const G = gritPool(); let n; do n = G[Math.floor(Math.random() * G.length)]; while (n === it && G.length > 1); gritPick = n; renderMind(); }}}));
+  const favs = gritFavs().map(x => GRIT.find(g => g.text === x)).filter(g => g && gritVotes()[gritKey(g)] !== -1);
   v.append(h('div', {class:'card'}, h('h3', {text:'Saved'}), ...(favs.length ? favs.map(g => gritRow(g, GRIT_LABEL[g.t] + (g.by === 'Anonymous' ? '' : ' · ' + g.by))) : [h('p', {class:'small', style:'margin:0', text:'Tap ☆ Save on one you like and it’ll be here when you need it.'})])));
   v.append(h('div', {class:'card'}, h('h3', {text:'Past week'}), ...Array.from({length:6}, (_, i) => addDays(t, -i - 1)).map(d => gritRow(gritDaily(d), relD(d)))));
 }
@@ -7126,7 +7186,7 @@ async function afterLogin() {
 async function startApp() {
   showScreen('appView');
   try { logs = await store.listWorkouts(); cacheData(); } catch (err) { const c = cachedData(); logs = c ? c.logs : []; if (!c) setStatus('Could not load history: ' + err.message, 'err'); else toast('Offline: showing your saved data', true); }
-  const q = queueGet(); for (const w of q) { logs = logs.filter(l => l.date !== w.date); logs.push(w); } flushQueue(); await loadBody(); await loadPrivate(); await loadNutrition(); await loadCrews(); await applySchedule(true);
+  const q = queueGet(); for (const w of q) { logs = logs.filter(l => l.date !== w.date); logs.push(w); } flushQueue(); await loadBody(); await loadPrivate(); gritPoolCache = null; loadGritHidden(); await loadNutrition(); await loadCrews(); await applySchedule(true);
   logs.sort((a, b) => a.date < b.date ? 1 : -1);
   load(curDate);
   const goP = new URLSearchParams(location.search).get('go'); if (goP) { try { history.replaceState(null, '', location.pathname); } catch {} }
