@@ -684,6 +684,7 @@ button.badge2{font:inherit;color:inherit;text-align:center;cursor:pointer;border
 .democard{display:flex;flex-direction:column;gap:8px;align-items:center;background:var(--s2);border-radius:18px;padding:12px}
 .democard .grow{align-self:stretch}
 .democard .demo{flex:none;background:var(--s1);border-radius:14px}
+.democard .demovid{display:block;width:100%;max-width:340px;aspect-ratio:1;object-fit:cover;border-radius:14px;background:#F3ECE1}
 .byweek{margin:6px 0 0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:var(--muted)}
 .byweek li.now{color:var(--ink);background:var(--acc-soft);border-radius:8px;padding:4px 6px}
 .fuelcard .rings{margin:4px 0}
@@ -1899,7 +1900,7 @@ function renderGym() {
     h('p', {class:'small', style:'margin-top:6px', text:[e.auto && e.auto.why === 'up' ? '↑ Auto: ' + e.auto.w + ' ' + U() : e.auto && e.auto.why === 'start' && e.auto.w ? 'Start at ' + e.auto.w + ' ' + U() : e.target, e.aim].filter(Boolean).join(' · ')}),
     e.auto && e.auto.why === 'start' && !e.sets.some(hasR) ? h('p', {class:'small', style:'margin-top:4px', text:e.auto.note}) : null));
   const note = stickyNote(e.name); if (note) box.append(h('p', {class:'note', text:'📝 ' + note}));
-  const cue = cueFor(e.name), dc = demoFor(e.name); if (cue || dc) box.append(h('details', {class:'howto'}, h('summary', {text:'How to do it'}), dc ? demoCard(e.name) : null, cue ? h('p', {style:'margin:6px 0 0', text:cue}) : null, h('a', {class:'link', href:demoUrl(e.name), target:'_blank', rel:'noopener', text:'▶ Watch a video demo'})));
+  const cue = cueFor(e.name), dc = demoFor(e.name) || exVideo(e.name); if (cue || dc) box.append(h('details', {class:'howto'}, h('summary', {text:'How to do it'}), dc ? demoCard(e.name) : null, cue ? h('p', {style:'margin:6px 0 0', text:cue}) : null, h('a', {class:'link', href:demoUrl(e.name), target:'_blank', rel:'noopener', text:'▶ Watch a video demo'})));
   box.append(h('div', {class:'gchips'}, ...st.map((x, k) => h('button', {class:'gchip' + (x.wu ? ' wu' : '') + (hasR(x.q) ? ' done' : '') + (k === gym.k ? ' on' : ''), text:x.wu ? 'W' + (x.j + 1) : (x.q.type || String(x.j + 1)), on:{click:() => { gym.k = k; renderGym(); }}}))));
   const rp = gymRestPanel(); if (rp) box.append(rp);
   if (!step) {
@@ -2951,8 +2952,20 @@ function demoEl(key, size = 160, fixedT = null) {
 
 /* GRAEL_ANIM_DATA */
 try { if (typeof GRAEL_ANIM !== 'undefined') loadAnimations(GRAEL_ANIM); } catch (err) { console.warn('animations', err); }
-function demoCard(name) { const k = demoFor(name); if (!k) return null; const D = DEMOS[k];
-  return h('div', {class:'democard'}, demoEl(k, 180), h('div', {class:'grow'}, h('div', {class:'eyebrow', text:'Movement: ' + D.name}), h('ul', {class:'pnotes', style:'margin:4px 0 0'}, ...D.cues.map(c => h('li', {text:c}))))); }
+/* Video demos (ex/<slug>.mp4). Add a slug here when its clip is approved; everything else keeps the drawn figure. */
+const EX_VIDEOS = new Set(['barbell-bench','db-bench-press','romanian-deadlift','deadlift','barbell-row','barbell-overhead-press']);
+const exSlug = n => keyOf(n).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+function exVideo(name) { const s = exSlug(name); return EX_VIDEOS.has(s) ? 'ex/' + s + '.mp4' : null; }
+function demoVideo(src, name, fallback) {
+  const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const v = h('video', {class:'demovid', src, muted:true, loop:true, playsinline:true, 'webkit-playsinline':true, autoplay:!still, controls:still, preload:'metadata', disablepictureinpicture:true, 'aria-label':name + ' demonstration'});
+  v.muted = true; v.defaultMuted = true;
+  v.addEventListener('error', () => { if (fallback) v.replaceWith(fallback); else v.remove(); }, {once:true});
+  if (!still) { const play = () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); }; v.addEventListener('loadeddata', play, {once:true}); const d = () => v.closest('details'); setTimeout(() => { const dd = d(); if (dd) dd.addEventListener('toggle', () => dd.open && play()); }, 0); }
+  return v;
+}
+function demoCard(name) { const k = demoFor(name), vid = exVideo(name); if (!k && !vid) return null; const D = k ? DEMOS[k] : {name, cues:[cueFor(name)].filter(Boolean)};
+  return h('div', {class:'democard' + (vid ? ' hasvid' : '')}, vid ? demoVideo(vid, name, k ? demoEl(k, 180) : null) : demoEl(k, 180), h('div', {class:'grow'}, h('div', {class:'eyebrow', text:vid ? 'How it looks' : 'Movement: ' + D.name}), h('ul', {class:'pnotes', style:'margin:4px 0 0'}, ...D.cues.map(c => h('li', {text:c}))))); }
 
 /* ====== Phase 4: Crews ====== */
 let myCrews = [], crewsReady = true;
@@ -3097,7 +3110,7 @@ function openFeedback(kind = 'idea') {
       try { await store.sendFeedback(k, t, {view, version:APP_VERSION, ua:navigator.userAgent.slice(0, 160), standalone:!!(window.matchMedia && matchMedia('(display-mode: standalone)').matches), w:innerWidth}); closeSheet(true); toast('Thanks. Feedback sent.', true); }
       catch (err) { msg.className = 'msg err'; msg.textContent = /relation|does not exist/i.test(err.message) ? 'Feedback isn’t set up yet. Please try again later.' : err.message; b.disabled = false; b.textContent = 'Send'; } }}}), msg);
 }
-const APP_VERSION = 'v55';
+const APP_VERSION = 'v56';
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 let _lastTouch = 0; document.addEventListener('touchend', e => { const n = Date.now(); if (n - _lastTouch < 300 && !e.target.closest('input,textarea,select')) e.preventDefault(); _lastTouch = n; }, {passive:false});
 const PRIVACY_SECTIONS = [

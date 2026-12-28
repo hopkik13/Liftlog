@@ -1,10 +1,11 @@
 // Grael offline support + notifications.
-const CACHE = 'grael-v61';
+const CACHE = 'grael-v62';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html', './grael-app-icon.svg', './icon-192.png']).catch(() => {}))); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.hostname.endsWith('supabase.co')) return; // never cache data/API calls
+  if (req.headers.has('range') || /\.(mp4|webm)$/i.test(url.pathname)) return; // let the browser stream exercise videos directly
   if (req.mode === 'navigate') { // network first, fall back to the cached page
     e.respondWith(fetch(req).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); return r; }).catch(() => caches.match('./index.html')));
     return;
