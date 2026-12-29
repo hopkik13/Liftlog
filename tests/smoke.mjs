@@ -64,6 +64,8 @@ for (const scheme of ['dark', 'light']) {
   check(lib.n >= 200 && lib.rdl.includes('Romanian deadlift'), 'exercise library loads and search finds aliases');
   const vid = await page.evaluate(() => { const c = demoCard('Barbell bench'); const v = c && c.querySelector('video'); return {v: !!v && v.getAttribute('src') === 'ex/barbell-bench.mp4', fig: !!(demoCard('Barbell curl') || {}).querySelector}; });
   check(vid.v && vid.fig, 'exercise video demos load (figure kept for the rest)');
+  const gp = await page.evaluate(() => { try { const g = gritPoints(); return !!gritPointsCard() && g.lvl >= 1 && GP_LV.length === 30; } catch (e) { return e.message; } });
+  check(gp === true, 'Grit Points compute and render' + (gp === true ? '' : ': ' + gp));
   check(res.card, 'share card draws');
   const reps = page.locator('#v-today .card:has(.exname)').first().locator('.sets input.num');
   await reps.nth(1).fill('5'); await reps.nth(1).dispatchEvent('change'); await page.waitForTimeout(800);

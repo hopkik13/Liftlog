@@ -800,6 +800,15 @@ button.crewcard{display:flex;flex-direction:column;gap:8px;text-align:left;font:
 .fold.shut>*:not([data-keep]):not(.foldh){display:none}.fold.shut{padding-bottom:14px}
 .toast.undo{display:flex;gap:12px;align-items:center;justify-content:space-between}
 .perday{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pdrow{display:flex;align-items:center;gap:8px}.pdrow span{width:34px;font-weight:700;font-size:13px}.pdrow input{flex:1;min-width:0}
+.gpcard{display:flex;flex-direction:column;gap:8px;text-align:left;width:100%;font:inherit;color:var(--ink);border-left:4px solid var(--tier)}
+.gptier{font-size:26px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--tier) 20%,var(--s2));flex:none}.gptier.big{width:60px;height:60px;font-size:34px}.gptier.huge{width:96px;height:96px;font-size:56px;margin:0 auto}
+.gphead{display:flex;gap:14px;align-items:center}.gpladder{display:grid;gap:8px}.gptrow{padding:10px 12px;border-radius:14px;background:var(--s2);border:1px solid var(--line);display:grid;gap:6px;border-left:4px solid var(--tier)}.gptrow.cur{box-shadow:0 0 0 1.5px var(--tier)}.gptrow:not(.cur):not(.done){opacity:.75}
+.gpranks{display:flex;gap:6px}.gprank{flex:1;text-align:center;padding:4px 0;border-radius:8px;font-weight:800;font-size:12px;background:var(--s1);color:var(--muted)}.gprank.got{background:color-mix(in srgb,var(--tier) 35%,var(--s1));color:var(--ink)}.gprank.now{background:var(--tier);color:#fff}
+.gprings{display:flex;gap:8px;flex-wrap:wrap}.gpring{display:flex;flex-direction:column;align-items:center;padding:8px 10px;border-radius:12px;background:var(--s2)}.gpring b{font-size:22px}.gpring:not(.got){opacity:.6}
+.gptrial.locked{opacity:.55}.gptrial.won .qic{background:color-mix(in srgb,var(--ember,#E0873A) 20%,var(--s2))}.gpearn{display:grid;gap:6px}
+.gpcele{text-align:center;display:grid;gap:6px;padding:8px 0}.gpcele h1{margin:0;font-size:32px}
+.av.tiered{box-shadow:0 0 0 2px var(--bg,#fff),0 0 0 4px var(--tier)}
+.acc-sw.locked{opacity:.5}
 .liftgoal{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;padding:10px 12px;border-radius:14px;background:var(--s2);border:1px solid var(--line);color:var(--ink);font:inherit}
 .liftgoal b{font-size:14px}.liftgoal .small{line-height:1.3}.liftgoal .row .small{color:var(--acc-text,var(--acc));font-weight:800;font-size:18px;line-height:1}
 .lgbar{height:6px;border-radius:4px;background:var(--s3);overflow:hidden}.lgbar i{display:block;height:100%;border-radius:4px;background:var(--acc);transition:width .3s}
@@ -1911,7 +1920,7 @@ async function save(quiet) {
   try {
     await store.saveWorkout(out);
     logs = logs.filter(l => l.date !== out.date); logs.push(out); logs.sort((a, b) => a.date < b.date ? 1 : -1);
-    dirty = false; renderMeta(); cacheData(); syncSoon(); checkBadges(false); syncChallengeScores(); tellFriendsPR(out); if (loggedDay(out)) { const k = 'll_evw_' + out.date; try { if (!localStorage.getItem(k)) { localStorage.setItem(k, '1'); track('workout_logged', {kind:out.kind || 'lift'}); } } catch {} } setStatus((quiet ? 'Auto-saved ' : 'Saved ') + new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}), 'ok');
+    dirty = false; renderMeta(); cacheData(); syncSoon(); checkBadges(false); gpSync(); syncChallengeScores(); tellFriendsPR(out); if (loggedDay(out)) { const k = 'll_evw_' + out.date; try { if (!localStorage.getItem(k)) { localStorage.setItem(k, '1'); track('workout_logged', {kind:out.kind || 'lift'}); } } catch {} } setStatus((quiet ? 'Auto-saved ' : 'Saved ') + new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}), 'ok');
   } catch (err) {
     if (isNetErr(err)) { const q = queueGet().filter(x => x.date !== out.date); q.push(out); queueSet(q); logs = logs.filter(l => l.date !== out.date); logs.push(out); logs.sort((a, b) => a.date < b.date ? 1 : -1); dirty = false; renderMeta(); setStatus('Saved offline · will sync when you\u2019re back online', 'ok'); cacheData(); }
     else setStatus('Could not save: ' + err.message, 'err'); }
@@ -2067,6 +2076,7 @@ function renderProgress() {
     h('div', {class:'grow'}, h('div', {class:'eyebrow', text:'Streak'}), h('div', {class:'streak', text:si.streak + (si.streak === 1 ? ' week' : ' weeks')}),
       h('p', {class:'small', text:(si.thisN >= si.goal ? 'Streak secured this week 🔥 ' : `${si.goal - si.thisN} more workout${si.goal - si.thisN === 1 ? '' : 's'} this week keeps your streak alive. `) + `${si.thisN} of ${si.planned} planned done. Best: ${si.best}.` + (si.freezes ? ` 🧊 ${si.freezes} streak freeze${si.freezes > 1 ? 's' : ''} saved (earn 1 every 4 weeks; planned time off never breaks a streak).` : ' Planned time off never breaks a streak.')}))));
   const fresh = !logs.some(loggedDay);
+  { const gc2 = gritPointsCard(); if (gc2) v.append(gc2); }
   v.append(levelsCard());
   if (fresh) v.append(h('div', {class:'card'}, h('h3', {text:'Your charts start with workout one'}), h('p', {class:'small', style:'margin:0', text:'After you log a workout, this page fills in with your recovery map, sets per muscle, strength over time and history.'}), h('button', {class:'btn-acc', text:'Go to today’s workout', on:{click:() => setView('today')}})));
   else v.append(recoveryCard(false));
@@ -2319,6 +2329,11 @@ const MILL_AV = {
   cr_chevron:['Chevron','<defs><mask id="@@" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><g stroke="#000" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 15.2 12 9.8l5.8 5.4"/><circle cx="8.6" cy="7.2" r=".9" fill="#000"/><circle cx="15.4" cy="7.2" r=".9" fill="#000"/><circle cx="12" cy="16.6" r=".9" fill="#000"/></g></mask></defs><path d="M4 3h16v8.5c0 5-3.6 8.2-8 9.5-4.4-1.3-8-4.5-8-9.5z" fill="currentColor" stroke="none" mask="url(#@@)"/>'],
   cr_crown:['Crown','<defs><mask id="@@" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><g stroke="#000" fill="none" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.2 15.2h9.6l.9-6-3.1 2.4L12 7.2l-2.6 4.4-3.1-2.4z" fill="#000"/></g></mask></defs><path d="M4 3h16v8.5c0 5-3.6 8.2-8 9.5-4.4-1.3-8-4.5-8-9.5z" fill="currentColor" stroke="none" mask="url(#@@)"/>'],
   cr_chief:['Chieftain crest','<defs><mask id="@@" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><g stroke="#000" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 16h9"/><path d="M12 6.8l1.3 2.7 3 .4-2.2 2.1.5 3-2.6-1.4-2.6 1.4.5-3-2.2-2.1 3-.4z"/></g></mask></defs><path d="M4 3h16v8.5c0 5-3.6 8.2-8 9.5-4.4-1.3-8-4.5-8-9.5z" fill="currentColor" stroke="none" mask="url(#@@)"/>'],
+  cr_hill:['Hill crest','<defs><mask id="@@" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><g stroke="#000" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 15.5l3.5-5 2.5 3 2-2.5 3 4.5"/></g></mask></defs><path d="M4 3h16v8.5c0 5-3.6 8.2-8 9.5-4.4-1.3-8-4.5-8-9.5z" fill="currentColor" stroke="none" mask="url(#@@)"/>'],
+  cr_ridge:['Ridge crest','<defs><mask id="@@" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><g stroke="#000" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l2.5-4 2 2.5 2.5-5 2.5 4 2.5-2"/><path d="M7 17.5h10"/></g></mask></defs><path d="M4 3h16v8.5c0 5-3.6 8.2-8 9.5-4.4-1.3-8-4.5-8-9.5z" fill="currentColor" stroke="none" mask="url(#@@)"/>'],
+  cr_peak:['Peak crest','<defs><mask id="@@" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><g stroke="#000" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 16.5L12 7.5l5.5 9z"/><path d="M10.2 10.6l1.8 1.2 1.8-1.2"/></g></mask></defs><path d="M4 3h16v8.5c0 5-3.6 8.2-8 9.5-4.4-1.3-8-4.5-8-9.5z" fill="currentColor" stroke="none" mask="url(#@@)"/>'],
+  cr_highland:['Highland crest','<defs><mask id="@@" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><g stroke="#000" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16.5v-5M12 11.5l-3-3.5M9 8l-1.5-1.5M9 8V6.2M12 11.5l3-3.5M15 8l1.5-1.5M15 8V6.2"/><path d="M9.5 16.5h5"/></g></mask></defs><path d="M4 3h16v8.5c0 5-3.6 8.2-8 9.5-4.4-1.3-8-4.5-8-9.5z" fill="currentColor" stroke="none" mask="url(#@@)"/>'],
+  cr_legend:['Legend crest','<defs><mask id="@@" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><g stroke="#000" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 15.5c-1.5-2.5-1-5.5 1-7.5M16.5 15.5c1.5-2.5 1-5.5-1-7.5"/><path d="M12 7.3l1.1 2.2 2.4.3-1.8 1.7.4 2.4-2.1-1.1-2.1 1.1.4-2.4-1.8-1.7 2.4-.3z"/></g></mask></defs><path d="M4 3h16v8.5c0 5-3.6 8.2-8 9.5-4.4-1.3-8-4.5-8-9.5z" fill="currentColor" stroke="none" mask="url(#@@)"/>'],
   cr_stone:['Stone crest','<defs><mask id="@@" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><g stroke="#000" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10.6" r="3.6"/><path d="M7.5 16.4h9"/></g></mask></defs><path d="M4 3h16v8.5c0 5-3.6 8.2-8 9.5-4.4-1.3-8-4.5-8-9.5z" fill="currentColor" stroke="none" mask="url(#@@)"/>'],
   pulse:['Heartbeat','<path d="M2 12h4l2.5-6 4 12 3-8 1.5 2H22"/>'],
   runner:['Runner','<circle cx="15" cy="4.5" r="2"/><path d="M8 21l3-6 3 2v5M6 11l3-3h4l2 4 3 1M11 8l-1 5"/>']
@@ -2330,7 +2345,10 @@ let glyphSeq = 0;
 const isCrest = k => String(k || '').startsWith('cr_');
 /* Reward crests: unlocked by bringing friends to Grael with your invite link. */
 const CREST_LOCK = {cr_chief:3};
-const crestLocked = k => CREST_LOCK[k] && !DEMO && (inviteCountCache || 0) < CREST_LOCK[k];
+const crestLocked = k => (CREST_LOCK[k] && !DEMO && (inviteCountCache || 0) < CREST_LOCK[k]) || (CREST_LEVEL[k] && gpLevel() < CREST_LEVEL[k]);
+const CREST_LEVEL = {cr_hill:6, cr_ridge:11, cr_peak:16, cr_highland:21, cr_legend:26};
+const ACCENT_LEVEL = {granite:11, glacier:16, tartan:21, gilded:26};
+const accentLocked = k => ACCENT_LEVEL[k] && gpLevel() < ACCENT_LEVEL[k];
 /* Settings list icons: one clean line style, one icon per row */
 const SET_ICONS = {
   owner:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
@@ -2364,7 +2382,7 @@ function avatarPicker(draft, onChange) {
   const grid = h('div', {class:'avgrid'});
   const drawGrid = () => {
     grid.replaceChildren();
-    if (tab === 'mill' || tab === 'crest') for (const [k, [n]] of Object.entries(MILL_AV).filter(([k]) => isCrest(k) === (tab === 'crest'))) { const lk = crestLocked(k); grid.append(h('button', {class:'avopt' + (lk ? ' locked' : ''), 'data-k':k, 'aria-label':n + (lk ? ' (locked)' : ''), title:lk ? n + ': invite ' + CREST_LOCK[k] + ' friends to unlock' : n, on:{click:() => lk ? toast('🔒 ' + n + ': unlocks when ' + CREST_LOCK[k] + ' friends join from your invite link (' + (inviteCountCache || 0) + '/' + CREST_LOCK[k] + ' so far). Find your link on the Friends page.', true) : setAv({mill:k, color:color()})}}, avatarEl({prefs:{avatar:{mill:k, color:color()}}}, 'sm'), lk ? h('span', {class:'avlock', text:'🔒'}) : null)); }
+    if (tab === 'mill' || tab === 'crest') for (const [k, [n]] of Object.entries(MILL_AV).filter(([k]) => isCrest(k) === (tab === 'crest'))) { const lk = crestLocked(k); grid.append(h('button', {class:'avopt' + (lk ? ' locked' : ''), 'data-k':k, 'aria-label':n + (lk ? ' (locked)' : ''), title:lk ? n + (CREST_LEVEL[k] ? ': reach ' + gpName(CREST_LEVEL[k]) : ': invite ' + CREST_LOCK[k] + ' friends to unlock') : n, on:{click:() => lk ? toast(CREST_LEVEL[k] ? '🔒 ' + n + ': unlocks at ' + gpName(CREST_LEVEL[k]) + ' (Grit Points).' : '🔒 ' + n + ': unlocks when ' + CREST_LOCK[k] + ' friends join from your invite link (' + (inviteCountCache || 0) + '/' + CREST_LOCK[k] + ' so far). Find your link on the Friends page.', true) : setAv({mill:k, color:color()})}}, avatarEl({prefs:{avatar:{mill:k, color:color()}}}, 'sm'), lk ? h('span', {class:'avlock', text:'🔒'}) : null)); }
     else if (tab === 'emoji') for (const x of AV_EMOJI) grid.append(h('button', {class:'avopt', 'data-k':x, 'aria-label':'Emoji ' + x, on:{click:() => setAv({emoji:x, color:color()})}}, avatarEl({prefs:{avatar:{emoji:x, color:color()}}}, 'sm')));
     else grid.append(h('div', {class:'row', style:'gap:8px;flex-wrap:wrap;grid-column:1/-1'}, h('button', {class:'chipbtn', text:'📷 Upload photo', on:{click:() => file.click()}}), h('button', {class:'chipbtn', text:'Use my initial', on:{click:() => setAv({color:color()})}})));
     redraw();
@@ -2396,7 +2414,7 @@ function lookCard() {
   const draft = clone(P()); const card = h('div', {class:'card'});
   if (!draft.logo) draft.logo = currentLogo();
   const lg = h('div', {class:'logogrid'}, ...LOGO_ORDER.map(k => h('button', {class:'logo-sw', 'aria-pressed':String(draft.logo === k), 'aria-label':LOGOS[k].name, on:{click:e => { draft.logo = k; lg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); }}}, logoSvg(k, 56), h('span', {text:LOGOS[k].name}))));
-  const acc = h('div', {class:'accents'}, ...Object.entries(ACCENTS).map(([k, [n, c]]) => h('button', {class:'acc-sw', 'aria-pressed':String(draft.accent === k), 'aria-label':n, on:{click:e => { draft.accent = k; acc.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); applyTheme(draft); }}}, h('i', {style:`background:${c}`}), h('span', {text:n}))));
+  const acc = h('div', {class:'accents'}, ...Object.entries(ACCENTS).map(([k, [n, c]]) => { const lk = accentLocked(k); return h('button', {class:'acc-sw' + (lk ? ' locked' : ''), 'aria-pressed':String(draft.accent === k), 'aria-label':n + (lk ? ' (locked)' : ''), on:{click:e => { if (lk) { toast('🔒 ' + n.replace(/ \(.*\)/, '') + ' unlocks at ' + gpName(ACCENT_LEVEL[k]) + ' (Grit Points).', true); return; } draft.accent = k; acc.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); applyTheme(draft); }}}, h('i', {style:`background:${c}`}), h('span', {text:lk ? '🔒 ' + n.replace(/ \(.*\)/, '') : n.replace(/ \(.*\)/, '')})); }));
   card.append(toggleRow('Easy view', 'Bigger text and buttons, and a simpler Home screen.', !!draft.easy, v => { draft.easy = v; applyTheme(draft); }),
     h('span', {class:'flabel', text:'Appearance'}), segCtl(MODES, draft.mode, k => { draft.mode = k; applyTheme(draft); }),
     prefSaveBtn(draft, 'look', () => renderMe()));
@@ -2430,7 +2448,7 @@ function homePrefsCard() {
     h('span', {class:'flabel', text:'Open the app to'}), segCtl([['home','Home'],['today','Today’s workout']], draft.startTab, k => draft.startTab = k),
     h('span', {class:'flabel', text:'Grit cards'}), gritControl(draft),
     h('span', {class:'flabel', text:'Show on Home'}),
-    ...[['fuel','Food and water buttons'],['mind','Mood check-in'],['coach','AI coach button'],['monthly','Monthly challenge'],['progress','Progress summary'],['friends','Friends activity'],['recap','Weekly recap reminder'],['body','Monthly check-in reminder'],['recovery','Recovery map (extra)'],['volume','Weekly volume chart (extra)'],['muscle','Muscle balance (extra)'],['badges','Badges (extra)']].map(([k, l]) => toggleRow(l, '', !!draft.hv[k], v => draft.hv[k] = v)),
+    ...[['fuel','Food and water buttons'],['mind','Mood check-in'],['coach','AI coach button'],['monthly','Monthly challenge'],['grit','Grit Points'],['progress','Progress summary'],['friends','Friends activity'],['recap','Weekly recap reminder'],['body','Monthly check-in reminder'],['recovery','Recovery map (extra)'],['volume','Weekly volume chart (extra)'],['muscle','Muscle balance (extra)'],['badges','Badges (extra)']].map(([k, l]) => toggleRow(l, '', !!draft.hv[k], v => draft.hv[k] = v)),
     prefSaveBtn(draft, 'home'));
   return card;
 }
@@ -3080,7 +3098,7 @@ async function openCrew(id, tab = 'week') {
   const amOwner = rows.some(r => r.user_id === user.id && r.role === 'owner');
   const medal = i => ['🥇','🥈','🥉'][i] || String(i + 1);
   const board = h('div', {class:'hlist'}, ...rows.map((r, i) => h('div', {class:'urow' + (r.user_id === user.id ? ' me' : '')}, h('span', {class:'rank', text:medal(i)}), avatarEl({display_name:r.display_name, prefs:r.prefs || {}}, 'sm'),
-    h('div', {class:'t'}, h('b', {text:(r.display_name || r.username || 'Member') + (r.role === 'owner' ? ' · captain' : '')}), h('span', {text:[r.minutes ? r.minutes + ' min' : '', r.volume ? kfmt(r.volume) + ' ' + U() : ''].filter(Boolean).join(' · ') || 'Nothing logged yet'})),
+    h('div', {class:'t'}, h('b', {text:(r.display_name || r.username || 'Member') + (r.role === 'owner' ? ' · captain' : '') + (r.prefs && r.prefs.gp && r.prefs.gp.l >= 16 ? ' · 🧭 guide' : '')}), h('span', {text:[r.minutes ? r.minutes + ' min' : '', r.volume ? kfmt(r.volume) + ' ' + U() : ''].filter(Boolean).join(' · ') || 'Nothing logged yet'})),
     h('div', {class:'cost'}, h('b', {text:String(r.workouts)}), h('span', {text:'workouts'})))));
   const share = async () => { const link = crewLink(c), t = `Join my crew "${c.name}" on Grael 💪 Code: ${c.code}`; try { if (navigator.share) await navigator.share({title:'Join ' + c.name, text:t, url:link}); else { await navigator.clipboard.writeText(t + ' ' + link); toast('Invite copied', true); } } catch {} };
   panel.replaceChildren(h('div', {class:'grab'}),
@@ -3192,7 +3210,7 @@ function openFeedback(kind = 'idea') {
       try { await store.sendFeedback(k, t, {view, version:APP_VERSION, ua:navigator.userAgent.slice(0, 160), standalone:!!(window.matchMedia && matchMedia('(display-mode: standalone)').matches), w:innerWidth}); closeSheet(true); toast('Thanks. Feedback sent.', true); }
       catch (err) { msg.className = 'msg err'; msg.textContent = /relation|does not exist/i.test(err.message) ? 'Feedback isn’t set up yet. Please try again later.' : err.message; b.disabled = false; b.textContent = 'Send'; } }}}), msg);
 }
-const APP_VERSION = 'v73';
+const APP_VERSION = 'v74';
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 let _lastTouch = 0; document.addEventListener('touchend', e => { const n = Date.now(); if (n - _lastTouch < 300 && !e.target.closest('input,textarea,select')) e.preventDefault(); _lastTouch = n; }, {passive:false});
 const PRIVACY_SECTIONS = [
@@ -3863,6 +3881,7 @@ function rooflineSvg() {
 }
 /* ====== v4: personalization + program progress ====== */
 const ACCENTS = {
+  granite:['Granite (Ridge)','#4f5b66','#ffffff','79,91,102','#b4c0cb'], glacier:['Glacier (Peak)','#2b6f8f','#ffffff','43,111,143','#7cc2e0'], tartan:['Tartan (Highland)','#7b2d3a','#ffffff','123,45,58','#e0909c'], gilded:['Gilded (Legend)','#9c7a24','#ffffff','156,122,36','#e2c46b'],
   fairway:['Grael Pine','#1F5A43','#ffffff','31,90,67','#74C39A'], ember:['Ember','#C8692A','#ffffff','200,105,42','#E9A06A'], heather:['Heather','#8e5ba8','#ffffff','142,91,168','#c39bd6'], loch:['Loch','#1f5f7a','#ffffff','31,95,122','#5fa8c4'], moss:['Moss','#5d7a34','#ffffff','93,122,52','#9cc36a'], tartan:['Tartan','#a3202e','#ffffff','163,32,46','#e0707b'], volt:['Volt','#c6f135','#0b0d06','198,241,53'], ocean:['Ocean','#38bdf8','#04121a','56,189,248'], ember:['Ember','#ff7a3d','#1a0a02','255,122,61'],
   rose:['Rose','#ff5c8a','#1a0309','255,92,138'], violet:['Violet','#a78bfa','#0f0a1f','167,139,250'], mint:['Mint','#34d399','#02140c','52,211,153'],
   gold:['Gold','#fbbf24','#1a1400','251,191,36'], brick:['Brick','#a8432e','#ffffff','168,67,46','#e0846a'], iron:['Iron','#56616d','#ffffff','86,97,109','#aab5c0'], crimson:['Crimson','#f43f5e','#1a0306','244,63,94'], ice:['Ice','#e5e7eb','#111317','229,231,235']
@@ -3899,6 +3918,7 @@ function avatarEl(person, cls = '') {
   else if (av && av.mill && MILL_AV[av.mill]) { el.classList.add('mill'); el.style.background = av.color || '#1F5A43'; el.style.color = avInk(av.color || '#1F5A43'); el.append(millGlyph(av.mill)); }
   else if (av && av.emoji) { el.textContent = av.emoji; el.style.background = av.color || 'var(--s3)'; el.classList.add('emoji'); }
   else { el.textContent = initial(nm); if (av && av.color) el.style.background = av.color; }
+  const gp = pr.gp; if (gp && gp.t > 0 && GP_TIERS[gp.t]) { el.classList.add('tiered'); el.style.setProperty('--tier', GP_TIERS[gp.t][3]); el.title = gpName(gp.l || 1); }
   return el;
 }
 const meAsPerson = () => ({display_name:(profile && profile.display_name) || (user && user.name) || (user && user.email), prefs:P()});
@@ -3931,7 +3951,7 @@ function personalizeCard() {
   const lg = h('div', {class:'logogrid'}, ...LOGO_ORDER.map(k => h('button', {class:'logo-sw', 'aria-pressed':String(draft.logo === k), 'aria-label':LOGOS[k].name, on:{click:e => { draft.logo = k; lg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); }}}, logoSvg(k, 56), h('span', {text:LOGOS[k].name}))));
   // logo is fixed (brand)
   // colors
-  const acc = h('div', {class:'accents'}, ...Object.entries(ACCENTS).map(([k, [n, c]]) => h('button', {class:'acc-sw', 'aria-pressed':String(draft.accent === k), 'aria-label':n, on:{click:e => { draft.accent = k; acc.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); applyTheme(draft); }}}, h('i', {style:`background:${c}`}), h('span', {text:n}))));
+  const acc = h('div', {class:'accents'}, ...Object.entries(ACCENTS).map(([k, [n, c]]) => { const lk = accentLocked(k); return h('button', {class:'acc-sw' + (lk ? ' locked' : ''), 'aria-pressed':String(draft.accent === k), 'aria-label':n + (lk ? ' (locked)' : ''), on:{click:e => { if (lk) { toast('🔒 ' + n.replace(/ \(.*\)/, '') + ' unlocks at ' + gpName(ACCENT_LEVEL[k]) + ' (Grit Points).', true); return; } draft.accent = k; acc.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); applyTheme(draft); }}}, h('i', {style:`background:${c}`}), h('span', {text:lk ? '🔒 ' + n.replace(/ \(.*\)/, '') : n.replace(/ \(.*\)/, '')})); }));
   card.append(h('span', {class:'flabel', text:'Appearance'}), segCtl(MODES, draft.mode, k => { draft.mode = k; applyTheme(draft); }));
   // training prefs
   const restOpts = [[60,'1:00'],[90,'1:30'],[120,'2:00'],[150,'2:30'],[180,'3:00'],[240,'4:00'],[300,'5:00']];
@@ -3952,7 +3972,7 @@ function personalizeCard() {
     h('span', {class:'flabel', text:'Open the app to'}), segCtl([['home','Home'],['today','Today’s workout']], draft.startTab, k => draft.startTab = k),
     h('span', {class:'flabel', text:'Grit cards'}), gritControl(draft),
     h('span', {class:'flabel', text:'Show on Home'}),
-    ...[['fuel','Food and water buttons'],['mind','Mood check-in'],['coach','AI coach button'],['monthly','Monthly challenge'],['progress','Progress summary'],['friends','Friends activity'],['recap','Weekly recap reminder'],['body','Monthly check-in reminder'],['recovery','Recovery map (extra)'],['volume','Weekly volume chart (extra)'],['muscle','Muscle balance (extra)'],['badges','Badges (extra)']].map(([k, l]) => toggleRow(l, '', !!draft.hv[k], v => draft.hv[k] = v)));
+    ...[['fuel','Food and water buttons'],['mind','Mood check-in'],['coach','AI coach button'],['monthly','Monthly challenge'],['grit','Grit Points'],['progress','Progress summary'],['friends','Friends activity'],['recap','Weekly recap reminder'],['body','Monthly check-in reminder'],['recovery','Recovery map (extra)'],['volume','Weekly volume chart (extra)'],['muscle','Muscle balance (extra)'],['badges','Badges (extra)']].map(([k, l]) => toggleRow(l, '', !!draft.hv[k], v => draft.hv[k] = v)));
   const msg = h('div', {class:'msg', role:'status'});
   card.append(h('button', {class:'btn-acc', style:'padding:14px', text:'Save personalization', on:{click:async () => { try { await savePrefs(draft); toast('Saved. Looking good.', true); renderMe(); } catch (err) { msg.className = 'msg err'; msg.textContent = err.message; } }}}), msg);
   return card;
@@ -4797,6 +4817,7 @@ function renderHome() {
   const HV = P().hv, easy = !!P().easy, ws = weekStart(todayStr()), t = todayStr();
   v.append(glanceCard(HV));
   if (HV.monthly !== false) { const mc = monthlyCard(); if (mc) v.append(mc); }
+  if (HV.grit !== false) { const gc2 = gritPointsCard(); if (gc2) v.append(gc2); }
   // 1. things that need you (one compact list)
   const td = todoCard(easy); if (td) v.append(td);
   const gc = gritCard({graphic:true}); if (gc) v.append(gc);
@@ -5290,10 +5311,11 @@ Object.assign(store, DEMO ? {
 /* ---- Streak with freezes (replaces earlier version) ---- */
 function weekIsOff(ws) { const b = blockFor(addDays(ws, 3)); return !!(b && b.program && b.program.off); }
 function streakInfo() {
+  const gpFreezeBonus = gpTier();
   const goal = weeklyGoal(), cur = weekStart(todayStr()), oldest = logs.length ? weekStart(logs[logs.length - 1].date) : cur;
   let s = 0, best = 0, freezes = 0, lastUsed = null, guard = 0;
   for (let w = oldest; w < cur && guard++ < 600; w = addDays(w, 7)) {
-    if (daysInWeek(w) >= goal) { s++; if (s % 4 === 0 && freezes < 2) freezes++; }
+    if (daysInWeek(w) >= goal) { s++; if (s % 4 === 0 && freezes < 2 + gpFreezeBonus) freezes++; }
     else if (weekIsOff(w)) { /* planned time off: streak paused */ }
     else if (s > 0 && freezes > 0) { freezes--; lastUsed = w; }
     else s = 0;
@@ -6230,6 +6252,136 @@ function todoCard(easy) {
   const card = h('div', {class:'card tight'}, h('div', {class:'eyebrow', text:'For you'}), list); draw(); return card;
 }
 /* Home: one row for the three pillars (Move, Fuel, Mind) */
+/* ====== Grit Points: lifetime levels that reward showing up (v74) ======
+   Earned from your own history, so past workouts count. One active day counts once, max 40 a day plus weekly/monthly bonuses. */
+const GP_LAUNCH = '2026-12-29';
+const GP_LV = [0,100,250,450,700, 1000,1400,1850,2350,2900, 3500,4200,5000,6000,7000, 8500,10000,12000,14000,16500, 19000,22000,25000,29000,33000, 38000,43000,49000,56000,65000];
+const GP_TIERS = [['glen','Glen','🌿','#5d7a34'],['hill','Hill','⛰️','#8a6d3b'],['ridge','Ridge','🪨','#56616d'],['peak','Peak','🏔️','#2b6f8f'],['highland','Highland','🦌','#7b2d3a'],['legend','Legend','👑','#b38a2e']];
+const ROMAN = ['I','II','III','IV','V'];
+const gpTierOf = lvl => Math.min(5, Math.floor((lvl - 1) / 5));
+const gpName = lvl => GP_TIERS[gpTierOf(lvl)][1] + ' ' + ROMAN[(lvl - 1) % 5];
+const gpLevelFor = pts => { let l = 1; for (let i = 0; i < GP_LV.length; i++) if (pts >= GP_LV[i]) l = i + 1; return l; };
+/* What each tier unlocks (first rank of each tier). */
+const GP_UNLOCKS = {
+  6:['⛰️ Hill crest', '🧊 +1 streak freeze (hold up to 3)', '🃏 Grit pack: Hill sayings', '🎯 Hill trial'],
+  11:['🪨 Ridge crest', '🎨 Granite color theme', '🧊 +1 streak freeze (hold up to 4)', '🃏 Grit pack: Ridge lines', '🎯 Ridge trial'],
+  16:['🏔️ Peak crest', '🎨 Glacier color theme', '✨ Peak goal on monthly challenges', '🧭 Crew guide badge', '🧊 +1 streak freeze', '🃏 Grit pack: Peak words', '🎯 Peak trial'],
+  21:['🦌 Highland crest', '🎨 Tartan color theme', '🧊 +1 streak freeze', '🃏 Grit pack: Highland sayings', '🎯 Highland trial'],
+  26:['👑 Legend crest', '🎨 Gilded color theme', '🧊 +1 streak freeze', '🃏 Grit pack: Legends', '🎯 Legend trial']};
+/* Tier trials: harder one-off goals, each with its own medal. Checked against your whole history. */
+const GP_TRIALS = [
+  {tier:0, ic:'🌱', name:'First steps', desc:'Be active on 8 days within 4 weeks'},
+  {tier:1, ic:'🔗', name:'Unbroken', desc:'Hit your weekly goal 4 weeks in a row'},
+  {tier:2, ic:'🔀', name:'All-rounder', desc:'Do 3 different kinds of activity in one week (like lifting, a run and a sport)'},
+  {tier:3, ic:'🏔️', name:'The long push', desc:'Be active on 30 days within 45 days'},
+  {tier:4, ic:'🦌', name:'Season of grit', desc:'Hit your weekly goal 12 weeks in a row'},
+  {tier:5, ic:'👑', name:'Year of the Legend', desc:'Be active on 250 days in one calendar year'}];
+let gpCache = null;
+function gpActive(l) {
+  if (!loggedDay(l)) return false;
+  const sets = (l.exercises || []).some(e => (e.sets || []).some(hasR)), mins = nz((l.cardio || {}).minutes), mob = mobSecs(l);
+  return sets || mins >= 10 || mob >= 300 || (l.kind === 'mobility' && mob > 0);
+}
+function gpKinds(l) {
+  const out = []; if ((l.exercises || []).some(e => (e.sets || []).some(hasR))) out.push('lift');
+  const c = l.cardio || {}; if (nz(c.minutes) || nz(c.distance)) out.push(c.type === 'sport' ? 'sport:' + (c.sport || '') : 'cardio:' + (c.type || 'other'));
+  if (mobSecs(l) > 0) out.push('mobility'); return out;
+}
+function gritPoints() {
+  const key = logs.length + '|' + (logs[0] && (logs[0].savedAt || logs[0].date)) + '|' + weeklyGoal() + '|' + todayStr();
+  if (gpCache && gpCache.key === key) return gpCache;
+  const asc = logs.filter(gpActive).slice().sort((a, b) => a.date < b.date ? -1 : 1), seen = new Set(), byDay = {}, years = {};
+  let total = 0, dayPts = 0;
+  for (const l of asc) {
+    if (byDay[l.date] != null) continue;
+    if (l.date >= GP_LAUNCH && l.savedAt && (parseD(l.savedAt.slice(0, 10)) - parseD(l.date)) / 864e5 > 7) continue; // late edits don't earn
+    let p = 10; const parts = [['Active day', 10]];
+    const tk = kindOfDay(l.date); if (tk && tk !== 'rest') { p += 5; parts.push(['Planned workout', 5]); }
+    const prs = Math.min(3, ((l.stats && l.stats.prs) || []).length); if (prs) { p += prs * 5; parts.push(['PR' + (prs > 1 ? 's' : ''), prs * 5]); }
+    if (mobSecs(l) > 0) { p += 3; parts.push(['Mobility', 3]); }
+    for (const k of gpKinds(l)) if (!seen.has(k)) { seen.add(k); if (seen.size > 1) { p += 10; parts.push(['Something new', 10]); } }
+    p = Math.min(40, p); byDay[l.date] = {p, parts}; dayPts += p; years[l.date.slice(0, 4)] = (years[l.date.slice(0, 4)] || 0) + 1;
+  }
+  // weekly streak bonus: every week your goal was hit (this week counts once it's secured)
+  const goal = weeklyGoal(), cur = weekStart(todayStr()); let weekPts = 0, weeksHit = 0, run = 0, bestRun = 0;
+  if (asc.length) for (let w = weekStart(asc[0].date), g = 0; w <= cur && g++ < 800; w = addDays(w, 7)) {
+    const n = Object.keys(byDay).filter(d => d >= w && d < addDays(w, 7)).length;
+    if (n >= goal) { weekPts += 20; weeksHit++; run++; bestRun = Math.max(bestRun, run); } else if (w < cur) run = 0; }
+  const months = monthlyFinished(), monthPts = months.length * 50;
+  total = dayPts + weekPts + monthPts;
+  const lvl = gpLevelFor(total), rings = Object.entries(years).filter(([, n]) => n >= 100).map(([y]) => y).sort();
+  // tier trials
+  const dates = Object.keys(byDay).sort(), within = (n, span) => { for (let i = 0; i + n - 1 < dates.length; i++) if ((parseD(dates[i + n - 1]) - parseD(dates[i])) / 864e5 < span) return true; return false; };
+  let kindsWeek = false; { const wk = {}; for (const l of asc) { const w = weekStart(l.date); (wk[w] = wk[w] || new Set()); gpKinds(l).forEach(k => wk[w].add(k.split(':')[0] === 'sport' ? 'sport' : k.split(':')[0] === 'cardio' ? 'cardio' : k)); } kindsWeek = Object.values(wk).some(s => s.size >= 3); }
+  const trialDone = [within(8, 28), bestRun >= 4, kindsWeek, within(30, 45), bestRun >= 12, Object.values(years).some(n => n >= 250)];
+  const week0 = addDays(todayStr(), -6), last7 = Object.entries(byDay).filter(([d]) => d >= week0).reduce((a, [, x]) => a + x.p, 0);
+  return gpCache = {key, total, lvl, tier:gpTierOf(lvl), name:gpName(lvl), next:GP_LV[lvl] || null, prev:GP_LV[lvl - 1], rings, years, byDay, weekPts, weeksHit, monthPts, months, dayPts, trialDone, last7, activeDays:dates.length};
+}
+const gpLevel = () => { try { return gritPoints().lvl; } catch { return 1; } };
+const gpTier = () => gpTierOf(gpLevel());
+/* Saves your level to your profile so friends see your tier ring; celebrates tier and level ups. */
+async function gpSync() {
+  if (!profile || !user) return; let g; try { g = gritPoints(); } catch (err) { console.warn('gp', err); return; }
+  const was = P().gp, now = {l:g.lvl, t:g.tier, r:g.rings.length};
+  if (was && was.l === now.l && was.r === now.r) return;
+  try { await savePrefs({gp:now}); } catch {} gritPoolCache = null;
+  if (!was) { setTimeout(() => openGritIntro(g), 1200); return; }
+  if (now.l > was.l) setTimeout(() => celebrateLevel(g, gpTierOf(was.l) < g.tier), 600);
+}
+function gpBar(g) { const span = g.next ? g.next - g.prev : 1, f = g.next ? (g.total - g.prev) / span : 1; return h('div', {class:'gbar', style:'height:8px'}, h('i', {style:`width:${Math.max(2, Math.min(100, Math.round(f * 100)))}%;background:${GP_TIERS[g.tier][3]}`})); }
+function gpNextUnlock(lvl) { const k = Object.keys(GP_UNLOCKS).map(Number).find(x => x > lvl); return k ? {lvl:k, items:GP_UNLOCKS[k]} : null; }
+function gritPointsCard() {
+  let g; try { g = gritPoints(); } catch { return null; }
+  const T = GP_TIERS[g.tier], nu = gpNextUnlock(g.lvl);
+  return h('button', {class:'card tight gpcard', style:`--tier:${T[3]}`, on:{click:() => openGritPoints()}},
+    h('div', {class:'row between'}, h('div', {class:'row', style:'gap:10px'}, h('span', {class:'gptier', text:T[2]}), h('div', {}, h('div', {class:'eyebrow', text:'Grit Points'}), h('h3', {text:g.name + ' · ' + g.total.toLocaleString() + ' pts'}))), h('span', {class:'small', text:'›'})),
+    gpBar(g),
+    h('p', {class:'small', style:'margin:0', text:(g.next ? (g.next - g.total).toLocaleString() + ' to ' + gpName(g.lvl + 1) : 'Top of the ladder. Legendary.') + (g.last7 ? ' · +' + g.last7 + ' this week' : '') + (g.rings.length ? ' · 🌳 ' + g.rings.length + (g.rings.length === 1 ? ' ring' : ' rings') : '')}),
+    nu ? h('p', {class:'small', style:'margin:0;color:var(--muted)', text:'Next unlock at ' + gpName(nu.lvl) + ': ' + nu.items[0].replace(/^\S+\s/, '')}) : null);
+}
+function openGritPoints() {
+  const g = gritPoints(), T = GP_TIERS[g.tier], panel = $('sheetIn'); $('sheet').hidden = false; $('sheet').classList.add('tall');
+  const ladder = h('div', {class:'gpladder'}, ...GP_TIERS.map(([k, n, ic, col], ti) => h('div', {class:'gptrow' + (ti === g.tier ? ' cur' : ti < g.tier ? ' done' : ''), style:`--tier:${col}`},
+    h('div', {class:'row between'}, h('b', {text:ic + ' ' + n}), h('span', {class:'small', text:GP_LV[ti * 5].toLocaleString() + '+ pts'})),
+    h('div', {class:'gpranks'}, ...ROMAN.map((r, ri) => { const L = ti * 5 + ri + 1; return h('span', {class:'gprank' + (L < g.lvl ? ' got' : L === g.lvl ? ' now' : ''), title:gpName(L) + ': ' + GP_LV[L - 1].toLocaleString() + ' pts', text:r}); })),
+    GP_UNLOCKS[ti * 5 + 1] ? h('span', {class:'small', text:(ti <= g.tier ? 'Unlocked: ' : 'Unlocks: ') + GP_UNLOCKS[ti * 5 + 1].map(x => x.replace(/^\S+\s/, '')).join(' · ')}) : h('span', {class:'small', text:'Where everyone starts.'}))));
+  const earn = [['Active day (logged sets, or 10+ min of cardio, a sport or mobility)', '10'], ['Did the workout your program planned that day', '+5'], ['New PR (up to 3 a day)', '5 each'], ['Mobility session', '3'], ['First time trying a new kind of activity', '10'], ['Streak week secured', '+20'], ['Monthly challenge finished', '+50']];
+  const trials = GP_TRIALS.map((t, i) => h('div', {class:'qrow gptrial' + (g.trialDone[i] && t.tier <= g.tier ? ' won' : t.tier > g.tier ? ' locked' : '')}, h('span', {class:'qic', text:t.tier > g.tier ? '🔒' : g.trialDone[i] ? t.ic : '🎯'}), h('span', {class:'grow'}, h('b', {text:GP_TIERS[t.tier][1] + ' trial: ' + t.name}), h('span', {class:'small', text:t.tier > g.tier ? 'Opens at ' + GP_TIERS[t.tier][1] + ' I' : t.desc})), h('span', {class:'small', text:t.tier > g.tier ? '' : g.trialDone[i] ? 'Medal earned' : 'Open'})));
+  const yrs = Object.entries(g.years).sort();
+  panel.replaceChildren(h('div', {class:'grab'}),
+    h('div', {class:'gphead', style:`--tier:${T[3]}`}, h('span', {class:'gptier big', text:T[2]}), h('div', {}, h('div', {class:'eyebrow', text:'Grit Points · level ' + g.lvl + ' of 30'}), h('h1', {style:'font-size:30px;margin:0', text:g.name}), h('p', {class:'small', style:'margin:0', text:g.total.toLocaleString() + ' points' + (g.next ? ' · ' + (g.next - g.total).toLocaleString() + ' to ' + gpName(g.lvl + 1) : '')}))),
+    gpBar(g),
+    h('p', {class:'small', text:'Fitness is a lifetime climb. Early levels come fast; the top of the ladder takes years of showing up. You never lose a level.'}),
+    h('div', {class:'tiles'}, tile(g.activeDays, 'Active days'), tile(g.weeksHit, 'Goal weeks'), tile(g.rings.length, 'Year rings')),
+    h('h3', {text:'The ladder'}), ladder,
+    h('h3', {text:'🌳 Year rings'}), h('p', {class:'small', style:'margin:0', text:'Every calendar year with 100+ active days earns a ring. Points show how far you’ve climbed; rings show how many years you’ve kept at it.'}),
+    h('div', {class:'gprings'}, ...(yrs.length ? yrs.map(([y, n]) => h('div', {class:'gpring' + (n >= 100 ? ' got' : '')}, h('b', {text:n >= 100 ? '🌳' : '🌱'}), h('span', {class:'small', text:y + ' · ' + n + '/100'}))) : [h('span', {class:'small', text:'Your first ring is 100 active days away.'})])),
+    h('h3', {text:'🎯 Tier trials'}), h('p', {class:'small', style:'margin:0', text:'One tougher challenge per tier, each with its own medal.'}), h('div', {class:'qlist'}, ...trials),
+    h('h3', {text:'How to earn'}), h('div', {class:'gpearn'}, ...earn.map(([a, b]) => h('div', {class:'row between'}, h('span', {class:'small', text:a}), h('b', {text:b})))),
+    h('p', {class:'small', style:'color:var(--faint)', text:'A day counts once, however many workouts you log (max 40 a day before bonuses). Editing a workout more than 7 days later doesn’t earn points. Mind check-ins stay private and never count.'}),
+    h('button', {class:'btn-acc', text:'📸 Share my level', on:{click:() => gpShare(g)}}),
+    h('button', {class:'btn-line', text:'Close', on:{click:() => closeSheet(true)}}));
+  panel.scrollTop = 0;
+}
+function gpShare(g) {
+  const t = `I’m ${g.name} on Grael: ${g.total.toLocaleString()} Grit Points from ${g.activeDays} active days${g.rings.length ? ' and ' + g.rings.length + ' year ring' + (g.rings.length > 1 ? 's' : '') : ''}. ${GP_TIERS[g.tier][2]}`;
+  if (navigator.share) navigator.share({title:'My Grael level', text:t, url:socialReady && profile && profile.username ? inviteLink() : location.origin}).catch(() => {}); else { try { navigator.clipboard.writeText(t); toast('Copied to share', true); } catch { toast(t); } }
+}
+function celebrateLevel(g, tierUp) {
+  const T = GP_TIERS[g.tier], panel = $('sheetIn'); $('sheet').hidden = false; $('sheet').classList.remove('tall');
+  const un = tierUp ? GP_UNLOCKS[g.tier * 5 + 1] || [] : [];
+  panel.replaceChildren(h('div', {class:'grab'}), h('div', {class:'gpcele', style:`--tier:${T[3]}`}, h('span', {class:'gptier huge', text:T[2]}), h('div', {class:'eyebrow', text:tierUp ? 'New tier reached' : 'Level up'}), h('h1', {text:g.name}), h('p', {class:'small', text:g.total.toLocaleString() + ' Grit Points. ' + (tierUp ? 'Welcome to ' + T[1] + '.' : 'Keep climbing.')})),
+    un.length ? h('div', {class:'card tight'}, h('b', {text:'Unlocked'}), ...un.map(x => h('span', {class:'small', text:x}))) : null,
+    h('button', {class:'btn-acc', text:'📸 Share it', on:{click:() => gpShare(g)}}), h('button', {class:'btn-line', text:'See the ladder', on:{click:() => openGritPoints()}}));
+  try { if (P().sound !== false && navigator.vibrate) navigator.vibrate([30, 40, 60]); } catch {}
+}
+function openGritIntro(g) {
+  const T = GP_TIERS[g.tier], panel = $('sheetIn'); if (!$('sheet').hidden) return; $('sheet').hidden = false; $('sheet').classList.remove('tall');
+  panel.replaceChildren(h('div', {class:'grab'}), h('div', {class:'gpcele', style:`--tier:${T[3]}`}, h('span', {class:'gptier huge', text:T[2]}), h('div', {class:'eyebrow', text:'New: Grit Points'}), h('h1', {text:'You’re ' + g.name}),
+      h('p', {class:'small', text:'Every active day, PR, streak week and monthly challenge now earns Grit Points, and your past workouts already count: ' + g.total.toLocaleString() + ' points so far. 30 levels, built to take years.'})),
+    h('button', {class:'btn-acc', text:'See the ladder', on:{click:() => openGritPoints()}}), h('button', {class:'btn-line', text:'Got it', on:{click:() => closeSheet(true)}}));
+}
+
 /* ====== Monthly Grael challenge: one goal a month, everyone is in automatically, finishers earn that month's medal ====== */
 const MONTHLY_START = '2027-01';
 const MONTHLY = {1:['Fresh Start','🌱','days',12,'Work out on 12 days'], 2:['Heart Month','❤️','minutes',300,'300 active minutes (lifting, cardio, sports, mobility)'], 3:['March Momentum','🌬️','days',14,'Work out on 14 days'],
@@ -6265,6 +6417,7 @@ function monthlyCard() {
     h('div', {class:'row between', style:'align-items:baseline'}, h('b', {text:Math.min(val, m.goal) + ' / ' + m.goal + ' ' + MUNIT[m.metric]}), h('span', {class:'small', text:Math.min(100, Math.round(val / m.goal * 100)) + '%'})),
     h('div', {class:'gbar', style:'height:8px'}, h('i', {style:`width:${Math.min(100, Math.round(val / m.goal * 100))}%`})),
     h('p', {class:'small', style:'margin:0', text:pace}),
+    gpTier() >= 3 ? (() => { const eg = Math.ceil(m.goal * 1.5); return h('p', {class:'small', style:'margin:0', text:(val >= eg ? '✨ Peak goal done: ' : '✨ Peak goal: ') + Math.min(val, eg) + ' / ' + eg + ' ' + MUNIT[m.metric] + (val >= eg ? '. Elite medal earned.' : '')}); })() : null,
     earned.length ? h('div', {class:'medals', 'aria-label':'Monthly medals earned'}, ...earned.map(ym => h('span', {class:'medal sm', title:monShort(ym) + ' ' + ym.slice(0, 4) + ' finisher', text:monthlyFor(ym).ic})), h('span', {class:'small', text:earned.length + (earned.length === 1 ? ' medal' : ' medals')})) : null);
 }
 function glanceCard(HV) {
@@ -6326,6 +6479,36 @@ function loggedActions() {
 
 /* ====== v35: Grit card (quotes, proverbs, stories) ====== */
 const GRIT = [
+  {"t": "grael", "text": "The first hill is the steepest. You’re already past it.", "by": "Grael", "pk": "hill"},
+  {"t": "grael", "text": "Show up on the ordinary days. That’s where the climb happens.", "by": "Grael", "pk": "hill"},
+  {"t": "grael", "text": "You don’t need a perfect week. You need another week.", "by": "Grael", "pk": "hill"},
+  {"t": "grael", "text": "Small weights, lifted often, move mountains.", "by": "Grael", "pk": "hill"},
+  {"t": "grael", "text": "Every rep you log is a stone on the path behind you.", "by": "Grael", "pk": "hill"},
+  {"t": "grael", "text": "Habits are built quietly. Keep building.", "by": "Grael", "pk": "hill"},
+  {"t": "grael", "text": "Up here the wind is stronger. So are you.", "by": "Grael", "pk": "ridge"},
+  {"t": "grael", "text": "Progress gets slower so it can get deeper.", "by": "Grael", "pk": "ridge"},
+  {"t": "grael", "text": "You’ve stopped asking if you’ll train. Now you ask how.", "by": "Grael", "pk": "ridge"},
+  {"t": "grael", "text": "Months of mornings add up to someone new.", "by": "Grael", "pk": "ridge"},
+  {"t": "grael", "text": "The ridge rewards the ones who kept walking when the view was fog.", "by": "Grael", "pk": "ridge"},
+  {"t": "grael", "text": "Steady beats sudden, every season.", "by": "Grael", "pk": "ridge"},
+  {"t": "grael", "text": "Look back once. Then pick the next summit.", "by": "Grael", "pk": "peak"},
+  {"t": "grael", "text": "Strength isn’t a finish line. It’s a place you keep returning to.", "by": "Grael", "pk": "peak"},
+  {"t": "grael", "text": "The people around you train harder because you do.", "by": "Grael", "pk": "peak"},
+  {"t": "grael", "text": "You earned this view one ordinary day at a time.", "by": "Grael", "pk": "peak"},
+  {"t": "grael", "text": "Peaks are made in the valleys you didn’t quit.", "by": "Grael", "pk": "peak"},
+  {"t": "grael", "text": "Lead by example: be the one who shows up.", "by": "Grael", "pk": "peak"},
+  {"t": "grael", "text": "Years in, the work is part of who you are.", "by": "Grael", "pk": "highland"},
+  {"t": "grael", "text": "The hills know your name now.", "by": "Grael", "pk": "highland"},
+  {"t": "grael", "text": "Patience is a muscle. You’ve trained it for years.", "by": "Grael", "pk": "highland"},
+  {"t": "grael", "text": "You carry the climb in how you move, sleep and stand.", "by": "Grael", "pk": "highland"},
+  {"t": "grael", "text": "Long roads make strong legs and stronger minds.", "by": "Grael", "pk": "highland"},
+  {"t": "grael", "text": "Keep the fire small and steady and it never goes out.", "by": "Grael", "pk": "highland"},
+  {"t": "grael", "text": "A legend isn’t one great day. It’s thousands of honest ones.", "by": "Grael", "pk": "legend"},
+  {"t": "grael", "text": "You turned showing up into a way of life.", "by": "Grael", "pk": "legend"},
+  {"t": "grael", "text": "Someone just starting will look at your rings and believe.", "by": "Grael", "pk": "legend"},
+  {"t": "grael", "text": "The climb never ended. You just stopped needing a summit.", "by": "Grael", "pk": "legend"},
+  {"t": "grael", "text": "Your grit is the quiet kind: it outlasts everything.", "by": "Grael", "pk": "legend"},
+  {"t": "grael", "text": "Keep going. The story is still being written.", "by": "Grael", "pk": "legend"},
   {"t": "grael", "text": "Your best. Not better than everyone else. Just your best, every time.", "by": "Grael"},
   {"t": "grael", "text": "The days you don’t feel like it are the days that count double.", "by": "Grael"},
   {"t": "story", "title": "Milo and the calf", "text": "Milo of Croton lifted a newborn calf every day. The calf grew a little; so did Milo. Years later he could still lift it, now a full-grown bull. Nobody gets strong in a day. You get strong in a thousand ordinary ones.", "by": "Greek legend"},
@@ -6906,7 +7089,7 @@ const gritVotes = () => priv.gritVotes || {};
 let gritHiddenSet = new Set(), gritPoolCache = null;
 function gritPool() {
   if (gritPoolCache) return gritPoolCache;
-  const v = gritVotes(), pool = GRIT.filter(it => v[gritKey(it)] !== -1 && !(gritHiddenSet.has(gritKey(it)) && v[gritKey(it)] !== 1));
+  const v = gritVotes(), tier = gpTier(), PKT = {hill:1, ridge:2, peak:3, highland:4, legend:5}, pool = GRIT.filter(it => (!it.pk || tier >= PKT[it.pk]) && v[gritKey(it)] !== -1 && !(gritHiddenSet.has(gritKey(it)) && v[gritKey(it)] !== 1));
   return gritPoolCache = pool.length ? pool : GRIT;
 }
 async function gritVote(it, vote) {
@@ -7571,7 +7754,7 @@ async function startApp() {
   const goP = new URLSearchParams(location.search).get('go'); if (goP) { try { history.replaceState(null, '', location.pathname); } catch {} }
   setView(['today','feed','prog','lib','fuel','mind','learn'].includes(goP) ? goP : goP === 'grit' ? (mindTab = 'grit', 'mind') : (P().startTab === 'today' ? 'today' : 'home'));
   setTimeout(async () => { await processInvite(); await processCrewLink();
-    if (!P().toured && logs.filter(loggedDay).length < 3 && $('sheet').hidden) setTimeout(() => { if ($('sheet').hidden && !P().toured) openTour(0); }, 900); try { inviteCountCache = await store.inviteCount(); } catch {} await checkBadges(true); await ensurePushSub(); if (pushNeedsFix && view === 'home') renderHome(); syncUpcoming(); syncChallengeScores(); checkUnread(); }, 300);
+    if (!P().toured && logs.filter(loggedDay).length < 3 && $('sheet').hidden) setTimeout(() => { if ($('sheet').hidden && !P().toured) openTour(0); }, 900); try { inviteCountCache = await store.inviteCount(); } catch {} await checkBadges(true); gpSync(); await ensurePushSub(); if (pushNeedsFix && view === 'home') renderHome(); syncUpcoming(); syncChallengeScores(); checkUnread(); }, 300);
 }
 $('prev').onclick = () => go(addDays(curDate, -1)); $('next').onclick = () => go(addDays(curDate, 1));
 $('date').onchange = e => { if (e.target.value) go(e.target.value); };
