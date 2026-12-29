@@ -688,6 +688,7 @@ button.badge2{font:inherit;color:inherit;text-align:center;cursor:pointer;border
 .byweek{margin:6px 0 0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:var(--muted)}
 .byweek li.now{color:var(--ink);background:var(--acc-soft);border-radius:8px;padding:4px 6px}
 .fuelcard .rings{margin:4px 0}
+.csport{margin:-4px 0 14px}.csport select{width:100%;padding:12px 14px;border-radius:14px;background:var(--s2);border:1px solid var(--line);font-weight:600}
 .clabel{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:2px 0 8px}
 .ctypes{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px;margin-bottom:14px}
 .ctype{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px 7px;border-radius:12px;background:var(--s2);border:1px solid var(--line);color:var(--ink);font:600 11.5px/1.1 var(--body);min-width:0}
@@ -1372,9 +1373,20 @@ function tplBaseOld(date) {
   return d;
 }
 const blankCardio = () => ({type:'', minutes:'', distance:'', avgHr:'', maxHr:'', effort:''});
-const CTYPES = [['run','🏃','Run'],['walk','🚶','Walk'],['bike','🚴','Cycle'],['row','🚣','Row'],['elliptical','⭕','Elliptical'],['swim','🏊','Swim'],['hike','🥾','Hike'],['stairs','🪜','Stairs'],['hiit','⚡','HIIT'],['other','➕','Other']];
+const CTYPES = [['run','🏃','Run'],['walk','🚶','Walk'],['bike','🚴','Cycle'],['row','🚣','Row'],['elliptical','⭕','Elliptical'],['swim','🏊','Swim'],['hike','🥾','Hike'],['stairs','🪜','Stairs'],['hiit','⚡','HIIT'],['sport','🎾','Sport'],['other','➕','Other']];
 const CTYPE = Object.fromEntries(CTYPES.map(([k, i, n]) => [k, {icon:i, name:n}]));
-const ctName = c => c && CTYPE[c.type] ? CTYPE[c.type].name : '';
+/* Sports, logged like cardio (minutes, heart rate, effort). [key, icon, name, group] */
+const SPORTS = [
+  ['tennis','🎾','Tennis','Racquet'],['pickleball','🏓','Pickleball','Racquet'],['padel','🎾','Padel','Racquet'],['badminton','🏸','Badminton','Racquet'],['tabletennis','🏓','Table tennis','Racquet'],['squash','🎾','Squash','Racquet'],['racquetball','🎾','Racquetball','Racquet'],
+  ['basketball','🏀','Basketball','Team'],['soccer','⚽','Soccer','Team'],['volleyball','🏐','Volleyball','Team'],['beachvolley','🏐','Beach volleyball','Team'],['baseball','⚾','Baseball','Team'],['softball','🥎','Softball','Team'],['football','🏈','Football','Team'],['flagfootball','🏈','Flag football','Team'],['rugby','🏉','Rugby','Team'],['lacrosse','🥍','Lacrosse','Team'],['fieldhockey','🏑','Field hockey','Team'],['icehockey','🏒','Ice hockey','Team'],['ultimate','🥏','Ultimate frisbee','Team'],['cricket','🏏','Cricket','Team'],['waterpolo','🤽','Water polo','Team'],
+  ['golf','⛳','Golf','Outdoor'],['discgolf','🥏','Disc golf','Outdoor'],['climbing','🧗','Climbing','Outdoor'],['bouldering','🧗','Bouldering','Outdoor'],['skating','⛸️','Ice skating','Outdoor'],['skateboarding','🛹','Skateboarding','Outdoor'],['inline','🛼','Inline skating','Outdoor'],['horse','🏇','Horseback riding','Outdoor'],['trackfield','🏃','Track & field','Outdoor'],
+  ['skiing','⛷️','Skiing','Snow & water'],['snowboarding','🏂','Snowboarding','Snow & water'],['xcski','⛷️','Cross-country skiing','Snow & water'],['surfing','🏄','Surfing','Snow & water'],['paddleboard','🏄','Paddleboarding','Snow & water'],['kayaking','🛶','Kayaking','Snow & water'],['sailing','⛵','Sailing','Snow & water'],
+  ['boxing','🥊','Boxing','Combat'],['kickboxing','🥊','Kickboxing','Combat'],['martialarts','🥋','Martial arts','Combat'],['bjj','🥋','Jiu-jitsu','Combat'],['wrestling','🤼','Wrestling','Combat'],['fencing','🤺','Fencing','Combat'],
+  ['dance','💃','Dance','Studio'],['yoga','🧘','Yoga','Studio'],['pilates','🧘','Pilates','Studio'],['barre','🩰','Barre','Studio'],['gymnastics','🤸','Gymnastics','Studio'],['jumprope','🪢','Jump rope','Studio'],
+  ['bowling','🎳','Bowling','Other'],['spikeball','🟡','Spikeball','Other'],['othersport','🏅','Other sport','Other']];
+const SPORT = Object.fromEntries(SPORTS.map(([k, i, n, g]) => [k, {icon:i, name:n, group:g}]));
+const ctName = c => c && c.type === 'sport' ? (SPORT[c.sport] || {}).name || 'Sport' : c && CTYPE[c.type] ? CTYPE[c.type].name : '';
+const ctIcon = c => c && c.type === 'sport' ? (SPORT[c.sport] || {}).icon || '🏅' : c && CTYPE[c.type] ? CTYPE[c.type].icon : '🏃';
 const onFoot = c => !c || !c.type || ['run','walk','hike'].includes(c.type);
 function guessCType(st) {
   const t = ((st.label || '') + ' ' + (st.aim || '')).toLowerCase();
@@ -1705,7 +1717,7 @@ function render() {
   if (state.kind === 'rest' && !state.exercises.length && !state.routine) main.append(h('div', {class:'card'}, h('p', {class:'empty', text:'Rest day. Recovery is where you grow. Log anything extra you did below.'})));
   main.append(h('button', {class:'add', text:'+ Add exercise', on:{click:() => openExPicker({title:'Add exercise', blank:true, onPick:n => { closeSheet(true); addExercise(n); }})}}));
   if (state.kind === 'cardio' || state.showCardio || Object.values(state.cardio).some(v => v !== '')) main.append(cardioCard());
-  else main.append(h('button', {class:'add', text:'+ Add cardio', on:{click:() => { state.showCardio = true; render(); }}}));
+  else main.append(h('button', {class:'add', text:'+ Add cardio', on:{click:() => { state.showCardio = true; render(); }}}), h('button', {class:'add', text:'+ Add a sport (tennis, golf, pickleball…)', on:{click:() => { state.showCardio = true; state.cardio.type = 'sport'; render(); }}}));
   const notes = h('textarea', {id:'notes', placeholder:'Energy, sleep, anything worth noting', on:{input:e => { state.notes = e.target.value; touch(); }}}); notes.value = state.notes || '';
   main.append(h('div', {class:'card'}, h('div', {class:'field'}, h('label', {for:'notes', text:'Session notes'}), notes)));
   if (logs.some(l => l.date === state.date)) main.append(h('button', {class:'link warn', text:'Delete this day\'s log', on:{click:async ev => {
@@ -1824,12 +1836,19 @@ function cardioCard() {
   const upd = () => { const z = zoneOf(state.cardio.avgHr, info); pace.textContent = [paceText(state.cardio), z ? 'Avg HR in Zone ' + z + ' · ' + ZNAME[z - 1].toLowerCase() : z === 0 ? 'Avg HR below Zone 1' : ''].filter(Boolean).join(' · '); };
   const f = (key, label, mode, ph) => { const inp = h('input', {class:'num', id:'c-' + key, inputmode:mode, placeholder:ph, on:{input:e => { state.cardio[key] = e.target.value; upd(); touch(); }}}); inp.value = state.cardio[key] ?? '';
     return h('div', {class:'field'}, h('label', {for:'c-' + key, text:label}), inp); };
-  const types = h('div', {class:'ctypes', role:'group', 'aria-label':'Type of cardio'}, ...CTYPES.map(([k, ic, nm]) => h('button', {type:'button', class:'ctype', 'aria-pressed':String(state.cardio.type === k), on:{click:() => {
+  const isSport = () => state.cardio.type === 'sport';
+  const sportSel = h('select', {id:'c-sport', 'aria-label':'Which sport', on:{change:e => { state.cardio.sport = e.target.value; try { localStorage.setItem('ms_sport', e.target.value); } catch {} upd(); touch(); }}},
+    ...[...new Set(SPORTS.map(x => x[3]))].map(g => h('optgroup', {label:g}, ...SPORTS.filter(x => x[3] === g).map(([k, ic, nm]) => h('option', {value:k, text:ic + '  ' + nm})))));
+  const sportRow = h('div', {class:'field csport'}, h('label', {for:'c-sport', text:'Which sport?'}), sportSel);
+  const dist = f('distance','Distance (mi)','decimal','2.5');
+  const syncSport = () => { const sp = isSport(); if (sp && !SPORT[state.cardio.sport]) { let last = ''; try { last = localStorage.getItem('ms_sport') || ''; } catch {} state.cardio.sport = SPORT[last] ? last : 'tennis'; }
+    sportRow.hidden = !sp; dist.hidden = sp; if (sp) sportSel.value = state.cardio.sport; };
+  const types = h('div', {class:'ctypes', role:'group', 'aria-label':'Type of cardio or sport'}, ...CTYPES.map(([k, ic, nm]) => h('button', {type:'button', class:'ctype', 'aria-pressed':String(state.cardio.type === k), on:{click:() => {
     state.cardio.type = k; try { localStorage.setItem('ms_ctype', k); } catch {}
-    types.querySelectorAll('.ctype').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === k))); upd(); touch(); }}, 'data-k':k}, h('i', {text:ic}), h('span', {text:nm}))));
-  upd();
-  return h('div', {class:'card'}, h('h3', {text:'Cardio'}), state.kind === 'cardio' || info ? hrTargetEl(state) : null, h('label', {class:'clabel', text:'What did you do?'}), types,
-    h('div', {class:'cgrid'}, f('minutes','Minutes','decimal','35'), f('distance','Distance (mi)','decimal','2.5'), f('avgHr','Avg HR','numeric','145'), f('maxHr','Max HR','numeric','170'), f('effort','Effort (1–10)','decimal','7')), pace);
+    types.querySelectorAll('.ctype').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === k))); syncSport(); upd(); touch(); }}, 'data-k':k}, h('i', {text:ic}), h('span', {text:nm}))));
+  syncSport(); upd();
+  return h('div', {class:'card'}, h('h3', {text:'Cardio & sports'}), state.kind === 'cardio' || info ? hrTargetEl(state) : null, h('label', {class:'clabel', text:'What did you do?'}), types, sportRow,
+    h('div', {class:'cgrid'}, f('minutes','Minutes','decimal','35'), dist, f('avgHr','Avg HR','numeric','145'), f('maxHr','Max HR','numeric','170'), f('effort','Effort (1–10)','decimal','7')), pace);
 }
 function computeStats(w) {
   const sets = (w.exercises || []).reduce((a, e) => a + (e.sets || []).filter(hasR).length, 0);
@@ -3118,7 +3137,7 @@ function openFeedback(kind = 'idea') {
       try { await store.sendFeedback(k, t, {view, version:APP_VERSION, ua:navigator.userAgent.slice(0, 160), standalone:!!(window.matchMedia && matchMedia('(display-mode: standalone)').matches), w:innerWidth}); closeSheet(true); toast('Thanks. Feedback sent.', true); }
       catch (err) { msg.className = 'msg err'; msg.textContent = /relation|does not exist/i.test(err.message) ? 'Feedback isn’t set up yet. Please try again later.' : err.message; b.disabled = false; b.textContent = 'Send'; } }}}), msg);
 }
-const APP_VERSION = 'v71';
+const APP_VERSION = 'v72';
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 let _lastTouch = 0; document.addEventListener('touchend', e => { const n = Date.now(); if (n - _lastTouch < 300 && !e.target.closest('input,textarea,select')) e.preventDefault(); _lastTouch = n; }, {passive:false});
 const PRIVACY_SECTIONS = [
@@ -4704,7 +4723,7 @@ function renderHome() {
     const last = logs.find(l => loggedDay(l) && l.date <= t);
     v.append(h('div', {class:'card tight'}, h('div', {class:'row between'}, h('h3', {text:'Progress'}), h('button', {class:'link', text:'See all ›', on:{click:() => setView('prog')}})),
       h('div', {class:'tiles'}, tile(monthN, 'Workouts this month'), tile(vThis ? kfmt(vThis) : '0', U() + ' this week'), tile(prs30, 'PRs, 30 days')),
-      last ? h('button', {class:'qrow', on:{click:() => { setView('today'); go(last.date); }}}, h('span', {class:'qic', text:last.kind === 'cardio' ? '🏃' : '✅'}), h('span', {class:'grow'}, h('b', {text:'Last: ' + (last.label || 'Workout')}), h('span', {class:'small', text:relD(last.date) + (last.kind === 'cardio' && last.cardio ? [ctName(last.cardio), last.cardio.minutes ? last.cardio.minutes + ' min' : ''].filter(Boolean).map(x => ' · ' + x).join('') : (() => { const st = last.stats || computeStats(last); return (st.sets ? ' · ' + st.sets + ' sets' : '') + (st.minutes ? ' · ' + st.minutes + ' min' : ''); })())})), h('span', {class:'qchev', text:'›'})) : null));
+      last ? h('button', {class:'qrow', on:{click:() => { setView('today'); go(last.date); }}}, h('span', {class:'qic', text:last.kind === 'cardio' ? ctIcon(last.cardio) : '✅'}), h('span', {class:'grow'}, h('b', {text:'Last: ' + (last.label || 'Workout')}), h('span', {class:'small', text:relD(last.date) + (last.kind === 'cardio' && last.cardio ? [ctName(last.cardio), last.cardio.minutes ? last.cardio.minutes + ' min' : ''].filter(Boolean).map(x => ' · ' + x).join('') : (() => { const st = last.stats || computeStats(last); return (st.sets ? ' · ' + st.sets + ' sets' : '') + (st.minutes ? ' · ' + st.minutes + ' min' : ''); })())})), h('span', {class:'qchev', text:'›'})) : null));
   }
   // 7. friends
   if (socialReady && HV.friends !== false) { const fa = h('div', {class:'card tight'}, h('div', {class:'row between'}, h('h3', {text:'Friends'}), h('button', {class:'link', text:'Open feed', on:{click:() => setView('feed')}})), h('p', {class:'small', text:'Loading…'})); v.append(fa);
@@ -5190,7 +5209,7 @@ function lifetime() {
     const st = l.stats || computeStats(l), d = parseD(l.date), dow = d.getDay(), md = l.date.slice(5);
     c.vol += st.volume || 0; c.maxSessVol = Math.max(c.maxSessVol, st.volume || 0);
     const cm = nz(l.cardio && l.cardio.minutes), cd = nz(l.cardio && l.cardio.distance);
-    const isCardio = l.kind === 'cardio' || cm > 0 || cd > 0; if (isCardio) { c.cardio++; c.cardioMin += cm; c.dist += cd; if (onFoot(l.cardio)) c.maxDist = Math.max(c.maxDist, cd); c.maxCardioMin = Math.max(c.maxCardioMin, cm); const ty = l.cardio && l.cardio.type; if (ty) { (c.ctypes = c.ctypes || new Set()).add(ty); if (ty === 'bike') { c.rides = (c.rides || 0) + 1; c.maxRide = Math.max(c.maxRide || 0, cd); } } }
+    const isCardio = l.kind === 'cardio' || cm > 0 || cd > 0; if (isCardio) { c.cardio++; c.cardioMin += cm; c.dist += cd; if (onFoot(l.cardio)) c.maxDist = Math.max(c.maxDist, cd); c.maxCardioMin = Math.max(c.maxCardioMin, cm); const ty = l.cardio && (l.cardio.type === 'sport' ? 'sport:' + (l.cardio.sport || '') : l.cardio.type); if (ty) { (c.ctypes = c.ctypes || new Set()).add(ty); if (ty === 'bike') { c.rides = (c.rides || 0) + 1; c.maxRide = Math.max(c.maxRide || 0, cd); } } }
     let lifted = false;
     for (const e of (l.exercises || [])) { const done_ = (e.sets || []).filter(hasR); if (!done_.length) continue; lifted = true; const nm = keyOf(e.name); exSet.add(nm);
       c.sets += done_.length; c.reps += done_.reduce((a, s) => a + nz(s.r), 0);
