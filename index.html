@@ -800,6 +800,10 @@ button.crewcard{display:flex;flex-direction:column;gap:8px;text-align:left;font:
 .fold.shut>*:not([data-keep]):not(.foldh){display:none}.fold.shut{padding-bottom:14px}
 .toast.undo{display:flex;gap:12px;align-items:center;justify-content:space-between}
 .perday{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pdrow{display:flex;align-items:center;gap:8px}.pdrow span{width:34px;font-weight:700;font-size:13px}.pdrow input{flex:1;min-width:0}
+.gpchip{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:999px;border:1px solid var(--line2);background:var(--s1);color:var(--ink);font:inherit;min-height:0;text-align:left;flex:none;max-width:52vw}
+.gpdial{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--tier) var(--pct),color-mix(in srgb,var(--tier) 18%,var(--s2)) 0)}
+.gpdial>span{width:32px;height:32px;border-radius:50%;background:var(--s1);display:grid;place-items:center;font-size:18px}
+.gpct{display:flex;flex-direction:column;line-height:1.15;min-width:0}.gpct b{font-size:14px;white-space:nowrap}.gpct span{font-size:11.5px;color:var(--muted);white-space:nowrap}
 .gpcard{display:flex;flex-direction:column;gap:8px;text-align:left;width:100%;font:inherit;color:var(--ink);border-left:4px solid var(--tier)}
 .gptier{font-size:26px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--tier) 20%,var(--s2));flex:none}.gptier.big{width:60px;height:60px;font-size:34px}.gptier.huge{width:96px;height:96px;font-size:56px;margin:0 auto}
 .gphead{display:flex;gap:14px;align-items:center}.gpladder{display:grid;gap:8px}.gptrow{padding:10px 12px;border-radius:14px;background:var(--s2);border:1px solid var(--line);display:grid;gap:6px;border-left:4px solid var(--tier)}.gptrow.cur{box-shadow:0 0 0 1.5px var(--tier)}.gptrow:not(.cur):not(.done){opacity:.75}
@@ -912,6 +916,7 @@ h3{font-size:17px}
 
 .hbtn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line2);background:var(--s1);color:var(--ink);display:grid;place-items:center;position:relative;min-height:0}
 .hbtn svg{width:21px;height:21px}
+.link.feedbtn.dotb::after{content:"";position:absolute;top:2px;right:-8px;width:8px;height:8px;border-radius:50%;background:var(--ember)}
 .hbtn.dotb::after{content:"";position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;background:var(--ember);box-shadow:0 0 0 2px var(--s1)}
 .backlink{font-size:14px;margin-bottom:4px;padding:0;min-height:0}
 .gritctl{display:flex;flex-direction:column;gap:8px}.gritbody{display:flex;flex-direction:column;gap:10px}
@@ -3211,7 +3216,7 @@ function openFeedback(kind = 'idea') {
       try { await store.sendFeedback(k, t, {view, version:APP_VERSION, ua:navigator.userAgent.slice(0, 160), standalone:!!(window.matchMedia && matchMedia('(display-mode: standalone)').matches), w:innerWidth}); closeSheet(true); toast('Thanks. Feedback sent.', true); }
       catch (err) { msg.className = 'msg err'; msg.textContent = /relation|does not exist/i.test(err.message) ? 'Feedback isn’t set up yet. Please try again later.' : err.message; b.disabled = false; b.textContent = 'Send'; } }}}), msg);
 }
-const APP_VERSION = 'v75';
+const APP_VERSION = 'v76';
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 let _lastTouch = 0; document.addEventListener('touchend', e => { const n = Date.now(); if (n - _lastTouch < 300 && !e.target.closest('input,textarea,select')) e.preventDefault(); _lastTouch = n; }, {passive:false});
 const PRIVACY_SECTIONS = [
@@ -3384,7 +3389,7 @@ function feedbackAdmin(box) {
 async function renderMe() {
   const v = $('v-me'); const nm = profile.display_name || user.name || '';
   const avBtn = h('button', {class:'avbtn', 'aria-label':'Change avatar', on:{click:() => { const s = v.querySelector('.setsec[data-k=avatar]'); if (s) { s.open = true; s.scrollIntoView({behavior:'smooth', block:'start'}); } }}}, avatarEl(meAsPerson(), 'xl'));
-  v.replaceChildren(h('div', {class:'vtop'}, h('div', {class:'row'}, avBtn, h('div', {}, h('h1', {style:'font-size:30px', text:nm || 'Your profile'}), h('div', {class:'sub', text:profile.username ? '@' + profile.username : user.email})))));
+  v.replaceChildren(h('div', {class:'vtop'}, h('div', {class:'row'}, avBtn, h('div', {}, h('h1', {style:'font-size:30px', text:nm || 'Your profile'}), h('div', {class:'sub', text:profile.username ? '@' + profile.username : user.email}))), socialReady ? feedButton() : null));
   const counts = h('div', {class:'tiles'}, tile(logs.filter(loggedDay).length, 'Workouts'), tile('…', 'Following'), tile('…', 'Followers')); v.append(counts);
   if (socialReady) store.followCounts().then(c => { counts.children[1].firstChild.textContent = c.following; counts.children[2].firstChild.textContent = c.followers; }).catch(() => {});
   const profileCard = () => {
@@ -4810,10 +4815,10 @@ function nextWorkout() {
 function weekVolume(ws) { let v = 0; for (const l of logs) if (l.date >= ws && l.date <= addDays(ws, 6)) v += (l.stats && l.stats.volume) || computeStats(l).volume; return v; }
 function greeting() { const hr = new Date().getHours(); return hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening'; }
 function renderHome() {
-  const v = $('v-home'); const fn = firstName();
+  const v = $('v-home'); const fn = firstName(), HVtop = P().hv || {};
   document.title = brandName();
-  v.replaceChildren(h('div', {class:'vtop'}, h('div', {}, h('div', {class:'millhead'}, graelMark(36), h('div', {class:'eyebrow', text:parseD(todayStr()).toLocaleDateString(undefined, {weekday:'long', month:'short', day:'numeric'})})), P().motto ? h('p', {class:'motto', text:'“' + P().motto + '”'}) : null),
-    h('div', {class:'row', style:'gap:8px'}, socialReady ? feedButton() : null, modeToggle())), h('h1', {class:'brand hello', text:greeting() + (fn ? ', ' + fn : '')}));
+  v.replaceChildren(h('div', {class:'vtop'}, h('div', {}, h('div', {class:'millhead'}, graelMark(36), h('div', {class:'eyebrow', text:parseD(todayStr()).toLocaleDateString(undefined, {weekday:HVtop.grit !== false ? 'short' : 'long', month:'short', day:'numeric'})})), P().motto ? h('p', {class:'motto', text:'“' + P().motto + '”'}) : null),
+    HVtop.grit !== false ? gpChip() : null), h('h1', {class:'brand hello', text:greeting() + (fn ? ', ' + fn : '')}));
   drawNavAv();
   // next workout hero
   const nw = nextWorkout(), prog = profile.program || {}, wk = progWeek(prog), ph = phaseOf(prog, wk);
@@ -4831,7 +4836,6 @@ function renderHome() {
   const HV = P().hv, easy = !!P().easy, ws = weekStart(todayStr()), t = todayStr();
   v.append(glanceCard(HV));
   if (HV.monthly !== false) { const mc = monthlyCard(); if (mc) v.append(mc); }
-  if (HV.grit !== false) { const gc2 = gritPointsCard(); if (gc2) v.append(gc2); }
   // 1. things that need you (one compact list)
   const td = todoCard(easy); if (td) v.append(td);
   const gc = gritCard({graphic:true}); if (gc) v.append(gc);
@@ -4867,7 +4871,7 @@ function renderHome() {
       last ? h('button', {class:'qrow', on:{click:() => { setView('today'); go(last.date); }}}, h('span', {class:'qic', text:last.kind === 'cardio' ? ctIcon(last.cardio) : '✅'}), h('span', {class:'grow'}, h('b', {text:'Last: ' + (last.label || 'Workout')}), h('span', {class:'small', text:relD(last.date) + (last.kind === 'cardio' && last.cardio ? [ctName(last.cardio), last.cardio.minutes ? last.cardio.minutes + ' min' : ''].filter(Boolean).map(x => ' · ' + x).join('') : (() => { const st = last.stats || computeStats(last); return (st.sets ? ' · ' + st.sets + ' sets' : '') + (st.minutes ? ' · ' + st.minutes + ' min' : ''); })())})), h('span', {class:'qchev', text:'›'})) : null));
   }
   // 7. friends
-  if (socialReady && HV.friends !== false) { const fa = h('div', {class:'card tight'}, h('div', {class:'row between'}, h('h3', {text:'Friends'}), h('button', {class:'link', text:'Open feed', on:{click:() => setView('feed')}})), h('p', {class:'small', text:'Loading…'})); v.append(fa);
+  if (socialReady && HV.friends !== false) { const fa = h('div', {class:'card tight'}, h('div', {class:'row between'}, h('h3', {text:'Friends'}), h('button', {class:'link feedbtn' + (window.__feedUnread ? ' dotb' : ''), style:'position:relative', text:'Open feed', on:{click:() => setView('feed')}})), h('p', {class:'small', text:'Loading…'})); v.append(fa);
     (async () => { try { following = await store.getFollowing(); if (!following.length) { fa.lastChild.textContent = 'Follow friends to see their workouts here.'; return; }
       const [rows, profs] = await Promise.all([store.getFeed(following), store.getProfiles(following)]); const since = addDays(todayStr(), -14); const items = rows.filter(r => loggedDay(r.data) && r.date >= since).slice(0, 3);
       fa.lastChild.remove(); if (!items.length) fa.append(h('p', {class:'small', text:'No friend workouts in the last two weeks.'}));
@@ -6344,6 +6348,13 @@ async function gpSync() {
 }
 function gpBar(g) { const span = g.next ? g.next - g.prev : 1, f = g.next ? (g.total - g.prev) / span : 1; return h('div', {class:'gbar', style:'height:8px'}, h('i', {style:`width:${Math.max(2, Math.min(100, Math.round(f * 100)))}%;background:${GP_TIERS[g.tier][3]}`})); }
 function gpNextUnlock(lvl) { const k = Object.keys(GP_UNLOCKS).map(Number).find(x => x > lvl); return k ? {lvl:k, items:GP_UNLOCKS[k]} : null; }
+function gpChip() {
+  let g; try { g = gritPoints(); } catch { return null; }
+  const T = GP_TIERS[g.tier], f = g.next ? (g.total - g.prev) / (g.next - g.prev) : 1, pct = Math.max(3, Math.min(100, Math.round(f * 100)));
+  return h('button', {class:'gpchip', style:`--tier:${T[3]};--pct:${pct}%`, 'aria-label':`Grit Points: ${g.name}, ${g.total} points. ${g.next ? (g.next - g.total) + ' to next level' : 'Top level'}`, on:{click:() => openGritPoints()}},
+    h('span', {class:'gpdial'}, h('span', {text:T[2]})),
+    h('span', {class:'gpct'}, h('b', {text:g.name}), h('span', {text:g.total.toLocaleString() + ' pts' + (g.last7 ? ' · +' + g.last7 : '')})));
+}
 function gritPointsCard() {
   let g; try { g = gritPoints(); } catch { return null; }
   const T = GP_TIERS[g.tier], nu = gpNextUnlock(g.lvl);
@@ -7157,7 +7168,7 @@ function gritCard(opts) {
 /* ====== v45: Grit notifications, Fuel tab (Log · Meals · Learn), AI meal planning, health reading ====== */
 const PEOPLE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.8-3.2 3.2-5 6-5s5.2 1.8 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 13.6c2.3.1 4 1.6 4.5 4.4"/></svg>';
 function feedButton() { const b = h('button', {class:'hbtn feedbtn', 'aria-label':'Friends', title:'Friends', on:{click:() => setView('feed')}}); b.innerHTML = PEOPLE_SVG; if (window.__feedUnread) b.classList.add('dotb'); return b; }
-function setFeedDot(on) { window.__feedUnread = !!on; document.querySelectorAll('.feedbtn').forEach(b => b.classList.toggle('dotb', !!on)); }
+function setFeedDot(on) { window.__feedUnread = !!on; document.querySelectorAll('.feedbtn,.navme').forEach(b => b.classList.toggle('dotb', !!on)); }
 
 /* ---- Grit: schedule for any date, settings control, notification preview ---- */
 function gritFor(date, n) {
