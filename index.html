@@ -800,6 +800,29 @@ button.crewcard{display:flex;flex-direction:column;gap:8px;text-align:left;font:
 .fold.shut>*:not([data-keep]):not(.foldh){display:none}.fold.shut{padding-bottom:14px}
 .toast.undo{display:flex;gap:12px;align-items:center;justify-content:space-between}
 .perday{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pdrow{display:flex;align-items:center;gap:8px}.pdrow span{width:34px;font-weight:700;font-size:13px}.pdrow input{flex:1;min-width:0}
+.gp2hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:4px 0 2px}
+.gp2hero h1{font-size:32px;margin:0}.gp2hero .gptier{background:color-mix(in srgb,var(--tier) 22%,var(--s2));box-shadow:0 0 0 3px color-mix(in srgb,var(--tier) 45%,transparent)}
+.gp2pts{font-size:14px;color:var(--muted);font-weight:600}
+.gp2bar{width:100%;margin-top:10px}.gp2bar .row{font-size:12px;color:var(--muted);margin-top:5px}
+.gp2hero p{margin:4px 0 0;font-size:14px}
+.gp2lead{margin:4px 0 0;font-size:14px;color:var(--muted);text-align:center}
+.gp2next{border-left:4px solid var(--tier);display:flex;flex-direction:column;gap:6px}
+.gp2perk{display:flex;gap:10px;align-items:baseline;font-size:14px}.gp2perk>span:first-child{width:20px;text-align:center;flex:none}
+.gp2climb{position:relative;display:flex;flex-direction:column;gap:2px;padding-left:4px}
+.gp2climb::before{content:"";position:absolute;left:11px;top:14px;bottom:14px;width:2px;background:var(--line2)}
+.gp2tier{position:relative;padding:8px 0 8px 26px;display:flex;flex-direction:column;gap:6px}
+.gp2tier.cur{background:color-mix(in srgb,var(--tier) 10%,transparent);border-radius:14px;padding-right:10px}
+.gp2row{display:flex;align-items:center;gap:8px}.gp2row b{flex:1}
+.gp2dot{position:absolute;left:1px;width:14px;height:14px;border-radius:50%;background:var(--s1);border:2px solid var(--line2)}
+.gp2tier.done .gp2dot,.gp2tier.cur .gp2dot{background:var(--tier);border-color:var(--tier)}
+.gp2tier.cur .gp2dot{box-shadow:0 0 0 4px color-mix(in srgb,var(--tier) 30%,transparent)}
+.gp2tag{font-size:12.5px;color:var(--muted)}.gp2tier.cur .gp2tag{color:var(--tier);font-weight:700}.gp2tier.done .gp2tag{color:var(--tier);font-weight:700}
+.gp2tier:not(.cur):not(.done) b{color:var(--muted)}
+.gp2perks summary{font-size:13px;color:var(--muted);cursor:pointer;list-style:none}.gp2perks summary::-webkit-details-marker{display:none}
+.gp2perks summary::after{content:" ›";display:inline-block;transition:transform .15s}.gp2perks[open] summary::after{transform:rotate(90deg)}
+.gp2perks[open]{display:flex;flex-direction:column;gap:6px}.gp2perks .qlist{margin-top:4px}
+.gp2sub{color:var(--muted)}
+.gp2earn{display:flex;flex-direction:column;gap:10px}.gp2earn .row>span{display:flex;flex-direction:column;min-width:0}.gp2earn .row>span b{font-size:14px}.gp2val{color:var(--acc);white-space:nowrap;padding-left:10px}
 .gpchip{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:999px;border:1px solid var(--line2);background:var(--s1);color:var(--ink);font:inherit;min-height:0;text-align:left;flex:none;max-width:52vw}
 .gpdial{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--tier) var(--pct),color-mix(in srgb,var(--tier) 18%,var(--s2)) 0)}
 .gpdial>span{width:32px;height:32px;border-radius:50%;background:var(--s1);display:grid;place-items:center;font-size:18px}
@@ -3216,7 +3239,7 @@ function openFeedback(kind = 'idea') {
       try { await store.sendFeedback(k, t, {view, version:APP_VERSION, ua:navigator.userAgent.slice(0, 160), standalone:!!(window.matchMedia && matchMedia('(display-mode: standalone)').matches), w:innerWidth}); closeSheet(true); toast('Thanks. Feedback sent.', true); }
       catch (err) { msg.className = 'msg err'; msg.textContent = /relation|does not exist/i.test(err.message) ? 'Feedback isn’t set up yet. Please try again later.' : err.message; b.disabled = false; b.textContent = 'Send'; } }}}), msg);
 }
-const APP_VERSION = 'v76';
+const APP_VERSION = 'v77';
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 let _lastTouch = 0; document.addEventListener('touchend', e => { const n = Date.now(); if (n - _lastTouch < 300 && !e.target.closest('input,textarea,select')) e.preventDefault(); _lastTouch = n; }, {passive:false});
 const PRIVACY_SECTIONS = [
@@ -6366,24 +6389,43 @@ function gritPointsCard() {
 }
 function openGritPoints() {
   const g = gritPoints(), T = GP_TIERS[g.tier], panel = $('sheetIn'); $('sheet').hidden = false; $('sheet').classList.add('tall');
-  const ladder = h('div', {class:'gpladder'}, ...GP_TIERS.map(([k, n, ic, col], ti) => h('div', {class:'gptrow' + (ti === g.tier ? ' cur' : ti < g.tier ? ' done' : ''), style:`--tier:${col}`},
-    h('div', {class:'row between'}, h('b', {text:ic + ' ' + n}), h('span', {class:'small', text:GP_LV[ti * 5].toLocaleString() + '+ pts'})),
-    h('div', {class:'gpranks'}, ...ROMAN.map((r, ri) => { const L = ti * 5 + ri + 1; return h('span', {class:'gprank' + (L < g.lvl ? ' got' : L === g.lvl ? ' now' : ''), title:gpName(L) + ': ' + GP_LV[L - 1].toLocaleString() + ' pts', text:r}); })),
-    GP_UNLOCKS[ti * 5 + 1] ? h('span', {class:'small', text:(ti <= g.tier ? 'Unlocked: ' : 'Unlocks: ') + GP_UNLOCKS[ti * 5 + 1].map(x => x.replace(/^\S+\s/, '')).join(' · ')}) : h('span', {class:'small', text:'Where everyone starts.'}))));
-  const earn = [['Active day (logged sets, or 10+ min of cardio, a sport or mobility)', '10'], ['Did the workout your program planned that day', '+5'], ['New PR (up to 3 a day)', '5 each'], ['Mobility session', '3'], ['First time trying a new kind of activity', '10'], ['Streak week secured', '+20'], ['Monthly challenge finished', '+50']];
-  const trials = GP_TRIALS.map((t, i) => h('div', {class:'qrow gptrial' + (g.trialDone[i] && t.tier <= g.tier ? ' won' : t.tier > g.tier ? ' locked' : '')}, h('span', {class:'qic', text:t.tier > g.tier ? '🔒' : g.trialDone[i] ? t.ic : '🎯'}), h('span', {class:'grow'}, h('b', {text:GP_TIERS[t.tier][1] + ' trial: ' + t.name}), h('span', {class:'small', text:t.tier > g.tier ? 'Opens at ' + GP_TIERS[t.tier][1] + ' I' : t.desc})), h('span', {class:'small', text:t.tier > g.tier ? '' : g.trialDone[i] ? 'Medal earned' : 'Open'})));
-  const yrs = Object.entries(g.years).sort();
-  panel.replaceChildren(h('div', {class:'grab'}),
-    h('div', {class:'gphead', style:`--tier:${T[3]}`}, h('span', {class:'gptier big', text:T[2]}), h('div', {}, h('div', {class:'eyebrow', text:'Grit Points · level ' + g.lvl + ' of 30'}), h('h1', {style:'font-size:30px;margin:0', text:g.name}), h('p', {class:'small', style:'margin:0', text:g.total.toLocaleString() + ' points' + (g.next ? ' · ' + (g.next - g.total).toLocaleString() + ' to ' + gpName(g.lvl + 1) : '')}))),
-    gpBar(g),
-    h('p', {class:'small', text:'Fitness is a lifetime climb. Early levels come fast; the top of the ladder takes years of showing up. You never lose a level.'}),
-    h('div', {class:'tiles'}, tile(g.activeDays, 'Active days'), tile(g.weeksHit, 'Goal weeks'), tile(g.rings.length, 'Year rings')),
-    h('h3', {text:'The ladder'}), ladder,
-    h('h3', {text:'🌳 Year rings'}), h('p', {class:'small', style:'margin:0', text:'Every calendar year with 100+ active days earns a ring. Points show how far you’ve climbed; rings show how many years you’ve kept at it.'}),
-    h('div', {class:'gprings'}, ...(yrs.length ? yrs.map(([y, n]) => h('div', {class:'gpring' + (n >= 100 ? ' got' : '')}, h('b', {text:n >= 100 ? '🌳' : '🌱'}), h('span', {class:'small', text:y + ' · ' + n + '/100'}))) : [h('span', {class:'small', text:'Your first ring is 100 active days away.'})])),
-    h('h3', {text:'🎯 Tier trials'}), h('p', {class:'small', style:'margin:0', text:'One tougher challenge per tier, each with its own medal.'}), h('div', {class:'qlist'}, ...trials),
-    h('h3', {text:'How to earn'}), h('div', {class:'gpearn'}, ...earn.map(([a, b]) => h('div', {class:'row between'}, h('span', {class:'small', text:a}), h('b', {text:b})))),
-    h('p', {class:'small', style:'color:var(--faint)', text:'A day counts once, however many workouts you log (max 40 a day before bonuses). Editing a workout more than 7 days later doesn’t earn points. Mind check-ins stay private and never count.'}),
+  const nu = gpNextUnlock(g.lvl), yr = todayStr().slice(0, 4), yrN = g.years[yr] || 0, strip = x => x.replace(/^\S+\s/, ''), icon = x => x.split(' ')[0];
+  const perk = x => h('div', {class:'gp2perk'}, h('span', {text:icon(x)}), h('span', {text:strip(x)}));
+  const hero = h('div', {class:'gp2hero', style:`--tier:${T[3]}`},
+    h('span', {class:'gptier big', text:T[2]}), h('div', {class:'eyebrow', text:'Grit Points · level ' + g.lvl + ' of 30'}), h('h1', {text:g.name}),
+    h('div', {class:'gp2pts', text:g.total.toLocaleString() + ' points'}),
+    h('div', {class:'gp2bar'}, gpBar(g), h('div', {class:'row between'}, h('span', {text:g.name}), h('span', {text:g.next ? gpName(g.lvl + 1) : 'Top'}))),
+    h('p', {text:g.next ? (g.next - g.total).toLocaleString() + ' points to ' + gpName(g.lvl + 1) + (g.last7 ? ', and you’ve earned ' + g.last7 + ' this week.' : '.') : 'You’ve reached the top of the ladder. Legendary.'}));
+  const intro = h('p', {class:'gp2lead', text:'Every day you show up moves you up. The first levels come quickly, the top takes years, and you never lose a level.'});
+  const next = nu ? h('div', {class:'card tight gp2next', style:`--tier:${GP_TIERS[gpTierOf(nu.lvl)][3]}`}, h('div', {class:'eyebrow', text:'Coming up at ' + gpName(nu.lvl)}), ...nu.items.map(perk)) : null;
+  const stats = h('div', {class:'tiles'}, tile(g.activeDays, 'Active days'), tile(g.weeksHit, 'Goal weeks'), tile(g.rings.length, g.rings.length === 1 ? 'Year ring' : 'Year rings'));
+  const climb = h('div', {class:'gp2climb'}, ...GP_TIERS.map(([k, n, ic, col], ti) => {
+    const cur = ti === g.tier, done = ti < g.tier, un = GP_UNLOCKS[ti * 5 + 1];
+    const head = h('div', {class:'gp2row'}, h('span', {class:'gp2dot'}), h('b', {text:ic + ' ' + n}),
+      h('span', {class:'gp2tag', text:cur ? 'You’re here' : done ? '✓' : GP_LV[ti * 5].toLocaleString() + ' pts'}));
+    const ranks = cur ? h('div', {class:'gpranks'}, ...ROMAN.map((r, ri) => { const L = ti * 5 + ri + 1; return h('span', {class:'gprank' + (L < g.lvl ? ' got' : L === g.lvl ? ' now' : ''), title:gpName(L) + ': ' + GP_LV[L - 1].toLocaleString() + ' pts', text:r}); })) : null;
+    const body = un ? h('details', {class:'gp2perks'}, h('summary', {text:(done || cur ? 'Unlocked ' : 'Unlocks ') + un.length + ' rewards'}), ...un.map(perk)) : h('div', {class:'small gp2sub', text:'Where everyone starts.'});
+    return h('div', {class:'gp2tier' + (cur ? ' cur' : done ? ' done' : ''), style:`--tier:${col}`}, head, ranks, body);
+  }));
+  const ringPct = Math.min(100, Math.round(yrN));
+  const pastRings = Object.entries(g.years).filter(([y, n]) => n >= 100 && y !== yr).sort();
+  const rings = h('div', {class:'card tight'}, h('div', {class:'row between'}, h('b', {text:'🌳 Your ' + yr + ' ring'}), h('span', {class:'small', text:Math.min(yrN, 100) + ' / 100 days'})),
+    h('div', {class:'gbar', style:'height:8px'}, h('i', {style:`width:${Math.max(2, ringPct)}%;background:#5d7a34`})),
+    h('p', {class:'small', style:'margin:0', text:yrN >= 100 ? 'Ring earned for ' + yr + '. Points show how far you’ve climbed; rings show how many years you’ve kept at it.' : 'Be active on 100 days this year to earn it. Points show how far you’ve climbed; rings show how many years you’ve kept at it.'}),
+    pastRings.length ? h('div', {class:'row', style:'gap:6px;flex-wrap:wrap'}, ...pastRings.map(([y]) => h('span', {class:'pill', text:'🌳 ' + y}))) : null);
+  const tState = (t, i) => t.tier > g.tier ? 'locked' : g.trialDone[i] ? 'won' : 'open';
+  const tRow = (t, i) => { const st = tState(t, i); return h('div', {class:'qrow gptrial ' + st}, h('span', {class:'qic', text:st === 'locked' ? '🔒' : st === 'won' ? t.ic : '🎯'}), h('span', {class:'grow'}, h('b', {text:t.name}), h('span', {class:'small', text:st === 'locked' ? 'Opens at ' + GP_TIERS[t.tier][1] : t.desc})), h('span', {class:'small', text:st === 'won' ? 'Medal earned' : st === 'open' ? 'In progress' : ''})); };
+  const openIdx = GP_TRIALS.map((t, i) => i).filter(i => tState(GP_TRIALS[i], i) === 'open'), nextLocked = GP_TRIALS.findIndex(t => t.tier > g.tier);
+  const trialFocus = openIdx.length ? openIdx : [nextLocked >= 0 ? nextLocked : GP_TRIALS.length - 1], won = GP_TRIALS.filter((t, i) => tState(t, i) === 'won').length;
+  const trials = h('div', {}, h('div', {class:'qlist'}, ...trialFocus.map(i => tRow(GP_TRIALS[i], i))),
+    h('details', {class:'gp2perks'}, h('summary', {text:'All six trials · ' + won + ' medal' + (won === 1 ? '' : 's') + ' earned'}), h('div', {class:'qlist'}, ...GP_TRIALS.map(tRow))));
+  const earn = [['Get active', 'Log sets, or 10+ minutes of cardio, a sport or mobility', '+10'], ['Follow your plan', 'Do the workout your program had for that day', '+5'], ['Set a PR', 'Up to 3 a day', '+5 each'], ['Stretch it out', 'Any mobility session', '+3'], ['Try something new', 'A kind of activity you haven’t logged before', '+10'], ['Hit your weekly goal', 'Every week your streak holds', '+20'], ['Finish the monthly challenge', '', '+50']];
+  panel.replaceChildren(h('div', {class:'grab'}), hero, intro, next, stats,
+    h('h3', {text:'Your climb'}), climb,
+    h('h3', {text:'Year rings'}), rings,
+    h('h3', {text:'Trials'}), h('p', {class:'small', style:'margin:0', text:'Each tier has one tougher challenge with its own medal.'}), trials,
+    h('h3', {text:'How points add up'}), h('div', {class:'card tight gp2earn'}, ...earn.map(([a, d, b]) => h('div', {class:'row between'}, h('span', {}, h('b', {text:a}), d ? h('span', {class:'small', text:d}) : null), h('b', {class:'gp2val', text:b})))),
+    h('p', {class:'small', style:'color:var(--faint)', text:'A day tops out at 40 points before bonuses, so steady beats a single big day. Edits made more than a week later don’t earn points, and Mind check-ins stay private and never count.'}),
     h('button', {class:'btn-acc', text:'📸 Share my level', on:{click:() => gpShare(g)}}),
     h('button', {class:'btn-line', text:'Close', on:{click:() => closeSheet(true)}}));
   panel.scrollTop = 0;
