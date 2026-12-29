@@ -781,6 +781,9 @@ button.crewcard{display:flex;flex-direction:column;gap:8px;text-align:left;font:
 .gritcard.graphic{gap:10px}.gposterbtn{padding:0;border:0;background:none;display:block;width:100%;border-radius:16px;overflow:hidden}.gritposter.home{width:100%;height:auto;display:block;aspect-ratio:1/1;border-radius:16px}
 .gvotes{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gvote{display:flex;align-items:center;justify-content:center;gap:6px;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--s2);color:var(--ink);font:inherit;font-weight:700}
 .gvote.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,var(--s2))}
+.ghead{display:flex;gap:12px;align-items:flex-start}.ghead>.grow{min-width:0}
+.gthumb{flex:none;width:104px;height:104px;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#F3ECE1;cursor:zoom-in}
+.gthumb .demovid,.gthumb .demo{width:100%;height:100%;max-width:none;border-radius:0;display:block;object-fit:cover}
 .liftgoal{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;padding:10px 12px;border-radius:14px;background:var(--s2);border:1px solid var(--line);color:var(--ink);font:inherit}
 .liftgoal b{font-size:14px}.liftgoal .small{line-height:1.3}.liftgoal .row .small{color:var(--acc-text,var(--acc));font-weight:800;font-size:18px;line-height:1}
 .lgbar{height:6px;border-radius:4px;background:var(--s3);overflow:hidden}.lgbar i{display:block;height:100%;border-radius:4px;background:var(--acc);transition:width .3s}
@@ -1896,14 +1899,16 @@ function renderGym() {
   const e = state.exercises[gym.i]; if (!e) { box.append(h('p', {class:'empty', text:'No exercises.'})); return; }
   const et = etypeOf(e), st = stepsOf(e); if (gym.k > st.length) gym.k = st.length;
   const step = st[gym.k], last = lastFor(e.name, state.date), grp = ssGroup(gym.i);
-  box.append(h('div', {}, h('div', {class:'row between'}, h('div', {class:'eyebrow', text:`Exercise ${gym.i + 1} of ${state.exercises.length}` + (e.ss ? ' · Superset ' + e.ss + ' (' + (grp.indexOf(gym.i) + 1) + '/' + grp.length + ')' : '')}),
+  const vsrc = exVideo(e.name), dkey = demoFor(e.name);
+  const thumb = vsrc || dkey ? h('button', {class:'gthumb', type:'button', 'aria-label':'How to do ' + e.name + ' (tap to enlarge)', on:{click:() => exDetail(e.name, {closeOnly:true})}}, vsrc ? demoVideo(vsrc, e.name, dkey ? demoEl(dkey, 104) : null) : demoEl(dkey, 104)) : null;
+  box.append(h('div', {class:'ghead'}, h('div', {class:'grow'}, h('div', {class:'row between'}, h('div', {class:'eyebrow', text:`Exercise ${gym.i + 1} of ${state.exercises.length}` + (e.ss ? ' · Superset ' + e.ss + ' (' + (grp.indexOf(gym.i) + 1) + '/' + grp.length + ')' : '')}),
       h('button', {class:'chipbtn', text:'⇄ Swap', on:{click:() => swapExercise(gym.i, true)}})),
     h('h1', {class:'gname', text:e.name}),
     h('p', {class:'small', style:'margin-top:6px', text:[e.auto && e.auto.why === 'up' ? '↑ Auto: ' + e.auto.w + ' ' + U() : e.auto && e.auto.why === 'start' && e.auto.w ? 'Start at ' + e.auto.w + ' ' + U() : e.target, e.aim].filter(Boolean).join(' · ')}),
-    e.auto && e.auto.why === 'start' && !e.sets.some(hasR) ? h('p', {class:'small', style:'margin-top:4px', text:e.auto.note}) : null));
+    e.auto && e.auto.why === 'start' && !e.sets.some(hasR) ? h('p', {class:'small', style:'margin-top:4px', text:e.auto.note}) : null), thumb));
   const note = stickyNote(e.name); if (note) box.append(h('p', {class:'note', text:'📝 ' + note}));
   { const gb = liftGoal(e); if (!gb.hidden) box.append(gb); }
-  const cue = cueFor(e.name), dc = demoFor(e.name) || exVideo(e.name); if (cue || dc) box.append(h('details', {class:'howto'}, h('summary', {text:'How to do it'}), dc ? demoCard(e.name) : null, cue ? h('p', {style:'margin:6px 0 0', text:cue}) : null, h('a', {class:'link', href:demoUrl(e.name), target:'_blank', rel:'noopener', text:'▶ Watch a video demo'})));
+  const cue = cueFor(e.name), dc = demoFor(e.name) || exVideo(e.name); if (cue || dc) box.append(h('details', {class:'howto'}, h('summary', {text:thumb ? 'Form tips' : 'How to do it'}), dc && !thumb ? demoCard(e.name) : null, cue ? h('p', {style:'margin:6px 0 0', text:cue}) : null, h('a', {class:'link', href:demoUrl(e.name), target:'_blank', rel:'noopener', text:'▶ Watch a video demo'})));
   box.append(h('div', {class:'gchips'}, ...st.map((x, k) => h('button', {class:'gchip' + (x.wu ? ' wu' : '') + (hasR(x.q) ? ' done' : '') + (k === gym.k ? ' on' : ''), text:x.wu ? 'W' + (x.j + 1) : (x.q.type || String(x.j + 1)), on:{click:() => { gym.k = k; renderGym(); }}}))));
   const rp = gymRestPanel(); if (rp) box.append(rp);
   if (!step) {
@@ -3113,7 +3118,7 @@ function openFeedback(kind = 'idea') {
       try { await store.sendFeedback(k, t, {view, version:APP_VERSION, ua:navigator.userAgent.slice(0, 160), standalone:!!(window.matchMedia && matchMedia('(display-mode: standalone)').matches), w:innerWidth}); closeSheet(true); toast('Thanks. Feedback sent.', true); }
       catch (err) { msg.className = 'msg err'; msg.textContent = /relation|does not exist/i.test(err.message) ? 'Feedback isn’t set up yet. Please try again later.' : err.message; b.disabled = false; b.textContent = 'Send'; } }}}), msg);
 }
-const APP_VERSION = 'v68';
+const APP_VERSION = 'v69';
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 let _lastTouch = 0; document.addEventListener('touchend', e => { const n = Date.now(); if (n - _lastTouch < 300 && !e.target.closest('input,textarea,select')) e.preventDefault(); _lastTouch = n; }, {passive:false});
 const PRIVACY_SECTIONS = [
