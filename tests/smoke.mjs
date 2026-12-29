@@ -20,6 +20,8 @@ for (const scheme of ['dark', 'light']) {
   // never talk to the real backend from a test
   await page.route(/supabase\.co/, r => r.abort());
   await page.goto(url); await page.waitForTimeout(500);
+  check(await page.locator('#landView').isVisible() && await page.locator('#landView video').count() === 1, 'homepage shows for first-time visitors');
+  await page.click('#landIn'); await page.waitForTimeout(200);
   check(await page.locator('#authView').isVisible(), 'sign-in screen shows');
 
   // sign up: short passwords are refused, 8+ works

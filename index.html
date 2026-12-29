@@ -775,7 +775,14 @@ button.crewcard{display:flex;flex-direction:column;gap:8px;text-align:left;font:
 .fbrow p{margin:0;white-space:pre-wrap}
 .fbrow.new{border-left:3px solid var(--acc);padding-left:8px}
 .authlinks{display:flex;justify-content:center;gap:16px;flex-wrap:wrap}
-#authView .authlinks{gap:6px 18px;margin-top:4px}#authView .authlinks .link{font-size:13px;color:var(--muted);font-weight:600}
+#authView .authlinks{gap:6px 18px;margin-top:4px}
+.land{max-width:560px}.landh{font-size:34px;line-height:1.08;margin:6px 0 0;letter-spacing:-.02em}.landsub{font-size:16px!important;line-height:1.45;margin:0}
+.landcta{display:grid;gap:10px}.landcta button,#landJoin2{padding:15px;font-size:16px}
+.landvid{border-radius:20px;overflow:hidden;background:#F3ECE1;aspect-ratio:1;max-width:360px;width:100%;align-self:center;border:1px solid var(--line)}.landvid video{width:100%;height:100%;object-fit:cover;display:block}
+.landgrid{display:grid;grid-template-columns:1fr;gap:10px}@media(min-width:520px){.landgrid{grid-template-columns:1fr 1fr}}
+.landf{display:flex;flex-direction:column;gap:4px;padding:14px;border-radius:16px;background:var(--s1);border:1px solid var(--line)}.landf b{font-size:15px}.landf span{font-size:14px;color:var(--muted);line-height:1.4}
+.landsteps ol{margin:6px 0 0;padding-left:20px;display:grid;gap:6px}.landsteps h3{margin:0}
+#landView .authlinks{gap:6px 18px}#landView .authlinks .link{font-size:13px;color:var(--muted);font-weight:600}#authView .authlinks .link{font-size:13px;color:var(--muted);font-weight:600}
 .supportline{text-align:center;margin:2px 8px 8px}
 .fstep{display:flex;flex-direction:column;gap:4px}.fstep span{font-size:14px}.urow2{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:4px 0;border-bottom:1px solid var(--line)}
 .dbars{display:flex;align-items:flex-end;gap:4px;height:60px}.dbars i{flex:1;background:var(--acc);border-radius:3px 3px 0 0;min-height:4px}
@@ -785,6 +792,14 @@ button.crewcard{display:flex;flex-direction:column;gap:8px;text-align:left;font:
 .ghead{display:flex;gap:12px;align-items:flex-start}.ghead>.grow{min-width:0}
 .gthumb{flex:none;width:104px;height:104px;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#F3ECE1;cursor:zoom-in}
 .gthumb .demovid,.gthumb .demo{width:100%;height:100%;max-width:none;border-radius:0;display:block;object-fit:cover}
+.monthly .medal{font-size:28px;line-height:1;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--ember,#E0873A) 18%,var(--s2));flex:none}
+.monthly .medal.soon{filter:grayscale(.6);opacity:.75;background:var(--s2)}.monthly.done{border-color:var(--ember,#E0873A)}
+.monthly .medals{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.monthly .medal.sm{font-size:16px;width:28px;height:28px}
+.avopt{position:relative}.avopt.locked{opacity:.45}.avopt .avlock{position:absolute;right:-2px;bottom:-2px;font-size:13px}
+.fold .foldh{cursor:pointer;user-select:none}.fold .foldh::after{content:'▾';margin-left:8px;font-size:.8em;color:var(--muted)}.fold.shut .foldh::after{content:'▸'}
+.fold.shut>*:not([data-keep]):not(.foldh){display:none}.fold.shut{padding-bottom:14px}
+.toast.undo{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.perday{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pdrow{display:flex;align-items:center;gap:8px}.pdrow span{width:34px;font-weight:700;font-size:13px}.pdrow input{flex:1;min-width:0}
 .liftgoal{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;padding:10px 12px;border-radius:14px;background:var(--s2);border:1px solid var(--line);color:var(--ink);font:inherit}
 .liftgoal b{font-size:14px}.liftgoal .small{line-height:1.3}.liftgoal .row .small{color:var(--acc-text,var(--acc));font-weight:800;font-size:18px;line-height:1}
 .lgbar{height:6px;border-radius:4px;background:var(--s3);overflow:hidden}.lgbar i{display:block;height:100%;border-radius:4px;background:var(--acc);transition:width .3s}
@@ -961,6 +976,26 @@ button,[role=button]{min-height:40px}
 <body>
 <div id="demo" class="demo" hidden>Demo mode: data stays on this device only.</div>
 
+<!-- Public homepage (first visit, signed out) -->
+<div id="landView" class="auth land" hidden>
+  <div class="brandfield"><span id="landMark"></span></div>
+  <h1 class="landh">Train with grit.<br>See every rep add up.</h1>
+  <p class="small landsub">Grael is a workout app for lifting, cardio, sports and recovery. Follow a program, log every set, watch how each move is done and train alongside friends and family.</p>
+  <div class="landcta"><button class="btn-acc" id="landJoin" type="button">Create a free account</button><button class="btn-line" id="landIn" type="button">I already have an account</button></div>
+  <div class="landvid"><video src="ex/barbell-bench.mp4" muted autoplay loop playsinline webkit-playsinline preload="metadata" aria-label="Exercise demo: barbell bench press"></video></div>
+  <div class="landgrid">
+    <div class="landf"><b>📋 Programs that fit you</b><span>Answer three questions and get a plan for your goal, your equipment and your experience. Home gym, full gym or no equipment.</span></div>
+    <div class="landf"><b>🎥 See how it’s done</b><span>Short looping videos show the form for each exercise, right inside your workout.</span></div>
+    <div class="landf"><b>📈 Progress you can feel</b><span>Warm-ups, PRs and the next weight to beat are worked out for you while you lift.</span></div>
+    <div class="landf"><b>🎾 Lifting, cardio and sports</b><span>Log runs, rides, mobility and 50+ sports like tennis, pickleball and golf.</span></div>
+    <div class="landf"><b>🏅 Monthly challenges</b><span>One goal each month for everyone. Finish it to earn that month’s medal, plus 150+ badges to collect.</span></div>
+    <div class="landf"><b>👥 Better together</b><span>Follow friends, cheer their workouts, start a crew and run challenges with family.</span></div>
+  </div>
+  <div class="card landsteps"><h3>Getting started takes a minute</h3><ol><li>Create your free account.</li><li>Pick a goal and the equipment you have.</li><li>Start your first workout. Add Grael to your Home Screen to open it like an app.</li></ol></div>
+  <button class="btn-acc" id="landJoin2" type="button">Get started</button>
+  <div class="authlinks"><button type="button" class="link storylink">Why “Grael”? The grit of the Gael</button><button type="button" class="link privlink">Privacy & terms</button></div>
+</div>
+
 <!-- Sign in / sign up -->
 <div id="authView" class="auth" hidden>
   <div class="brandfield"><span id="authMark"></span></div>
@@ -977,7 +1012,7 @@ button,[role=button]{min-height:40px}
     <button class="link muted" id="aForgot" type="button">Forgot password?</button>
   </form>
   <div class="msg" id="aMsg" role="status"></div>
-  <div class="authlinks"><button type="button" class="link storylink">Why “Grael”? The grit of the Gael</button><button type="button" class="link privlink">Privacy & terms</button></div>
+  <div class="authlinks"><button type="button" class="link" id="authAbout">What is Grael?</button><button type="button" class="link storylink">Why “Grael”? The grit of the Gael</button><button type="button" class="link privlink">Privacy & terms</button></div>
 </div>
 
 <div id="resetView" class="auth" hidden>
@@ -1364,7 +1399,7 @@ function toUser(u) { return {id:u.id, email:u.email, name:(u.user_metadata && u.
 /* ====== State ====== */
 let profile = null, logs = [], state = null, dirty = false, curDate = todayStr(), view = 'today', pickSel = null, socialReady = true;
 
-function showScreen(which) { for (const v of ['authView','resetView','setupView','pickView','appView']) $(v).hidden = v !== which; }
+function showScreen(which) { for (const v of ['landView','authView','resetView','setupView','pickView','appView']) $(v).hidden = v !== which; if (which === 'landView' || which === 'authView') window.scrollTo(0, 0); }
 function tplBaseOld(date) {
   const days = (profile && profile.program && profile.program.days) || {};
   const d = days[DOW[parseD(date).getDay()]];
@@ -1711,6 +1746,7 @@ function render() {
   if (state.kind === 'lift' && state.exercises.some(e => e.name.trim())) {
     const started = state.exercises.some(e => e.sets.some(hasR));
     main.append(h('button', {class:'btn-acc startbtn', on:{click:openGym}}, svgPlay(), h('span', {text:started ? 'Keep going' : 'Start'})));
+    if (state.date === todayStr() && (estMinutes({kind:'lift', exercises:state.exercises.map(e => ({name:e.name, sets:e.sets.length, warmups:e.warmups}))}) || 0) > 20) main.append(h('button', {class:'link', style:'align-self:center;margin:-4px 0 4px', text:'⏱ Short on time? Trim today’s workout', on:{click:openTrim}}));
   }
   main.append(...mobilityCards());
   state.exercises.forEach((e, i) => main.append(exCard(e, i)));
@@ -1921,7 +1957,7 @@ function renderGym() {
   const vsrc = exVideo(e.name), dkey = demoFor(e.name);
   const thumb = vsrc || dkey ? h('button', {class:'gthumb', type:'button', 'aria-label':'How to do ' + e.name + ' (tap to enlarge)', on:{click:() => exDetail(e.name, {closeOnly:true})}}, vsrc ? demoVideo(vsrc, e.name, dkey ? demoEl(dkey, 104) : null) : demoEl(dkey, 104)) : null;
   box.append(h('div', {class:'ghead'}, h('div', {class:'grow'}, h('div', {class:'row between'}, h('div', {class:'eyebrow', text:`Exercise ${gym.i + 1} of ${state.exercises.length}` + (e.ss ? ' · Superset ' + e.ss + ' (' + (grp.indexOf(gym.i) + 1) + '/' + grp.length + ')' : '')}),
-      h('button', {class:'chipbtn', text:'⇄ Swap', on:{click:() => swapExercise(gym.i, true)}})),
+      h('div', {class:'row', style:'gap:6px'}, h('button', {class:'chipbtn', text:'🤕 Hurts', 'aria-label':'This hurts: find a gentler swap', on:{click:() => openHurt(gym.i, true)}}), h('button', {class:'chipbtn', text:'⇄ Swap', on:{click:() => swapExercise(gym.i, true)}}))),
     h('h1', {class:'gname', text:e.name}),
     h('p', {class:'small', style:'margin-top:6px', text:[e.auto && e.auto.why === 'up' ? '↑ Auto: ' + e.auto.w + ' ' + U() : e.auto && e.auto.why === 'start' && e.auto.w ? 'Start at ' + e.auto.w + ' ' + U() : e.target, e.aim].filter(Boolean).join(' · ')}),
     e.auto && e.auto.why === 'start' && !e.sets.some(hasR) ? h('p', {class:'small', style:'margin-top:4px', text:e.auto.note}) : null), thumb));
@@ -2068,6 +2104,21 @@ function renderProgress() {
       h('span', {class:'t'}, h('b', {text:l.label || 'Workout'}), h('span', {text:sub || l.notes || shortD(l.date)}))));
   }
   v.append(h('div', {class:'card tight'}, h('h3', {text:'History'}), hl));
+  foldCards(v, 'll_prog_open', ['Strength levels', 'History']);
+}
+/* Fold detail cards to their title row so long pages stay scannable; open/closed is remembered per card. */
+function foldCards(v, key, defOpen) {
+  let open; try { open = JSON.parse(localStorage.getItem(key) || 'null'); } catch {} if (!Array.isArray(open)) open = defOpen.slice();
+  for (const card of v.querySelectorAll(':scope > .card')) {
+    if (card.classList.contains('ringcard') || card.classList.contains('libcta')) continue;
+    const h3 = card.querySelector('h3'); if (!h3) continue; const title = h3.textContent.trim(); if (!title) continue;
+    const head = h3.closest('.row') && h3.closest('.row').parentElement === card ? h3.closest('.row') : h3;
+    card.classList.add('fold'); const set = on => { card.classList.toggle('shut', !on); h3.setAttribute('aria-expanded', String(on)); };
+    h3.setAttribute('role', 'button'); h3.tabIndex = 0; h3.classList.add('foldh');
+    const toggle = () => { const on = card.classList.contains('shut'); set(on); open = open.filter(x => x !== title); if (on) open.push(title); try { localStorage.setItem(key, JSON.stringify(open)); } catch {} };
+    h3.addEventListener('click', toggle); h3.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+    card.dataset.foldHead = ''; head.dataset.keep = '1'; set(open.includes(title));
+  }
 }
 function lineChart(pts) {
   const wrap = h('div', {class:'chart'});
@@ -2267,6 +2318,7 @@ const MILL_AV = {
   cr_knot:['Celtic knot','<defs><mask id="@@" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><g stroke="#000" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.2c2.9 2.6 3.7 7 1.4 9.4-2.5 2.5-6.6.9-7-1.7M12 6.2c-2.9 2.6-3.7 7-1.4 9.4 2.5 2.5 6.6.9 7-1.7M6.4 13.9c3.1-1.4 8.1-1.4 11.2 0"/></g></mask></defs><path d="M4 3h16v8.5c0 5-3.6 8.2-8 9.5-4.4-1.3-8-4.5-8-9.5z" fill="currentColor" stroke="none" mask="url(#@@)"/>'],
   cr_chevron:['Chevron','<defs><mask id="@@" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><g stroke="#000" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 15.2 12 9.8l5.8 5.4"/><circle cx="8.6" cy="7.2" r=".9" fill="#000"/><circle cx="15.4" cy="7.2" r=".9" fill="#000"/><circle cx="12" cy="16.6" r=".9" fill="#000"/></g></mask></defs><path d="M4 3h16v8.5c0 5-3.6 8.2-8 9.5-4.4-1.3-8-4.5-8-9.5z" fill="currentColor" stroke="none" mask="url(#@@)"/>'],
   cr_crown:['Crown','<defs><mask id="@@" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><g stroke="#000" fill="none" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.2 15.2h9.6l.9-6-3.1 2.4L12 7.2l-2.6 4.4-3.1-2.4z" fill="#000"/></g></mask></defs><path d="M4 3h16v8.5c0 5-3.6 8.2-8 9.5-4.4-1.3-8-4.5-8-9.5z" fill="currentColor" stroke="none" mask="url(#@@)"/>'],
+  cr_chief:['Chieftain crest','<defs><mask id="@@" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><g stroke="#000" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 16h9"/><path d="M12 6.8l1.3 2.7 3 .4-2.2 2.1.5 3-2.6-1.4-2.6 1.4.5-3-2.2-2.1 3-.4z"/></g></mask></defs><path d="M4 3h16v8.5c0 5-3.6 8.2-8 9.5-4.4-1.3-8-4.5-8-9.5z" fill="currentColor" stroke="none" mask="url(#@@)"/>'],
   cr_stone:['Stone crest','<defs><mask id="@@" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><g stroke="#000" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10.6" r="3.6"/><path d="M7.5 16.4h9"/></g></mask></defs><path d="M4 3h16v8.5c0 5-3.6 8.2-8 9.5-4.4-1.3-8-4.5-8-9.5z" fill="currentColor" stroke="none" mask="url(#@@)"/>'],
   pulse:['Heartbeat','<path d="M2 12h4l2.5-6 4 12 3-8 1.5 2H22"/>'],
   runner:['Runner','<circle cx="15" cy="4.5" r="2"/><path d="M8 21l3-6 3 2v5M6 11l3-3h4l2 4 3 1M11 8l-1 5"/>']
@@ -2276,6 +2328,9 @@ const MILL_AV_COLORS = ['#1F5A43','#a8432e','#56616d','#3d5a80','#b8733a','#cfc4
 function avInk(hex) { const m = /^#([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return '#ffffff'; const n = parseInt(m[1], 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return (r * 299 + g * 587 + b * 114) / 1000 > 160 ? '#1d1a16' : '#ffffff'; }
 let glyphSeq = 0;
 const isCrest = k => String(k || '').startsWith('cr_');
+/* Reward crests: unlocked by bringing friends to Grael with your invite link. */
+const CREST_LOCK = {cr_chief:3};
+const crestLocked = k => CREST_LOCK[k] && !DEMO && (inviteCountCache || 0) < CREST_LOCK[k];
 /* Settings list icons: one clean line style, one icon per row */
 const SET_ICONS = {
   owner:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
@@ -2309,7 +2364,7 @@ function avatarPicker(draft, onChange) {
   const grid = h('div', {class:'avgrid'});
   const drawGrid = () => {
     grid.replaceChildren();
-    if (tab === 'mill' || tab === 'crest') for (const [k, [n]] of Object.entries(MILL_AV).filter(([k]) => isCrest(k) === (tab === 'crest'))) grid.append(h('button', {class:'avopt', 'data-k':k, 'aria-label':n, title:n, on:{click:() => setAv({mill:k, color:color()})}}, avatarEl({prefs:{avatar:{mill:k, color:color()}}}, 'sm')));
+    if (tab === 'mill' || tab === 'crest') for (const [k, [n]] of Object.entries(MILL_AV).filter(([k]) => isCrest(k) === (tab === 'crest'))) { const lk = crestLocked(k); grid.append(h('button', {class:'avopt' + (lk ? ' locked' : ''), 'data-k':k, 'aria-label':n + (lk ? ' (locked)' : ''), title:lk ? n + ': invite ' + CREST_LOCK[k] + ' friends to unlock' : n, on:{click:() => lk ? toast('🔒 ' + n + ': unlocks when ' + CREST_LOCK[k] + ' friends join from your invite link (' + (inviteCountCache || 0) + '/' + CREST_LOCK[k] + ' so far). Find your link on the Friends page.', true) : setAv({mill:k, color:color()})}}, avatarEl({prefs:{avatar:{mill:k, color:color()}}}, 'sm'), lk ? h('span', {class:'avlock', text:'🔒'}) : null)); }
     else if (tab === 'emoji') for (const x of AV_EMOJI) grid.append(h('button', {class:'avopt', 'data-k':x, 'aria-label':'Emoji ' + x, on:{click:() => setAv({emoji:x, color:color()})}}, avatarEl({prefs:{avatar:{emoji:x, color:color()}}}, 'sm')));
     else grid.append(h('div', {class:'row', style:'gap:8px;flex-wrap:wrap;grid-column:1/-1'}, h('button', {class:'chipbtn', text:'📷 Upload photo', on:{click:() => file.click()}}), h('button', {class:'chipbtn', text:'Use my initial', on:{click:() => setAv({color:color()})}})));
     redraw();
@@ -2375,7 +2430,7 @@ function homePrefsCard() {
     h('span', {class:'flabel', text:'Open the app to'}), segCtl([['home','Home'],['today','Today’s workout']], draft.startTab, k => draft.startTab = k),
     h('span', {class:'flabel', text:'Grit cards'}), gritControl(draft),
     h('span', {class:'flabel', text:'Show on Home'}),
-    ...[['fuel','Food and water buttons'],['mind','Mood check-in'],['coach','AI coach button'],['progress','Progress summary'],['friends','Friends activity'],['recap','Weekly recap reminder'],['body','Monthly check-in reminder'],['recovery','Recovery map (extra)'],['volume','Weekly volume chart (extra)'],['muscle','Muscle balance (extra)'],['badges','Badges (extra)']].map(([k, l]) => toggleRow(l, '', !!draft.hv[k], v => draft.hv[k] = v)),
+    ...[['fuel','Food and water buttons'],['mind','Mood check-in'],['coach','AI coach button'],['monthly','Monthly challenge'],['progress','Progress summary'],['friends','Friends activity'],['recap','Weekly recap reminder'],['body','Monthly check-in reminder'],['recovery','Recovery map (extra)'],['volume','Weekly volume chart (extra)'],['muscle','Muscle balance (extra)'],['badges','Badges (extra)']].map(([k, l]) => toggleRow(l, '', !!draft.hv[k], v => draft.hv[k] = v)),
     prefSaveBtn(draft, 'home'));
   return card;
 }
@@ -2555,7 +2610,7 @@ function inviteCard() {
   const link = inviteLink(), shown = link.replace(/^https?:\/\//, '');
   const qrBox = h('div', {class:'qrbox', hidden:true});
   const cnt = h('span', {class:'small', text:''});
-  store.inviteCount().then(n => { inviteCountCache = n; cnt.textContent = n ? n + (n === 1 ? ' friend has' : ' friends have') + ' joined from your link 🎉' : 'When friends join from your link, you’ll follow each other automatically.'; }).catch(() => {});
+  store.inviteCount().then(n => { inviteCountCache = n; cnt.textContent = (n ? n + (n === 1 ? ' friend has' : ' friends have') + ' joined from your link 🎉 ' : 'When friends join from your link, you’ll follow each other automatically. ') + (n >= 3 ? 'You’ve unlocked the Chieftain crest: wear it from You → Avatar → Crests.' : 'Bring ' + (3 - n) + ' more to unlock the Chieftain crest 🛡️.'); }).catch(() => {});
   return h('div', {class:'card invite'},
     h('div', {class:'row', style:'gap:10px'}, h('span', {class:'secic'}, millGlyph('hardhat')), h('div', {}, h('div', {class:'eyebrow', text:'Grow your crew'}), h('h3', {text:'Invite friends'}))),
     h('button', {class:'linkbox', 'aria-label':'Copy invite link', on:{click:async () => { try { await navigator.clipboard.writeText(link); toast('Invite link copied', true); } catch { toast(link); } }}}, h('span', {text:shown}), h('b', {text:'Copy'})),
@@ -3137,7 +3192,7 @@ function openFeedback(kind = 'idea') {
       try { await store.sendFeedback(k, t, {view, version:APP_VERSION, ua:navigator.userAgent.slice(0, 160), standalone:!!(window.matchMedia && matchMedia('(display-mode: standalone)').matches), w:innerWidth}); closeSheet(true); toast('Thanks. Feedback sent.', true); }
       catch (err) { msg.className = 'msg err'; msg.textContent = /relation|does not exist/i.test(err.message) ? 'Feedback isn’t set up yet. Please try again later.' : err.message; b.disabled = false; b.textContent = 'Send'; } }}}), msg);
 }
-const APP_VERSION = 'v72';
+const APP_VERSION = 'v73';
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 let _lastTouch = 0; document.addEventListener('touchend', e => { const n = Date.now(); if (n - _lastTouch < 300 && !e.target.closest('input,textarea,select')) e.preventDefault(); _lastTouch = n; }, {passive:false});
 const PRIVACY_SECTIONS = [
@@ -3464,12 +3519,61 @@ function addExercise(name) {
 }
 function swapExercise(i, inGym) {
   const e = state.exercises[i], mus = muscleOf(e.name);
-  const pat = (exInfo(e.name) || {}).pat; openExPicker({title:'Swap ' + e.name, pat, muscle:mus && MUSCLE_ORDER.includes(mus) ? mus : 'All', onPick:name => {
-    if (!name) return;
+  const pat = (exInfo(e.name) || {}).pat; openExPicker({title:'Swap ' + e.name, pat, muscle:mus && MUSCLE_ORDER.includes(mus) ? mus : 'All', onPick:name => doSwap(i, name, inGym)});
+}
+function doSwap(i, name, inGym) {
+    const e = state.exercises[i]; if (!name || !e) return;
     e.swappedFrom = e.swappedFrom || e.name; e.name = name; delete e.auto; delete e.etype; e.target = '';
     const hadWarm = (e.warmups || []).length > 0, logged = (e.warmups || []).filter(hasR);
     const g = applyPick(e, state.date); e.warmups = logged.length ? logged : (hadWarm || keepWarm(state.exercises, i)) ? (buildWarm(e) || e.warmups.map(x => ({w:'', r:'', plan:x.plan || '8'}))) : [];
-    closeSheet(true); touch(); autoSave(); toast('Swapped to ' + name + (g && g.w ? ' · ' + g.w + ' ' + U() : ''), true); if (inGym) { gym.k = firstStepK(i); renderGym(); } else render(); }});
+    closeSheet(true); touch(); autoSave(); toast('Swapped to ' + name + (g && g.w ? ' · ' + g.w + ' ' + U() : ''), true); if (inGym) { gym.k = firstStepK(i); renderGym(); } else render();
+}
+/* "This hurts": gentler options that work the same muscles but go easy on the sore joint. */
+const HURT = [['knee','Knee','k'],['back','Lower back','b'],['shoulder','Shoulder','s'],['wrist','Wrist or elbow','w'],['other','Somewhere else','']];
+function hurtOptions(name, joint) {
+  const cur = exInfo(name) || {}, mus = muscleOf(name), pat = cur.pat, flag = (HURT.find(x => x[0] === joint) || [])[2];
+  const gentleEq = x => x.alts.some(a => a.every(q => ['machine','cable','band','bw','bench','db'].includes(q)));
+  const wristy = n => /push-?up|front squat|clean|snatch|skull|dip|plank|bench|curl/i.test(n);
+  const score = x => (x.pat === pat ? 3 : 0) + (gentleEq(x) ? 2 : 0) + (x.alts.some(a => a.includes('machine') || a.includes('cable')) ? 1 : 0) - (x.fl.includes('c') ? 0 : .5);
+  return EXDB.filter(x => x.name !== name && (x.muscle || PAT_MUSCLE[x.pat]) === mus && !x.fl.includes('a') && !x.fl.includes('t') && (!flag || flag === 'w' ? !(flag === 'w' && wristy(x.name)) : !x.fl.includes(flag)) && !(joint === 'back' && /deadlift|good morning|row|squat|swing/i.test(x.name) && !/machine|chest-supported|seal|cable|leg press|belt|hack/i.test(x.name)))
+    .sort((a, b) => score(b) - score(a)).slice(0, 6);
+}
+function openHurt(i, inGym) {
+  const e = state.exercises[i], panel = $('sheetIn'); $('sheet').hidden = false; $('sheet').classList.remove('tall');
+  const list = h('div', {class:'qlist'}), tip = h('p', {class:'small', style:'margin:0'});
+  const pick = joint => { const opts = hurtOptions(e.name, joint); list.replaceChildren(...(opts.length ? opts.map(x => h('button', {class:'qrow', on:{click:() => { if (!e.feelNote) e.feelNote = 'Swapped: ' + joint + ' discomfort'; doSwap(i, x.name, inGym); }}}, h('span', {class:'qic', text:'↔'}), h('span', {class:'grow'}, h('b', {text:x.name}), h('span', {class:'small', text:x.alts.map(a => a.map(q => EQ_SHORT[q] || q).join(' + ')).join(' or ')})), h('span', {class:'small', text:'Swap ›'}))) : [h('p', {class:'small', text:'No gentler swap found for this one. Try lighter weight, a smaller range of motion, or skip it today.'})]));
+    tip.textContent = joint === 'other' ? 'These work the same muscles with more support.' : 'These work the same muscles and are usually easier on the ' + (HURT.find(x => x[0] === joint) || [])[1].toLowerCase() + '.'; };
+  const chips = h('div', {class:'chipwrap'}, ...HURT.map(([k, l]) => h('button', {class:'chip', text:l, on:{click:ev => { chips.querySelectorAll('.chip').forEach(c => c.classList.remove('on')); ev.currentTarget.classList.add('on'); pick(k); }}})));
+  panel.replaceChildren(h('div', {class:'grab'}), h('h3', {text:'🤕 ' + e.name + ' hurts?'}), h('p', {class:'small', style:'margin:0', text:'Where do you feel it? We’ll suggest a gentler swap for today.'}), chips, tip, list,
+    h('p', {class:'small', style:'margin:4px 0 0;color:var(--faint)', text:'Sharp pain, swelling, numbness or pain that lasts is a reason to stop and check with a doctor or physical therapist.'}),
+    h('button', {class:'btn-line', text:'Close', on:{click:() => closeSheet(true)}}));
+}
+/* "Short on time": trims what's left of today's lift to fit the minutes you have. Logged sets are never touched. */
+function trimWorkout(mins) {
+  const before = clone(state.exercises), ex = state.exercises, est = () => estMinutes({kind:'lift', exercises:ex.map(e => ({name:e.name, sets:e.sets.length, warmups:e.warmups}))}) || 0;
+  const open = e => !e.sets.some(hasR) && !(e.warmups || []).some(hasR);
+  let guard = 60;
+  while (est() > mins && guard-- > 0) {
+    const iso = [...ex.keys()].reverse().find(k => open(ex[k]) && !isCompound(ex[k].name) && ex.length > 1);
+    const trim = [...ex.keys()].reverse().find(k => ex[k].sets.filter(s => !hasR(s)).length > 2);
+    if (trim != null && ex[trim].sets.length > 3) ex[trim].sets.pop();
+    else if (iso != null) ex.splice(iso, 1);
+    else if (trim != null) ex[trim].sets.pop();
+    else { const any = [...ex.keys()].reverse().find(k => open(ex[k]) && k > 0); if (any == null) break; ex.splice(any, 1); }
+  }
+  const cut = before.length - ex.length, sets = before.reduce((a, e) => a + e.sets.length, 0) - ex.reduce((a, e) => a + e.sets.length, 0);
+  touch(); autoSave(); render();
+  if (!cut && !sets) { toast('Already fits in about ' + mins + ' minutes 👍', true); return; }
+  const t = h('div', {class:'toast show undo'}, h('span', {text:'Trimmed to about ' + mins + ' min: ' + [cut ? cut + ' exercise' + (cut > 1 ? 's' : '') + ' cut' : '', sets ? sets + ' set' + (sets > 1 ? 's' : '') + ' fewer' : ''].filter(Boolean).join(', ')}), h('button', {class:'link', text:'Undo', on:{click:() => { state.exercises = before; touch(); autoSave(); render(); t.remove(); }}}));
+  document.body.append(t); setTimeout(() => t.remove(), 7000);
+}
+function openTrim() {
+  const panel = $('sheetIn'); $('sheet').hidden = false; $('sheet').classList.remove('tall');
+  const now = estMinutes({kind:'lift', exercises:state.exercises.map(e => ({name:e.name, sets:e.sets.length, warmups:e.warmups}))}) || 0;
+  panel.replaceChildren(h('div', {class:'grab'}), h('h3', {text:'⏱ Short on time?'}), h('p', {class:'small', style:'margin:0', text:'Today’s workout is about ' + now + ' minutes. How long do you have? We keep your main lifts and trim accessories and extra sets first.'}),
+    h('div', {class:'g2'}, ...[15, 20, 30, 45].filter(m => m < now).map(m => h('button', {class:'btn-line', text:m + ' min', on:{click:() => { closeSheet(true); trimWorkout(m); }}}))),
+    now <= 15 ? h('p', {class:'small', text:'This one is already short. You’ve got this.'}) : null,
+    h('button', {class:'link', text:'Never mind', on:{click:() => closeSheet(true)}}));
 }
 function addWarmSet(e) {
   const w = nz((e.sets.find(s => nz(s.w)) || {}).w) || nz(numPart(e.target)), inc = U() === 'kg' ? 2.5 : 5, bar = isBarbell(e.name) ? (Number(P().bar) || (U() === 'kg' ? 20 : 45)) : 0;
@@ -3506,6 +3610,7 @@ function openExMenu(i) {
   panel.replaceChildren(h('div', {class:'grab'}), h('h3', {text:e.name || 'Exercise'}),
     act('ⓘ  Form tips, history & notes', () => exDetail(e.name, {closeOnly:true})),
     act('⇄  Swap for another exercise', () => swapExercise(i)),
+    act('🤕  This hurts: find a gentler swap', () => openHurt(i)),
     act('💬  Ask the coach about this', () => openCoach('About ' + e.name + ': ')),
     act('🔥  Calculate warm-up sets', () => { closeSheet(true); warmCalc(e); }),
     i < state.exercises.length - 1 || e.ss ? act(e.ss ? '⛓  Remove from superset' : '⛓  Superset with next exercise', () => { closeSheet(true); toggleSuperset(i); }) : null,
@@ -3727,7 +3832,7 @@ function currentLogoOld() { let fromP = null; try { if (typeof profile !== 'unde
 function applyLogoIcon(id = currentLogo()) {
   try { localStorage.setItem('ms_logo', id); } catch {}
   document.querySelectorAll('link[rel=apple-touch-icon]').forEach(l => l.href = 'apple-touch-icon.png');
-  document.querySelectorAll('#authMark, .authmark').forEach(m => { const n = brandLockup(280, true); n.classList.add('authmark'); m.replaceWith(n); });
+  document.querySelectorAll('#authMark, #landMark, .authmark').forEach(m => { const n = brandLockup(280, true); n.classList.add('authmark'); m.replaceWith(n); });
 }
 
 /* ---- Grael millstone mark ---- */
@@ -3847,7 +3952,7 @@ function personalizeCard() {
     h('span', {class:'flabel', text:'Open the app to'}), segCtl([['home','Home'],['today','Today’s workout']], draft.startTab, k => draft.startTab = k),
     h('span', {class:'flabel', text:'Grit cards'}), gritControl(draft),
     h('span', {class:'flabel', text:'Show on Home'}),
-    ...[['fuel','Food and water buttons'],['mind','Mood check-in'],['coach','AI coach button'],['progress','Progress summary'],['friends','Friends activity'],['recap','Weekly recap reminder'],['body','Monthly check-in reminder'],['recovery','Recovery map (extra)'],['volume','Weekly volume chart (extra)'],['muscle','Muscle balance (extra)'],['badges','Badges (extra)']].map(([k, l]) => toggleRow(l, '', !!draft.hv[k], v => draft.hv[k] = v)));
+    ...[['fuel','Food and water buttons'],['mind','Mood check-in'],['coach','AI coach button'],['monthly','Monthly challenge'],['progress','Progress summary'],['friends','Friends activity'],['recap','Weekly recap reminder'],['body','Monthly check-in reminder'],['recovery','Recovery map (extra)'],['volume','Weekly volume chart (extra)'],['muscle','Muscle balance (extra)'],['badges','Badges (extra)']].map(([k, l]) => toggleRow(l, '', !!draft.hv[k], v => draft.hv[k] = v)));
   const msg = h('div', {class:'msg', role:'status'});
   card.append(h('button', {class:'btn-acc', style:'padding:14px', text:'Save personalization', on:{click:async () => { try { await savePrefs(draft); toast('Saved. Looking good.', true); renderMe(); } catch (err) { msg.className = 'msg err'; msg.textContent = err.message; } }}}), msg);
   return card;
@@ -4691,6 +4796,7 @@ function renderHome() {
       h('button', {class:'btn-acc startbtn', style:'margin-top:16px', on:{click:() => { libTab = 'single'; setView('lib'); }}}, svgPlay(), h('span', {text:'Pick a workout'})))); }
   const HV = P().hv, easy = !!P().easy, ws = weekStart(todayStr()), t = todayStr();
   v.append(glanceCard(HV));
+  if (HV.monthly !== false) { const mc = monthlyCard(); if (mc) v.append(mc); }
   // 1. things that need you (one compact list)
   const td = todoCard(easy); if (td) v.append(td);
   const gc = gritCard({graphic:true}); if (gc) v.append(gc);
@@ -5228,7 +5334,7 @@ function lifetime() {
     if (md.slice(0, 2) === '11' && dow === 4 && d.getDate() >= 22 && d.getDate() <= 28) c.turkey++;
     prev = l.date;
   }
-  c.uniqueEx = exSet.size; c.maxWeek = Math.max(0, ...Object.values(wk)); c.maxMonth = Math.max(0, ...Object.values(mo)); c.months = Object.keys(mo).length;
+  c.uniqueEx = exSet.size; c.maxWeek = Math.max(0, ...Object.values(wk)); c.maxMonth = Math.max(0, ...Object.values(mo)); c.months = Object.keys(mo).length; c.monthlyDone = monthlyFinished().length;
   c.big3 = big.sq && big.bp && big.dl ? big.sq + big.bp + big.dl : 0;
   if (kg) { c.heaviestLb = c.heaviest * 2.2046; c.big3Lb = c.big3 * 2.2046; c.volLb = c.vol * 2.2046; } else { c.heaviestLb = c.heaviest; c.big3Lb = c.big3; c.volLb = c.vol; }
   if (done.length && (parseD(t) - parseD(done[0].date)) / 864e5 >= 365 && (parseD(t) - parseD(done[done.length - 1].date)) / 864e5 <= 30) c.yearOn = 1;
@@ -5403,6 +5509,10 @@ B('dt26','🗺️','Marathon, spread out','cardio','bronze','26.2 total miles','
   B('crewhit1','🏗️','Team effort','social','silver','Your crew hits its weekly goal','Hit your crew’s weekly team goal together.', c => [c.crewHits, 1]),
   B('crewhit4','🛡️','Well-run crew','social','gold','Crew goal hit 4 times','Hit a crew weekly goal 4 times.', c => [c.crewHits, 4]),
   B('crewhit12','🏆','Crew of the year','social','legend','Crew goal hit 12 times','Hit a crew weekly goal 12 times. Legendary teamwork.', c => [c.crewHits, 12]),
+  B('month1','🏅','Finisher','streaks','bronze','Finish a monthly challenge','Hit the goal of the monthly Grael challenge on Home before the month ends.', c => [c.monthlyDone || 0, 1]),
+  B('month3','🎖️','Season finisher','streaks','silver','Finish 3 monthly challenges','Finish three monthly Grael challenges.', c => [c.monthlyDone || 0, 3]),
+  B('month6','🏵️','Half-year finisher','streaks','gold','Finish 6 monthly challenges','Finish six monthly Grael challenges.', c => [c.monthlyDone || 0, 6]),
+  B('month12','👑','Full-year finisher','streaks','gold','Finish 12 monthly challenges','Finish twelve monthly Grael challenges.', c => [c.monthlyDone || 0, 12]),
   B('champ','🥊','Champion','social','silver','Win a group challenge','Finish first in a group challenge on the Friends page (👥 on Home).', c => [c.wins, 1]),
   B('champ3','🏆','Dynasty','social','gold','Win 3 group challenges','Finish first in 3 group challenges.', c => [c.wins, 3]),
   // App
@@ -5586,7 +5696,11 @@ function remindersCard() {
   const toggles = [['restDays','Remind me on rest days too'],['evening','Evening nudge at 7 PM if I haven’t logged'],['weekly','Sunday 6 PM: preview my week'],['social','Friend activity (fist bumps, comments, follows)'],['friendPRs','When friends hit a new PR']].map(([k, l]) => toggleRow(l, '', !!r[k], v => r[k] = v));
   const msg = h('div', {class:'msg', role:'status'});
   const run = async (fn, ok) => { msg.className = 'msg'; msg.textContent = 'Working…'; try { await fn(); msg.textContent = ok; setTimeout(() => { if (view === 'me') renderMe(); }, 900); } catch (err) { msg.className = 'msg err'; msg.textContent = err.message; } };
-  card.append(h('p', {class:'small', style:'margin:0', text:'Daily reminder with today’s workout at the time you choose.'}), h('div', {class:'field'}, h('span', {class:'flabel', text:'Daily reminder time'}), time), ...toggles);
+  const DOWS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], perDay = h('div', {class:'perday', hidden:!r.times});
+  const drawDays = () => perDay.replaceChildren(...DOWS.map(d => { const inp = h('input', {class:'txt', type:'time', 'aria-label':d + ' reminder time', value:(r.times && r.times[d]) || r.time, on:{change:e => { r.times = Object.assign({}, r.times || {}); r.times[d] = e.target.value || r.time; }}}); return h('label', {class:'pdrow'}, h('span', {text:d}), inp); }));
+  drawDays();
+  const perToggle = toggleRow('Different time on some days', 'e.g. 6 AM on weekdays, 9 AM on weekends', !!r.times, v => { if (v) { r.times = Object.fromEntries(DOWS.map(d => [d, r.time])); } else delete r.times; drawDays(); perDay.hidden = !v; });
+  card.append(h('p', {class:'small', style:'margin:0', text:'Daily reminder with today’s workout at the time you choose.'}), h('div', {class:'field'}, h('span', {class:'flabel', text:'Daily reminder time'}), time), perToggle, perDay, ...toggles);
   if (!r.enabled) card.append(h('button', {class:'btn-acc', style:'padding:14px', text:'🔔 Turn on notifications', on:{click:() => run(() => enableNotifications(r), 'Notifications on. Check for a test notification.')}}));
   else card.append(h('div', {class:'g2'}, h('button', {class:'btn-acc', text:'Save settings', on:{click:() => run(async () => { r.tz = Intl.DateTimeFormat().resolvedOptions().timeZone; await savePrivate({reminders:r}); await syncUpcoming(true); }, 'Saved.')}}), h('button', {class:'btn-line', text:'Send a test', on:{click:async () => { msg.className = 'msg'; msg.textContent = 'Sending…'; try { msg.textContent = testResultText(await store.notify({type:'test'})); } catch (err) { msg.className = 'msg err'; msg.textContent = err.message; } }}})),
     (() => { const st = h('div', {class:'pushstat'}, h('span', {class:'small', text:'Checking this phone…'})); (async () => { const sub = DEMO ? {} : await currentSub(), perm = 'Notification' in window ? Notification.permission : 'default';
@@ -6116,6 +6230,43 @@ function todoCard(easy) {
   const card = h('div', {class:'card tight'}, h('div', {class:'eyebrow', text:'For you'}), list); draw(); return card;
 }
 /* Home: one row for the three pillars (Move, Fuel, Mind) */
+/* ====== Monthly Grael challenge: one goal a month, everyone is in automatically, finishers earn that month's medal ====== */
+const MONTHLY_START = '2027-01';
+const MONTHLY = {1:['Fresh Start','🌱','days',12,'Work out on 12 days'], 2:['Heart Month','❤️','minutes',300,'300 active minutes (lifting, cardio, sports, mobility)'], 3:['March Momentum','🌬️','days',14,'Work out on 14 days'],
+  4:['Mobility Month','🧘','mobility',8,'8 mobility sessions'], 5:['Move More May','🌼','days',15,'Work out on 15 days'], 6:['Summer Strong','☀️','strength',12,'12 strength workouts'],
+  7:['Heat Wave','🔥','minutes',400,'400 active minutes'], 8:['Dog Days','🐕','days',16,'Work out on 16 days'], 9:['Back to Basics','📚','strength',12,'12 strength workouts'],
+  10:['Fall Into It','🍂','days',14,'Work out on 14 days'], 11:['Grateful Grind','🦃','days',15,'Work out on 15 days'], 12:['Finish Strong','🏁','days',12,'Work out on 12 days']};
+const MUNIT = {days:'days', minutes:'min', strength:'strength workouts', mobility:'mobility sessions'};
+const monthKey = d => d.slice(0, 7);
+const monShort = ym => parseD(ym + '-01').toLocaleDateString(undefined, {month:'long'});
+const monthlyFor = ym => { const [n, ic, metric, goal, desc] = MONTHLY[Number(ym.slice(5, 7))]; return {ym, n, ic, metric, goal, desc}; };
+function monthlyValue(ym, metric) {
+  const ls = logs.filter(l => l.date.slice(0, 7) === ym && loggedDay(l));
+  if (metric === 'days') return ls.length;
+  if (metric === 'minutes') return Math.round(ls.reduce((a, l) => a + ((l.stats && l.stats.minutes) || computeStats(l).minutes || 0), 0));
+  if (metric === 'strength') return ls.filter(l => (l.exercises || []).some(e => (e.sets || []).some(hasR))).length;
+  if (metric === 'mobility') return ls.filter(l => mobSecs(l) > 0 || l.kind === 'mobility').length;
+  return 0;
+}
+function monthlyFinished() { const out = [], cur = monthKey(todayStr()); let ym = MONTHLY_START;
+  while (ym <= cur) { const m = monthlyFor(ym); if (monthlyValue(ym, m.metric) >= m.goal) out.push(ym); const d = parseD(ym + '-01'); d.setMonth(d.getMonth() + 1); ym = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+  return out; }
+function monthlyCard() {
+  const t = todayStr(), cur = monthKey(t);
+  if (cur < MONTHLY_START) { const m = monthlyFor(MONTHLY_START), days = Math.round((parseD(MONTHLY_START + '-01') - parseD(t)) / 864e5);
+    return days <= 14 ? h('div', {class:'card tight monthly'}, h('div', {class:'row between'}, h('div', {}, h('div', {class:'eyebrow', text:'Monthly challenge · starts ' + (days <= 1 ? 'tomorrow' : 'in ' + days + ' days')}), h('h3', {text:m.ic + ' ' + monShort(m.ym) + ': ' + m.n})), h('span', {class:'medal soon', text:m.ic})),
+      h('p', {class:'small', style:'margin:0', text:m.desc + ' in ' + monShort(m.ym) + '. Everyone’s in automatically. Finish to earn the ' + monShort(m.ym) + ' finisher medal.'})) : null; }
+  const m = monthlyFor(cur), val = monthlyValue(cur, m.metric), done = val >= m.goal, end = parseD(cur + '-01'); end.setMonth(end.getMonth() + 1);
+  const left = Math.max(0, Math.round((end - parseD(t)) / 864e5)), need = Math.max(0, m.goal - val);
+  const earned = monthlyFinished();
+  const pace = done ? 'Finished! The ' + monShort(cur) + ' medal is yours 🏅' : need + ' ' + (need === 1 && m.metric !== 'minutes' ? MUNIT[m.metric].replace(/s$/, '').replace(/s /, ' ') : MUNIT[m.metric]) + ' to go · ' + left + (left === 1 ? ' day' : ' days') + ' left';
+  return h('div', {class:'card tight monthly' + (done ? ' done' : '')}, h('div', {class:'row between'}, h('div', {}, h('div', {class:'eyebrow', text:monShort(cur) + ' challenge'}), h('h3', {text:m.ic + ' ' + m.n})), h('span', {class:'medal' + (done ? '' : ' soon'), title:done ? 'Finisher' : 'Not yet', text:done ? '🏅' : m.ic})),
+    h('p', {class:'small', style:'margin:0', text:m.desc + '.'}),
+    h('div', {class:'row between', style:'align-items:baseline'}, h('b', {text:Math.min(val, m.goal) + ' / ' + m.goal + ' ' + MUNIT[m.metric]}), h('span', {class:'small', text:Math.min(100, Math.round(val / m.goal * 100)) + '%'})),
+    h('div', {class:'gbar', style:'height:8px'}, h('i', {style:`width:${Math.min(100, Math.round(val / m.goal * 100))}%`})),
+    h('p', {class:'small', style:'margin:0', text:pace}),
+    earned.length ? h('div', {class:'medals', 'aria-label':'Monthly medals earned'}, ...earned.map(ym => h('span', {class:'medal sm', title:monShort(ym) + ' ' + ym.slice(0, 4) + ' finisher', text:monthlyFor(ym).ic})), h('span', {class:'small', text:earned.length + (earned.length === 1 ? ' medal' : ' medals')})) : null);
+}
 function glanceCard(HV) {
   const t = todayStr(), si = streakInfo(), m = mindData(), c = m.checkins[t], sl = m.sleep[t] || m.sleep[addDays(t, -1)], hrs = sleepHours(sl);
   const bar = f => h('div', {class:'gbar'}, h('i', {style:`width:${Math.max(0, Math.min(100, Math.round(f * 100)))}%`}));
@@ -7220,10 +7371,7 @@ function renderMindToday(v) {
     h('p', {class:'small', style:'margin:0;color:var(--faint)', text:'🔒 Private to you. Never shown to friends or shared with the AI coach.'})));
   v.append(mindTrends(m));
   const g = gritCard(); if (g) v.append(g);
-  v.append(h('div', {class:'qgrid'}, h('button', {class:'qact', on:{click:() => { mindTab = 'breathe'; renderMind(); }}}, h('span', {class:'qic', text:'🌬️'}), h('b', {text:'Breathe'}), h('span', {class:'small', text:'1–5 minute guided sessions'})),
-    h('button', {class:'qact', on:{click:() => { mindTab = 'journal'; renderMind(); }}}, h('span', {class:'qic', text:'📓'}), h('b', {text:'Journal'}), h('span', {class:'small', text:'Today’s prompt'})),
-    h('button', {class:'qact', on:{click:() => { mindTab = 'rest'; renderMind(); }}}, h('span', {class:'qic', text:'🌙'}), h('b', {text:'Log sleep'}), h('span', {class:'small', text:'Last night'})),
-    h('button', {class:'qact', on:{click:() => startFlow(ROUT['mob-bedtime'], {date:todayStr()})}}, h('span', {class:'qic', text:'🧘'}), h('b', {text:'Wind down'}), h('span', {class:'small', text:'Bedtime stretch'}))));
+  v.append(h('button', {class:'qrow card tight', on:{click:() => startFlow(ROUT['mob-bedtime'], {date:todayStr()})}}, h('span', {class:'qic', text:'🧘'}), h('span', {class:'grow'}, h('b', {text:'Wind down'}), h('span', {class:'small', text:'A 5-minute bedtime stretch'})), h('span', {class:'small', text:'›'})));
 }
 function mindTrends(m) {
   const days = Array.from({length:14}, (_, i) => addDays(todayStr(), i - 13)), moods = days.map(d => (m.checkins[d] || {}).mood || 0);
@@ -7447,7 +7595,10 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && dir
   document.querySelectorAll('.auth').forEach(a => a.append(rooflineSvg()));
   setMode('in');
   try { user = await store.session(); } catch { user = null; }
-  if (user) await afterLogin(); else showScreen('authView');
+  { const toAuth = up => { try { localStorage.setItem('ms_seen_land', '1'); } catch {} showScreen('authView'); setMode(up ? 'up' : 'in'); };
+    $('landJoin').onclick = () => toAuth(true); $('landJoin2').onclick = () => toAuth(true); $('landIn').onclick = () => toAuth(false); $('authAbout').onclick = () => showScreen('landView');}
+  if (user) await afterLogin();
+  else { let seen = false; try { seen = !!localStorage.getItem('ms_seen_land'); } catch {} showScreen(seen || pendingInvite() || /[?&](signin|reset)\b/.test(location.search) ? 'authView' : 'landView'); }
 })();
 </script>
 </body>
