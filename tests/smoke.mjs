@@ -8,6 +8,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const url = pathToFileURL(path.join(root, 'index.html')).href + '?demo';
 const failures = [];
 const check = (ok, what) => { console.log((ok ? '  ✓ ' : '  ✗ ') + what); if (!ok) failures.push(what); };
+{ const fs = await import('node:fs'); const root = path.dirname(path.dirname(fileURLToPath(import.meta.url))); const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+  check(sw.length > 500 && /addEventListener\('push'/.test(sw) && /const CACHE = 'grael-v\d+'/.test(sw), 'service worker file is intact (offline cache + push notifications)'); }
 
 const browser = await chromium.launch();
 for (const scheme of ['dark', 'light']) {
