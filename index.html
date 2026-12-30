@@ -823,6 +823,7 @@ button.crewcard{display:flex;flex-direction:column;gap:8px;text-align:left;font:
 .gp2perks[open]{display:flex;flex-direction:column;gap:6px}.gp2perks .qlist{margin-top:4px}
 .gp2sub{color:var(--muted)}
 .gp2earn{display:flex;flex-direction:column;gap:10px}.gp2earn .row>span{display:flex;flex-direction:column;min-width:0}.gp2earn .row>span b{font-size:14px}.gp2val{color:var(--acc);white-space:nowrap;padding-left:10px}
+.heartcard .hbar{display:flex;flex-direction:column;gap:5px}.heartcard .gbar{height:9px}.heartcard .gbar i.ok{background:#5d7a34}.heartcard .gbar i.over{background:var(--ember)}.heartcard .gbar i.fib{background:#8e5ba8}.heartcard .gbar i.hit{background:#5d7a34}
 .gpchip{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:999px;border:1px solid var(--line2);background:var(--s1);color:var(--ink);font:inherit;min-height:0;text-align:left;flex:none;max-width:52vw}
 .gpdial{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--tier) var(--pct),color-mix(in srgb,var(--tier) 18%,var(--s2)) 0)}
 .gpdial>span{width:32px;height:32px;border-radius:50%;background:var(--s1);display:grid;place-items:center;font-size:18px}
@@ -2820,15 +2821,21 @@ const FOODS = [
   ['Sports drink','20 oz',140,0,34,0],['Beer','12 oz',153,2,13,0],['Light beer','12 oz',103,1,6,0],['Wine, red','5 oz',125,0,4,0],
   ['Sweet tea','16 oz',180,0,45,0],['Smoothie, fruit','16 oz',250,4,55,2],['Chocolate milk, low fat','1 cup',190,8,30,3],['Almond milk, unsweetened','1 cup',30,1,1,3]
 ];
+/* Saturated fat and fiber (g) per the same serving, approximate USDA values. */
+const FOOD_SF = {"Chicken breast, cooked":[1.1,0],"Chicken thigh, cooked":[3.6,0],"Ground beef 90% lean, cooked":[5.2,0],"Ground beef 80% lean, cooked":[7.7,0],"Ground turkey 93%, cooked":[2.8,0],"Steak, sirloin, cooked":[3.4,0],"Pork tenderloin, cooked":[1.4,0],"Pork chop, cooked":[3.4,0],"Bacon":[2.3,0],"Deli turkey":[0.3,0],"Ham, sliced":[1,0],"Salmon, cooked":[3.1,0],"Tuna, canned in water":[0.3,0],"Shrimp, cooked":[0.3,0],"Tilapia, cooked":[1,0],"Cod, cooked":[0.2,0],"Egg, large":[1.6,0],"Egg whites":[0,0],"Greek yogurt, plain nonfat":[0.2,0],"Greek yogurt, plain 2%":[3,0],"Cottage cheese, low fat":[1.3,0],"Milk, 2%":[3.1,0],"Milk, skim":[0.1,0],"Milk, whole":[4.6,0],"Cheddar cheese":[5.3,0],"Mozzarella, part skim":[2.9,0],"String cheese":[3.5,0],"Butter":[7.3,0],"Whey protein shake":[0.5,0],"Protein bar":[3.5,3],"Tofu, firm":[1.6,2.9],"Black beans, cooked":[0.1,7.5],"Chickpeas, cooked":[0.2,6.2],"Lentils, cooked":[0.1,7.8],"Edamame":[0.5,4],"Peanut butter":[3.3,1.9],"Almonds":[1.1,3.5],"Walnuts":[1.7,1.9],"Mixed nuts":[2,2.5],"Beef jerky":[3,0.5],"White rice, cooked":[0.1,0.6],"Brown rice, cooked":[0.4,3.5],"Quinoa, cooked":[0.4,5.2],"Pasta, cooked":[0.3,2.5],"Oatmeal, cooked":[0.5,4],"Rolled oats, dry":[0.5,4],"Bread, whole wheat":[0.2,1.9],"Bread, white":[0.2,0.7],"Bagel, plain":[0.2,2.3],"English muffin":[0.2,2],"Flour tortilla, 8\"":[1.4,1.5],"Corn tortilla":[0.1,1.5],"Potato, baked":[0.1,3.8],"Sweet potato, baked":[0.1,3.8],"French fries":[2.5,4],"Granola":[2.5,3.5],"Cereal, Cheerios":[0.5,3],"Pancakes":[1.5,1],"Waffle, frozen":[0.6,0.6],"Grits, cooked":[0.1,0.8],"Banana":[0.1,3.1],"Apple":[0,4.4],"Orange":[0,3.1],"Blueberries":[0,3.6],"Strawberries":[0,3],"Grapes":[0.1,1.4],"Avocado":[1.5,5],"Raisins":[0,1.6],"Broccoli, cooked":[0.1,5.1],"Green beans, cooked":[0.1,4],"Spinach, raw":[0,1.3],"Mixed salad greens":[0,1.5],"Carrots":[0,3.6],"Corn":[0.2,2],"Peas":[0.1,4.4],"Bell pepper":[0,2.5],"Olive oil":[1.9,0],"Ranch dressing":[2,0],"Mayonnaise":[1.6,0],"Ketchup":[0,0],"Honey":[0,0],"Hummus":[0.7,1.6],"Salsa":[0,0.5],"Sugar":[0,0],"Pizza, cheese":[4.8,2.5],"Cheeseburger":[6,1.5],"Hamburger bun":[0.5,1],"Hot dog with bun":[6.5,1],"Burrito, bean & cheese":[6,8],"Chicken tenders":[2.5,1],"Mac and cheese":[6,1.5],"Fried chicken (breast)":[5,0.5],"Grilled chicken sandwich":[2,3],"Turkey sandwich":[3,4],"PB&J sandwich":[3.5,4],"Chicken Caesar salad":[6,3],"Chili with beans":[4,7],"Chicken noodle soup":[0.8,1],"Sushi roll (California)":[1,3],"Fried rice":[1.5,1.5],"Potato chips":[1.5,1.2],"Pretzels":[0.2,1],"Popcorn, air-popped":[0.1,3.5],"Dark chocolate":[7,3],"Chocolate chip cookie":[3.5,0.7],"Ice cream, vanilla":[4.5,0.5],"Donut, glazed":[7,0.8],"Muffin, blueberry":[3,1.5],"Coffee, black":[0,0],"Latte, 2% milk":[4.5,0],"Orange juice":[0,0.5],"Soda":[0,0],"Sports drink":[0,0],"Beer":[0,0],"Light beer":[0,0],"Wine, red":[0,0],"Sweet tea":[0,0],"Smoothie, fruit":[0.5,4],"Chocolate milk, low fat":[1.5,1],"Almond milk, unsweetened":[0.2,0.5]};
+
 /* ====== Phase 3: nutrition ("Fuel") ====== */
 let nutri = {}, nutriReady = true, fuelDate = null;
 const MEALS = [['breakfast','Breakfast'],['lunch','Lunch'],['dinner','Dinner'],['snack','Snacks']];
-function NT() { const n = Object.assign({protein:null, calories:null, water:null, macros:false}, P().nutri || {}); const kg = P().units === 'kg';
+function NT() { const n = Object.assign({protein:null, calories:null, water:null, macros:false, heart:false, satfat:null, fiber:null}, P().nutri || {}); const kg = P().units === 'kg';
   if (n.protein == null) { const bw = (bodyLogs.find(b => nz(b.weight)) || {}).weight; n.protein = bw ? Math.round(kg ? bw * 1.6 : bw * 0.7) : (kg ? 110 : 120); n.proteinAuto = true; }
-  if (n.water == null) n.water = kg ? 2000 : 64; return n; }
+  if (n.water == null) n.water = kg ? 2000 : 64; if (n.satfat == null) n.satfat = n.calories ? Math.round(n.calories * 0.07 / 9) : 15; if (n.fiber == null) n.fiber = 30; return n; }
 const WU = () => P().units === 'kg' ? 'ml' : 'oz';
 function dayNutri(date) { return nutri[date] || {entries:[], water:0}; }
-function nutriTotals(date) { const d = dayNutri(date), t = {cal:0, p:0, c:0, f:0, water:nz(d.water)}; for (const e of d.entries || []) { t.cal += nz(e.cal); t.p += nz(e.p); t.c += nz(e.c); t.f += nz(e.f); } for (const k of ['cal','p','c','f']) t[k] = Math.round(t[k]); return t; }
+function entrySF(e) { if (e.sf != null || e.fb != null) return {sf:nz(e.sf), fb:nz(e.fb), ok:e.sf != null && e.fb != null};
+  const b = FOODS.find(x => keyOf(x[0]) === keyOf(e.name)), v = b && FOOD_SF[b[0]];
+  if (!v) return {sf:0, fb:0, ok:false}; const m = b[2] ? nz(e.cal) / b[2] : 1; return {sf:v[0] * m, fb:v[1] * m, ok:true}; }
+function nutriTotals(date) { const d = dayNutri(date), t = {cal:0, p:0, c:0, f:0, sf:0, fb:0, miss:0, water:nz(d.water)}; for (const e of d.entries || []) { t.cal += nz(e.cal); t.p += nz(e.p); t.c += nz(e.c); t.f += nz(e.f); const x = entrySF(e); t.sf += x.sf; t.fb += x.fb; if (!x.ok) t.miss++; } for (const k of ['cal','p','c','f','sf','fb']) t[k] = Math.round(t[k]); return t; }
 async function saveNutri(date) { const d = dayNutri(date); nutri[date] = d; try { await store.saveNutrition(date, d); } catch (err) { toast('Could not save: ' + err.message, true); } }
 function ring(val, goal, label, unit, color) {
   const pct = goal ? Math.min(1, val / goal) : 0, R = 34, C = 2 * Math.PI * R;
@@ -2851,6 +2858,7 @@ function renderFuelLog() {
     h('div', {class:'card'}, h('div', {class:'rings'}, ring(t.p, g.protein, 'Protein', 'g', 'var(--ember)'), ring(t.cal, g.calories, 'Calories', '', 'var(--acc-text)'), ring(t.water, g.water, 'Water', ' ' + WU(), '#3d8fd6')),
       g.macros ? h('div', {class:'fex'}, h('div', {}, h('b', {text:'Carbs'}), h('span', {text:t.c + ' g' + (g.carbs ? ' / ' + g.carbs + ' g' : '')})), h('div', {}, h('b', {text:'Fat'}), h('span', {text:t.f + ' g' + (g.fat ? ' / ' + g.fat + ' g' : '')}))) : null,
       g.proteinAuto ? h('p', {class:'small', style:'margin:0', text:'Protein target is a starting estimate from your body weight. Set your own in Targets.'}) : null));
+  if (g.heart) v.append(heartCard(date, t, g));
   // water
   const step = WU() === 'ml' ? 250 : 8, cups = Math.ceil(g.water / step), had = Math.floor(nz(d.water) / step);
   v.append(h('div', {class:'card'}, h('div', {class:'row between'}, h('h3', {text:'💧 Water'}), h('span', {class:'small', text:nz(d.water) + ' / ' + g.water + ' ' + WU()})),
@@ -2867,12 +2875,20 @@ function renderFuelLog() {
     h('div', {class:'wkbars'}, ...days.map(x => { const p = nutriTotals(x).p; return h('div', {class:'wkb'}, h('i', {class:p >= g.protein ? 'hit' : '', style:`height:${Math.max(4, p / mx * 100)}%`}), h('span', {text:DOWN[DOW[parseD(x).getDay()]].slice(0, 1)})); })),
     h('p', {class:'small', style:'margin:0', text:'Green bars hit your protein target. Food values are estimates.'})));
 }
+function heartCard(date, t, g) {
+  const over = t.sf > g.satfat, days = Array.from({length:7}, (_, i) => addDays(date, i - 6)).filter(x => (dayNutri(x).entries || []).length), avg = k => days.length ? Math.round(days.reduce((a, x) => a + nutriTotals(x)[k], 0) / days.length) : 0;
+  const bar = (label, val, goal, cls, note) => h('div', {class:'hbar'}, h('div', {class:'row between'}, h('b', {text:label}), h('span', {class:'small', text:val + ' / ' + goal + ' g' + note})), h('div', {class:'gbar'}, h('i', {class:cls, style:`width:${Math.max(2, Math.min(100, goal ? val / goal * 100 : 0))}%`})));
+  return h('div', {class:'card heartcard'}, h('div', {class:'row between'}, h('h3', {text:'❤️ Heart health'}), h('span', {class:'small', text:over ? (t.sf - g.satfat) + ' g over the sat fat limit' : t.fb >= g.fiber ? 'Fiber goal hit' : (g.fiber - t.fb) + ' g fiber to go'})),
+    bar('Saturated fat', t.sf, g.satfat, over ? 'over' : 'ok', ' limit'), bar('Fiber', t.fb, g.fiber, t.fb >= g.fiber ? 'hit' : 'fib', ' goal'),
+    days.length > 1 ? h('p', {class:'small', style:'margin:0', text:'7-day average: ' + avg('sf') + ' g saturated fat · ' + avg('fb') + ' g fiber'}) : null,
+    t.miss ? h('p', {class:'small', style:'margin:0;color:var(--faint)', text:t.miss + (t.miss === 1 ? ' food has' : ' foods have') + ' no saturated fat or fiber data, so the totals may run low. Tap a food to check it.'}) : null);
+}
 function editEntry(date, e) {
   const panel = $('sheetIn'); $('sheet').hidden = false; $('sheet').classList.remove('tall');
   const mult = h('input', {class:'txt', inputmode:'decimal', value:'1'});
-  panel.replaceChildren(h('div', {class:'grab'}), h('h2', {style:'margin:0', text:e.name}), h('p', {class:'small', text:[e.qtyText, Math.round(e.cal) + ' cal', Math.round(e.p) + ' g protein', Math.round(nz(e.c)) + ' g carbs', Math.round(nz(e.f)) + ' g fat'].filter(Boolean).join(' · ')}),
+  panel.replaceChildren(h('div', {class:'grab'}), h('h2', {style:'margin:0', text:e.name}), h('p', {class:'small', text:[e.qtyText, Math.round(e.cal) + ' cal', Math.round(e.p) + ' g protein', Math.round(nz(e.c)) + ' g carbs', Math.round(nz(e.f)) + ' g fat', ...(NT().heart ? (x => x.ok ? [Math.round(x.sf * 10) / 10 + ' g sat fat', Math.round(x.fb * 10) / 10 + ' g fiber'] : ['no sat fat or fiber data'])(entrySF(e)) : [])].filter(Boolean).join(' · ')}),
     h('div', {class:'field'}, h('span', {class:'flabel', text:'Adjust amount (× current)'}), mult),
-    h('button', {class:'btn-acc', text:'Update', on:{click:async () => { const m = parseFloat(mult.value) || 1; for (const k of ['cal','p','c','f']) e[k] = Math.round(nz(e[k]) * m * 10) / 10; e.qtyText = (m !== 1 ? m + ' × ' : '') + (e.qtyText || ''); await saveNutri(date); closeSheet(true); renderFuel(); }}}),
+    h('button', {class:'btn-acc', text:'Update', on:{click:async () => { const m = parseFloat(mult.value) || 1; for (const k of ['cal','p','c','f','sf','fb']) if (k in e || ['cal','p','c','f'].includes(k)) e[k] = Math.round(nz(e[k]) * m * 10) / 10; e.qtyText = (m !== 1 ? m + ' × ' : '') + (e.qtyText || ''); await saveNutri(date); closeSheet(true); renderFuel(); }}}),
     h('button', {class:'btn-line warn', text:'Remove', on:{click:async () => { const d = dayNutri(date); d.entries = d.entries.filter(x => x !== e); await saveNutri(date); closeSheet(true); renderFuel(); }}}),
     h('button', {class:'btn-ghost', text:'Cancel', on:{click:() => closeSheet(true)}}));
 }
@@ -2885,7 +2901,7 @@ async function offSearch(q) {
   const prods = digits ? (j.product ? [j.product] : []) : (j.products || []);
   return prods.filter(p => p.product_name && p.nutriments).map(p => { const n = p.nutriments, sv = nz(p.serving_quantity);
     const per = k => sv && n[k + '_serving'] != null ? n[k + '_serving'] : n[k + '_100g']; const kc = sv && n['energy-kcal_serving'] != null ? n['energy-kcal_serving'] : n['energy-kcal_100g'];
-    return {name:(p.product_name + (p.brands ? ' (' + String(p.brands).split(',')[0] + ')' : '')).slice(0, 70), serving:sv && n['energy-kcal_serving'] != null ? (p.serving_size || sv + ' g') : '100 g', cal:nz(kc), p:nz(per('proteins')), c:nz(per('carbohydrates')), f:nz(per('fat')), src:'off'}; }).filter(x => x.cal || x.p);
+    return {name:(p.product_name + (p.brands ? ' (' + String(p.brands).split(',')[0] + ')' : '')).slice(0, 70), serving:sv && n['energy-kcal_serving'] != null ? (p.serving_size || sv + ' g') : '100 g', cal:nz(kc), p:nz(per('proteins')), c:nz(per('carbohydrates')), f:nz(per('fat')), sf:per('saturated-fat') != null ? nz(per('saturated-fat')) : undefined, fb:per('fiber') != null ? nz(per('fiber')) : undefined, src:'off'}; }).filter(x => x.cal || x.p);
 }
 function openAddFood(meal) {
   const date = fuelDate || todayStr(); const panel = $('sheetIn'); $('sheet').hidden = false; $('sheet').classList.add('tall');
@@ -2894,10 +2910,10 @@ function openAddFood(meal) {
   const list = h('div', {class:'hlist'}), onlineBox = h('div', {class:'hlist'});
   const pick = f => pickAmount(date, mealK, f);
   const row = f => h('div', {class:'frow'}, h('button', {class:'t', on:{click:() => pick(f)}}, h('b', {text:f.name}), h('span', {text:[f.serving, Math.round(f.cal) + ' cal', Math.round(f.p) + ' g protein'].join(' · ')})), h('button', {class:'chipbtn', text:'+', 'aria-label':'Add ' + f.name, on:{click:() => pick(f)}}));
-  const builtin = () => FOODS.map(([n, s, cal, p, c, f]) => ({name:n, serving:s, cal, p, c, f, src:'base'}));
+  const builtin = () => FOODS.map(([n, s, cal, p, c, f]) => ({name:n, serving:s, cal, p, c, f, sf:(FOOD_SF[n] || [])[0], fb:(FOOD_SF[n] || [])[1], src:'base'}));
   let timer = null;
   const drawResults = () => { const t = keyOf(q.value);
-    if (tab === 'recent') { const r = recentFoods(); list.replaceChildren(...(r.length ? r.map(e => row({name:e.name, serving:e.qtyText || '1 serving', cal:e.cal, p:e.p, c:e.c, f:e.f, src:'recent'})) : [h('p', {class:'small', text:'Foods you log will show up here for quick adding.'})])); onlineBox.replaceChildren(); return; }
+    if (tab === 'recent') { const r = recentFoods(); list.replaceChildren(...(r.length ? r.map(e => row({name:e.name, serving:e.qtyText || '1 serving', cal:e.cal, p:e.p, c:e.c, f:e.f, sf:e.sf, fb:e.fb, src:'recent'})) : [h('p', {class:'small', text:'Foods you log will show up here for quick adding.'})])); onlineBox.replaceChildren(); return; }
     const words = t.split(/\s+/).filter(Boolean), base = builtin().filter(f => !words.length || words.every(w => keyOf(f.name).includes(w))).slice(0, words.length ? 30 : 40);
     const mine = (P().myFoods || []).filter(f => !words.length || words.every(w => keyOf(f.name).includes(w))).map(f => Object.assign({src:'mine'}, f));
     list.replaceChildren(...[...mine, ...base].map(row)); if (!list.children.length) list.append(h('p', {class:'small', text:'No common foods match. Checking the online database…'}));
@@ -2906,13 +2922,14 @@ function openAddFood(meal) {
       try { const r = await offSearch(q.value); onlineBox.replaceChildren(r.length ? h('div', {class:'eyebrow', style:'margin-top:8px', text:'Packaged & brand foods'}) : h('p', {class:'small', text:'No packaged foods found.'}), ...r.map(row), r.length ? h('p', {class:'small', text:'From Open Food Facts, a free community database. Check labels for exact values.'}) : null); }
       catch (err) { onlineBox.replaceChildren(h('p', {class:'small', text:'Online food search unavailable right now. Use Quick add.'})); } }, 500);
   };
-  const quick = () => { const f = {name:h('input', {class:'txt', placeholder:'e.g. Leftover lasagna'}), cal:h('input', {class:'txt', inputmode:'numeric', placeholder:'0'}), p:h('input', {class:'txt', inputmode:'decimal', placeholder:'0'}), c:h('input', {class:'txt', inputmode:'decimal', placeholder:'0'}), fat:h('input', {class:'txt', inputmode:'decimal', placeholder:'0'})};
+  const quick = () => { const f = {name:h('input', {class:'txt', placeholder:'e.g. Leftover lasagna'}), cal:h('input', {class:'txt', inputmode:'numeric', placeholder:'0'}), p:h('input', {class:'txt', inputmode:'decimal', placeholder:'0'}), c:h('input', {class:'txt', inputmode:'decimal', placeholder:'0'}), fat:h('input', {class:'txt', inputmode:'decimal', placeholder:'0'}), sf:h('input', {class:'txt', inputmode:'decimal', placeholder:'0'}), fb:h('input', {class:'txt', inputmode:'decimal', placeholder:'0'})};
     const save = h('input', {type:'checkbox'});
     return h('div', {class:'view', style:'gap:10px'}, h('div', {class:'field'}, h('span', {class:'flabel', text:'Name'}), f.name),
       h('div', {class:'g2'}, h('div', {class:'field'}, h('span', {class:'flabel', text:'Calories'}), f.cal), h('div', {class:'field'}, h('span', {class:'flabel', text:'Protein (g)'}), f.p)),
       h('div', {class:'g2'}, h('div', {class:'field'}, h('span', {class:'flabel', text:'Carbs (g)'}), f.c), h('div', {class:'field'}, h('span', {class:'flabel', text:'Fat (g)'}), f.fat)),
+      NT().heart ? h('div', {class:'g2'}, h('div', {class:'field'}, h('span', {class:'flabel', text:'Saturated fat (g)'}), f.sf), h('div', {class:'field'}, h('span', {class:'flabel', text:'Fiber (g)'}), f.fb)) : null,
       h('label', {class:'row', style:'gap:8px'}, save, h('span', {class:'small', text:'Save to My foods for next time'})),
-      h('button', {class:'btn-acc', text:'Add', on:{click:async () => { const food = {name:f.name.value.trim() || 'Quick add', serving:'1 serving', cal:nz(f.cal.value), p:nz(f.p.value), c:nz(f.c.value), f:nz(f.fat.value)};
+      h('button', {class:'btn-acc', text:'Add', on:{click:async () => { const food = {name:f.name.value.trim() || 'Quick add', serving:'1 serving', cal:nz(f.cal.value), p:nz(f.p.value), c:nz(f.c.value), f:nz(f.fat.value), ...(f.sf.value !== '' ? {sf:nz(f.sf.value)} : {}), ...(f.fb.value !== '' ? {fb:nz(f.fb.value)} : {})};
         if (!food.cal && !food.p) { toast('Enter calories or protein'); return; }
         if (save.checked) { const mf = (P().myFoods || []).filter(x => keyOf(x.name) !== keyOf(food.name)); mf.unshift(food); await savePrefs({myFoods:mf.slice(0, 60)}); }
         await addEntry(date, mealK, food, 1); }}})); };
@@ -2925,7 +2942,7 @@ function openAddFood(meal) {
 function pickAmount(date, meal, f) {
   const panel = $('sheetIn'); const per100 = /^100 ?g$/.test(f.serving || '');
   let m = 1; const out = h('p', {class:'small'}); const amt = h('input', {class:'txt', inputmode:'decimal', value:per100 ? '100' : '1'});
-  const upd = () => { const v = parseFloat(amt.value) || 0; m = per100 ? v / 100 : v; out.textContent = `${Math.round(f.cal * m)} cal · ${Math.round(f.p * m)} g protein · ${Math.round(nz(f.c) * m)} g carbs · ${Math.round(nz(f.f) * m)} g fat`; };
+  const upd = () => { const v = parseFloat(amt.value) || 0; m = per100 ? v / 100 : v; out.textContent = `${Math.round(f.cal * m)} cal · ${Math.round(f.p * m)} g protein · ${Math.round(nz(f.c) * m)} g carbs · ${Math.round(nz(f.f) * m)} g fat` + (NT().heart ? (f.sf != null ? ` · ${Math.round(nz(f.sf) * m * 10) / 10} g sat fat` : '') + (f.fb != null ? ` · ${Math.round(nz(f.fb) * m * 10) / 10} g fiber` : '') : ''); };
   amt.addEventListener('input', upd);
   panel.replaceChildren(h('div', {class:'grab'}), h('h2', {style:'margin:0', text:f.name}), h('p', {class:'small', text:'Per ' + f.serving + ': ' + Math.round(f.cal) + ' cal, ' + Math.round(f.p) + ' g protein'}),
     h('div', {class:'field'}, h('span', {class:'flabel', text:per100 ? 'How many grams?' : 'How many servings? (' + f.serving + ' each)'}), amt),
@@ -2936,7 +2953,7 @@ function pickAmount(date, meal, f) {
 }
 async function addEntry(date, meal, f, m, qtyText) {
   const d = dayNutri(date); d.entries = d.entries || [];
-  d.entries.push({id:Date.now().toString(36), meal, name:f.name, qtyText:qtyText || (m === 1 ? f.serving : m + ' × ' + f.serving), cal:Math.round(f.cal * m), p:Math.round(f.p * m * 10) / 10, c:Math.round(nz(f.c) * m * 10) / 10, f:Math.round(nz(f.f) * m * 10) / 10});
+  d.entries.push({id:Date.now().toString(36), meal, name:f.name, qtyText:qtyText || (m === 1 ? f.serving : m + ' × ' + f.serving), cal:Math.round(f.cal * m), p:Math.round(f.p * m * 10) / 10, c:Math.round(nz(f.c) * m * 10) / 10, f:Math.round(nz(f.f) * m * 10) / 10, ...(f.sf != null ? {sf:Math.round(nz(f.sf) * m * 10) / 10} : {}), ...(f.fb != null ? {fb:Math.round(nz(f.fb) * m * 10) / 10} : {})});
   nutri[date] = d; await saveNutri(date); closeSheet(true); toast('Added ' + f.name, true);
   if (view === 'fuel') renderFuel(); else if (view === 'home') renderHome();
   setTimeout(() => checkBadges(), 400);
@@ -2945,15 +2962,18 @@ function openTargets() {
   const g = NT(), panel = $('sheetIn'); $('sheet').hidden = false; $('sheet').classList.add('tall');
   const inp = (v, ph) => h('input', {class:'txt', inputmode:'numeric', value:v != null ? String(v) : '', placeholder:ph || ''});
   const pr = inp((P().nutri || {}).protein, String(g.protein)), cal = inp(g.calories, 'Optional'), wa = inp((P().nutri || {}).water, String(g.water)), cb = inp(g.carbs, 'Optional'), ft = inp(g.fat, 'Optional');
-  let macros = !!g.macros;
+  const sfi = inp((P().nutri || {}).satfat, String(g.satfat)), fbi = inp((P().nutri || {}).fiber, String(g.fiber));
+  let macros = !!g.macros, heart = !!g.heart;
+  const hb = h('div', {hidden:!heart}, h('div', {class:'g2'}, h('div', {class:'field'}, h('span', {class:'flabel', text:'Saturated fat limit (g)'}), sfi), h('div', {class:'field'}, h('span', {class:'flabel', text:'Fiber goal (g)'}), fbi)), h('p', {class:'small', style:'margin:0', text:'A common heart-healthy target is saturated fat under about 6–10% of calories (roughly 13–20 g on 2,000 calories) and 25–38 g of fiber a day.'}));
   panel.replaceChildren(h('div', {class:'grab'}), h('h2', {style:'margin:0', text:'Nutrition targets'}),
     h('p', {class:'small', text:'Set what matters to you. Many lifters aim for about 0.7–1 g of protein per pound of body weight (1.6–2.2 g per kg). Leave calories blank to just track. For medical or weight-loss guidance, talk with your doctor or a registered dietitian.'}),
     h('div', {class:'g2'}, h('div', {class:'field'}, h('span', {class:'flabel', text:'Protein (g / day)'}), pr), h('div', {class:'field'}, h('span', {class:'flabel', text:'Calories / day'}), cal)),
     h('div', {class:'field'}, h('span', {class:'flabel', text:'Water (' + WU() + ' / day)'}), wa),
     toggleRow('Track carbs and fat', 'Shows carbs and fat on the Fuel screen.', macros, v => { macros = v; mb.hidden = !v; }),
     (() => { const mb = h('div', {class:'g2', hidden:!macros}, h('div', {class:'field'}, h('span', {class:'flabel', text:'Carbs (g)'}), cb), h('div', {class:'field'}, h('span', {class:'flabel', text:'Fat (g)'}), ft)); window.mb = mb; return mb; })(),
+    toggleRow('Heart health: saturated fat and fiber', 'Tracks saturated fat against a daily limit and fiber against a daily goal. Helpful for lowering LDL cholesterol.', heart, v => { heart = v; hb.hidden = !v; }), hb,
     h('button', {class:'btn-acc', text:'Save targets', on:{click:async () => { const n = x => { const v = parseInt(x.value, 10); return v > 0 ? v : null; };
-      await savePrefs({nutri:{protein:n(pr), calories:n(cal), water:n(wa), carbs:n(cb), fat:n(ft), macros}}); closeSheet(true); toast('Targets saved', true); if (view === 'fuel') renderFuel(); else if (view === 'home') renderHome(); }}}),
+      await savePrefs({nutri:{protein:n(pr), calories:n(cal), water:n(wa), carbs:n(cb), fat:n(ft), macros, heart, satfat:n(sfi), fiber:n(fbi)}}); closeSheet(true); toast('Targets saved', true); if (view === 'fuel') renderFuel(); else if (view === 'home') renderHome(); }}}),
     h('button', {class:'btn-ghost', text:'Cancel', on:{click:() => closeSheet(true)}}));
   var mb = window.mb;
 }
@@ -3239,7 +3259,7 @@ function openFeedback(kind = 'idea') {
       try { await store.sendFeedback(k, t, {view, version:APP_VERSION, ua:navigator.userAgent.slice(0, 160), standalone:!!(window.matchMedia && matchMedia('(display-mode: standalone)').matches), w:innerWidth}); closeSheet(true); toast('Thanks. Feedback sent.', true); }
       catch (err) { msg.className = 'msg err'; msg.textContent = /relation|does not exist/i.test(err.message) ? 'Feedback isn’t set up yet. Please try again later.' : err.message; b.disabled = false; b.textContent = 'Send'; } }}}), msg);
 }
-const APP_VERSION = 'v78';
+const APP_VERSION = 'v79';
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 let _lastTouch = 0; document.addEventListener('touchend', e => { const n = Date.now(); if (n - _lastTouch < 300 && !e.target.closest('input,textarea,select')) e.preventDefault(); _lastTouch = n; }, {passive:false});
 const PRIVACY_SECTIONS = [
@@ -7384,7 +7404,7 @@ const MP = () => Object.assign({}, MP0, P().mealPrefs || {});
 const STYLES_FOOD = [['none','No preference'],['highprotein','High protein'],['mediterranean','Mediterranean'],['vegetarian','Vegetarian'],['vegan','Vegan'],['pescatarian','Pescatarian'],['lowcarb','Lower carb'],['dairyfree','Dairy-free'],['glutenfree','Gluten-free']];
 function mealContext(extra) {
   const g = NT(), mp = MP(), d = fuelDate || todayStr(), t = nutriTotals(d), kg = P().units === 'kg';
-  const lines = ['Targets per day: protein ' + g.protein + ' g' + (g.calories ? ', calories ' + g.calories : ' (no calorie target set)') + (g.macros && g.carbs ? ', carbs ' + g.carbs + ' g' : '') + (g.macros && g.fat ? ', fat ' + g.fat + ' g' : '') + '.',
+  const lines = ['Targets per day: protein ' + g.protein + ' g' + (g.calories ? ', calories ' + g.calories : ' (no calorie target set)') + (g.macros && g.carbs ? ', carbs ' + g.carbs + ' g' : '') + (g.macros && g.fat ? ', fat ' + g.fat + ' g' : '') + (g.heart ? ', saturated fat under ' + g.satfat + ' g, fiber at least ' + g.fiber + ' g (they are working to lower LDL cholesterol, so favor lean proteins, fish, beans, oats, whole grains, nuts and olive oil)' : '') + '.',
     'Eaten so far today: ' + t.cal + ' calories, ' + t.p + ' g protein, ' + t.c + ' g carbs, ' + t.f + ' g fat.',
     'Eating style: ' + (STYLES_FOOD.find(x => x[0] === mp.style) || [, 'No preference'])[1] + '.',
     'Allergies / foods to avoid: ' + (mp.avoid.trim() || 'none listed') + '.',
@@ -7415,7 +7435,7 @@ function parseAiJson(text) {
   throw new Error('The coach’s answer got cut off. Try again, or choose fewer days or meals in your food preferences.');
 }
 const macroLine = m => [Math.round(nz(m.kcal)) + ' cal', Math.round(nz(m.protein)) + ' g protein', nz(m.carbs) ? Math.round(m.carbs) + ' g carbs' : '', nz(m.fat) ? Math.round(m.fat) + ' g fat' : ''].filter(Boolean).join(' · ');
-async function logAiMeal(m, meal) { await addEntry(fuelDate || todayStr(), meal || m.meal || mealNow(), {name:m.name, serving:'1 serving', cal:nz(m.kcal), p:nz(m.protein), c:nz(m.carbs), f:nz(m.fat)}, 1); if (view === 'fuel') renderFuel(); }
+async function logAiMeal(m, meal) { await addEntry(fuelDate || todayStr(), meal || m.meal || mealNow(), {name:m.name, serving:'1 serving', cal:nz(m.kcal), p:nz(m.protein), c:nz(m.carbs), f:nz(m.fat), sf:m.satFat != null ? nz(m.satFat) : undefined, fb:m.fiber != null ? nz(m.fiber) : undefined}, 1); if (view === 'fuel') renderFuel(); }
 
 /* ---- Log tab: "what should I eat next?" ---- */
 let nextIdeas = null;
