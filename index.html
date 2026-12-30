@@ -3416,7 +3416,7 @@ function openFeedback(kind = 'idea') {
       try { await store.sendFeedback(k, t, {view, version:APP_VERSION, ua:navigator.userAgent.slice(0, 160), standalone:!!(window.matchMedia && matchMedia('(display-mode: standalone)').matches), w:innerWidth}); closeSheet(true); toast('Thanks. Feedback sent.', true); }
       catch (err) { msg.className = 'msg err'; msg.textContent = /relation|does not exist/i.test(err.message) ? 'Feedback isn’t set up yet. Please try again later.' : err.message; b.disabled = false; b.textContent = 'Send'; } }}}), msg);
 }
-const APP_VERSION = 'v84';
+const APP_VERSION = 'v85';
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 let _lastTouch = 0; document.addEventListener('touchend', e => { const n = Date.now(); if (n - _lastTouch < 300 && !e.target.closest('input,textarea,select')) e.preventDefault(); _lastTouch = n; }, {passive:false});
 const PRIVACY_SECTIONS = [
@@ -7124,7 +7124,57 @@ const GRIT = [
   {"t": "story", "text": "The first Ironman triathlon was held in Hawaii in 1978: a 2.4-mile swim, 112-mile bike and 26.2-mile run. Fifteen people started and twelve finished. It began as an argument about who was fittest, and became a test anyone can train for.", "by": "Hawaii, 1978", "title": "Ironman"},
   {"t": "grael", "text": "You’re one workout away from a better mood.", "by": "Grael"},
   {"t": "grael", "text": "Make progress, not excuses.", "by": "Grael"},
-  {"t": "grael", "text": "The road to strong is long, and it’s worth every step.", "by": "Grael"}
+  {"t": "grael", "text": "The road to strong is long, and it’s worth every step.", "by": "Grael"},
+  {"t": "story", "title": "Mismatched shoes", "text": "At the 1912 Stockholm Olympics, Jim Thorpe’s shoes went missing on the day of competition. He found two that didn’t match, one of them pulled from a trash can, wore extra socks to make the big one fit, and won gold anyway. Don’t wait for perfect conditions.", "by": "Stockholm, 1912"},
+  {"t": "story", "title": "Finishing the lap", "text": "In the 1992 Olympic 400-meter semifinal, Britain’s Derek Redmond tore his hamstring halfway around the track. He got up and hobbled on. His father ran out of the stands, put an arm around him and helped him across the line. Finishing doesn’t always look pretty. It still counts.", "by": "Barcelona, 1992"},
+  {"t": "story", "title": "The surprise of Tokyo", "text": "Almost nobody expected Billy Mills, an Oglala Lakota runner from South Dakota, to contend in the 1964 Olympic 10,000 meters. In the final straight he sprinted past the favorites and won gold. Years of quiet work can look like an overnight surprise.", "by": "Tokyo, 1964"},
+  {"t": "story", "title": "Fall and get up", "text": "Halfway through the 1972 Olympic 10,000 meters, Finland’s Lasse Virén tripped and fell. He got back up, caught the leaders and won gold in a world-record time. A fall is part of the race, not the end of it.", "by": "Munich, 1972"},
+  {"t": "story", "title": "Five in a row", "text": "British rower Steve Redgrave won Olympic gold at five straight Games, from 1984 to 2000. He was diagnosed with diabetes in 1997 and kept training, winning his fifth at age 38. He adjusted the plan, not the goal.", "by": "Sydney, 2000"},
+  {"t": "story", "title": "Seven months later", "text": "Scottish runner Liz McColgan gave birth to her daughter in late 1990. Less than a year later she won the 10,000 meters at the 1991 World Championships. Life changes the training. It doesn’t have to end it.", "by": "Tokyo, 1991"},
+  {"t": "story", "title": "Seventeen days", "text": "Seventeen days before the 1984 US Olympic marathon trials, Joan Benoit had knee surgery. She won the trials anyway, then won the first-ever Olympic women’s marathon that summer in Los Angeles. Setbacks shrink when you keep working.", "by": "Los Angeles, 1984"},
+  {"t": "story", "title": "The farmer’s shuffle", "text": "In 1983 a 61-year-old potato farmer named Cliff Young entered a 544-mile ultramarathon from Sydney to Melbourne. He ran with a slow shuffle and slept far less than the younger pros. He won by about ten hours. Slow and steady, taken literally.", "by": "Australia, 1983"},
+  {"t": "story", "title": "Seventy boats at seventy", "text": "For his 70th birthday in 1984, fitness pioneer Jack LaLanne swam about a mile and a half in Long Beach Harbor while handcuffed, towing 70 boats. He trained almost every day of his adult life. Habits built early keep paying off.", "by": "Long Beach, 1984"},
+  {"t": "story", "title": "Twelve days after the avalanche", "text": "In 1975 an avalanche buried Junko Tabei’s camp on Everest, and she was briefly knocked unconscious. Twelve days later she became the first woman to stand on the summit. Getting knocked down is part of most big climbs.", "by": "Everest, 1975"},
+  {"t": "story", "title": "The drovers", "text": "For centuries, Highland drovers walked herds of cattle hundreds of miles over hills and moors to markets like the Falkirk Tryst, in all weather. No shortcuts, no rides, just day after day of steady miles. Endurance used to be ordinary work.", "by": "Scottish Highlands"},
+  {"t": "story", "title": "The West Highland Way", "text": "Scotland’s West Highland Way runs about 96 miles from Milngavie to Fort William, past Loch Lomond and through Glencoe. Most people walk it in about a week, one stretch at a time. Long distances are just a string of ordinary days.", "by": "Scotland"},
+  {"t": "story", "title": "The Daruma doll", "text": "In Japan, the round Daruma doll is weighted at the bottom, so it rocks back upright every time it’s knocked over. People keep one as a reminder of a goal. That’s the whole idea of grit: get knocked down, come back up.", "by": "Japanese tradition"},
+  {"t": "story", "title": "The North Wind and the Sun", "text": "The North Wind and the Sun argued over who could get a traveler to take off his coat. The Wind blew as hard as it could, and the man only pulled his coat tighter. The Sun simply kept shining, steady and warm, until he took it off himself. Steady beats forceful.", "by": "Aesop"},
+  {"t": "story", "title": "Ten years to Ithaca", "text": "After the Trojan War, Odysseus spent ten years trying to get home to Ithaca, through storms, wrong turns and setbacks. He never stopped heading home. The road was longer than he planned, and he finished it anyway.", "by": "Greek myth"},
+  {"t": "story", "title": "Her first marathon", "text": "Norway’s Grete Waitz had never run a marathon, or even trained for one, when she lined up at the 1978 New York City Marathon. She won in a world-record time, and went on to win New York nine times. Sometimes you’re more ready than you think.", "by": "New York, 1978"},
+  {"t": "story", "title": "Everest at eighty", "text": "In 2013, Japanese climber Yuichiro Miura reached the top of Everest at 80 years old, after heart surgeries along the way. He trained for years with weighted packs on his daily walks. Age changes the plan. It doesn’t cancel it.", "by": "Everest, 2013"},
+  {"t": "story", "title": "On one ankle", "text": "At the 1996 Olympics, US gymnast Kerri Strug hurt her ankle on her first vault. She went back for her second, landed it on essentially one foot, and helped her team win gold. Sometimes the job is just one more attempt.", "by": "Atlanta, 1996"},
+  {"t": "grael", "text": "The days you don’t want to train are the ones that decide who you become.", "by": "Grael"},
+  {"t": "grael", "text": "Motivation is a visitor. Discipline lives here.", "by": "Grael"},
+  {"t": "grael", "text": "Nobody sees the early mornings. Everybody sees what they build.", "by": "Grael"},
+  {"t": "grael", "text": "You don’t have to be great to start. You have to start to get great.", "by": "Grael"},
+  {"t": "grael", "text": "A year from now you’ll wish you had started today. So start today.", "by": "Grael"},
+  {"t": "grael", "text": "Hard work done quietly for a long time looks like talent from the outside.", "by": "Grael"},
+  {"t": "grael", "text": "The weight you can’t lift today is the warm-up you’ll forget about next year.", "by": "Grael"},
+  {"t": "grael", "text": "Skip today, and tomorrow gets harder. Show up today, and tomorrow gets easier.", "by": "Grael"},
+  {"t": "grael", "text": "Comfort feels good for a day. Strength feels good for a lifetime.", "by": "Grael"},
+  {"t": "grael", "text": "Your excuses will be there tomorrow. So will your chance to beat them.", "by": "Grael"},
+  {"t": "grael", "text": "Strong people aren’t the ones who never feel like quitting. They’re the ones who show up anyway.", "by": "Grael"},
+  {"t": "grael", "text": "Small efforts look like nothing on any one day. Over a year, they look like a different person.", "by": "Grael"},
+  {"t": "grael", "text": "Your future self is built from the choices you make when no one is watching.", "by": "Grael"},
+  {"t": "grael", "text": "Some days you train for the body you want. Most days you train for the person you want to be.", "by": "Grael"},
+  {"t": "grael", "text": "Hard days are part of the plan. They’re where the plan proves itself.", "by": "Grael"},
+  {"t": "grael", "text": "You won’t always be motivated, so be the kind of person who doesn’t need to be.", "by": "Grael"},
+  {"t": "grael", "text": "Every time you keep a promise to yourself, the next one gets easier to keep.", "by": "Grael"},
+  {"t": "grael", "text": "Your kids won’t remember what you said about health. They’ll remember what they watched you do.", "by": "Grael"},
+  {"t": "grael", "text": "Train today for the moments you can’t plan: carrying a child, helping a friend move, keeping up on the trail.", "by": "Grael"},
+  {"t": "grael", "text": "Showing up for your crew is easy on good days. It means the most on bad ones.", "by": "Grael"},
+  {"t": "grael", "text": "The best training partner isn’t the strongest one. It’s the one who never lets you skip.", "by": "Grael"},
+  {"t": "grael", "text": "Doubt shows up before every hard set. Lift anyway, and it leaves.", "by": "Grael"},
+  {"t": "grael", "text": "The version of you that finishes this year strong is built in January, not December.", "by": "Grael"},
+  {"t": "grael", "text": "Pain from training fades in a day. Pride from finishing lasts a lot longer.", "by": "Grael"},
+  {"t": "grael", "text": "You can be tired and still be unstoppable. Tired is a feeling. Showing up is a decision.", "by": "Grael"},
+  {"t": "grael", "text": "There’s no finish line in fitness. That’s not the bad news. That’s the point.", "by": "Grael"},
+  {"t": "grael", "text": "Ten minutes on a bad day keeps the streak alive. A streak kept alive becomes a life changed.", "by": "Grael"},
+  {"t": "grael", "text": "Be proud of the workout you did, not guilty about the one you didn’t.", "by": "Grael"},
+  {"t": "grael", "text": "Strength isn’t built in the big moments. It’s built in the thousands of small ones in between.", "by": "Grael"},
+  {"t": "grael", "text": "The bar always weighs the same. What changes is who’s lifting it.", "by": "Grael"},
+  {"t": "grael", "text": "Showing up when it’s easy builds a routine. Showing up when it’s hard builds you.", "by": "Grael"},
+  {"t": "grael", "text": "Your best workouts and your worst workouts both count the same toward your streak.", "by": "Grael"}
 ];
 for (const it of GRIT) if (it.by === 'Grael') it.by = 'Anonymous';
 const GRIT_LABEL = {quote:'Quote', proverb:'Proverb', story:'Story', grael:'Saying'};
