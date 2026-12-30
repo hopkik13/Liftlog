@@ -824,6 +824,18 @@ button.crewcard{display:flex;flex-direction:column;gap:8px;text-align:left;font:
 .gp2sub{color:var(--muted)}
 .gp2earn{display:flex;flex-direction:column;gap:10px}.gp2earn .row>span{display:flex;flex-direction:column;min-width:0}.gp2earn .row>span b{font-size:14px}.gp2val{color:var(--acc);white-space:nowrap;padding-left:10px}
 .heartcard .hbar{display:flex;flex-direction:column;gap:5px}.heartcard .gbar{height:9px}.heartcard .gbar i.ok{background:#5d7a34}.heartcard .gbar i.over{background:var(--ember)}.heartcard .gbar i.fib{background:#8e5ba8}.heartcard .gbar i.hit{background:#5d7a34}
+.scanov{position:fixed;inset:0;z-index:70;background:#000;display:flex;flex-direction:column}
+.scanstage{position:relative;flex:1;overflow:hidden;display:grid;place-items:center}
+.scanvid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scanbox{position:relative;width:min(82vw,420px);aspect-ratio:2/1;border-radius:18px;box-shadow:0 0 0 2000px rgba(0,0,0,.45);border:3px solid rgba(255,255,255,.9)}
+.scanlaser{position:absolute;left:8%;right:8%;top:50%;height:2px;background:var(--ember);box-shadow:0 0 10px var(--ember);animation:scanl 1.6s ease-in-out infinite alternate}
+@keyframes scanl{from{top:22%}to{top:78%}}
+@media (prefers-reduced-motion:reduce){.scanlaser{animation:none}}
+.scanpanel{background:var(--bg);color:var(--ink);padding:16px max(16px,env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:10px;border-radius:22px 22px 0 0}
+.scanhint{margin:0;font-size:14.5px;text-align:center}
+.scanbtn.on{background:var(--s2)}
+.scanopen{flex:none;width:auto;display:flex;align-items:center;gap:6px;padding:0 14px;min-height:46px}
+.scanopen span:first-child{font-size:18px;line-height:1}
 .gpchip{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:999px;border:1px solid var(--line2);background:var(--s1);color:var(--ink);font:inherit;min-height:0;text-align:left;flex:none;max-width:52vw}
 .gpdial{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--tier) var(--pct),color-mix(in srgb,var(--tier) 18%,var(--s2)) 0)}
 .gpdial>span{width:32px;height:32px;border-radius:50%;background:var(--s1);display:grid;place-items:center;font-size:18px}
@@ -2903,10 +2915,155 @@ async function offSearch(q) {
     const per = k => sv && n[k + '_serving'] != null ? n[k + '_serving'] : n[k + '_100g']; const kc = sv && n['energy-kcal_serving'] != null ? n['energy-kcal_serving'] : n['energy-kcal_100g'];
     return {name:(p.product_name + (p.brands ? ' (' + String(p.brands).split(',')[0] + ')' : '')).slice(0, 70), serving:sv && n['energy-kcal_serving'] != null ? (p.serving_size || sv + ' g') : '100 g', cal:nz(kc), p:nz(per('proteins')), c:nz(per('carbohydrates')), f:nz(per('fat')), sf:per('saturated-fat') != null ? nz(per('saturated-fat')) : undefined, fb:per('fiber') != null ? nz(per('fiber')) : undefined, src:'off'}; }).filter(x => x.cal || x.p);
 }
-function openAddFood(meal) {
+/* Barcode reading for food labels (EAN-13 / UPC-A / EAN-8). Uses the phone's built-in reader when it has one, otherwise this small decoder. */
+const EAN_L = ['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'];
+const EAN_G = EAN_L.map(p => p.split('').map(b => b === '0' ? '1' : '0').reverse().join(''));
+const EAN_R = EAN_L.map(p => p.split('').map(b => b === '0' ? '1' : '0').join(''));
+const EAN_FIRST = ['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'];
+function eanCheck(code) { const d = code.split('').map(Number), n = d.length; let s = 0; for (let i = n - 2; i >= 0; i--) s += d[i] * ((n - 2 - i) % 2 === 0 ? 3 : 1); return (10 - s % 10) % 10 === d[n - 1]; }
+function eanDigit(runs, firstIsBar) {
+  const tot = runs[0] + runs[1] + runs[2] + runs[3]; if (!tot) return null;
+  // Try the closest 7-module pattern by width (tolerant of blur).
+  let best = null, bestErr = 1e9;
+  const tables = firstIsBar ? [['R', EAN_R]] : [['L', EAN_L], ['G', EAN_G]];
+  for (const [kind, tab] of tables) for (let d = 0; d < 10; d++) {
+    const p = tab[d], w = []; let c = 1; for (let i = 1; i < 7; i++) { if (p[i] === p[i - 1]) c++; else { w.push(c); c = 1; } } w.push(c);
+    if (w.length !== 4) continue; let err = 0; for (let i = 0; i < 4; i++) err += Math.abs(runs[i] / tot * 7 - w[i]);
+    if (err < bestErr) { bestErr = err; best = {d, kind}; } }
+  return bestErr < 1.6 ? best : null;
+}
+function decodeRuns(runs, startBar) {
+  // runs: alternating widths; startBar: whether runs[0] is a bar (dark).
+  const out = [];
+  for (let s = startBar ? 0 : 1; s + 59 <= runs.length; s += 2) {
+    const g = runs.slice(s, s + 3), m = (g[0] + g[1] + g[2]) / 3; if (!m || g.some(x => x < m * .45 || x > m * 1.9)) continue;
+    const quiet = s > 0 ? runs[s - 1] : 99; if (quiet < m * 3) continue;
+    // EAN-13 / UPC-A
+    const w = runs.slice(s, s + 59), total = w.reduce((a, b) => a + b, 0), mod = total / 95;
+    if (Math.abs(m - mod) < mod * .7) {
+      let ok = true, digits = [], par = '';
+      for (let i = 0; i < 6 && ok; i++) { const r = eanDigit(w.slice(3 + i * 4, 7 + i * 4), false); if (!r) ok = false; else { digits.push(r.d); par += r.kind; } }
+      const mid = w.slice(27, 32); if (ok && mid.some(x => x < mod * .35 || x > mod * 2.2)) ok = false;
+      for (let i = 0; i < 6 && ok; i++) { const r = eanDigit(w.slice(32 + i * 4, 36 + i * 4), true); if (!r) ok = false; else digits.push(r.d); }
+      const end = w.slice(56, 59); if (ok && end.some(x => x < mod * .35 || x > mod * 2.2)) ok = false;
+      if (ok) { const f = EAN_FIRST.indexOf(par); if (f >= 0) { const code = f + digits.join(''); if (eanCheck(code)) return code; } }
+    }
+    // EAN-8
+    if (s + 43 <= runs.length) { const w8 = runs.slice(s, s + 43), t8 = w8.reduce((a, b) => a + b, 0), mod8 = t8 / 67;
+      if (Math.abs(m - mod8) < mod8 * .7) { let ok = true; const dg = [];
+        for (let i = 0; i < 4 && ok; i++) { const r = eanDigit(w8.slice(3 + i * 4, 7 + i * 4), false); if (!r || r.kind !== 'L') ok = false; else dg.push(r.d); }
+        for (let i = 0; i < 4 && ok; i++) { const r = eanDigit(w8.slice(24 + i * 4, 28 + i * 4), true); if (!r) ok = false; else dg.push(r.d); }
+        if (ok) { const code = dg.join(''); if (eanCheck(code)) return code; } } }
+  }
+  return null;
+}
+function scanLine(px) {
+  // px: grayscale values along one line. Several thresholding passes, each turned into run lengths and decoded.
+  const n = px.length, pre = new Float64Array(n + 1);
+  for (let i = 0; i < n; i++) pre[i + 1] = pre[i] + px[i];
+  let lo = 255, hi = 0; for (let i = 0; i < n; i++) { if (px[i] < lo) lo = px[i]; if (px[i] > hi) hi = px[i]; }
+  const span = hi - lo; if (span < 40) return null;
+  const tryBits = bits => { const runs = []; let cur = bits[0], c = 0; for (let i = 0; i < n; i++) { if (bits[i] === cur) c++; else { runs.push(c); cur = bits[i]; c = 1; } } runs.push(c);
+    if (runs.length < 43) return null; return decodeRuns(runs, bits[0] === 1) || decodeRuns(runs.slice().reverse(), bits[n - 1] === 1); };
+  // Pass 1: edges from alternating peaks and valleys (sub-pixel), which keeps thin gaps even when the image is soft.
+  for (const hyst of [.12, .07, .2]) {
+    const sm = new Float64Array(n); for (let i = 0; i < n; i++) sm[i] = (px[Math.max(0, i - 1)] + 2 * px[i] + px[Math.min(n - 1, i + 1)]) / 4;
+    const ext = []; let dir = 0, ei = 0, ev = sm[0], th = span * hyst;
+    for (let i = 1; i < n; i++) { const v = sm[i];
+      if (dir >= 0) { if (v > ev) { ev = v; ei = i; } else if (ev - v > th) { if (dir === 1 || !ext.length) ext.push([ei, ev, 1]); dir = -1; ev = v; ei = i; } }
+      if (dir < 0) { if (v < ev) { ev = v; ei = i; } else if (v - ev > th) { ext.push([ei, ev, 0]); dir = 1; ev = v; ei = i; } } }
+    ext.push([ei, ev, dir < 0 ? 0 : 1]);
+    const edges = []; for (let k = 1; k < ext.length; k++) { const [i0, v0] = ext[k - 1], [i1, v1] = ext[k], mid = (v0 + v1) / 2; let pos = i1;
+      for (let i = i0; i < i1; i++) { const a0 = sm[i] - mid, a1 = sm[i + 1] - mid; if (a0 === 0 || a0 * a1 < 0 || a1 === 0) { pos = i + (a0 === a1 ? 0 : a0 / (a0 - a1)); break; } } edges.push(pos); }
+    if (edges.length >= 44) { const runs = [edges[0]]; for (let k = 1; k < edges.length; k++) runs.push(edges[k] - edges[k - 1]); runs.push(n - edges[edges.length - 1]);
+      const firstDark = ext[0][2] === 0 ? 1 : 0, startBar = firstDark === 1, endBar = (runs.length % 2 === 1) ? startBar : !startBar;
+      const r = decodeRuns(runs, startBar) || decodeRuns(runs.slice().reverse(), endBar); if (r) return r; } }
+  const bits = new Uint8Array(n);
+  for (const r of [2, 3, 5, 8]) {
+    // Local min/max midpoint: keeps thin gaps between bars that a wide average would swallow.
+    for (let i = 0; i < n; i++) { let a = 255, b = 0; for (let k = Math.max(0, i - r); k <= Math.min(n - 1, i + r); k++) { const v = px[k]; if (v < a) a = v; if (v > b) b = v; }
+      if (b - a > span * .25) bits[i] = px[i] < (a + b) / 2 ? 1 : 0;
+      else { const w = Math.max(8, n >> 4), A = Math.max(0, i - w), B = Math.min(n, i + w + 1); bits[i] = px[i] < Math.min((pre[B] - pre[A]) / (B - A), lo + span * .6) ? 1 : 0; } }
+    const res = tryBits(bits); if (res) return res; }
+  return null;
+}
+function decodeImageData(img) {
+  // Try horizontal lines across the middle band, then vertical ones (barcode held sideways).
+  const {width:W, height:H, data} = img, g = i => (data[i] * 299 + data[i + 1] * 587 + data[i + 2] * 114) / 1000;
+  const votes = {};
+  const vote = c => { if (!c) return null; votes[c] = (votes[c] || 0) + 1; return votes[c] >= 2 ? c : null; };
+  for (let k = 0; k < 15; k++) { const y = Math.round(H * (.3 + .4 * k / 14)), px = new Float64Array(W); for (let x = 0; x < W; x++) px[x] = (g(((y - 2) * W + x) * 4) + g((y * W + x) * 4) + g(((y + 2) * W + x) * 4)) / 3; const r = vote(scanLine(px)); if (r) return r; }
+  for (let k = 0; k < 9; k++) { const x = Math.round(W * (.3 + .4 * k / 8)), px = new Float64Array(H); for (let y = 0; y < H; y++) px[y] = (g((y * W + x - 2) * 4) + g((y * W + x) * 4) + g((y * W + x + 2) * 4)) / 3; const r = vote(scanLine(px)); if (r) return r; }
+  const one = Object.keys(votes); return one.length === 1 ? one[0] : null;
+}
+
+async function lookupBarcode(code) {
+  const tries = [code]; if (code.length === 12) tries.push('0' + code); if (code.length === 13 && code[0] === '0') tries.push(code.slice(1));
+  for (const c of tries) { const r = await offSearch(c); if (r.length) return r[0]; } return null;
+}
+function openScanner(date, meal) {
+  let stream = null, stopped = false, last = null, timer = null;
+  const video = h('video', {class:'scanvid', playsinline:'', muted:'', autoplay:''}); video.muted = true; video.setAttribute('playsinline', '');
+  const hint = h('p', {class:'scanhint', text:'Starting the camera…'});
+  const file = h('input', {type:'file', accept:'image/*', capture:'environment', hidden:true});
+  const typed = h('input', {class:'txt', inputmode:'numeric', placeholder:'Type the numbers under the barcode', 'aria-label':'Barcode number'});
+  const typeRow = h('div', {class:'row', style:'gap:8px', hidden:true}, typed, h('button', {class:'btn-acc', style:'flex:none;width:auto;padding:0 18px', text:'Find', on:{click:() => { const c = typed.value.replace(/\D/g, ''); if (c.length < 8) { toast('Enter the 8 to 13 digits under the barcode'); return; } found(c); }}}));
+  const torchBtn = h('button', {class:'btn-line scanbtn', text:'🔦 Light', hidden:true, on:{click:async () => { const t = stream && stream.getVideoTracks()[0]; if (!t) return; const on = !torchBtn.classList.contains('on'); try { await t.applyConstraints({advanced:[{torch:on}]}); torchBtn.classList.toggle('on', on); } catch {} }}});
+  const ov = h('div', {class:'scanov', role:'dialog', 'aria-label':'Scan a barcode'},
+    h('div', {class:'scanstage'}, video, h('div', {class:'scanbox'}, h('i', {class:'scanlaser'}))),
+    h('div', {class:'scanpanel'}, hint,
+      h('div', {class:'g2'}, h('button', {class:'btn-line scanbtn', text:'📸 Take a photo', on:{click:() => file.click()}}), h('button', {class:'btn-line scanbtn', text:'⌨️ Type it', on:{click:() => { typeRow.hidden = false; typed.focus(); }}})),
+      typeRow, torchBtn, file, h('button', {class:'btn-ghost', text:'Cancel', on:{click:() => close()}})));
+  const close = () => { stopped = true; clearTimeout(timer); if (stream) stream.getTracks().forEach(t => t.stop()); ov.remove(); };
+  const found = async code => {
+    if (stopped) return; stopped = true; clearTimeout(timer); try { navigator.vibrate && navigator.vibrate(60); } catch {}
+    if (stream) stream.getTracks().forEach(t => t.stop()); hint.textContent = 'Found ' + code + '. Looking it up…';
+    let food = null; try { food = await lookupBarcode(code); } catch (err) { ov.remove(); toast('Food database unavailable right now. Try again or use Quick add.', true); return; }
+    ov.remove();
+    if (food) { $('sheet').hidden = false; pickAmount(date, meal, food); return; }
+    const panel = $('sheetIn'); $('sheet').hidden = false; $('sheet').classList.remove('tall');
+    panel.replaceChildren(h('div', {class:'grab'}), h('h2', {style:'margin:0', text:'Not in the database yet'}),
+      h('p', {class:'small', text:'Barcode ' + code + ' isn’t in Open Food Facts, the free food database Grael uses. You can add it yourself from the label with Quick add, and save it to My foods for next time.'}),
+      h('button', {class:'btn-acc', text:'Quick add from the label', on:{click:() => openAddFood(meal, 'quick')}}),
+      h('button', {class:'btn-line', text:'Scan again', on:{click:() => { closeSheet(true); openScanner(date, meal); }}}),
+      h('button', {class:'btn-ghost', text:'Cancel', on:{click:() => closeSheet(true)}}));
+  };
+  const cv = document.createElement('canvas'), cx = cv.getContext('2d', {willReadFrequently:true});
+  const readCanvas = (src, sw, sh, crop) => { const cw = crop ? sw * .9 : sw, ch = crop ? sh * .6 : sh, sc = Math.min(1, 1280 / Math.max(cw, ch)); cv.width = Math.round(cw * sc); cv.height = Math.round(ch * sc);
+    cx.drawImage(src, (sw - cw) / 2, (sh - ch) / 2, cw, ch, 0, 0, cv.width, cv.height); return decodeImageData(cx.getImageData(0, 0, cv.width, cv.height)); };
+  file.addEventListener('change', async () => { const f = file.files && file.files[0]; if (!f) return; hint.textContent = 'Reading the photo…';
+    try { const bmp = await createImageBitmap(f); let code = null;
+      if ('BarcodeDetector' in window) { try { const r = await new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']}).detect(bmp); if (r[0]) code = r[0].rawValue; } catch {} }
+      if (!code) code = readCanvas(bmp, bmp.width, bmp.height, false) || readCanvas(bmp, bmp.width, bmp.height, true);
+      if (code) found(code); else hint.textContent = 'Couldn’t read a barcode in that photo. Get closer, keep it flat and well lit, or type the numbers.'; }
+    catch { hint.textContent = 'Couldn’t open that photo. Try again or type the numbers.'; } });
+  document.body.append(ov);
+  (async () => {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { hint.textContent = 'Live scanning isn’t available here. Take a photo of the barcode or type the numbers.'; return; }
+    try { stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}, width:{ideal:1920}, height:{ideal:1080}}, audio:false}); }
+    catch (err) { hint.textContent = /denied|notallowed|permission/i.test(err.name + err.message) ? 'Camera access is off for Grael. Turn it on in your phone’s settings, or take a photo or type the numbers.' : 'Couldn’t start the camera. Take a photo of the barcode or type the numbers.'; return; }
+    if (stopped) { stream.getTracks().forEach(t => t.stop()); return; }
+    video.srcObject = stream; try { await video.play(); } catch {}
+    const tr = stream.getVideoTracks()[0]; try { const caps = tr.getCapabilities ? tr.getCapabilities() : {}; if (caps.torch) torchBtn.hidden = false; if (caps.focusMode && caps.focusMode.includes('continuous')) tr.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(() => {}); } catch {}
+    hint.textContent = 'Line the barcode up inside the box. Hold steady about 6 inches away.';
+    let native = null; if ('BarcodeDetector' in window) { try { const fm = await BarcodeDetector.getSupportedFormats(); if (fm.includes('ean_13') || fm.includes('upc_a')) native = new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e'].filter(f => fm.includes(f))}); } catch {} }
+    let tick = 0;
+    const loop = async () => { if (stopped) return; tick++;
+      if (video.readyState >= 2 && video.videoWidth) {
+        let code = null;
+        if (native) { try { const r = await native.detect(video); if (r[0]) code = r[0].rawValue; } catch { native = null; } }
+        else { const c = readCanvas(video, video.videoWidth, video.videoHeight, true); if (c && c === last) code = c; last = c || last; }
+        if (code) { found(code); return; }
+        if (tick === 80) hint.textContent = 'Having trouble? Move a little closer or farther, tilt to cut glare, or take a photo instead.';
+      }
+      timer = setTimeout(loop, native ? 150 : 90); };
+    loop();
+  })();
+}
+function openAddFood(meal, startTab) {
   const date = fuelDate || todayStr(); const panel = $('sheetIn'); $('sheet').hidden = false; $('sheet').classList.add('tall');
-  let tab = 'search', mealK = meal || mealNow();
-  const q = h('input', {class:'txt', type:'search', placeholder:'Search foods or enter a barcode', on:{input:() => drawResults()}, onkeydown:null});
+  let tab = startTab || 'search', mealK = meal || mealNow();
+  const q = h('input', {class:'txt', type:'search', placeholder:'Search foods', on:{input:() => drawResults()}, onkeydown:null});
   const list = h('div', {class:'hlist'}), onlineBox = h('div', {class:'hlist'});
   const pick = f => pickAmount(date, mealK, f);
   const row = f => h('div', {class:'frow'}, h('button', {class:'t', on:{click:() => pick(f)}}, h('b', {text:f.name}), h('span', {text:[f.serving, Math.round(f.cal) + ' cal', Math.round(f.p) + ' g protein'].join(' · ')})), h('button', {class:'chipbtn', text:'+', 'aria-label':'Add ' + f.name, on:{click:() => pick(f)}}));
@@ -2934,7 +3091,7 @@ function openAddFood(meal) {
         if (save.checked) { const mf = (P().myFoods || []).filter(x => keyOf(x.name) !== keyOf(food.name)); mf.unshift(food); await savePrefs({myFoods:mf.slice(0, 60)}); }
         await addEntry(date, mealK, food, 1); }}})); };
   const body = h('div', {class:'view', style:'gap:10px'});
-  const draw = () => { if (tab === 'quick') body.replaceChildren(quick()); else { body.replaceChildren(tab === 'search' ? q : null, list, onlineBox); drawResults(); } };
+  const draw = () => { if (tab === 'quick') body.replaceChildren(quick()); else { body.replaceChildren(tab === 'search' ? h('div', {class:'row', style:'gap:8px'}, q, h('button', {class:'btn-acc scanopen', 'aria-label':'Scan a barcode', on:{click:() => { closeSheet(true); openScanner(date, mealK); }}}, h('span', {text:'▥'}), h('span', {text:'Scan'}))) : null, list, onlineBox); drawResults(); } };
   panel.replaceChildren(h('div', {class:'grab'}), h('div', {class:'row between'}, h('h2', {style:'margin:0', text:'Add food'}), h('button', {class:'btn-ghost', text:'✕', 'aria-label':'Close', on:{click:() => closeSheet(true)}})),
     segCtl(MEALS.map(([k, n]) => [k, n]), mealK, k => mealK = k), segCtl([['search','Search'],['recent','Recent'],['quick','Quick add']], tab, k => { tab = k; draw(); }), body);
   draw(); setTimeout(() => q.focus && tab === 'search' && q.focus(), 300);
@@ -3259,7 +3416,7 @@ function openFeedback(kind = 'idea') {
       try { await store.sendFeedback(k, t, {view, version:APP_VERSION, ua:navigator.userAgent.slice(0, 160), standalone:!!(window.matchMedia && matchMedia('(display-mode: standalone)').matches), w:innerWidth}); closeSheet(true); toast('Thanks. Feedback sent.', true); }
       catch (err) { msg.className = 'msg err'; msg.textContent = /relation|does not exist/i.test(err.message) ? 'Feedback isn’t set up yet. Please try again later.' : err.message; b.disabled = false; b.textContent = 'Send'; } }}}), msg);
 }
-const APP_VERSION = 'v79';
+const APP_VERSION = 'v80';
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 let _lastTouch = 0; document.addEventListener('touchend', e => { const n = Date.now(); if (n - _lastTouch < 300 && !e.target.closest('input,textarea,select')) e.preventDefault(); _lastTouch = n; }, {passive:false});
 const PRIVACY_SECTIONS = [
