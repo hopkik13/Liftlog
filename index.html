@@ -3416,7 +3416,7 @@ function openFeedback(kind = 'idea') {
       try { await store.sendFeedback(k, t, {view, version:APP_VERSION, ua:navigator.userAgent.slice(0, 160), standalone:!!(window.matchMedia && matchMedia('(display-mode: standalone)').matches), w:innerWidth}); closeSheet(true); toast('Thanks. Feedback sent.', true); }
       catch (err) { msg.className = 'msg err'; msg.textContent = /relation|does not exist/i.test(err.message) ? 'Feedback isn’t set up yet. Please try again later.' : err.message; b.disabled = false; b.textContent = 'Send'; } }}}), msg);
 }
-const APP_VERSION = 'v80';
+const APP_VERSION = 'v81';
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 let _lastTouch = 0; document.addEventListener('touchend', e => { const n = Date.now(); if (n - _lastTouch < 300 && !e.target.closest('input,textarea,select')) e.preventDefault(); _lastTouch = n; }, {passive:false});
 const PRIVACY_SECTIONS = [
@@ -6759,6 +6759,22 @@ const GRIT = [
   {"t": "grael", "text": "You don’t need a perfect week. You need the next workout.", "by": "Grael"},
   {"t": "quote", "text": "No great thing is created suddenly.", "by": "Epictetus"},
   {"t": "quote", "text": "The curse of discipline is that every day looks the same. The curse of indiscipline is that every year looks the same.", "by": "Anonymous"},
+  {"t": "grael", "text": "Discipline feels boring in the moment and beautiful in the rearview.", "by": "Grael"},
+  {"t": "grael", "text": "The workout you skip feels like nothing today. A year of skipped ones feels like everything.", "by": "Grael"},
+  {"t": "grael", "text": "Motivation decides how you start. Discipline decides where you end up.", "by": "Grael"},
+  {"t": "grael", "text": "Every rep is forgettable. Ten thousand of them are not.", "by": "Grael"},
+  {"t": "grael", "text": "Consistency looks like nothing is happening, right up until everything has.", "by": "Grael"},
+  {"t": "grael", "text": "Skipping one day costs almost nothing. That’s what makes it so expensive.", "by": "Grael"},
+  {"t": "grael", "text": "You won’t see it in a week. You’ll see it in a year, and so will everyone else.", "by": "Grael"},
+  {"t": "grael", "text": "Today’s discomfort is rent. Next year’s strength is the house.", "by": "Grael"},
+  {"t": "grael", "text": "The routine feels small. The person it builds is not.", "by": "Grael"},
+  {"t": "grael", "text": "No single workout changes you. Showing up for all of them does.", "by": "Grael"},
+  {"t": "grael", "text": "Undisciplined days feel free. Undisciplined years feel stuck.", "by": "Grael"},
+  {"t": "grael", "text": "Same alarm, same weights, same walk. A different person by December.", "by": "Grael"},
+  {"t": "grael", "text": "Repetition is the point. It’s how your body learns you’re serious.", "by": "Grael"},
+  {"t": "grael", "text": "Easy today is borrowed from tomorrow. Hard today is saved for it.", "by": "Grael"},
+  {"t": "grael", "text": "The comfortable choice repeats the same year. The hard one writes a new one.", "by": "Grael"},
+  {"t": "grael", "text": "Ordinary days, done well, stack into an extraordinary life.", "by": "Grael"},
   {"t": "grael", "text": "Lift your stone. Whatever it is today, lift it.", "by": "Grael"},
   {"t": "grael", "text": "Show up. Do the work. Go home stronger. That’s the whole secret.", "by": "Grael"},
   {"t": "grael", "text": "Twenty minutes counts. Ten minutes counts. Zero is the only number that doesn’t.", "by": "Grael"},
