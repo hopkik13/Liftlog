@@ -836,10 +836,6 @@ button.crewcard{display:flex;flex-direction:column;gap:8px;text-align:left;font:
 .scanbtn.on{background:var(--s2)}
 .scanopen{flex:none;width:auto;display:flex;align-items:center;gap:6px;padding:0 14px;min-height:46px}
 .scanopen span:first-child{font-size:18px;line-height:1}
-.grev .grevcard{display:flex;flex-direction:column;gap:10px;padding:22px}
-.grevtext{margin:0;font-family:var(--serif,Georgia,serif);font-size:22px;line-height:1.35}.grevtext.story{font-family:inherit;font-size:16px;line-height:1.5}
-.grevbtns button{min-height:60px;font-size:17px}.grevno.on{border-color:var(--ember);color:var(--ember)}
-.grevdone{align-items:center;text-align:center;justify-content:center;min-height:80vh;gap:12px}
 .gpchip{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:999px;border:1px solid var(--line2);background:var(--s1);color:var(--ink);font:inherit;min-height:0;text-align:left;flex:none;max-width:52vw}
 .gpdial{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--tier) var(--pct),color-mix(in srgb,var(--tier) 18%,var(--s2)) 0)}
 .gpdial>span{width:32px;height:32px;border-radius:50%;background:var(--s1);display:grid;place-items:center;font-size:18px}
@@ -3420,7 +3416,7 @@ function openFeedback(kind = 'idea') {
       try { await store.sendFeedback(k, t, {view, version:APP_VERSION, ua:navigator.userAgent.slice(0, 160), standalone:!!(window.matchMedia && matchMedia('(display-mode: standalone)').matches), w:innerWidth}); closeSheet(true); toast('Thanks. Feedback sent.', true); }
       catch (err) { msg.className = 'msg err'; msg.textContent = /relation|does not exist/i.test(err.message) ? 'Feedback isn’t set up yet. Please try again later.' : err.message; b.disabled = false; b.textContent = 'Send'; } }}}), msg);
 }
-const APP_VERSION = 'v82';
+const APP_VERSION = 'v83';
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 let _lastTouch = 0; document.addEventListener('touchend', e => { const n = Date.now(); if (n - _lastTouch < 300 && !e.target.closest('input,textarea,select')) e.preventDefault(); _lastTouch = n; }, {passive:false});
 const PRIVACY_SECTIONS = [
@@ -3571,33 +3567,8 @@ function usageAdmin(box) {
   }).catch(err => wrap.replaceChildren(h('p', {class:'small', text:/admin_usage|function|schema|PGRST/i.test(String(err.message)) ? 'Usage stats need the app_events update in Supabase.' : 'Could not load usage: ' + err.message})));
   draw();
 }
-function gritReview(startAt) {
-  const list = GRIT, v0 = gritVotes(), firstOpen = list.findIndex(it => !v0[gritKey(it)]);
-  let i = startAt != null ? startAt : (firstOpen < 0 ? 0 : firstOpen), hist = [];
-  const PK = {hill:'Hill', ridge:'Ridge', peak:'Peak', highland:'Highland', legend:'Legend'};
-  const ov = h('div', {class:'gym grev', role:'dialog', 'aria-label':'Review Grit cards'}); document.body.append(ov);
-  const set = async (it, val) => { const all = Object.assign({}, gritVotes()); all[gritKey(it)] = val; await savePrivate({gritVotes:all}); gritPoolCache = null; try { await store.gritVote(gritKey(it), val); } catch (err) { toast('Couldn’t save that vote: ' + err.message, true); } };
-  const counts = () => { const v = gritVotes(); let g = 0, b = 0; for (const it of list) { const x = v[gritKey(it)]; if (x === 1) g++; else if (x === -1) b++; } return {g, b, left:list.length - g - b}; };
-  const draw = () => {
-    const c = counts();
-    if (i >= list.length) { ov.replaceChildren(h('div', {class:'view grevdone'}, h('div', {style:'font-size:54px', text:'🏁'}), h('h1', {text:'All ' + list.length + ' reviewed'}), h('p', {text:c.g + ' good · ' + c.b + ' not good' + (c.left ? ' · ' + c.left + ' skipped' : '') + '. Tell Claude you’re done and the not-good ones will be removed.'}),
-      c.left ? h('button', {class:'btn-line', text:'Go back to the skipped ones', on:{click:() => { i = list.findIndex(it => !gritVotes()[gritKey(it)]); draw(); }}}) : null, h('button', {class:'btn-acc', text:'Close', on:{click:() => ov.remove()}}))); return; }
-    const it = list[i], cur = gritVotes()[gritKey(it)] || 0;
-    ov.replaceChildren(h('div', {class:'view', style:'gap:14px;min-height:100%'},
-      h('div', {class:'row between'}, h('button', {class:'btn-ghost', text:'✕ Close', on:{click:() => ov.remove()}}), h('span', {class:'small', text:(i + 1) + ' of ' + list.length})),
-      h('div', {class:'gbar', style:'height:6px'}, h('i', {style:`width:${Math.max(1, (list.length - c.left) / list.length * 100)}%`})),
-      h('div', {class:'small', style:'text-align:center', text:'👍 ' + c.g + '  ·  👎 ' + c.b + '  ·  ' + c.left + ' left'}),
-      h('div', {class:'card grevcard'}, h('div', {class:'eyebrow', text:GRIT_LABEL[it.t] + (it.pk ? ' · ' + PK[it.pk] + ' pack' : '') + (cur ? (cur === 1 ? ' · rated good' : ' · rated not good') : '')}),
-        it.title ? h('h3', {style:'margin:0', text:it.title}) : null, h('p', {class:'grevtext' + (it.t === 'story' ? ' story' : ''), text:gritBody(it)}), it.by && it.by !== 'Anonymous' ? h('p', {class:'small', style:'margin:0', text:'— ' + it.by}) : null),
-      h('div', {class:'g2 grevbtns'}, h('button', {class:'btn-line grevno' + (cur === -1 ? ' on' : ''), text:'👎 Not good', on:{click:async () => { hist.push(i); await set(it, -1); i++; draw(); }}}),
-        h('button', {class:'btn-acc grevyes' + (cur === 1 ? ' on' : ''), text:'👍 Good', on:{click:async () => { hist.push(i); await set(it, 1); i++; draw(); }}})),
-      h('div', {class:'row between'}, h('button', {class:'btn-ghost', text:'‹ Back', disabled:!hist.length && i === 0, on:{click:() => { i = hist.length ? hist.pop() : Math.max(0, i - 1); draw(); }}}), h('button', {class:'btn-ghost', text:'Skip ›', on:{click:() => { hist.push(i); i++; draw(); }}}))));
-  };
-  draw();
-}
 function gritAdmin(box) {
   const wrap = h('div', {class:'view', style:'gap:8px'}); box.after(wrap);
-  box.after(h('button', {class:'btn-acc', style:'margin-top:8px', text:'Review every Grit card (' + GRIT.length + ')', on:{click:() => gritReview()}}));
   store.adminGrit().then(rows => {
     const byKey = new Map(GRIT.map(g => [gritKey(g), g])), list = rows.map(r => Object.assign({}, r, {it:byKey.get(r.qkey)})).filter(r => r.it);
     const line = r => h('div', {class:'fbrow'}, h('b', {text:(r.it.title || gritBody(r.it)).slice(0, 90)}), h('span', {class:'small', text:'👍 ' + r.likes + '   👎 ' + r.dislikes + (r.it.by && r.it.by !== 'Anonymous' ? ' · ' + r.it.by : '')}));
@@ -6799,7 +6770,7 @@ const GRIT = [
   {"t": "grael", "text": "The routine feels small. The person it builds is not.", "by": "Grael"},
   {"t": "grael", "text": "No single workout changes you. Showing up for all of them does.", "by": "Grael"},
   {"t": "grael", "text": "Undisciplined days feel free. Undisciplined years feel stuck.", "by": "Grael"},
-  {"t": "grael", "text": "Same alarm, same weights, same walk. A different person by December.", "by": "Grael"},
+  {"t": "grael", "text": "Same alarm, same weights, same walk. A different person a year from now.", "by": "Grael"},
   {"t": "grael", "text": "Repetition is the point. It’s how your body learns you’re serious.", "by": "Grael"},
   {"t": "grael", "text": "Easy today is borrowed from tomorrow. Hard today is saved for it.", "by": "Grael"},
   {"t": "grael", "text": "The comfortable choice repeats the same year. The hard one writes a new one.", "by": "Grael"},
@@ -6809,19 +6780,18 @@ const GRIT = [
   {"t": "grael", "text": "Twenty minutes counts. Ten minutes counts. Zero is the only number that doesn’t.", "by": "Grael"},
   {"t": "proverb", "text": "You’ll never plough a field by turning it over in your mind.", "by": "Irish proverb"},
   {"t": "grael", "text": "Strong for yourself. Strong for the people counting on you.", "by": "Grael"},
-  {"t": "quote", "text": "While we are postponing, life speeds by.", "by": "Seneca"},
   {"t": "story", "title": "The Dinnie Stones", "text": "In 1860 a 23-year-old Scot named Donald Dinnie picked up two stones weighing 733 pounds together and carried them across the bridge at Potarch. Nobody matched it bare-handed for more than a hundred years. The stones still sit by the bridge, waiting for the next person willing to try.", "by": "Aberdeenshire, Scotland"},
   {"t": "grael", "text": "The best workout is the one you actually do.", "by": "Grael"},
-  {"t": "grael", "text": "Show up tired. Show up busy. Just show up.", "by": "Grael"},
-  {"t": "grael", "text": "You won’t remember the workouts you skipped. You’ll remember the person you became.", "by": "Grael"},
+  {"t": "grael", "text": "Show up tired. Show up busy. Show up unsure. The days you almost didn’t come are the ones that build you.", "by": "Grael"},
+  {"t": "grael", "text": "You won’t remember the workouts you skipped, or the easy ones. You’ll remember the mornings you went anyway, and the person they turned you into.", "by": "Grael"},
   {"t": "grael", "text": "Don’t wait to feel ready. Ready shows up halfway through the warm-up.", "by": "Grael"},
   {"t": "grael", "text": "A bad workout still beats no workout.", "by": "Grael"},
   {"t": "quote", "text": "In the morning when thou risest unwillingly, let this thought be present: I am rising to the work of a human being.", "by": "Marcus Aurelius"},
-  {"t": "story", "title": "Robert the Bruce and the spider", "text": "Beaten and hiding in a cave, the story goes, Robert the Bruce watched a spider try to swing its thread to the wall. It failed six times. On the seventh it made it. He went back out, kept fighting, and went on to win at Bannockburn.", "by": "Scottish legend"},
-  {"t": "grael", "text": "Some days you lift the weight. Some days you just lift yourself off the couch. Both count.", "by": "Grael"},
+  {"t": "story", "title": "Robert the Bruce and the spider", "text": "In 1306 Robert the Bruce was crowned King of Scots, then lost battle after battle to the English. His army was scattered and his family captured. Hiding in a cave, the story goes, he watched a spider try to swing its thread to the wall. It failed six times. On the seventh it made it. Bruce went back out and kept fighting, and in 1314 he beat a much larger English army at Bannockburn, the turning point in Scotland’s fight for independence.", "by": "Scottish legend"},
+  {"t": "grael", "text": "Some days you hit a PR. Some days a walk around the block is all you’ve got. Both count, because both kept the promise.", "by": "Grael"},
   {"t": "proverb", "text": "A good start is half the work.", "by": "Irish proverb (Tús maith leath na hoibre)"},
   {"t": "grael", "text": "Progress is quiet. Keep going anyway.", "by": "Grael"},
-  {"t": "grael", "text": "Strong is built on ordinary Tuesdays.", "by": "Grael"},
+  {"t": "grael", "text": "Strong is built on ordinary Tuesdays.", "by": "Grael", "dow": 2},
   {"t": "grael", "text": "You don’t have to go hard. You have to go.", "by": "Grael"},
   {"t": "quote", "text": "It is not because things are difficult that we do not dare; it is because we do not dare that they are difficult.", "by": "Seneca"},
   {"t": "grael", "text": "One good set changes the whole day.", "by": "Grael"},
@@ -6829,20 +6799,20 @@ const GRIT = [
   {"t": "grael", "text": "Nobody ever regretted a walk.", "by": "Grael"},
   {"t": "grael", "text": "Your future self is watching. Give them something to thank you for.", "by": "Grael"},
   {"t": "grael", "text": "The weight doesn’t know how your day went. Lift it anyway.", "by": "Grael"},
-  {"t": "grael", "text": "Small today. Big over time.", "by": "Grael"},
+  {"t": "grael", "text": "Small today. Big over time. Nobody notices one workout, but everyone notices a year of them.", "by": "Grael"},
   {"t": "quote", "text": "The journey of a thousand miles begins with a single step.", "by": "Lao Tzu"},
-  {"t": "proverb", "text": "Many a little makes a mickle.", "by": "Scottish proverb"},
-  {"t": "grael", "text": "Five minutes is a start. Most good things start small.", "by": "Grael"},
+  {"t": "proverb", "text": "Many a little makes a mickle.", "by": "Scottish proverb · a mickle is a big amount, so small efforts add up"},
+  {"t": "grael", "text": "Five minutes is a start. Put on your shoes, do one set, and see where it goes. Most good things start that small.", "by": "Grael"},
   {"t": "story", "title": "Antaeus", "text": "In Greek myth, the wrestler Antaeus grew stronger every time he was thrown to the ground. Every fall gave him something back. A missed week isn’t the end of the story. Get back up, and you start stronger than you think.", "by": "Greek myth"},
-  {"t": "grael", "text": "Missed yesterday? Today is the comeback.", "by": "Grael"},
-  {"t": "grael", "text": "A streak is just a lot of single days in a row.", "by": "Grael"},
+  {"t": "grael", "text": "Missed yesterday? Today is the comeback.", "by": "Grael", "when": "missed"},
+  {"t": "grael", "text": "A streak is just a lot of single days in a row. You never have to do a hundred days. You only ever have to do today.", "by": "Grael"},
   {"t": "grael", "text": "Consistency is a superpower that anyone can have.", "by": "Grael"},
   {"t": "grael", "text": "Effort is the only thing you fully control. Spend it well.", "by": "Grael"},
   {"t": "quote", "text": "We are what we repeatedly do. Excellence, then, is not an act, but a habit.", "by": "Will Durant, summing up Aristotle"},
   {"t": "grael", "text": "When it feels heavy, slow down. Don’t stop.", "by": "Grael"},
   {"t": "story", "title": "The Giant’s Causeway", "text": "Irish legend says the giant Fionn mac Cumhaill built a road of stones across the sea to Scotland, one column at a time. Forty thousand of them still stand on the Antrim coast. Big things get built one stone at a time.", "by": "Irish legend"},
-  {"t": "grael", "text": "Make it easy to start and hard to quit.", "by": "Grael"},
-  {"t": "grael", "text": "Lay out your shoes tonight. Thank yourself tomorrow.", "by": "Grael"},
+  {"t": "grael", "text": "Make it easy to start and hard to quit. The fewer excuses between you and the first rep, the more often you’ll get there.", "by": "Grael"},
+  {"t": "grael", "text": "Lay out your shoes tonight. By morning the decision is already made. All you have to do is put them on.", "by": "Grael"},
   {"t": "proverb", "text": "There is no strength without unity.", "by": "Irish proverb (Ní neart go cur le chéile)"},
   {"t": "grael", "text": "Strength is a skill. Skills get better with practice.", "by": "Grael"},
   {"t": "quote", "text": "Be like the promontory against which the waves continually break; it stands firm and tames the fury of the water around it.", "by": "Marcus Aurelius"},
@@ -6851,61 +6821,44 @@ const GRIT = [
   {"t": "grael", "text": "Get one percent better. Then do it again.", "by": "Grael"},
   {"t": "story", "title": "The caber", "text": "A Highland caber is a tree trunk around 19 feet long. The goal isn’t distance; it’s to flip it end over end and land it straight. Most first throws fall sideways. The athletes who win are the ones who kept throwing.", "by": "Highland Games"},
   {"t": "grael", "text": "Rest is part of the plan, not a break from it.", "by": "Grael"},
-  {"t": "grael", "text": "Sleep is training too.", "by": "Grael"},
+  {"t": "grael", "text": "Sleep is training too. Protect your bedtime like you protect your workout, and both will pay you back.", "by": "Grael"},
   {"t": "quote", "text": "Before the gates of excellence the high gods have placed sweat.", "by": "Hesiod, Works and Days"},
   {"t": "grael", "text": "Recovery isn’t lazy. It’s where you get stronger.", "by": "Grael"},
   {"t": "grael", "text": "Listen to your body. It talks before it shouts.", "by": "Grael"},
   {"t": "proverb", "text": "Keep the heid.", "by": "Scots saying: stay calm and carry on"},
   {"t": "grael", "text": "A rest day earned is a rest day enjoyed.", "by": "Grael"},
-  {"t": "story", "text": "Plutarch tells of the Roman general Sertorius, who set two men to pull the tail off a horse. The strong one yanked the whole tail at once and failed. The weaker one plucked it hair by hair and finished easily. Small pulls, repeated, beat one big heave.", "by": "Plutarch, Life of Sertorius", "title": "The horse’s tail"},
-  {"t": "grael", "text": "Sore today, stronger soon.", "by": "Grael"},
+  {"t": "grael", "text": "Sore today, stronger soon. That ache is your body rebuilding, so feed it, rest it and come back.", "by": "Grael"},
   {"t": "grael", "text": "Stretch it out. Your future knees will thank you.", "by": "Grael"},
   {"t": "quote", "text": "How long will you wait before you demand the best of yourself?", "by": "After Epictetus"},
   {"t": "grael", "text": "Drink some water. Then go do the thing.", "by": "Grael"},
-  {"t": "grael", "text": "Eat like someone who trains.", "by": "Grael"},
-  {"t": "grael", "text": "Protein, water, sleep, repeat.", "by": "Grael"},
-  {"t": "story", "text": "A thirsty crow found a pitcher with water too low to reach. It dropped in one pebble, then another, then another, until the water rose to its beak. Little by little does the trick.", "by": "Aesop", "title": "The crow and the pitcher"},
-  {"t": "grael", "text": "Fuel the work. Don’t fear the food.", "by": "Grael"},
   {"t": "quote", "text": "First say to yourself what you would be; and then do what you have to do.", "by": "Epictetus"},
   {"t": "grael", "text": "Strong at 30. Strong at 60. Strong at 90. Start now.", "by": "Grael"},
   {"t": "proverb", "text": "Little by little the bird builds its nest.", "by": "French proverb"},
   {"t": "grael", "text": "It’s never too late to get strong.", "by": "Grael"},
   {"t": "grael", "text": "Muscles don’t check your birth certificate.", "by": "Grael"},
-  {"t": "grael", "text": "Carry your own groceries for as long as you live. That’s the goal.", "by": "Grael"},
   {"t": "story", "text": "A father handed his quarreling sons a bundle of sticks and asked them to break it. None could. Then he untied it, and each stick snapped easily. Together you are hard to break. That’s what a crew is for.", "by": "Aesop", "title": "The bundle of sticks"},
-  {"t": "grael", "text": "Balance today means fewer falls tomorrow.", "by": "Grael"},
   {"t": "quote", "text": "No longer talk at all about the kind of man that a good man ought to be, but be such.", "by": "Marcus Aurelius"},
-  {"t": "grael", "text": "Getting up off the floor easily is a superpower. Practice it.", "by": "Grael"},
   {"t": "grael", "text": "Strength is independence.", "by": "Grael"},
   {"t": "grael", "text": "Train for the life you want at 80.", "by": "Grael"},
   {"t": "grael", "text": "Play with your grandkids someday. Train for it today.", "by": "Grael"},
   {"t": "proverb", "text": "It is in the shelter of each other that the people live.", "by": "Irish proverb (Ar scáth a chéile a mhaireann na daoine)"},
   {"t": "story", "text": "The hare was faster by a mile and knew it, so it napped. The tortoise never stopped. You don’t have to be fast. You have to keep moving.", "by": "Aesop", "title": "The tortoise and the hare"},
   {"t": "quote", "text": "Every habit and faculty is maintained and increased by the corresponding actions: the habit of walking by walking, the habit of running by running.", "by": "Epictetus"},
-  {"t": "grael", "text": "Walk like you have somewhere to be.", "by": "Grael"},
   {"t": "grael", "text": "The stairs are free gym equipment.", "by": "Grael"},
-  {"t": "grael", "text": "Take the long way. Your legs need it.", "by": "Grael"},
   {"t": "grael", "text": "A strong back starts with a strong habit.", "by": "Grael"},
-  {"t": "grael", "text": "You are allowed to start over as many times as it takes.", "by": "Grael"},
   {"t": "story", "text": "All summer the ant stored food while the grasshopper sang. When winter came, one was ready and one wasn’t. The work you put in on easy days carries you through the hard ones.", "by": "Aesop", "title": "The ant and the grasshopper"},
   {"t": "quote", "text": "It is difficulties that show what men are.", "by": "Epictetus"},
-  {"t": "grael", "text": "Fall off. Get back on. That’s the whole program.", "by": "Grael"},
   {"t": "grael", "text": "One missed day is a hiccup. Two is a choice. Get back today.", "by": "Grael"},
   {"t": "grael", "text": "You’re not behind. You’re right where your next workout begins.", "by": "Grael"},
-  {"t": "proverb", "text": "Better bend than break.", "by": "Scottish proverb"},
   {"t": "grael", "text": "Progress isn’t a straight line. It’s a staircase with a few landings.", "by": "Grael"},
-  {"t": "grael", "text": "Plateaus are where strength quietly builds.", "by": "Grael"},
   {"t": "quote", "text": "If you wish to improve, be content to appear foolish and stupid.", "by": "After Epictetus"},
   {"t": "story", "text": "A wagon stuck in the mud, and the driver prayed to Hercules for help without lifting a finger. The answer: put your shoulder to the wheel first, then ask for help. Effort comes before rescue.", "by": "Aesop", "title": "Hercules and the wagoner"},
-  {"t": "grael", "text": "Stuck? Change one small thing.", "by": "Grael"},
   {"t": "grael", "text": "Compare yourself to last month, not to anyone else.", "by": "Grael"},
   {"t": "grael", "text": "The only person you need to beat is yesterday’s you.", "by": "Grael"},
-  {"t": "grael", "text": "Your pace is the right pace.", "by": "Grael"},
-  {"t": "quote", "text": "Men are disturbed not by the things which happen, but by the opinions about the things.", "by": "Epictetus"},
   {"t": "grael", "text": "Slow progress is still progress.", "by": "Grael"},
   {"t": "story", "text": "For years people said a mile under four minutes was impossible. On May 6, 1954, a medical student named Roger Bannister ran 3:59.4 at Oxford, fitting training around his studies. Within weeks, someone else did it too. Limits move once someone shows they can.", "by": "Oxford, 1954", "title": "The four-minute mile"},
   {"t": "grael", "text": "Every set you finish is a promise kept to yourself.", "by": "Grael"},
-  {"t": "proverb", "text": "What’s fur ye’ll no go by ye.", "by": "Scottish saying"},
+  {"t": "proverb", "text": "What’s fur ye’ll no go by ye.", "by": "Scots saying: what’s meant for you won’t pass you by"},
   {"t": "grael", "text": "Keep promises to yourself. You’re worth it.", "by": "Grael"},
   {"t": "grael", "text": "Confidence is built rep by rep.", "by": "Grael"},
   {"t": "grael", "text": "Talk to yourself like a coach, not a critic.", "by": "Grael"},
@@ -6915,43 +6868,28 @@ const GRIT = [
   {"t": "grael", "text": "The voice that says stop is not the boss of you.", "by": "Grael"},
   {"t": "grael", "text": "Feel the fear. Do the set.", "by": "Grael"},
   {"t": "grael", "text": "You are stronger than your excuses.", "by": "Grael"},
-  {"t": "proverb", "text": "It’s a sair fecht, but keep at it.", "by": "Scots saying (“it’s a hard fight”)"},
   {"t": "grael", "text": "Excuses don’t burn energy. Workouts do.", "by": "Grael"},
   {"t": "quote", "text": "No man is free who is not master of himself.", "by": "After Epictetus"},
   {"t": "grael", "text": "Tired is a feeling, not a fact. Try five minutes and see.", "by": "Grael"},
   {"t": "story", "text": "As a child, Wilma Rudolph had polio and wore a leg brace. Doctors weren’t sure she’d walk normally. In 1960 she won three Olympic gold medals in sprinting. Where you start doesn’t decide where you finish.", "by": "Rome, 1960", "title": "Wilma Rudolph"},
-  {"t": "grael", "text": "Start the warm-up. Decide after.", "by": "Grael"},
   {"t": "grael", "text": "Momentum is easier to keep than to start.", "by": "Grael"},
   {"t": "grael", "text": "Win the morning. The day follows.", "by": "Grael"},
   {"t": "quote", "text": "Do not act as if you were going to live ten thousand years.", "by": "After Marcus Aurelius"},
-  {"t": "grael", "text": "Evening workout? Still a workout.", "by": "Grael"},
-  {"t": "grael", "text": "Lunch-break walk counts.", "by": "Grael"},
   {"t": "story", "text": "In 1980, Terry Fox set out to run across Canada on one leg after losing the other to cancer. He ran close to a marathon a day for 143 days, over 3,300 miles, before illness stopped him. His run still raises money every year.", "by": "Canada, 1980", "title": "The Marathon of Hope"},
   {"t": "grael", "text": "Ten minutes of movement beats an hour of planning.", "by": "Grael"},
-  {"t": "proverb", "text": "Dinnae fash yersel.", "by": "Scots saying (“don’t trouble yourself”)"},
   {"t": "grael", "text": "Plans are good. Starting is better.", "by": "Grael"},
   {"t": "grael", "text": "Write it down. What gets logged gets better.", "by": "Grael"},
-  {"t": "quote", "text": "Look within. Within is the fountain of good, and it will ever bubble up, if you will ever dig.", "by": "After Marcus Aurelius"},
-  {"t": "grael", "text": "Track it to see how far you’ve come.", "by": "Grael"},
-  {"t": "grael", "text": "Look back at your first logged workout someday. You’ll smile.", "by": "Grael"},
   {"t": "story", "text": "In 1915 the ship Endurance was crushed by Antarctic ice. Ernest Shackleton, born in Ireland, kept his 27 men alive for over a year on ice, sea and rock, and every one of them made it home. Leadership is keeping everyone moving when it’s hardest.", "by": "Antarctica, 1914–1916", "title": "Shackleton’s Endurance"},
-  {"t": "grael", "text": "Numbers go up slowly. Then all at once.", "by": "Grael"},
-  {"t": "grael", "text": "Add a little weight. Add a little time. Add a little more.", "by": "Grael"},
-  {"t": "quote", "text": "The art of living is more like wrestling than dancing.", "by": "Marcus Aurelius"},
-  {"t": "grael", "text": "Good form first. Heavy later.", "by": "Grael"},
-  {"t": "grael", "text": "Lift with your legs, live with your back.", "by": "Grael"},
-  {"t": "proverb", "text": "Every beginning is weak.", "by": "Irish proverb (Bíonn gach tosú lag)"},
+  {"t": "grael", "text": "Good form first. Heavy later. The weight will still be there next month, and so will your joints if you earn it the right way.", "by": "Grael"},
+  {"t": "grael", "text": "Lift with your legs and brace your core. Your back has to last a lifetime, and good habits in the gym protect it everywhere else.", "by": "Grael"},
   {"t": "grael", "text": "Control the weight. Don’t let it control you.", "by": "Grael"},
   {"t": "story", "text": "In 1912, Irish sailor Tom Crean walked about 35 miles alone across the Antarctic ice, roughly 18 hours with little food, to get help for a sick officer. The officer survived. Sometimes the only way through is one more step.", "by": "Antarctica, 1912", "title": "Tom Crean’s walk"},
   {"t": "grael", "text": "Quality reps beat quick reps.", "by": "Grael"},
-  {"t": "grael", "text": "Breathe. Brace. Lift.", "by": "Grael"},
-  {"t": "quote", "text": "What stands in the way becomes the way.", "by": "After Marcus Aurelius"},
-  {"t": "grael", "text": "Leave one rep in the tank. Come back next time.", "by": "Grael"},
-  {"t": "grael", "text": "Hard enough to grow, easy enough to repeat.", "by": "Grael"},
+  {"t": "grael", "text": "Hard enough to grow, easy enough to repeat. That’s the sweet spot where real progress lives, week after week.", "by": "Grael"},
   {"t": "grael", "text": "Train smart today so you can train again tomorrow.", "by": "Grael"},
   {"t": "story", "text": "In 1867, Scottish-born John Muir walked about 1,000 miles from Kentucky to the Gulf of Mexico, sleeping outdoors and sketching plants along the way. He went on to help create America’s national parks. Big journeys are just a lot of ordinary steps.", "by": "John Muir", "title": "A thousand-mile walk"},
   {"t": "grael", "text": "Pain is a signal, not a challenge. Adjust and keep moving.", "by": "Grael"},
-  {"t": "grael", "text": "Swap the exercise, not the habit.", "by": "Grael"},
+  {"t": "grael", "text": "Swap the exercise, not the habit. If something hurts or the gear is taken, pick something else and keep the streak alive.", "by": "Grael"},
   {"t": "quote", "text": "Very little is needed to make a happy life.", "by": "After Marcus Aurelius"},
   {"t": "proverb", "text": "Two people shorten the road.", "by": "Irish proverb (Giorraíonn beirt bóthar)"},
   {"t": "grael", "text": "Can’t do the plan? Do a piece of it.", "by": "Grael"},
@@ -7379,7 +7317,7 @@ const gritVotes = () => priv.gritVotes || {};
 let gritHiddenSet = new Set(), gritPoolCache = null;
 function gritPool() {
   if (gritPoolCache) return gritPoolCache;
-  const v = gritVotes(), tier = gpTier(), PKT = {hill:1, ridge:2, peak:3, highland:4, legend:5}, pool = GRIT.filter(it => (!it.pk || tier >= PKT[it.pk]) && v[gritKey(it)] !== -1 && !(gritHiddenSet.has(gritKey(it)) && v[gritKey(it)] !== 1));
+  const v = gritVotes(), tier = gpTier(), PKT = {hill:1, ridge:2, peak:3, highland:4, legend:5}, pool = GRIT.filter(it => !it.dow && !it.when && (!it.pk || tier >= PKT[it.pk]) && v[gritKey(it)] !== -1 && !(gritHiddenSet.has(gritKey(it)) && v[gritKey(it)] !== 1));
   return gritPoolCache = pool.length ? pool : GRIT;
 }
 async function gritVote(it, vote) {
@@ -7436,10 +7374,18 @@ function feedButton() { const b = h('button', {class:'hbtn feedbtn', 'aria-label
 function setFeedDot(on) { window.__feedUnread = !!on; document.querySelectorAll('.feedbtn,.navme').forEach(b => b.classList.toggle('dotb', !!on)); }
 
 /* ---- Grit: schedule for any date, settings control, notification preview ---- */
+/* Cards meant for a certain moment: a weekday (dow) or the day after a missed planned workout (when:'missed'). */
+function gritSpecial(date) {
+  const v = gritVotes(), ok = it => v[gritKey(it)] !== -1, y = addDays(date, -1);
+  try { const t = tplFor(y); if (t && t.kind !== 'rest' && logs.length && !logs.some(l => l.date === y && loggedDay(l))) { const c = GRIT.find(it => it.when === 'missed' && ok(it)); if (c) return c; } } catch {}
+  const dow = parseD(date).getDay(), wk = Math.floor(parseD(date).getTime() / 864e5 / 7), c = GRIT.find(it => it.dow === dow && ok(it));
+  return c && wk % 3 === 0 ? c : null;
+}
 function gritFor(date, n) {
   n = n == null ? Number(P().motiv) : n; if (!n) return null;
   const day = Math.floor(parseD(date).getTime() / 864e5), seed = [...String((user && user.id) || 'x')].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7);
   const off = seed % n; if ((day + off) % n !== 0) return null;
+  const sp = gritSpecial(date); if (sp) return sp;
   const slot = Math.floor((day + off) / n), G = gritPool(); return G[(((slot + seed) % G.length) + G.length) % G.length];
 }
 const gritEvery = n => n === 1 ? 'Every day' : n === 7 ? 'Once a week' : 'Every ' + n + ' days';
