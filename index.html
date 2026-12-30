@@ -836,6 +836,10 @@ button.crewcard{display:flex;flex-direction:column;gap:8px;text-align:left;font:
 .scanbtn.on{background:var(--s2)}
 .scanopen{flex:none;width:auto;display:flex;align-items:center;gap:6px;padding:0 14px;min-height:46px}
 .scanopen span:first-child{font-size:18px;line-height:1}
+.grev .grevcard{display:flex;flex-direction:column;gap:10px;padding:22px}
+.grevtext{margin:0;font-family:var(--serif,Georgia,serif);font-size:22px;line-height:1.35}.grevtext.story{font-family:inherit;font-size:16px;line-height:1.5}
+.grevbtns button{min-height:60px;font-size:17px}.grevno.on{border-color:var(--ember);color:var(--ember)}
+.grevdone{align-items:center;text-align:center;justify-content:center;min-height:80vh;gap:12px}
 .gpchip{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:999px;border:1px solid var(--line2);background:var(--s1);color:var(--ink);font:inherit;min-height:0;text-align:left;flex:none;max-width:52vw}
 .gpdial{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--tier) var(--pct),color-mix(in srgb,var(--tier) 18%,var(--s2)) 0)}
 .gpdial>span{width:32px;height:32px;border-radius:50%;background:var(--s1);display:grid;place-items:center;font-size:18px}
@@ -3416,7 +3420,7 @@ function openFeedback(kind = 'idea') {
       try { await store.sendFeedback(k, t, {view, version:APP_VERSION, ua:navigator.userAgent.slice(0, 160), standalone:!!(window.matchMedia && matchMedia('(display-mode: standalone)').matches), w:innerWidth}); closeSheet(true); toast('Thanks. Feedback sent.', true); }
       catch (err) { msg.className = 'msg err'; msg.textContent = /relation|does not exist/i.test(err.message) ? 'Feedback isn’t set up yet. Please try again later.' : err.message; b.disabled = false; b.textContent = 'Send'; } }}}), msg);
 }
-const APP_VERSION = 'v81';
+const APP_VERSION = 'v82';
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 let _lastTouch = 0; document.addEventListener('touchend', e => { const n = Date.now(); if (n - _lastTouch < 300 && !e.target.closest('input,textarea,select')) e.preventDefault(); _lastTouch = n; }, {passive:false});
 const PRIVACY_SECTIONS = [
@@ -3567,8 +3571,33 @@ function usageAdmin(box) {
   }).catch(err => wrap.replaceChildren(h('p', {class:'small', text:/admin_usage|function|schema|PGRST/i.test(String(err.message)) ? 'Usage stats need the app_events update in Supabase.' : 'Could not load usage: ' + err.message})));
   draw();
 }
+function gritReview(startAt) {
+  const list = GRIT, v0 = gritVotes(), firstOpen = list.findIndex(it => !v0[gritKey(it)]);
+  let i = startAt != null ? startAt : (firstOpen < 0 ? 0 : firstOpen), hist = [];
+  const PK = {hill:'Hill', ridge:'Ridge', peak:'Peak', highland:'Highland', legend:'Legend'};
+  const ov = h('div', {class:'gym grev', role:'dialog', 'aria-label':'Review Grit cards'}); document.body.append(ov);
+  const set = async (it, val) => { const all = Object.assign({}, gritVotes()); all[gritKey(it)] = val; await savePrivate({gritVotes:all}); gritPoolCache = null; try { await store.gritVote(gritKey(it), val); } catch (err) { toast('Couldn’t save that vote: ' + err.message, true); } };
+  const counts = () => { const v = gritVotes(); let g = 0, b = 0; for (const it of list) { const x = v[gritKey(it)]; if (x === 1) g++; else if (x === -1) b++; } return {g, b, left:list.length - g - b}; };
+  const draw = () => {
+    const c = counts();
+    if (i >= list.length) { ov.replaceChildren(h('div', {class:'view grevdone'}, h('div', {style:'font-size:54px', text:'🏁'}), h('h1', {text:'All ' + list.length + ' reviewed'}), h('p', {text:c.g + ' good · ' + c.b + ' not good' + (c.left ? ' · ' + c.left + ' skipped' : '') + '. Tell Claude you’re done and the not-good ones will be removed.'}),
+      c.left ? h('button', {class:'btn-line', text:'Go back to the skipped ones', on:{click:() => { i = list.findIndex(it => !gritVotes()[gritKey(it)]); draw(); }}}) : null, h('button', {class:'btn-acc', text:'Close', on:{click:() => ov.remove()}}))); return; }
+    const it = list[i], cur = gritVotes()[gritKey(it)] || 0;
+    ov.replaceChildren(h('div', {class:'view', style:'gap:14px;min-height:100%'},
+      h('div', {class:'row between'}, h('button', {class:'btn-ghost', text:'✕ Close', on:{click:() => ov.remove()}}), h('span', {class:'small', text:(i + 1) + ' of ' + list.length})),
+      h('div', {class:'gbar', style:'height:6px'}, h('i', {style:`width:${Math.max(1, (list.length - c.left) / list.length * 100)}%`})),
+      h('div', {class:'small', style:'text-align:center', text:'👍 ' + c.g + '  ·  👎 ' + c.b + '  ·  ' + c.left + ' left'}),
+      h('div', {class:'card grevcard'}, h('div', {class:'eyebrow', text:GRIT_LABEL[it.t] + (it.pk ? ' · ' + PK[it.pk] + ' pack' : '') + (cur ? (cur === 1 ? ' · rated good' : ' · rated not good') : '')}),
+        it.title ? h('h3', {style:'margin:0', text:it.title}) : null, h('p', {class:'grevtext' + (it.t === 'story' ? ' story' : ''), text:gritBody(it)}), it.by && it.by !== 'Anonymous' ? h('p', {class:'small', style:'margin:0', text:'— ' + it.by}) : null),
+      h('div', {class:'g2 grevbtns'}, h('button', {class:'btn-line grevno' + (cur === -1 ? ' on' : ''), text:'👎 Not good', on:{click:async () => { hist.push(i); await set(it, -1); i++; draw(); }}}),
+        h('button', {class:'btn-acc grevyes' + (cur === 1 ? ' on' : ''), text:'👍 Good', on:{click:async () => { hist.push(i); await set(it, 1); i++; draw(); }}})),
+      h('div', {class:'row between'}, h('button', {class:'btn-ghost', text:'‹ Back', disabled:!hist.length && i === 0, on:{click:() => { i = hist.length ? hist.pop() : Math.max(0, i - 1); draw(); }}}), h('button', {class:'btn-ghost', text:'Skip ›', on:{click:() => { hist.push(i); i++; draw(); }}}))));
+  };
+  draw();
+}
 function gritAdmin(box) {
   const wrap = h('div', {class:'view', style:'gap:8px'}); box.after(wrap);
+  box.after(h('button', {class:'btn-acc', style:'margin-top:8px', text:'Review every Grit card (' + GRIT.length + ')', on:{click:() => gritReview()}}));
   store.adminGrit().then(rows => {
     const byKey = new Map(GRIT.map(g => [gritKey(g), g])), list = rows.map(r => Object.assign({}, r, {it:byKey.get(r.qkey)})).filter(r => r.it);
     const line = r => h('div', {class:'fbrow'}, h('b', {text:(r.it.title || gritBody(r.it)).slice(0, 90)}), h('span', {class:'small', text:'👍 ' + r.likes + '   👎 ' + r.dislikes + (r.it.by && r.it.by !== 'Anonymous' ? ' · ' + r.it.by : '')}));
