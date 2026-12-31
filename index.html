@@ -836,6 +836,7 @@ button.crewcard{display:flex;flex-direction:column;gap:8px;text-align:left;font:
 .scanbtn.on{background:var(--s2)}
 .scanopen{flex:none;width:auto;display:flex;align-items:center;gap:6px;padding:0 14px;min-height:46px}
 .scanopen span:first-child{font-size:18px;line-height:1}
+.musicrow{margin-top:10px}.musicbig{border:1px solid var(--line2);background:var(--s1);border-radius:14px;display:flex;align-items:center;justify-content:center;gap:4px;width:100%;text-decoration:none;color:var(--ink);font-weight:700;min-height:48px}.musicbig .small{font-weight:500}.musicchip{text-decoration:none;color:var(--ink);display:inline-flex;align-items:center}
 .gpchip{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:999px;border:1px solid var(--line2);background:var(--s1);color:var(--ink);font:inherit;min-height:0;text-align:left;flex:none;max-width:52vw}
 .gpdial{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--tier) var(--pct),color-mix(in srgb,var(--tier) 18%,var(--s2)) 0)}
 .gpdial>span{width:32px;height:32px;border-radius:50%;background:var(--s1);display:grid;place-items:center;font-size:18px}
@@ -1995,6 +1996,24 @@ function closeGym() { gymOn = false; document.body.style.overflow = ''; $('gym')
 const _closeGym = closeGym; closeGym = function () { _closeGym(); if (pendingCelebrate) { const [b, m] = pendingCelebrate; pendingCelebrate = null; setTimeout(() => celebrate(b, m), 400); } };
 function updateClock() { const c = $('gclock'); if (!c) return; if (!state.startedAt) { c.textContent = '0:00'; return; } const s = Math.floor((Date.now() - new Date(state.startedAt)) / 1000); c.textContent = (s >= 3600 ? Math.floor(s / 3600) + ':' + String(Math.floor(s % 3600 / 60)).padStart(2, '0') : Math.floor(s / 60)) + ':' + String(s % 60).padStart(2, '0'); }
 let holdT = null;
+/* Workout music: a saved playlist link per workout type that opens in the person's own music app. */
+const MUSIC_APPS = [[/spotify\.com|^spotify:/i, 'Spotify'], [/music\.apple\.com/i, 'Apple Music'], [/music\.youtube\.com/i, 'YouTube Music'], [/youtube\.com|youtu\.be/i, 'YouTube'], [/music\.amazon\.|amazon\.[a-z.]+\/music/i, 'Amazon Music'], [/soundcloud\.com/i, 'SoundCloud'], [/pandora\.com/i, 'Pandora'], [/tidal\.com/i, 'Tidal'], [/deezer\.com/i, 'Deezer']];
+const musicApp = u => (MUSIC_APPS.find(([re]) => re.test(u || '')) || [0, 'your music app'])[1];
+function musicClean(u) { u = String(u || '').trim(); const m = u.match(/(https?:\/\/\S+|spotify:\S+)/i); if (!m) return ''; u = m[1].replace(/[)\].,]+$/, '');
+  if (/open\.spotify\.com/i.test(u)) u = u.replace(/\?.*$/, ''); return u; }
+function musicFor(kind) { const m = P().music || {}; return (kind && m[kind]) || m.lift || ''; }
+function musicBtn(kind, big) { const u = musicFor(kind); if (!u) return null;
+  const a = h('a', {class:big ? 'btn-line musicbig' : 'chipbtn musicchip', href:u, target:'_blank', rel:'noopener', 'aria-label':'Play your workout playlist in ' + musicApp(u)}, big ? '▶ Play your workout mix' : '🎵 Music');
+  if (big) a.append(h('span', {class:'small', text:' · opens ' + musicApp(u)})); return a; }
+function openMusicSetup() {
+  const panel = $('sheetIn'); $('sheet').hidden = false; $('sheet').classList.remove('tall');
+  const hint = h('p', {class:'small', style:'margin:0'}), inp = h('input', {class:'txt', type:'url', inputmode:'url', autocomplete:'off', placeholder:'Paste a playlist link', value:(P().music || {}).lift || '', on:{input:() => { const u = musicClean(inp.value); hint.textContent = inp.value ? (u ? '✓ Opens in ' + musicApp(u) : 'That doesn’t look like a playlist link') : ''; }}});
+  panel.replaceChildren(h('div', {class:'grab'}), h('h2', {style:'margin:0', text:'🎵 Your workout playlist'}),
+    h('p', {class:'small', text:'In Spotify, Apple Music or your music app, open the playlist, tap Share, then Copy link, and paste it here. A Play button will show up whenever you start a workout.'}), inp, hint,
+    h('button', {class:'btn-acc', text:'Save', on:{click:async () => { const u = musicClean(inp.value); if (inp.value && !u) { toast('Paste the full playlist link'); return; } await savePrefs({music:Object.assign({}, P().music || {}, {lift:u})}); closeSheet(true); if (gymOn) renderGym(); toast(u ? 'Playlist saved' : 'Playlist removed'); }}}),
+    h('button', {class:'btn-ghost', text:'Not now', on:{click:() => { savePrefs({musicSkip:true}); closeSheet(true); if (gymOn) renderGym(); }}}));
+}
+function musicKindNow() { const ex = (state.exercises || []).filter(e => e.name.trim()); if (ex.length && ex.every(e => etypeOf(e) === 'time' || /stretch|mobility|yoga/i.test(e.name))) return 'mob'; return 'lift'; }
 function renderGym() {
   const box = $('gymIn'); box.replaceChildren(); clearInterval(holdT);
   const exs = state.exercises.filter(e => e.name.trim());
@@ -2002,6 +2021,7 @@ function renderGym() {
   box.append(h('div', {class:'gtop'}, h('button', {class:'btn-line', text:'✕ Close', on:{click:closeGym}}), h('div', {class:'grow'}), h('span', {class:'clock', id:'gclock', text:'0:00'}), h('button', {class:'btn-acc', text:'Finish', on:{click:finishWorkout}})),
     h('div', {class:'gbar'}, h('i', {style:`width:${totalSets ? Math.round(doneSets / totalSets * 100) : 0}%`})));
   updateClock();
+  { const mk = musicKindNow(); let mb = musicBtn(mk, doneSets === 0); if (!mb && doneSets === 0 && !P().musicSkip) mb = h('button', {class:'chipbtn', text:'🎵 Add your workout playlist', on:{click:openMusicSetup}}); if (mb) box.append(doneSets === 0 ? h('div', {class:'musicrow'}, mb) : h('div', {class:'row', style:'justify-content:flex-end;margin-top:6px'}, mb)); }
   const e = state.exercises[gym.i]; if (!e) { box.append(h('p', {class:'empty', text:'No exercises.'})); return; }
   const et = etypeOf(e), st = stepsOf(e); if (gym.k > st.length) gym.k = st.length;
   const step = st[gym.k], last = lastFor(e.name, state.date), grp = ssGroup(gym.i);
@@ -3416,7 +3436,7 @@ function openFeedback(kind = 'idea') {
       try { await store.sendFeedback(k, t, {view, version:APP_VERSION, ua:navigator.userAgent.slice(0, 160), standalone:!!(window.matchMedia && matchMedia('(display-mode: standalone)').matches), w:innerWidth}); closeSheet(true); toast('Thanks. Feedback sent.', true); }
       catch (err) { msg.className = 'msg err'; msg.textContent = /relation|does not exist/i.test(err.message) ? 'Feedback isn’t set up yet. Please try again later.' : err.message; b.disabled = false; b.textContent = 'Send'; } }}}), msg);
 }
-const APP_VERSION = 'v85';
+const APP_VERSION = 'v86';
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 let _lastTouch = 0; document.addEventListener('touchend', e => { const n = Date.now(); if (n - _lastTouch < 300 && !e.target.closest('input,textarea,select')) e.preventDefault(); _lastTouch = n; }, {passive:false});
 const PRIVACY_SECTIONS = [
@@ -4185,6 +4205,14 @@ function personalizeCard() {
     toggleRow('Warm-up sets on every lift', 'Off: the first main lift and heavy barbell lifts (squat, bench, deadlift, presses, rows) get warm-ups. Add one to any other lift with “+ Warm-up set”.', !!draft.wuAll, v => draft.wuAll = v),
     toggleRow('Lift goals during workouts', 'Shows each lift’s next strength level or PR, and the weight × reps that gets you there.', draft.liftGoal !== false, v => draft.liftGoal = v),
     toggleRow('Rest timer sound', 'Beep and vibrate when rest is over.', draft.sound !== false, v => draft.sound = v));
+  // music
+  draft.music = Object.assign({}, draft.music || {});
+  const mIn = (k, ph) => { const hint = h('span', {class:'small'}); const show = () => { const u = musicClean(draft.music[k]); hint.textContent = draft.music[k] ? (u ? '✓ Opens in ' + musicApp(u) : 'That doesn’t look like a playlist link') : ''; };
+    const i = h('input', {class:'txt', type:'url', inputmode:'url', autocomplete:'off', value:draft.music[k] || '', placeholder:ph, on:{input:e => { draft.music[k] = musicClean(e.target.value) || e.target.value.trim(); show(); }}}); show(); return [i, hint]; };
+  card.append(h('h3', {text:'🎵 Workout music', style:'margin-top:14px'}),
+    h('p', {class:'small', style:'margin:0', text:'Paste a playlist link from Spotify, Apple Music, YouTube Music or any music app (Share → Copy link). A Play button shows up when you start a workout and opens it in your music app.'}),
+    h('div', {class:'field'}, h('span', {class:'flabel', text:'Workout playlist'}), ...mIn('lift', 'https://open.spotify.com/playlist/…')),
+    h('div', {class:'field'}, h('span', {class:'flabel', text:'Stretching and mobility (optional)'}), ...mIn('mob', 'Uses your workout playlist if empty')));
   // home
   const motto = h('input', {class:'txt', value:draft.motto || '', maxlength:'80', placeholder:'e.g. Training for my first half marathon', on:{input:e => draft.motto = e.target.value}});
   card.append(h('div', {class:'field'}, h('span', {class:'flabel', text:'Your stone: what you’re lifting for (shows on Home)'}), motto),
@@ -4536,7 +4564,7 @@ function startFlow(r, opts = {}) {
   flow = {r, ph, idx:0, stage:'pre', left:ph[0].pre, paused:false, last:Date.now(), active:0, date:opts.date || todayStr(), onDone:opts.onDone, tick:null, wake:null, lastSec:null};
   let el = $('flow'); if (!el) { el = h('div', {id:'flow', class:'gym flowov', role:'dialog', 'aria-label':'Follow-along stretching'}); document.body.append(el); }
   el.hidden = false; document.body.style.overflow = 'hidden';
-  try { navigator.wakeLock && navigator.wakeLock.requestp('screen').then(w => { if (flow) flow.wake = w; }).catch(() => {}); } catch {}
+  try { navigator.wakeLock && navigator.wakeLock.request('screen').then(w => { if (flow) flow.wake = w; }).catch(() => {}); } catch {}
   beep(660, 60); drawFlow(); flow.tick = setInterval(flowTick, 200);
 }
 function flowTick() {
@@ -4583,7 +4611,7 @@ function drawFlow() {
   ring.innerHTML = '<circle cx="50" cy="50" r="46" class="fbg"/><circle cx="50" cy="50" r="46" class="fr" stroke-dasharray="289" stroke-dashoffset="0"/>';
   const pre = f.stage === 'pre';
   box.replaceChildren(h('div', {class:'in flowin'},
-    h('div', {class:'gtop'}, h('button', {class:'btn-line', text:'End', on:{click:flowEnd}}), h('div', {class:'grow', style:'text-align:center'}, h('div', {class:'eyebrow', text:f.r.name}), h('span', {class:'small', id:'flowRem'})), h('span', {class:'pill', text:(p.i + 1) + ' / ' + f.r.steps.length})),
+    h('div', {class:'gtop'}, h('button', {class:'btn-line', text:'End', on:{click:flowEnd}}), musicBtn('mob', false), h('div', {class:'grow', style:'text-align:center'}, h('div', {class:'eyebrow', text:f.r.name}), h('span', {class:'small', id:'flowRem'})), h('span', {class:'pill', text:(p.i + 1) + ' / ' + f.r.steps.length})),
     h('div', {class:'flowbody' + (pre ? ' pre' : '')},
       h('div', {class:'eyebrow', text:pre ? (p.side === 'Right side' ? 'Switch sides' : 'Get ready') : (p.side || 'Hold and breathe')}),
       h('h1', {class:'flowname', text:S[0]}), p.side ? h('div', {class:'pill acc', text:p.side}) : null,
