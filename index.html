@@ -2503,6 +2503,18 @@ function trainingCard() {
     prefSaveBtn(draft, 'training'));
   return card;
 }
+function musicCard() {
+  const draft = {music:Object.assign({}, P().music || {})}, card = h('div', {class:'card'});
+  const mIn = (k, ph) => { const hint = h('span', {class:'small'}); const show = () => { const u = musicClean(draft.music[k]); hint.textContent = draft.music[k] ? (u ? '✓ Opens in ' + musicApp(u) : 'That doesn’t look like a playlist link') : ''; };
+    const i = h('input', {class:'txt', type:'url', inputmode:'url', autocomplete:'off', value:draft.music[k] || '', placeholder:ph, on:{input:e => { draft.music[k] = e.target.value.trim(); show(); }}}); show(); return [i, hint]; };
+  card.append(h('p', {class:'small', style:'margin:0', text:'In Spotify, Apple Music, YouTube Music or any music app, open a playlist and tap Share → Copy link, then paste it here. A Play button shows up when you start a workout and opens it in your music app.'}),
+    h('div', {class:'field'}, h('span', {class:'flabel', text:'Workout playlist'}), ...mIn('lift', 'https://open.spotify.com/playlist/…')),
+    h('div', {class:'field'}, h('span', {class:'flabel', text:'Stretching and mobility (optional)'}), ...mIn('mob', 'Uses your workout playlist if empty')),
+    h('button', {class:'btn-acc', text:'Save music', on:{click:async () => { const m = {}; for (const k of ['lift', 'mob']) { const raw = draft.music[k] || '', u = musicClean(raw); if (raw && !u) { toast('Paste the full playlist link'); return; } if (u) m[k] = u; }
+      await savePrefs({music:m, musicSkip:false}); toast(m.lift ? 'Playlist saved. Start a workout to see it.' : 'Saved', true); }}}));
+  const u = musicFor('lift'); if (u) card.append(h('a', {class:'btn-line musicbig', href:u, target:'_blank', rel:'noopener', text:'▶ Test it: open in ' + musicApp(u)}));
+  return card;
+}
 function homePrefsCard() {
   const draft = clone(P()); const card = h('div', {class:'card'});
   const motto = h('input', {class:'txt', value:draft.motto || '', maxlength:'80', placeholder:'e.g. Training for my first half marathon', on:{input:e => draft.motto = e.target.value}});
@@ -3436,7 +3448,7 @@ function openFeedback(kind = 'idea') {
       try { await store.sendFeedback(k, t, {view, version:APP_VERSION, ua:navigator.userAgent.slice(0, 160), standalone:!!(window.matchMedia && matchMedia('(display-mode: standalone)').matches), w:innerWidth}); closeSheet(true); toast('Thanks. Feedback sent.', true); }
       catch (err) { msg.className = 'msg err'; msg.textContent = /relation|does not exist/i.test(err.message) ? 'Feedback isn’t set up yet. Please try again later.' : err.message; b.disabled = false; b.textContent = 'Send'; } }}}), msg);
 }
-const APP_VERSION = 'v86';
+const APP_VERSION = 'v87';
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 let _lastTouch = 0; document.addEventListener('touchend', e => { const n = Date.now(); if (n - _lastTouch < 300 && !e.target.closest('input,textarea,select')) e.preventDefault(); _lastTouch = n; }, {passive:false});
 const PRIVACY_SECTIONS = [
@@ -3653,6 +3665,7 @@ async function renderMe() {
     sec('avatar', 'stone', 'Avatar', 'Icons, crests, emoji or a photo', avatarCard),
     sec('look', 'spool', 'Look & feel', 'Light or dark, colors, your logo', lookCard),
     sec('training', 'dumbbell', 'Training settings', 'Units, rest timers, plates, RPE', trainingCard),
+    sec('music', 'spool', 'Workout music', 'Your playlist, one tap from every workout', musicCard),
     sec('nutrition', 'pail', 'Nutrition targets', 'Protein, calories and water goals', () => { const g = NT(); return h('div', {class:'card'}, h('div', {class:'fex'}, h('div', {}, h('b', {text:'Protein'}), h('span', {text:g.protein + ' g / day' + (g.proteinAuto ? ' (estimate)' : '')})), h('div', {}, h('b', {text:'Calories'}), h('span', {text:g.calories ? g.calories + ' / day' : 'Not set'})), h('div', {}, h('b', {text:'Water'}), h('span', {text:g.water + ' ' + WU() + ' / day'}))), h('div', {class:'g2'}, h('button', {class:'btn-acc', text:'Edit targets', on:{click:openTargets}}), h('button', {class:'btn-line', text:'Open Fuel', on:{click:() => openFuel()}}))); }),
     sec('home', 'mill', 'Home screen', 'Your stone, Grit card and what shows on Home', homePrefsCard),
     sec('health', 'pulse', 'Health & coach info', 'Private: only you and the AI coach', healthCard),
@@ -4205,14 +4218,6 @@ function personalizeCard() {
     toggleRow('Warm-up sets on every lift', 'Off: the first main lift and heavy barbell lifts (squat, bench, deadlift, presses, rows) get warm-ups. Add one to any other lift with “+ Warm-up set”.', !!draft.wuAll, v => draft.wuAll = v),
     toggleRow('Lift goals during workouts', 'Shows each lift’s next strength level or PR, and the weight × reps that gets you there.', draft.liftGoal !== false, v => draft.liftGoal = v),
     toggleRow('Rest timer sound', 'Beep and vibrate when rest is over.', draft.sound !== false, v => draft.sound = v));
-  // music
-  draft.music = Object.assign({}, draft.music || {});
-  const mIn = (k, ph) => { const hint = h('span', {class:'small'}); const show = () => { const u = musicClean(draft.music[k]); hint.textContent = draft.music[k] ? (u ? '✓ Opens in ' + musicApp(u) : 'That doesn’t look like a playlist link') : ''; };
-    const i = h('input', {class:'txt', type:'url', inputmode:'url', autocomplete:'off', value:draft.music[k] || '', placeholder:ph, on:{input:e => { draft.music[k] = musicClean(e.target.value) || e.target.value.trim(); show(); }}}); show(); return [i, hint]; };
-  card.append(h('h3', {text:'🎵 Workout music', style:'margin-top:14px'}),
-    h('p', {class:'small', style:'margin:0', text:'Paste a playlist link from Spotify, Apple Music, YouTube Music or any music app (Share → Copy link). A Play button shows up when you start a workout and opens it in your music app.'}),
-    h('div', {class:'field'}, h('span', {class:'flabel', text:'Workout playlist'}), ...mIn('lift', 'https://open.spotify.com/playlist/…')),
-    h('div', {class:'field'}, h('span', {class:'flabel', text:'Stretching and mobility (optional)'}), ...mIn('mob', 'Uses your workout playlist if empty')));
   // home
   const motto = h('input', {class:'txt', value:draft.motto || '', maxlength:'80', placeholder:'e.g. Training for my first half marathon', on:{input:e => draft.motto = e.target.value}});
   card.append(h('div', {class:'field'}, h('span', {class:'flabel', text:'Your stone: what you’re lifting for (shows on Home)'}), motto),
