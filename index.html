@@ -837,6 +837,9 @@ button.crewcard{display:flex;flex-direction:column;gap:8px;text-align:left;font:
 .scanopen{flex:none;width:auto;display:flex;align-items:center;gap:6px;padding:0 14px;min-height:46px}
 .scanopen span:first-child{font-size:18px;line-height:1}
 .musicrow{margin-top:10px}.musicbig{border:1px solid var(--line2);background:var(--s1);border-radius:14px;display:flex;align-items:center;justify-content:center;gap:4px;width:100%;text-decoration:none;color:var(--ink);font-weight:700;min-height:48px}.musicbig .small{font-weight:500}.musicchip{text-decoration:none;color:var(--ink);display:inline-flex;align-items:center}
+.gppop{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translate(-50%,-160%);transition:transform .35s cubic-bezier(.2,1.2,.4,1);z-index:65;display:flex;gap:12px;align-items:center;text-align:left;width:min(92vw,380px);padding:12px 16px;border-radius:18px;border:1px solid color-mix(in srgb,var(--tier) 50%,var(--line2));background:var(--s1);color:var(--ink);box-shadow:0 10px 30px rgba(0,0,0,.18);font:inherit;min-height:0}
+.gppop.show{transform:translate(-50%,0)}.gppop .gptier{flex:none;background:color-mix(in srgb,var(--tier) 22%,var(--s2))}.gppopt{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}.gppopt b{font-size:17px;color:var(--tier)}
+@media (prefers-reduced-motion:reduce){.gppop{transition:none}}
 .gpchip{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:999px;border:1px solid var(--line2);background:var(--s1);color:var(--ink);font:inherit;min-height:0;text-align:left;flex:none;max-width:52vw}
 .gpdial{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--tier) var(--pct),color-mix(in srgb,var(--tier) 18%,var(--s2)) 0)}
 .gpdial>span{width:32px;height:32px;border-radius:50%;background:var(--s1);display:grid;place-items:center;font-size:18px}
@@ -3480,7 +3483,7 @@ function openFeedback(kind = 'idea') {
       try { await store.sendFeedback(k, t, {view, version:APP_VERSION, ua:navigator.userAgent.slice(0, 160), standalone:!!(window.matchMedia && matchMedia('(display-mode: standalone)').matches), w:innerWidth}); closeSheet(true); toast('Thanks. Feedback sent.', true); }
       catch (err) { msg.className = 'msg err'; msg.textContent = /relation|does not exist/i.test(err.message) ? 'Feedback isn’t set up yet. Please try again later.' : err.message; b.disabled = false; b.textContent = 'Send'; } }}}), msg);
 }
-const APP_VERSION = 'v91';
+const APP_VERSION = 'v92';
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 let _lastTouch = 0; document.addEventListener('touchend', e => { const n = Date.now(); if (n - _lastTouch < 300 && !e.target.closest('input,textarea,select')) e.preventDefault(); _lastTouch = n; }, {passive:false});
 const PRIVACY_SECTIONS = [
@@ -4635,7 +4638,7 @@ async function flowFinish() {
       h('div', {class:'tiles', style:'width:100%'}, tile(mins + ' min', 'Time'), tile(f.r.steps.length, 'Stretches'), tile(Math.round(total / 60) + ' min', 'Today')),
       h('p', {class:'small', text:f.r.warm ? 'Saved with today’s workout.' : counts ? 'Saved. This counts toward your weekly streak. ✓' : 'Saved. Stretch ' + Math.max(1, Math.ceil((MOB_COUNT_SECS - total) / 60)) + ' more min today to count it toward your streak.'}),
       h('button', {class:'btn-acc', style:'padding:14px 26px', text:f.r.warm ? 'Start my workout' : 'Done', on:{click:() => { const cb = f.onDone; closeFlow(); if (view !== 'today') setView('today'); if (cb) cb(); }}}))));
-  try { f.wake && f.wake.release(); } catch {} checkBadges(false);
+  try { f.wake && f.wake.release(); } catch {} checkBadges(false); gpSync();
 }
 function updateFlowClock() {
   const f = flow, el = $('flowClock'); if (!f || !el) return; const p = f.ph[f.idx], tot = f.stage === 'pre' ? p.pre : p.secs, left = Math.max(0, Math.ceil(f.left));
@@ -6603,13 +6606,37 @@ function gritPoints() {
 const gpLevel = () => { try { return gritPoints().lvl; } catch { return 1; } };
 const gpTier = () => gpTierOf(gpLevel());
 /* Saves your level to your profile so friends see your tier ring; celebrates tier and level ups. */
+let gpPrev = null;
 async function gpSync() {
   if (!profile || !user) return; let g; try { g = gritPoints(); } catch (err) { console.warn('gp', err); return; }
-  const was = P().gp, now = {l:g.lvl, t:g.tier, r:g.rings.length};
-  if (was && was.l === now.l && was.r === now.r) return;
+  const was = P().gp, now = {l:g.lvl, t:g.tier, r:g.rings.length, p:g.total};
+  const prev = gpPrev; gpPrev = {byDay:Object.fromEntries(Object.entries(g.byDay).map(([d, x]) => [d, x.p])), weekPts:g.weekPts, monthPts:g.monthPts};
+  if (was && was.l === now.l && was.r === now.r && was.p === now.p) return;
   try { await savePrefs({gp:now}); } catch {} gritPoolCache = null;
   if (!was) { setTimeout(() => openGritIntro(g), 1200); return; }
-  if (now.l > was.l) setTimeout(() => celebrateLevel(g, gpTierOf(was.l) < g.tier), 600);
+  const gain = was.p != null ? g.total - was.p : 0, lvlUp = now.l > was.l;
+  if (gain > 0) {
+    // what earned it: days whose points changed since the last check, plus weekly and monthly bonuses
+    const parts = [];
+    if (prev) { for (const [d, x] of Object.entries(g.byDay)) if ((prev.byDay[d] || 0) < x.p) { if (prev.byDay[d]) parts.push(['More on ' + (d === todayStr() ? 'today' : shortD(d)), x.p - prev.byDay[d]]); else parts.push(...x.parts); }
+      if (g.weekPts > prev.weekPts) parts.push(['Weekly goal hit', g.weekPts - prev.weekPts]); if (g.monthPts > prev.monthPts) parts.push(['Monthly challenge finished', g.monthPts - prev.monthPts]); }
+    gpPop(g, gain, parts, lvlUp);
+  }
+  if (lvlUp) setTimeout(() => celebrateLevel(g, gpTierOf(was.l) < g.tier), gain > 0 ? 2600 : 600);
+}
+/* Small pop-up when Grit Points are earned: how many, what for, and how close the next level is. */
+function gpPop(g, gain, parts, lvlUp) {
+  const T = GP_TIERS[g.tier], old = document.querySelector('.gppop'); if (old) old.remove();
+  const sum = parts.reduce((a, [, n]) => a + n, 0), lines = sum === gain ? parts : [];
+  const el = h('button', {class:'gppop', style:`--tier:${T[3]}`, role:'status', 'aria-live':'polite', on:{click:() => { el.remove(); openGritPoints(); }}},
+    h('span', {class:'gptier', text:T[2]}),
+    h('span', {class:'gppopt'}, h('b', {text:'+' + gain + ' Grit Points'}),
+      lines.length ? h('span', {class:'small', text:lines.map(([n, v]) => n + ' +' + v).join(' · ')}) : null,
+      h('span', {class:'small', text:lvlUp ? 'Level up: ' + g.name + '!' : g.next ? (g.next - g.total).toLocaleString() + ' to ' + gpName(g.lvl + 1) : 'Top of the ladder'}),
+      g.next ? h('span', {class:'gbar', style:'height:5px;margin-top:3px'}, h('i', {style:`width:${Math.max(3, Math.min(100, Math.round((g.total - g.prev) / (g.next - g.prev) * 100)))}%;background:${T[3]}`})) : null));
+  document.body.append(el); requestAnimationFrame(() => el.classList.add('show'));
+  setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 400); }, 4200);
+  try { navigator.vibrate && navigator.vibrate(30); } catch {}
 }
 function gpBar(g) { const span = g.next ? g.next - g.prev : 1, f = g.next ? (g.total - g.prev) / span : 1; return h('div', {class:'gbar', style:'height:8px'}, h('i', {style:`width:${Math.max(2, Math.min(100, Math.round(f * 100)))}%;background:${GP_TIERS[g.tier][3]}`})); }
 function gpNextUnlock(lvl) { const k = Object.keys(GP_UNLOCKS).map(Number).find(x => x > lvl); return k ? {lvl:k, items:GP_UNLOCKS[k]} : null; }
